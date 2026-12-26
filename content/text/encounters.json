@@ -1,0 +1,269 @@
+{
+  "texts": [
+    {
+      "id": "a_classmate_in_the_city",
+      "title": "A Classmate in the City",
+      "body": "{classmate.name} of {classmate.house} was a cadet of your year. You have hardly seen each other since you passed out, and tonight, across a crowded room in the city, {classmate.he} wears the rank of {classmate.rankName} and has come straight over with two cups. “{self.first}. I'd know that face across a parade ground in the dark,” {classmate.first} says, and hands you one. “Half our year is in this city now, did you know? Nobody ever gets us all in one room.”",
+      "replies": {
+        "put_in_a_word": {"by": "classmate", "mood": "warm", "says": "“Would you? I've been standing outside that door for three years.” {classmate.first} drinks off both cups, having forgotten that one of them was yours."},
+        "gather_your_old_year": {"by": "classmate", "mood": "warm", "says": "“All of them? Even the ones who can't stand each other?” {classmate.first} is already counting on {classmate.his} fingers. “Oh, especially those.”"},
+        "ask_how_their_house_stands": {"by": "classmate", "mood": "proud", "says": "{classmate.He} answers two of the questions and stops at the third. “You used to ask how I was,” {classmate.he} says."},
+        "swear_the_old_friendship": {"by": "classmate", "mood": "warm", "says": "“We were nineteen, and very drunk,” says {classmate.first}. Then {classmate.he} puts out {classmate.his} hand, and says all of it again, and has every word right."}
+      },
+      "choices": {
+        "put_in_a_word": "Put in a word for {classmate.him} where it counts; {classmate.he} will owe you.",
+        "gather_your_old_year": "“Then let's get them in one room.” Host your old year to dinner (300 credits).",
+        "ask_how_their_house_stands": "Ask how {classmate.his} house stands, and listen a little too closely.",
+        "swear_the_old_friendship": "“We swore to stand by each other once.” Swear it again, and mean it."
+      }
+    },
+    {
+      "id": "an_old_enemy_across_the_room",
+      "title": "An Old Enemy Across the Room",
+      "body": "{enemy.Who} is here tonight, by the long windows, with a glass {enemy.he} has not touched. {enemy.He} has not had a good word for you in years, and most of the room knows it; you can feel the room knowing it. {enemy.first} lifts the untouched glass an inch in your direction. “Still with us, I see,” {enemy.he} says, to nobody in particular and loudly enough. “The Reach is so forgiving.” The room has gone quiet, waiting to see which of you crosses it first.",
+      "replies": {
+        "cross_the_room": {"by": "enemy", "mood": "warm", "says": "{enemy.first} looks at the hand for as long as {enemy.he} dares, and takes it. “I had a remark ready for if you didn't,” {enemy.he} says, quite low. “It was very good. It's a pity.”"},
+        "hold_their_eye": {"by": "enemy", "mood": "proud", "says": "{enemy.first} looks away first, at the windows, and finds something out there to be interested in. {enemy.He} does not lift the glass again."},
+        "have_them_watched": {"by": "enemy", "mood": "proud", "says": "By the second hour {enemy.first} has seen your friend by the curtains. “Do tell your head,” {enemy.he} says to him kindly, “that I am going to have the fish.”"}
+      },
+      "choices": {
+        "cross_the_room": "Cross the room and offer {enemy.first} your hand, in front of everyone.",
+        "hold_their_eye": "Hold {enemy.his} eye across the room until {enemy.he} looks away.",
+        "leave_before_words": "Make your excuses and leave before it comes to words.",
+        "have_them_watched": "Have someone stand near {enemy.him} all evening, and listen."
+      }
+    },
+    {
+      "id": "words_at_the_feast",
+      "title": "Words at the Feast",
+      "body": "At a feast given by another house, {envious.name} of {envious.house} leans back and says something about your house to the end of the table, loudly enough to carry. “I hear {self.house} has taken to counting the spoons after dinner,” {envious.he} says. “Very wise. One never knows who is still at the table.” It is clever, and it is meant to be repeated. Half the room heard it, and the other half will by morning. Everyone near you is waiting to see what you do.",
+      "replies": {
+        "laugh_it_off": {"by": "envious", "mood": "warm", "says": "{envious.first} had been leaning forward for the answer. {envious.He} sits back, looking rather cheated, and in the end laughs too."},
+        "answer_in_kind": {"by": "envious", "mood": "stern", "says": "The table roars. {envious.first} smiles until it is over. “I shall remember that one,” {envious.he} says. “Word for word. I have a gift for it.”"},
+        "take_it_up_in_the_morning": {"by": "envious", "mood": "proud", "says": "“In the morning?” {envious.his} note comes back. “How very old-fashioned. I meant every word, and I've thought of some more.”"}
+      },
+      "choices": {
+        "laugh_it_off": "Laugh with the room, louder than anyone, and let it pass.",
+        "answer_in_kind": "Answer {envious.him} in kind, before everyone. {envious.He} will not forget it.",
+        "take_it_up_in_the_morning": "Send to {envious.him} in the morning for an answer. {envious.He} will not forget that either."
+      }
+    },
+    {
+      "id": "the_quarrel_comes_to_a_head",
+      "title": "The Quarrel Comes to a Head",
+      "body": "{envious.name} of {envious.house} has not let it rest. What was said at the feast has been said again in other rooms, with more added each time, and this morning a friend of your house brings you the latest over breakfast. “{envious.He} says you were too frightened to answer,” your friend says, buttering bread with great care. “People have begun to ask why you allow it. I only tell you what they ask.” It has gone past words now, and both houses know it.",
+      "replies": {
+        "send_a_gift": {"by": "envious", "mood": "warm", "says": "The answer comes within the hour. “I had been wondering how to stop,” {envious.first} writes. “One gets going, and people will laugh. Thank you.”"},
+        "first_blood": {"by": "envious", "mood": "warm", "says": "It is a small cut, on the forearm, and {envious.first} looks at it with real interest. “Well, nobody can say now that you're afraid,” {envious.he} says. “I shall have to think of something else.”"},
+        "let_them_talk": {"by": "envious", "mood": "proud", "says": "{envious.He} says it again that week in two more houses. “You see?” {envious.first} tells them. “Not a word. What would you call it?”"}
+      },
+      "choices": {
+        "send_a_gift": "Send {envious.him} a gift and a civil letter, and an end to it.",
+        "first_blood": "Meet {envious.him} with blades before witnesses, to first blood.",
+        "end_it_for_good": "Have {envious.first} killed. {envious.His} house will know whose doing it was, and want blood.",
+        "let_them_talk": "Let {envious.him} talk until {envious.he} tires of it."
+      }
+    },
+    {
+      "id": "a_veteran_of_the_old_wars",
+      "title": "A Veteran of the Old Wars",
+      "body": "{veteran.name} of {veteran.house}, who rose to {veteran.rankName} and has long been without a command, sits by you at dinner and moves the salt cellar to show where a line once held. “We were here. They came round there, at night, running dark,” {veteran.first} says, and sets down a spoon for the enemy. “Nobody tells it right any more. The ones who were there are mostly dead, and the rest of us repeat ourselves.” {veteran.He} looks up, glad, for once, of someone who will listen.",
+      "replies": {
+        "ask_how_it_was_done": {"by": "veteran", "mood": "warm", "says": "It is past two when {veteran.first} takes the last spoon off the cloth. “I've never told anybody about that one,” {veteran.he} says. “You asked where I was standing. Nobody asks where I was standing.”"},
+        "listen_and_go_home": {"by": "veteran", "mood": "calm", "says": "“You're a good listener,” says {veteran.first}, helping you find your coat. “Or you were asleep with your eyes open. I did that for years. It's a great skill.”"}
+      },
+      "choices": {
+        "ask_how_it_was_done": "Ask how the old battles were won, and move the spoons with {veteran.him} till late.",
+        "ask_them_to_speak_for_you": "Ask {veteran.him} to speak for you in the wardrooms (1 influence). The officers listen to {veteran.him}.",
+        "ask_them_to_join_the_household": "Ask {veteran.him} to join your household, if it has room and {veteran.he} is free to come.",
+        "listen_and_go_home": "Listen until the candles are low, and go home the lighter for it."
+      }
+    },
+    {
+      "id": "a_painters_great_canvas",
+      "title": "A Painter's Great Canvas",
+      "body": "A famous painter has been given the great wall of a public hall, and means to put the whole Reach on it: every house of standing, its head at the front. The painter has come to measure you, quite literally, with a knotted string. “The centre is the centre,” the painter says. “Everyone wants it. {sitter.name} of {sitter.house} has already asked for it, and offered, and I have said neither yes nor no. Walls are expensive. Where would you like to stand?”",
+      "replies": {
+        "pay_for_the_centre": {"by": "sitter", "mood": "proud", "says": "{sitter.first} hears of it from the painter's boy. “The centre,” {sitter.he} says. “Do congratulate them. It's where people throw things.”"},
+        "stand_beside_them": {"by": "sitter", "mood": "warm", "says": "“As equals,” {sitter.first} says, and turns it over. “I was going to have you painted behind a pillar. This is much better. We must agree about the hats.”"},
+        "paint_them_small": {"by": "sitter", "mood": "stern", "says": "When the cloth comes off, {sitter.first} has to walk right up to the wall to find {sitter.himself}. {sitter.He} looks for a long time. {sitter.He} does not stay for the wine."}
+      },
+      "choices": {
+        "pay_for_the_centre": "Pay for the centre of the wall (600 credits).",
+        "stand_where_you_are_put": "Stand wherever the painter puts you, among the rest.",
+        "stand_beside_them": "Ask to stand beside {sitter.first}, as equals, in the middle of it.",
+        "paint_them_small": "Pay the painter to put {sitter.first} small, at the back (200 credits)."
+      }
+    },
+    {
+      "id": "a_merchant_princes_venture",
+      "title": "A Great Merchant's Venture",
+      "body": "{grandee.name} of {grandee.house}, one of the richest houses in the Reach, is raising a venture: hulls, a charter, and a trade in exotics nobody else has found yet. {grandee.He} spreads the charter across your table and weights its corners with your own cups. “My ventures mostly pay,” {grandee.he} says. “They pay in a year when exotics sell a tenth dearer on the Exchange than the year before, so long as my house is still among the richest and at peace with yours. Mostly is the word I use. It saves misunderstandings.”",
+      "replies": {
+        "put_money_in": {"by": "grandee", "mood": "warm", "says": "{grandee.first} writes your name down in ink, and blows on it. “Now you'll read the prices every morning,” {grandee.he} says, “and never enjoy your breakfast again. Welcome.”"},
+        "learn_how_it_is_done": {"by": "grandee", "mood": "calm", "says": "“Most people only ask what they'd get,” says {grandee.first}, and draws the chair in. “Very well. First you find somebody with a hull and a bad debt.”"},
+        "decline": {"by": "grandee", "mood": "calm", "says": "“Quite right,” {grandee.first} says, lifting your cups off the corners one at a time. The charter rolls itself up. “I'll tell you in a year how right.”"}
+      },
+      "choices": {
+        "put_money_in": "Put in 800 credits. In a good year it comes back with half as much again.",
+        "lend_your_name": "Lend your name to the charter, for a fee from {grandee.his} house.",
+        "learn_how_it_is_done": "Ask {grandee.him} to show you how a venture is put together.",
+        "decline": "Thank {grandee.him}, and keep your money and your name out of it."
+      }
+    },
+    {
+      "id": "the_venture_comes_home",
+      "title": "The Venture Comes Home",
+      "body": "Exotics sell dear on the Exchange this year, and the venture of {grandee.name} of {grandee.house} has come home with its holds full and sold them well. A clerk of {grandee.his} house brings your share in a locked box, with a note in {grandee.his} own hand. “What you put in, and half as much again,” {grandee.first} writes. “I told you mostly. This was one of the mostly years. Come and dine, and we will talk about the next one.”",
+      "replies": {
+        "take_it_and_dine": {"by": "grandee", "mood": "warm", "says": "{grandee.first} gives you the chair next to {grandee.his} own. “You left some on the table,” {grandee.he} says, “so that I'd ask you back. I like that. I do it myself.”"}
+      },
+      "choices": {
+        "take_your_share": "Take your share, every credit of it, and thank the clerk.",
+        "take_it_and_dine": "Take a little less, and the place at {grandee.his} table.",
+        "give_the_profit_away": "Keep what you put in, and give the rest to the city's poor."
+      }
+    },
+    {
+      "id": "the_venture_goes_down",
+      "title": "The Venture Goes Down",
+      "body": "The venture of {grandee.name} of {grandee.house} has come to nothing, for you at least. Exotics have fallen on the Exchange, or {grandee.his} house is no longer rich enough to pay you, or no longer at peace with yours; the letter does not say which. It says, in {grandee.his} own hand: “I said mostly. I am sorry, and I will not insult you with excuses.” Your 800 credits are gone, unless you go after them.",
+      "replies": {
+        "write_it_off": {"by": "grandee", "mood": "warm", "says": "{grandee.first} comes in person, which {grandee.he} need not have done. “Nine people had money in that,” {grandee.he} says. “Ten of them have sent me lawyers. I wanted a look at you.”"},
+        "press_for_it": {"by": "grandee", "mood": "stern", "says": "The coin comes in a sack, uncounted, with the seal of {grandee.his} house broken across it. “Paid,” says the note. “Do not write to me about the next one.”"},
+        "take_it_in_kind": {"by": "grandee", "mood": "proud", "says": "“Fourteen bales, a cracked bell and somebody's brother's debt,” {grandee.first} reads out. “You drive a very strange bargain. Sign here.”"}
+      },
+      "choices": {
+        "write_it_off": "Write it off, and do not press {grandee.him} for it.",
+        "press_for_it": "Press {grandee.his} house for what is owed, in coin.",
+        "take_it_in_kind": "Take what you can in kind: goods, paper, a debt or two."
+      }
+    },
+    {
+      "id": "a_house_without_lands",
+      "title": "A House Without Lands",
+      "body": "{claimant.name} of {claimant.house} comes to see you in a good coat worn thin at the cuffs, and sits as if the chair were {claimant.his} own. {claimant.His} house holds no world of its own any more, if it ever did, and a name is most of what it has left. “My people sat in the first Senate, you know,” {claimant.he} says lightly. “I only mention it because nobody else does now.” {claimant.He} does not quite ask for anything. {claimant.He} does not need to.",
+      "replies": {
+        "lend_them_coin": {"by": "claimant", "mood": "warm", "says": "{claimant.first} does not count it. {claimant.He} does up all {claimant.his} buttons, slowly. “My grandmother kept a book of who was good to us,” {claimant.he} says. “It has been a long while since anyone wrote in it.”"},
+        "a_kind_word": {"by": "claimant", "mood": "warm", "says": "{claimant.first} drinks the wine as if it were an answer. “You keep a good cellar,” {claimant.he} says at the door. “We had one. There was a fig tree over the steps.”"},
+        "turn_them_away": {"by": "claimant", "mood": "proud", "says": "“Of course. I ought to have written first,” says {claimant.first}, to your doorman, very pleasantly. {claimant.He} walks all the way to the gate without once touching the wall."}
+      },
+      "choices": {
+        "lend_them_coin": "Lend {claimant.him} 300 credits. {claimant.He} will owe you, and the old blood will approve.",
+        "take_them_in": "Ask {claimant.him} to join your household, if it has room and {claimant.he} is free to come.",
+        "a_kind_word": "Give {claimant.him} a kind word and a glass of wine, and nothing more.",
+        "turn_them_away": "Turn {claimant.him} away at the door. The old blood will hear of it."
+      }
+    },
+    {
+      "id": "a_favour_repaid",
+      "title": "A Favour Repaid",
+      "body": "{debtor.name} of {debtor.house} has not forgotten what you did for {debtor.him}, and has come to say so, standing, with {debtor.his} gloves still on. “I dislike owing,” {debtor.first} says. “It sits badly with me. Name what you would have from my house and I will see it done: its vote when you need one, or coin, if coin is simpler.” {debtor.He} waits, plainly hoping you will not say ‘not yet’.",
+      "replies": {
+        "the_coin": {"by": "debtor", "mood": "calm", "says": "{debtor.first} counts it out on the table, and squares the piles. “Settled,” {debtor.he} says. {debtor.He} sounds relieved, and perhaps a little disappointed in you."},
+        "ask_nothing": {"by": "debtor", "mood": "warm", "says": "“Don't,” says {debtor.first}. “You've no idea how uncomfortable that is.” {debtor.He} pulls off {debtor.his} gloves at last, and sits, and stays until supper."}
+      },
+      "choices": {
+        "their_voice": "Ask for {debtor.his} house's vote, when you come to need it.",
+        "the_coin": "Ask for 400 credits, and call it settled.",
+        "ask_nothing": "“It was never a debt.” Ask for nothing at all.",
+        "not_yet": "“Not yet.” Keep the favour owed for another day."
+      }
+    },
+    {
+      "id": "a_secret_for_sale",
+      "title": "A Secret for Sale",
+      "body": "A person who will not give a name has come to the back gate after dark with something to sell: a thing {subject.name} of {subject.house} has done and would not want known. There are letters, the seller says, and pats a coat pocket. “Four hundred credits,” the seller says. “Not a credit less, and not to be haggled, because if you will not pay it I know a house that will. I am not greedy. I am only quick.”",
+      "replies": {
+        "buy_and_use": {"by": "subject", "mood": "stern", "says": "It takes {subject.first} two days to work out where the letters went. Then {subject.he} sends you a very civil note, with nothing in it but the date."},
+        "buy_and_return": {"by": "subject", "mood": "warm", "says": "{subject.first} is at your gate before it is light, with the packet in {subject.his} hand and the string still on it. “You didn't read them,” {subject.he} says. “You didn't even look.”"}
+      },
+      "choices": {
+        "buy_and_keep": "Buy it, and lock it away for the day you need it.",
+        "buy_and_use": "Buy it, and let it be known. {subject.His} house's standing falls, and {subject.he} will know who told.",
+        "buy_and_return": "Buy it, and send the letters to {subject.first} unread.",
+        "send_them_away": "Send the seller back out of the gate with nothing."
+      }
+    },
+    {
+      "id": "the_secret_you_hold",
+      "title": "The Secret You Hold",
+      "body": "You bought a secret about {subject.name} of {subject.house}, and kept it, in a locked drawer of your desk. Since then {subject.he} has turned against your house, and openly. This morning your secretary lays the latest of {subject.his} speeches on the desk, just above the drawer. “The letters are still where you put them,” the secretary says. “I only mention it.” What you hold would hurt {subject.his} house, and {subject.he} has no idea how much.",
+      "replies": {
+        "use_it": {"by": "subject", "mood": "stern", "says": "{subject.first} stands up to answer it, in front of everyone, and cannot. {subject.He} looks along the benches until {subject.he} comes to you, and stops there."},
+        "sell_it_back": {"by": "subject", "mood": "proud", "says": "The coin comes by a servant, who has been told to count the letters. “My head says that one page is missing,” he says. You count again. It is not."},
+        "burn_it": {"by": "subject", "mood": "warm", "says": "“You had them the whole time,” says {subject.first}. “All through that speech.” {subject.He} sits down without being asked. “I am going to have to think about that speech.”"}
+      },
+      "choices": {
+        "use_it": "Let it be known. {subject.His} house's standing falls, and {subject.he} will know who told.",
+        "sell_it_back": "Sell the letters back to {subject.his} house for 400 credits.",
+        "burn_it": "Burn the letters, and tell {subject.him} you have. {subject.He} will think the better of you."
+      }
+    },
+    {
+      "id": "a_word_off_the_record",
+      "title": "A Word Off the Record",
+      "body": "{envoy.name} of {envoy.house} has asked to see you alone, at an hour when nobody keeps minutes, and arrives with no secretary and no papers. Things between your houses have gone badly enough that people have started to say where it will end. “I am not here,” {envoy.first} says, sitting down. “If anyone asks, I was at the baths. I would like this not to end where they say. Tell me what that would take, and I will tell you if my house can bear it.”",
+      "replies": {
+        "come_to_an_understanding": {"by": "envoy", "mood": "warm", "says": "{envoy.first} lets out a breath. “I told my wife that I'd be an hour,” {envoy.he} says. “I didn't tell her how much I hoped it would be.” It has been three."},
+        "ask_what_they_offer": {"by": "envoy", "mood": "proud", "says": "“Ah,” says {envoy.first}. “I had hoped that it would be a conversation.” {envoy.He} names a figure, and gets up while you are writing it down."},
+        "make_it_known": {"by": "envoy", "mood": "stern", "says": "By noon {envoy.first} has been asked about the baths by nine people. “I came to you with no papers,” {envoy.he} writes. “I see now why one brings papers.”"},
+        "promise_nothing": {"by": "envoy", "mood": "proud", "says": "“Well, you heard me out,” says {envoy.first}, finding {envoy.his} hat. “I'll tell them that you did not laugh. I may have to make it sound better than that.”"}
+      },
+      "choices": {
+        "come_to_an_understanding": "Come to an understanding, and give a little ground of your own.",
+        "ask_what_they_offer": "Ask what {envoy.his} house will pay to mend it. It will pay, and resent it.",
+        "make_it_known": "Let it be known, in the morning, that {envoy.he} came to you.",
+        "promise_nothing": "Hear {envoy.him} out to the end, and promise nothing."
+      }
+    },
+    {
+      "id": "a_patron_wanted",
+      "title": "A Patron Wanted",
+      "body": "{young.name} of {young.house} is young, able, and of a house that cannot do much for {young.him}. {young.He} has waited in your anteroom since morning, and has plainly rehearsed this. “I don't ask for money,” {young.first} says, too quickly. “Only a name behind mine. A letter here, a word there. It would cost you very little, and I would see you never regretted it. I have a list of what I mean to do. It is quite long.”",
+      "replies": {
+        "be_their_patron": {"by": "young", "mood": "warm", "says": "{young.first} opens {young.his} mouth, and it turns out that nothing had been rehearsed for yes. “I'll,” {young.he} says. “I'll go and start on the list.”"},
+        "a_letter": {"by": "young", "mood": "warm", "says": "{young.He} reads it at your gate, twice, where {young.he} thinks that you can't see. Then {young.he} folds it in four and puts it inside {young.his} coat, on the left."},
+        "no_time": {"by": "young", "mood": "proud", "says": "“No. Naturally,” says {young.first}. “Thank you for telling me yourself. The last one sent the porter.” {young.He} is already looking for the next name down."}
+      },
+      "choices": {
+        "be_their_patron": "Put your name behind {young.him}. In a few years you will see what {young.he} becomes.",
+        "take_them_in": "Take {young.him} into your household as a protégé, if it has room and {young.he} is free to come.",
+        "a_letter": "Write {young.him} one good letter, and wish {young.him} well.",
+        "no_time": "Tell {young.him}, kindly enough, that you have no time for it."
+      }
+    },
+    {
+      "id": "the_one_you_stood_for",
+      "title": "The One You Backed",
+      "body": "{risen.name} of {risen.house}, whom you put your name behind when {risen.he} had nothing, wears the rank of {risen.rankName} now and is doing well. {risen.He} has come to tell you so {risen.himself}, in a new coat, standing a little straighter than you remember. “I still have the first letter you wrote for me,” {risen.first} says. “The paper has gone soft from being shown to people. I wanted you to know I have not forgotten whose name opened the doors.”",
+      "replies": {
+        "swear_friendship": {"by": "risen", "mood": "warm", "says": "“I'd have done it anyway,” {risen.first} says when it is sworn. “You ought to know that. I've been on your side since the first letter. I was only waiting to be some use.”"},
+        "call_on_them": {"by": "risen", "mood": "proud", "says": "{risen.first} listens, and nods, and pays. “I came to say thank you,” {risen.he} says. “I see that you had already sent the bill.”"},
+        "ask_nothing": {"by": "risen", "mood": "warm", "says": "“Nothing?” {risen.He} stands there in the new coat, rather at a loss. “I had a whole paragraph about how I'd say yes.” {risen.He} says it to you anyway."}
+      },
+      "choices": {
+        "swear_friendship": "Swear friendship: from now on you stand by each other.",
+        "call_on_them": "Call in what {risen.he} owes you, while it is fresh.",
+        "ask_nothing": "Ask nothing, and let {risen.him} go {risen.his} own way."
+      }
+    },
+    {
+      "id": "two_guests_at_odds",
+      "title": "Two Guests at Your Feast",
+      "body": "You have given a feast, and only now does your steward bend to your ear. {guest.name} of {guest.house} is held to blame for a death, and {other_guest.name} of {other_guest.house}, who cannot abide {guest.first}, is here as well. “Both of them have seen the empty place at your right hand,” the steward murmurs. “Both of them are walking towards it. Very slowly.” The musicians play on, the wine goes round, and whoever sits there will be seen as your choice.",
+      "replies": {
+        "seat_first": {"by": "guest", "mood": "warm", "says": "{guest.first} sits, and shakes out the napkin, and does not look down the table. “That was brave of you,” {guest.he} says, very low. “I'd have understood the other thing.”"},
+        "seat_second": {"by": "other_guest", "mood": "warm", "says": "{other_guest.first} takes the chair without hurry. “I should have gone home, you know,” {other_guest.he} says. “I had my cloak half on.”"},
+        "seat_neither": {"by": "guest", "mood": "proud", "says": "“A tray would have done,” says {guest.first} on {guest.his} way past you, to a place beside the kitchen door. From the far end, the other is saying much the same."},
+        "bring_them_together": {"by": "guest", "mood": "warm", "says": "It is not friendship. But they talk about horses for an hour. “I had forgotten,” {guest.first} tells you as {guest.he} goes, “that anyone could be funny about horses.”"}
+      },
+      "choices": {
+        "seat_first": "Give the place of honour to {guest.first}.",
+        "seat_second": "Give the place of honour to {other_guest.first}.",
+        "seat_neither": "Give it to neither, and seat them at opposite ends of the table.",
+        "bring_them_together": "Bring them together over the wine. They will think better of each other."
+      }
+    }
+  ]
+}

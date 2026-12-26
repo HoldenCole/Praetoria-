@@ -1,0 +1,1595 @@
+{
+ "events": [
+  {
+   "id": "the_ninth_day",
+   "scene": "cold-hall",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "evander",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "evander",
+       "flag": "cast_evander",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_ninth_day",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_it_again",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "day_ordered",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "On the evening of the ninth day {self.name} read the garrison of the Gallows its order again, and changed one word."
+      }
+     ]
+    },
+    {
+     "id": "tell_them_straight",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "day_told",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} stood on a shell case and told three hundred people that nobody was coming back for them. They had supposed as much."
+      }
+     ]
+    },
+    {
+     "id": "open_the_postern",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "day_asked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} had the small door of the Gallows opened for an hour, and stood beside it with a lamp for anybody who wished to go."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forty_pounds_of_onions",
+   "scene": "dead-ground",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "davin",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "davin",
+       "flag": "cast_davin",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:forty_pounds_of_onions",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "eat_and_thank_him",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "onions_shared",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "The garrison of the Gallows ate forty pounds of the enemy's onions in one night. {self.name} wrote a civil note."
+      }
+     ]
+    },
+    {
+     "id": "send_him_a_pump",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "onions_traded",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} paid for forty pounds of onions with a bilge pump. {emeric.name} said that it was the best pump he had ever been besieged with."
+      }
+     ]
+    },
+    {
+     "id": "send_them_back",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "onions_refused",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sent the enemy's onions back over the dead ground. The garrison watched them go."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_north_wall",
+   "scene": "battle-3",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_north_wall",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "ask_him_by_lamp",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "asked_why",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "The north wall of the Gallows fell in the night, and nobody came through it. {self.name} signalled {emeric.name} to ask why not."
+      }
+     ]
+    },
+    {
+     "id": "call_it_luck",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "walled_up",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "materials",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "The north wall of the Gallows came down before dawn and was up again by dark. {self.name} laid the last course with {self.his} own hands."
+      }
+     ]
+    },
+    {
+     "id": "raid_his_guns",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "raided_him",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went over the dead ground at night with sixty people, and spiked eleven of House Stroud's guns."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "somebodys_boy",
+   "scene": "night-door",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "davin",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "davin",
+       "flag": "cast_davin",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:somebodys_boy",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_him_home",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "boy_home",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "A boy of the enemy's lost his way in the dark, and {self.name} sent him home in better boots than he had come in."
+      }
+     ]
+    },
+    {
+     "id": "keep_him_for_nine",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "boy_kept",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "A boy of the enemy's climbed into the Gallows by mistake and was kept. He turned out to be good with children."
+      }
+     ]
+    },
+    {
+     "id": "ask_him_over_soup",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "boy_asked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked a lost boy of the enemy's when his army was going home, and lay awake over what he said."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "three_hundred_medals",
+   "scene": "honours",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "evander",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "evander",
+       "flag": "cast_evander",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "nine",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "nine",
+       "flag": "cast_nine",
+       "value": true
+      },
+      {
+       "type": "age",
+       "role": "nine",
+       "op": "gte",
+       "value": 0
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:three_hundred_medals",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "pin_them_on",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "medals_worn",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} pinned three hundred medals on the garrison of the Gallows, and began with the cooks."
+      }
+     ]
+    },
+    {
+     "id": "melt_them_down",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "medals_melted",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "materials",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} had three hundred medals melted down, and there was hot water at the Gallows for the first time in five years."
+      }
+     ]
+    },
+    {
+     "id": "send_a_list",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "medals_sent",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "evander",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sent three hundred medals back to {evander.name}, with a list. It began with soap."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_late_war",
+   "scene": "moth-room",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "davin",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "davin",
+       "flag": "cast_davin",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "evander",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "evander",
+       "flag": "cast_evander",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_late_war",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_it_to_them_all",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "truth_told",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} read a piece of newspaper aloud to the garrison of the Gallows. The war that they were fighting had been over for five years."
+      }
+     ]
+    },
+    {
+     "id": "ask_if_he_knew",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "truth_asked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} stood on the wall with a lamp and asked {emeric.name} one question. It was a long time before he answered."
+      }
+     ]
+    },
+    {
+     "id": "put_it_in_the_stove",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "truth_burned",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "log",
+       "text": "{davin.name} brought {self.name} a piece of newspaper one night. It was mostly about hats, and it went into the stove."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "two_folding_chairs",
+   "scene": "folding-chairs",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:two_folding_chairs",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "shake_hands_on_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "pact_shaken",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {emeric.name} sat down in the dead ground on two folding chairs. What they agreed was not written down."
+      }
+     ]
+    },
+    {
+     "id": "name_your_price",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "pact_priced",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} let {emeric.name} go on besieging the Gallows, for flour, and medicine, and a schoolbook once a month."
+      }
+     ]
+    },
+    {
+     "id": "give_him_two_years",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "pact_term",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} gave {emeric.name} two years more of a war that had been over for six."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boots_with_tassels",
+   "scene": "dead-ground",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:boots_with_tassels",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "put_on_a_battle",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "staged_it",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustResource",
+       "resource": "materials",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "The great assault on the north wall of the Gallows lasted for three hours. Four people were hurt in it, all by the same ladder."
+      }
+     ]
+    },
+    {
+     "id": "give_them_the_gallery",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "gave_gallery",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "House Stroud took the north gallery of the Gallows at last, and wiped its feet on the way in."
+      }
+     ]
+    },
+    {
+     "id": "hit_his_launch",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "fired_true",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "One shell from the Gallows went through an inspector's launch from end to end. There was nobody aboard, and he walked home."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what_a_tree_is_for",
+   "scene": "gallery-moon",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "nine",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "nine",
+       "flag": "cast_nine",
+       "value": true
+      },
+      {
+       "type": "age",
+       "role": "nine",
+       "op": "gte",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "name": "davin",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "davin",
+       "flag": "cast_davin",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:what_a_tree_is_for",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_her_to_see_one",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "girl_sent",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{nine.name} went to stay with the enemy for the summer. She came home brown, and told them all about it."
+      }
+     ]
+    },
+    {
+     "id": "find_one_tonight",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "girl_taken",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "davin",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} took {nine.name} out into the dead ground one night, by the hand, to be introduced to a tree."
+      }
+     ]
+    },
+    {
+     "id": "sign_her_a_paper",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "girl_promised",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} gave {nine.name} a promise in writing. She kept it in her boot."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "he_comes_back_for_you",
+   "scene": "treaty-room",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "evander",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "evander",
+       "flag": "cast_evander",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:he_comes_back_for_you",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "push_the_keys_over",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_keys",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "emeric"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "evander",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} pushed the keys of the Gallows over the table to {emeric.name}, ten years late, and the war was over a second time."
+      }
+     ]
+    },
+    {
+     "id": "show_them_the_door",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_door",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "emeric"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "evander",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} put the keys of the Gallows in {self.his} own pocket. Two houses had claimed the place, and both of them were shown the door."
+      }
+     ]
+    },
+    {
+     "id": "let_him_hold_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_nine",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "emeric"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "emeric",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "evander",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} gave the Gallows back to {evander.name}, and asked him to hold it for nine days. He held it for two and a half."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_tenth_day",
+   "scene": "apple-tree",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "hob",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hob",
+       "flag": "cast_hob",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "nine",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "nine",
+       "flag": "cast_nine",
+       "value": true
+      },
+      {
+       "type": "age",
+       "role": "nine",
+       "op": "gte",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "name": "emeric",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "emeric",
+       "flag": "cast_emeric",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "evander",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "evander",
+       "flag": "cast_evander",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_tenth_day",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "ask_her_what_next",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "nine_days_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told {nine.name} that the tenth day had come at last, and asked her what she would like to do with it."
+      }
+     ]
+    },
+    {
+     "id": "fire_one_gun",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hob",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "nine_days_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "One gun was fired at the Gallows, at ten at night, a year after the war. {nine.name} slept until noon."
+      }
+     ]
+    },
+    {
+     "id": "pick_the_apples",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nine",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "nine_days_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "There were three apples at the Gallows that year. {nine.name} had the first."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

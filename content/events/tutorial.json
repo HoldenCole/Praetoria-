@@ -1,0 +1,360 @@
+{
+  "//": "The tutorial's own reports (docs/TUTORIAL.md, \"The affair\"), each a moment drawn by a world flag that TutorialSystem raises: the shipwrights' bill in the first year, the haulers lost in the third, the captain's box when the raiders are beaten, and the hand on the list the year after. The rival is the head of House Oriel and the kinsman Bastien Castellan, cast by the flags tutorial_rival and tutorial_kin.",
+  "events": [
+    {
+      "id": "tutorial_shipwrights_bill",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "tutorial_opening",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_the_shipwrights",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid the yard at Anvil's Rest for the refit of the Lion's Fleet on the day the bill came. The shipwrights drank to {self.house} that night."
+            }
+          ]
+        },
+        {
+          "id": "pay_in_materials",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} settled the yard's bill at Anvil's Rest in hull plate from the stores of {self.house}. The shipwrights grumbled, and took it."
+            }
+          ]
+        },
+        {
+          "id": "let_the_bill_wait",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the yard's bill at Anvil's Rest wait. It was talked of in the yard, and then on the docks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial_two_haulers",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "tutorial_haulers",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_the_families",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a year's wages to the family of every hand lost with the haulers Patience and Long Furrow. It was carried to the Lion's March by a clerk of {self.house}, and counted out at each door."
+            }
+          ]
+        },
+        {
+          "id": "plate_the_haulers",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had hull plate from the stores of {self.house} fitted to the grain haulers of the Lion's March. They were slower for it, and none was lost that year."
+            }
+          ]
+        },
+        {
+          "id": "sail_on_time",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} ordered the grain of the Lion's March to sail on time, two haulers lost or no. It fetched a good price. The March took note of who had asked."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial_captains_box",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "rival",
+              "flag": "tutorial_rival",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "tutorial_raiders_beaten",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "box_before_the_senate",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "rival",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the captain's box carried into the Senate and read the payments out, one by one, with the dates. {rival.name} left before the end."
+            }
+          ]
+        },
+        {
+          "id": "box_for_a_price",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 8
+            },
+            {
+              "type": "adjustResource",
+              "role": "rival",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "A courier of {self.house} called on {rival.name} with a small box and came away without it. No one on either side would say what had changed hands."
+            }
+          ]
+        },
+        {
+          "id": "box_in_the_strongroom",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the raiders' captain ashore with a full purse and a warning, and asked for the strongroom key of {self.house}. The steward did not say why."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial_the_hand",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "tutorial_kin",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "rival",
+              "flag": "tutorial_rival",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "tutorial_hand_known",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "hand_read_at_table",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read a list of sailings aloud at the table of {self.house}, and asked {kin.name} whose hand it was. {kin.first} did not answer, and did not need to."
+            }
+          ]
+        },
+        {
+          "id": "hand_given_a_chair",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {kin.name} the sailing books of {self.house} to keep. The household thought it a kindness. Two of them knew it for something else."
+            }
+          ]
+        },
+        {
+          "id": "hand_burned",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {kin.name} sat late over a fire in the small study of {self.house}, though it was a warm night. Neither spoke of it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

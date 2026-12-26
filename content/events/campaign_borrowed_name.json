@@ -1,0 +1,1337 @@
+{
+ "events": [
+  {
+   "id": "the_two_in_the_lifeboat",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "honora",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "honora",
+       "flag": "cast_honora",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_two_in_the_lifeboat",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "earn_the_chair",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_for_house",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "honora",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} took the head's chair of {self.house} at the long table, and was slow to let go of the arms of it."
+      }
+     ]
+    },
+    {
+     "id": "remember_the_yards",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_for_decks",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} took the head's chair of {self.house}, and drank to the crews of the yards. The table thought it a pretty touch."
+      }
+     ]
+    },
+    {
+     "id": "the_chair_can_wait",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_for_none",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "honora",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was given the head's chair of {self.house} and sat beside {honora.name} instead, until the lamps were out."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "word_from_the_decks",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "bess",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "bess",
+       "flag": "cast_bess",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "marrow",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "marrow",
+       "flag": "cast_marrow",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:word_from_the_decks",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_the_strike_fund",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -8
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "tally_paid",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "log",
+       "text": "Eight hundred credits left the purse of {self.house} for repairs to a roof. {bess.name} thanked {self.first} for the roof."
+      }
+     ]
+    },
+    {
+     "id": "get_the_guards_hours",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "tally_told",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} dined at Drydock Nine and asked a great many questions about the guard. {marrow.name} was flattered to be asked."
+      }
+     ]
+    },
+    {
+     "id": "the_house_comes_first",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "tally_refused",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "log",
+       "text": "{bess.name} asked {self.name} for something, and was refused, and took a strip of hull plate away with her."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what_the_old_woman_knew",
+   "scene": "family",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "honora",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "honora",
+       "flag": "cast_honora",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:what_the_old_woman_knew",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_her_everything",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_told",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "honora",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {honora.name} talked behind a shut door until the morning. The maid was told it was about the orchards."
+      }
+     ]
+    },
+    {
+     "id": "tell_her_how_it_ended",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_half_told",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "honora",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{honora.name} wore grey for a month, and gave no reason. {self.name} did not ask her for one."
+      }
+     ]
+    },
+    {
+     "id": "ask_why_the_chair",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_asked",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "honora",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "log",
+       "text": "{honora.name} told {self.name} that blood had been running Highmarch for two hundred years, and look at it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dinner_at_drydock_nine",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "marrow",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "marrow",
+       "flag": "cast_marrow",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "isaura",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "isaura",
+       "flag": "cast_isaura",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:dinner_at_drydock_nine",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_the_plate",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "laughed_at_marrow",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} dined at Drydock Nine on the night of the ninety breaths, and was thought very good company."
+      }
+     ]
+    },
+    {
+     "id": "keep_the_ninety_breaths",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "kept_the_breaths",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} put down a knife at the table of {marrow.name} and said nothing for ninety breaths. One other person at the table did the same."
+      }
+     ]
+    },
+    {
+     "id": "ask_about_the_valves",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "asked_the_valves",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked what it had cost to mend the valves on deck six. {marrow.name} said that he would have to look it up."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_orchard_wall",
+   "scene": "court",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lucan",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lucan",
+       "flag": "cast_lucan",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_orchard_wall",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_lucan_the_truth",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lucan_told",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lucan",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {lucan.name} walked the length of the orchard wall and back, twice, in the rain."
+      }
+     ]
+    },
+    {
+     "id": "give_lucan_an_income",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lucan_bought",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lucan",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{lucan.name} was given an income and a seat in the councils of {self.house}. He took both and did not say thank you."
+      }
+     ]
+    },
+    {
+     "id": "burn_the_book",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lucan_threatened",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lucan",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "log",
+       "text": "A physician's book was burned in the study at Highmarch. {lucan.name} stood and watched it go."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_one_who_sold_the_count",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "bess",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "bess",
+       "flag": "cast_bess",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "joss",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "joss",
+       "flag": "cast_joss",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_one_who_sold_the_count",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "get_his_mother_out",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "joss_saved",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "joss",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "An old woman was bought off a closed ward at Drydock Nine and brought to Highmarch. {joss.name} carried her up the stairs himself."
+      }
+     ]
+    },
+    {
+     "id": "take_him_off_the_door",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "joss_dropped",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "joss",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{joss.name} no longer slept across the door of {self.name}. He asked why once, and was told that the nights were quiet now."
+      }
+     ]
+    },
+    {
+     "id": "feed_marrow_through_him",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "joss_used",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} began to talk more freely in front of {joss.name} than before. A good deal of it was not true."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deck_six_again",
+   "scene": "dispatch",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "marrow",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "marrow",
+       "flag": "cast_marrow",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "isaura",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "isaura",
+       "flag": "cast_isaura",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:deck_six_again",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "stand_ships_over_the_yard",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "deck_by_ships",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "declareWar",
+       "role": "marrow"
+      },
+      {
+       "type": "log",
+       "text": "The ships of {self.house} stood over Drydock Nine at the morning watch with their guns run out. The valves on deck six stayed shut."
+      }
+     ]
+    },
+    {
+     "id": "read_the_order_aloud",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "deck_by_senate",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "marrow",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -40
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "An order for the valves of deck six was read aloud in the Senate before breakfast, signature and all. {marrow.name} said it had been a drill."
+      }
+     ]
+    },
+    {
+     "id": "ring_deck_six",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "deck_by_bell",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "isaura",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "Somebody who knew the old bell codes rang deck six at Drydock Nine an hour before the morning watch. Four hundred walked out of it. Nineteen had gone back for tools."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_examiner_at_the_door",
+   "scene": "audience",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lucan",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lucan",
+       "flag": "cast_lucan",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_examiner_at_the_door",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "write_the_borrowed_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "examiner_lied",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "The praetors' examiner took away a sheet with the name of {self.name} on it, and thanked the house for breakfast."
+      }
+     ]
+    },
+    {
+     "id": "say_grief_changed_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "examiner_lied",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "The praetors' examiner wrote down that nineteen days in a lifeboat had changed a hand. She underlined nothing."
+      }
+     ]
+    },
+    {
+     "id": "write_tam_reck",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "examiner_true",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lucan",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote a plater's name on a sheet of paper for the praetors' examiner. She read it twice, folded it, and said the praetors were very busy this year."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "honoras_last_letter",
+   "scene": "family",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "honora",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "honora",
+       "flag": "cast_honora",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:honoras_last_letter",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "let_her_sign",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_signed",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "kill",
+       "role": "honora",
+       "by": "age"
+      },
+      {
+       "type": "log",
+       "text": "{honora.name} of {self.house} signed one letter, slept, and did not wake. The letter was read at her graveside, and nobody after that asked about a lifeboat."
+      }
+     ]
+    },
+    {
+     "id": "ask_for_your_own_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_signed_both",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "kill",
+       "role": "honora",
+       "by": "age"
+      },
+      {
+       "type": "log",
+       "text": "{honora.name} of {self.house} signed a letter with two names in it, and died before the ink was sanded. It was put away in a drawer."
+      }
+     ]
+    },
+    {
+     "id": "burn_it_and_stay",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "honora_unsigned",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -12
+      },
+      {
+       "type": "kill",
+       "role": "honora",
+       "by": "age"
+      },
+      {
+       "type": "log",
+       "text": "{honora.name} of {self.house} died near morning with her hand held. There was the ash of a letter in the grate."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_name_you_answer_to",
+   "scene": "senate",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "bess",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "bess",
+       "flag": "cast_bess",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "marrow",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "marrow",
+       "flag": "cast_marrow",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_name_you_answer_to",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_your_own_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_true_name",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -40
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "marrow",
+       "delta": -8
+      },
+      {
+       "type": "log",
+       "text": "The head of {self.house} stood up in the Senate and gave a plater's name, and then ninety others. The Yards Bill passed by forty votes."
+      }
+     ]
+    },
+    {
+     "id": "speak_as_the_heir",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_kept_name",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "marrow",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} of {self.house} spoke for an hour on the Yards Bill, and it passed by one vote. {bess.name} was seen to leave before the count."
+      }
+     ]
+    },
+    {
+     "id": "give_the_decks_the_signal",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_rising",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": 12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "declareWar",
+       "role": "marrow"
+      },
+      {
+       "type": "log",
+       "text": "The Yards Bill failed at noon. By evening every hammer at Drydock Nine had stopped, and the gates were held from the inside. {self.house} declared for the decks."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_long_table",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "bess",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "bess",
+       "flag": "cast_bess",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_long_table",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "cut_both_names",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "borrowed_name_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Two names went up in brass over the hall door at Highmarch. Visitors asked about the second. {self.first} told them."
+      }
+     ]
+    },
+    {
+     "id": "cut_the_house_only",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "borrowed_name_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "The name of {self.house} went up in brass over the hall door at Highmarch, and no other."
+      }
+     ]
+    },
+    {
+     "id": "cut_the_ninety",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "bess",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "borrowed_name_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Ninety names went up in brass over the hall door at Highmarch, small and even. It took the smith all winter."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

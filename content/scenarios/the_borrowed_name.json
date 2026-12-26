@@ -1,0 +1,349 @@
+{
+ "id": "the_borrowed_name",
+ "campaign": true,
+ "protagonist": "corvane_ilan",
+ "era": "fractured_stars",
+ "galaxy": "the_reach",
+ "came": "You were born Tam Reck, in a family berth on deck six of Drydock Nine, and could set a rivet at eight. At sixteen you shipped out on a yard hauler and it broke up on its first lane. There were two of you in the lifeboat. The other was the heir of House Corvane, who talked about Highmarch for sixteen days and then stopped. When they cut the hatch you gave the name you had been listening to. You did not plan it. The winter after, the deck you were born on was opened to space with ninety people on it, and those who were left asked you to go on being somebody else. “Eat with them,” said Bess Arrow. “Learn how they do it.” You have been learning for six years.",
+ "houses": [
+  {
+   "id": "corvane",
+   "name": "House Corvane",
+   "accent": "#4E7F8C",
+   "treasury": {
+    "credits": 14,
+    "materials": 6,
+    "manpower": 5,
+    "influence": 2,
+    "exotics": 0
+   },
+   "title": "knight",
+   "legitimacy": 18
+  },
+  {
+   "id": "marrow",
+   "name": "House Marrow",
+   "accent": "#7B3B3B",
+   "treasury": {
+    "credits": 26,
+    "materials": 14,
+    "manpower": 10,
+    "influence": 6,
+    "exotics": 0
+   },
+   "title": "count",
+   "legitimacy": 48
+  }
+ ],
+ "characters": [
+  {
+   "id": "corvane_ilan",
+   "name": "Ilan Corvane",
+   "house": "corvane",
+   "age": 22,
+   "sex": "male",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Just",
+    "Honorable"
+   ],
+   "aptitude": [
+    "Quartermaster"
+   ],
+   "skills": {
+    "administration": 2,
+    "charisma": 2,
+    "discipline": 2,
+    "logistics": 1
+   },
+   "ambition": "master_the_senate",
+   "flags": [
+    "cast_lead"
+   ],
+   "parentage": "by the record, the last grandchild of Honora Corvane",
+   "headSince": 0
+  },
+  {
+   "id": "corvane_honora",
+   "name": "Honora Corvane",
+   "house": "corvane",
+   "age": 71,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 3,
+   "nature": [
+    "Just",
+    "Proud"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 3,
+    "charisma": 2,
+    "diplomacy": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_honora"
+   ]
+  },
+  {
+   "id": "corvane_lucan",
+   "name": "Lucan Corvane",
+   "house": "corvane",
+   "age": 28,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 1,
+   "nature": [
+    "Proud",
+    "Just"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "diplomacy": 2,
+    "charisma": 2,
+    "administration": 1
+   },
+   "ambition": "outshine_all_rivals",
+   "flags": [
+    "cast_lucan"
+   ],
+   "parentage": "Honora Corvane's nephew's son"
+  },
+  {
+   "id": "corvane_bess",
+   "name": "Bess Arrow",
+   "house": "corvane",
+   "age": 44,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Loyal",
+    "Just"
+   ],
+   "aptitude": [
+    "Quartermaster"
+   ],
+   "skills": {
+    "logistics": 3,
+    "administration": 1,
+    "discipline": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_bess"
+   ],
+   "parentage": "a plater's daughter from Drydock Nine, sworn to the house"
+  },
+  {
+   "id": "corvane_joss",
+   "name": "Joss Fenn",
+   "house": "corvane",
+   "age": 23,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 1,
+   "nature": [
+    "Loyal"
+   ],
+   "aptitude": [
+    "Duelist"
+   ],
+   "skills": {
+    "discipline": 2,
+    "tactics": 1
+   },
+   "ambition": "earn_a_command",
+   "flags": [
+    "cast_joss"
+   ],
+   "parentage": "a rigger's son from Drydock Nine, sworn to the house"
+  },
+  {
+   "id": "marrow_vespasian",
+   "name": "Vespasian Marrow",
+   "house": "marrow",
+   "age": 52,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 4,
+   "nature": [
+    "Proud",
+    "Cruel"
+   ],
+   "aptitude": [
+    "Greedy"
+   ],
+   "skills": {
+    "administration": 3,
+    "charisma": 2,
+    "economics": 3
+   },
+   "ambition": "amass_a_fortune",
+   "flags": [
+    "cast_marrow"
+   ]
+  },
+  {
+   "id": "marrow_isaura",
+   "name": "Isaura Marrow",
+   "house": "marrow",
+   "age": 23,
+   "sex": "female",
+   "careerTrack": "law",
+   "careerRank": 1,
+   "nature": [
+    "Just"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "diplomacy": 2,
+    "charisma": 3
+   },
+   "ambition": "win_a_great_love",
+   "flags": [
+    "cast_isaura"
+   ],
+   "parentage": "daughter of Vespasian Marrow"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "corvane_ilan",
+   "to": "corvane_honora",
+   "disposition": 40,
+   "bond": "none",
+   "strength": 0,
+   "why": "She took you in as her own blood and has never once asked you about the lifeboat."
+  },
+  {
+   "from": "corvane_honora",
+   "to": "corvane_ilan",
+   "disposition": 60,
+   "bond": "none",
+   "strength": 0,
+   "why": "The grandchild the Lanes gave back to her."
+  },
+  {
+   "from": "corvane_ilan",
+   "to": "corvane_lucan",
+   "disposition": 5,
+   "bond": "none",
+   "strength": 0,
+   "why": "The cousin who would have had the chair if nobody had come back."
+  },
+  {
+   "from": "corvane_lucan",
+   "to": "corvane_ilan",
+   "disposition": 0,
+   "bond": "none",
+   "strength": 0,
+   "why": "He was next in line until a lifeboat was opened, and he watches how you hold a pen."
+  },
+  {
+   "from": "corvane_ilan",
+   "to": "corvane_bess",
+   "disposition": 45,
+   "bond": "sworn",
+   "strength": 60,
+   "why": "She punched the ninety names in plate, and she knows yours."
+  },
+  {
+   "from": "corvane_bess",
+   "to": "corvane_ilan",
+   "disposition": 45,
+   "bond": "sworn",
+   "strength": 60,
+   "why": "She has known you since you were four, and asked you to do this."
+  },
+  {
+   "from": "corvane_ilan",
+   "to": "corvane_joss",
+   "disposition": 60,
+   "bond": "sworn",
+   "strength": 70,
+   "why": "You shared a berth from the age of seven."
+  },
+  {
+   "from": "corvane_joss",
+   "to": "corvane_ilan",
+   "disposition": 60,
+   "bond": "sworn",
+   "strength": 70,
+   "why": "You shared a berth from the age of seven, and he sleeps across your door."
+  },
+  {
+   "from": "corvane_ilan",
+   "to": "marrow_vespasian",
+   "disposition": -50,
+   "bond": "none",
+   "strength": 0,
+   "why": "He had the deck you were born on opened to space, and called it a fault in the valves."
+  },
+  {
+   "from": "marrow_vespasian",
+   "to": "corvane_ilan",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "The heir of an old house next door, quiet at table, and a vote in the Senate one day."
+  },
+  {
+   "from": "marrow_isaura",
+   "to": "corvane_ilan",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "The only one of her father's guests who speaks to the servants by name."
+  }
+ ],
+ "holdings": [
+  {
+   "id": "corvane_seat",
+   "owner": "corvane",
+   "name": "Highmarch",
+   "specialization": "agri_world",
+   "system": "highmarch",
+   "population": 24,
+   "unrest": 0,
+   "buildings": []
+  },
+  {
+   "id": "marrow_yards",
+   "owner": "marrow",
+   "name": "Drydock Nine",
+   "specialization": "forge_world",
+   "system": "drydock_nine",
+   "population": 38,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  }
+ ],
+ "fleets": [
+  {
+   "id": "fleet_corvane",
+   "name": "The Highmarch Squadron",
+   "owner": "corvane",
+   "system": "highmarch",
+   "strength": 3
+  },
+  {
+   "id": "fleet_marrow",
+   "name": "The Yard Squadron",
+   "owner": "marrow",
+   "system": "drydock_nine",
+   "strength": 4
+  }
+ ],
+ "//": "A campaign's start (docs/CAMPAIGNS.md): offered among the campaigns on the title, not among the open starts."
+}

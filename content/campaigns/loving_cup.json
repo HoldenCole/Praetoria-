@@ -1,0 +1,87 @@
+{
+ "id": "loving_cup",
+ "name": "The Loving Cup",
+ "line": "Two old enemies drank from one cup and died of it. You married the other one's daughter.",
+ "pitch": "Her people think that yours did it. Yours think that it was hers. The Senate has given the two of you a wedding, a feud sixty-one years old, and one house to live in, and somewhere in that house is the person who put out the cup. A marriage and a murder in eleven chapters over twelve years, with three endings.",
+ "start": "the_loving_cup",
+ "scene": "wedding-2",
+ "chapters": [
+  {
+   "event": "the_wedding_knives",
+   "year": 1
+  },
+  {
+   "event": "the_salt_line",
+   "year": 2
+  },
+  {
+   "event": "the_cup_comes_home",
+   "year": 3
+  },
+  {
+   "event": "her_brother_at_the_gate",
+   "year": 4,
+   "war": [
+    "ostrey",
+    "lathom"
+   ]
+  },
+  {
+   "event": "the_reading_of_the_names",
+   "year": 5
+  },
+  {
+   "event": "what_obed_carried",
+   "year": 6
+  },
+  {
+   "event": "miss_perpetua_does_the_flowers",
+   "year": 7,
+   "tellings": [
+    {
+     "if": "obed_told_ysmay"
+    },
+    {
+     "if": "obed_silenced"
+    }
+   ]
+  },
+  {
+   "event": "the_first_to_be_told",
+   "year": 8,
+   "tellings": [
+    {
+     "if": "obed_told_ysmay|aunt_told"
+    },
+    {
+     "if": "aunt_kept"
+    }
+   ]
+  },
+  {
+   "event": "one_name",
+   "year": 9
+  },
+  {
+   "event": "the_same_table",
+   "year": 11,
+   "tellings": [
+    {
+     "if": "aunt_sent"
+    }
+   ]
+  },
+  {
+   "event": "the_bread_knife",
+   "year": 12,
+   "tellings": [
+    {
+     "if": "end_told"
+    },
+    {
+     "if": "end_debt"
+    }
+   ]
+  }
+ ]
+}

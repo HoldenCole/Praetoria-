@@ -1,0 +1,1022 @@
+{
+  "//": "THE FALLEN HOUSE, the second act (docs/LORE.md, 'The Fallen House'; the price trend, 2026-12-23: 'then silence in V, VI'). Who knew the hull from Anvil's Rest would break: House Harrow, which kept quiet, and Edric Voss, who was told. From year six, one step a year or two: the families of the dead, the clerk who kept the book, two letters, the yard that will not build to an unsigned order, and a name for the new hull. Every road ends at the hull or at the old rigger's box. StartPlot deals a step as a moment of the year, so that the plot keeps its appointments. Written by hand.",
+  "events": [
+    {
+      "id": "two_hundred_names",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_the_names",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "names_read",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went down to the families of the hull from Anvil's Rest and read out the two hundred names. It took a quarter of an hour. Nobody from the house had done it before."
+            }
+          ]
+        },
+        {
+          "id": "a_pension_for_each",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "names_paid",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} settled a pension on the families of the two hundred who died in the hull from Anvil's Rest. Most of them took it. The old rigger who kept the list did not."
+            }
+          ]
+        },
+        {
+          "id": "stay_at_the_window",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "names_unheard",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The families of the hull from Anvil's Rest read their two hundred names in the forecourt at Greywater, and went home. {self.name} watched from the window."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_clerk_who_kept_the_book",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "harrow",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "harrow",
+              "flag": "took_anvils_rest",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 8
+        },
+        {
+          "type": "eventFired",
+          "event": "two_hundred_names",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring_them_in",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "clerk_here",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a launch by night to a cargo pier three jumps out, and it came back with one passenger, who coughed."
+            }
+          ]
+        },
+        {
+          "id": "tell_harrow_where",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "clerk_sold",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 15
+            },
+            {
+              "type": "adjustResource",
+              "role": "harrow",
+              "resource": "credits",
+              "delta": -15
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold {harrow.name} the name of a cargo pier. The tally desk there was empty within the week, and nobody on the pier would say who had come."
+            }
+          ]
+        },
+        {
+          "id": "let_them_be",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "clerk_left",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote back to the old rigger that some things were finished. The rigger did not write again."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_clerk_says",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "harrow",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "harrow",
+              "flag": "took_anvils_rest",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "clerk_here",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_clerk_who_kept_the_book",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_all_of_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "harrow",
+              "delta": -8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "log",
+              "text": "{self.name} laid two letters before the Senate: one that showed {harrow.house} had known the hull would break, and one that showed Edric Voss had been told. The chamber had cheered the first. It heard the second standing."
+            }
+          ]
+        },
+        {
+          "id": "tell_half_of_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "half_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "harrow",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "log",
+              "text": "{self.name} laid before the Senate a letter that showed {harrow.house} had known the hull from Anvil's Rest would break. Nobody was told that there had been another."
+            }
+          ]
+        },
+        {
+          "id": "tell_none_of_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_buried",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "A clerk with a cough was given a room at Greywater that winter, and died in it. {self.name} saw to the burial, and told the household nothing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_other_letter",
+      "scene": "senate",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "harrow",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "harrow",
+              "flag": "took_anvils_rest",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "half_told",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_the_clerk_says",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_to_the_gallery",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{harrow.name} read Edric Voss's own letter to a full Senate. {self.name} turned to the families in the gallery and told them it was true, and that they should have heard it two years before."
+            }
+          ]
+        },
+        {
+          "id": "call_it_forged",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_denied",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{harrow.name} read Edric Voss's own letter to a full Senate, and {self.name} called it a forgery. Some of the chamber believed it. The gallery emptied without a word."
+            }
+          ]
+        },
+        {
+          "id": "both_houses_pay",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_told",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "adjustResource",
+              "role": "harrow",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{harrow.name} read Edric Voss's own letter to a full Senate. {self.name} answered that both houses had been told and both should pay, and named the sum. {harrow.first} could not refuse it in front of the gallery."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_harrow_bought",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "harrow",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "harrow",
+              "flag": "took_anvils_rest",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "clerk_sold",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_clerk_who_kept_the_book",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "lay_both_before_them",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "harrow",
+              "delta": -8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -35
+            },
+            {
+              "type": "log",
+              "text": "{self.name} laid two letters and a note before the Senate. The letters shamed two houses. The note shamed one, and was read out last."
+            }
+          ]
+        },
+        {
+          "id": "burn_the_parcel",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_buried",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 7
+            },
+            {
+              "type": "log",
+              "text": "A parcel came to Greywater by way of nine haulers. {self.name} burned it the same evening and would not say what had been in it."
+            }
+          ]
+        },
+        {
+          "id": "find_the_clerks_kin",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_buried",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took in the kin of a tally clerk from a cargo pier, and found them a house at Greywater. {self.name} never told them why."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_box_under_the_bed",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "worldFlag",
+              "flag": "truth_buried",
+              "value": true
+            },
+            {
+              "type": "worldFlag",
+              "flag": "clerk_left",
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 11
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "what_the_clerk_says",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "what_harrow_bought",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "the_clerk_who_kept_the_book",
+              "value": true,
+              "years": 3
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_list_up",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "truth_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "On the day the families came to Greywater, {self.name} went down with the old rigger's list, read the two hundred names, and then told them who had known."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_list_only",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "list_kept",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept an old rigger's list of two hundred names in the strongbox at Greywater. One sheet of what came with it was burned."
+            }
+          ]
+        },
+        {
+          "id": "bury_it_with_them",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "list_buried",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A box came to {self.name} from an old rigger's lodgings, and went back to be buried. The families at Greywater had to write the list out again from memory. They missed nobody."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_yard_downs_tools",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "harrow",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "harrow",
+              "flag": "took_anvils_rest",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "truth_told",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "holding",
+          "role": "harrow",
+          "spec": "forge_world",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "what_the_clerk_says",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "the_other_letter",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "what_harrow_bought",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "the_box_under_the_bed",
+              "value": true,
+              "years": 1
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign_for_the_yard",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "voss_signs",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "The yard at Anvil's Rest went back to work with the name of {self.house} at the foot of every order. {harrow.name} still owned it. {self.name} answered for it."
+            }
+          ]
+        },
+        {
+          "id": "one_of_their_own",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "yard_signs",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "The yard at Anvil's Rest chose a foreman to sign its orders, on the advice of {self.name}. {harrow.name} agreed to it on the ninth day, with the slips standing empty."
+            }
+          ]
+        },
+        {
+          "id": "let_harrow_sweat",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "yard_idle",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "harrow",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "harrow",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "harrow",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "The yard at Anvil's Rest stood idle for a season. {self.name} was asked to speak for it, and did not. It cost {harrow.house} a great deal, and the yard's people a winter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_name_for_the_hull",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_fallen_house",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 13
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_yard_downs_tools",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "the_box_under_the_bed",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "the_other_letter",
+              "value": true,
+              "years": 4
+            },
+            {
+              "type": "eventFired",
+              "event": "what_the_clerk_says",
+              "value": true,
+              "years": 6
+            },
+            {
+              "type": "eventFired",
+              "event": "what_harrow_bought",
+              "value": true,
+              "years": 6
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_two_hundred",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "A hull was launched from the old slip at Anvil's Rest as The Two Hundred. {self.name} of {self.house} painted the name, not very straight."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_grans_name",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "A hull was launched from the old slip at Anvil's Rest under the name of a rigger's cook who had died in the one before it. {self.name} asked a child how to spell it."
+            }
+          ]
+        },
+        {
+          "id": "give_her_the_ladder",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "A hull was launched from the old slip at Anvil's Rest under a name nobody could read. {self.name} held the ladder. The crews say it is the luckiest ship on the lanes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

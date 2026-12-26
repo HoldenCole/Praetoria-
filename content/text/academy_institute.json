@@ -1,0 +1,62 @@
+{
+  "texts": [
+    {
+      "id": "the_sorting",
+      "title": "Four Old Ships",
+      "body": "Four old warships lie frozen in at the moorings below the Lyceum, with no light in any of them. The bosun of the yard goes down the line with a bucket, and each cadet draws a brass tag out of it with a ship's name on. “That's your ship and that's your crew,” the bosun says. “None of them has flown in thirty years. First one out of the ice under her own power has won the year. Pick somebody to be in charge. I'm not going to do it for you.” {rival.name} of {rival.house} has drawn the same ship as you, and is already counting who will follow {rival.him}.",
+      "replies": {
+        "seize_the_standard": {"by": "rival", "mood": "stern", "says": "{rival.first} looks up at you from the ice, and spits, and feels {rival.his} jaw. “You might have asked,” {rival.he} says. “I'd have said no. But you might have asked.”"},
+        "win_the_vote": {"by": "rival", "mood": "warm", "says": "“Forty words,” says {rival.first}. “I counted. I did four hundred, and I had a bit about my grandfather.” {rival.He} falls in. {rival.He} falls in right behind you, where you can feel it."},
+        "serve_the_strong": {"by": "rival", "mood": "warm", "says": "“I didn't ask you,” says {rival.first}. {rival.He} is trying not to look glad. “All right. Stand on that side. My left ear's no good, and nobody here is to know.”"}
+      },
+      "choices": {
+        "seize_the_standard": "Knock {rival.first} down before anyone thinks to call a vote.",
+        "win_the_vote": "Call the vote, speak last and shortest, and win it (1 influence).",
+        "serve_the_strong": "See who will win, and be the first to stand beside {rival.first}."
+      }
+    },
+    {
+      "id": "the_banner_raid",
+      "title": "A Spare Coil",
+      "body": "“She'll never lift on the coil she's got,” says your engineer, who is sixteen, with grease to the elbows. “Theirs would do it. They've two.” The slate has a drawing of the next ship along: the ladder, the watch, the galley hatch where the bread goes in, and the locker with the spare coil. {enemy.name} of {enemy.house} commands the watch. “{enemy.first} doesn't sleep,” the engineer says. “Or not so you'd notice.” Taking parts from another crew is not in the rules. It is not against them either. You have asked.",
+      "replies": {
+        "storm_the_keep": {"by": "enemy", "mood": "stern", "says": "{enemy.first} is at the head of the ladder with half a boathook, in {enemy.his} socks. “I was awake,” {enemy.he} says, as they take it off {enemy.him}. “I want that in the log. I was awake.”"},
+        "offer_an_alliance": {"by": "enemy", "mood": "warm", "says": "{enemy.first} talks to you through the galley hatch, on the chain. “You've got meat,” {enemy.he} says. “We've got a stove that works.” There's a long think. The chain comes off."}
+      },
+      "choices": {
+        "storm_the_keep": "Go up her side in the dark with thirty cadets, and take the coil by force.",
+        "take_it_by_guile": "Learn when the watch changes, and walk in through the galley behind the bread.",
+        "offer_an_alliance": "Go across to {enemy.first} by daylight, and offer to trade for it."
+      }
+    },
+    {
+      "id": "the_captains_justice",
+      "title": "Short Again",
+      "body": "Your purser, a thin cadet with chilblains, sets the tally board in front of you on the mess table. “Short again,” they say. “Bread and the dried meat. Third week running.” Everyone aboard knows whose bunk the crumbs were under: {offender.name} of {offender.house}, of your own crew, who is standing by the stove and pretending not to listen. It is four weeks to the next supply sledge, and the whole crew is hungry. Every one of them is waiting to see what kind of captain it has.",
+      "replies": {
+        "the_lash": {"by": "offender", "mood": "stern", "says": "{offender.first} takes the scraper and goes. {offender.He} stops at the hatch, and you have to go close to hear it. “It was for the little one,” {offender.he} says. “In the end bunk. She won't tell you either.”"},
+        "share_the_blame": {"by": "offender", "mood": "warm", "says": "“You don't even like the bread,” {offender.first} says, watching you put half of yours back. {offender.He} seems to be angry about it. In the morning there is some dried meat on the tally board, and nobody has written it down."},
+        "cast_them_out": {"by": "offender", "mood": "stern", "says": "{offender.first} stands on the ice for a while with a kitbag. {offender.He} doesn't shout. In the morning there are tracks that go off along the moorings, very straight, to somebody else's ladder."}
+      },
+      "choices": {
+        "the_lash": "Name {offender.first} before the whole crew, and send {offender.him} out to scrape ice for a month.",
+        "share_the_blame": "Say that a hungry crew is the captain's fault, and put your own ration on half.",
+        "cast_them_out": "Put {offender.first} off the ship with a kitbag, and pull up the ladder."
+      }
+    },
+    {
+      "id": "the_last_banner",
+      "title": "First Out of the Ice",
+      "body": "There are two ships that could still do it, and one is yours. In the other, {best.name} of {best.house} has got the lamps lit from end to end, and the ice round her is black with water. The year ends in a week. The instructors have brought chairs down to the quay. At dusk {best.first} comes out on the wing of the bridge and shouts across. “We've got heat!” {best.he} calls. “Have you got heat?” You have not, quite. Behind you, your whole crew has stopped work to hear what you'll say.",
+      "replies": {
+        "lead_the_assault": {"by": "best", "mood": "proud", "says": "“You came yourself!” {best.first} shouts, delighted, and turns a hose on you. Much later, sitting on the deck with a bleeding nose, {best.he} says, “She's a good ship, isn't she? You did think that she was a good ship?”"},
+        "strike_a_bargain": {"by": "best", "mood": "warm", "says": "“Together,” says {best.first}. {best.He} looks back at the thirty of them asleep on the engine-room floor. “They'd have gone on for me, you know. That's what's been keeping me awake.” {best.He} holds out the end of a very long cable."}
+      },
+      "choices": {
+        "lead_the_assault": "Go over at the head of your crew, and put {best.his} fires out.",
+        "let_them_bleed": "Let {best.him} go first and crack the ice, then follow in the open water.",
+        "strike_a_bargain": "Walk across alone, and offer {best.first} one cable and both ships out together."
+      }
+    }
+  ]
+}

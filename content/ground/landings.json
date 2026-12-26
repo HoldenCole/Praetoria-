@@ -1,0 +1,72 @@
+// A landing in the saga (docs/GROUND.md, "A landing in the war"): what the ground, the companies and the captains are called when a besieged world is stormed.
+// "places": eight names a set, in the order of the marks on that kind of ground (content/ground/ground.json has the marks). "companies": the names a house may give the
+// companies it lands. "garrison": those that hold a world; {world} is its name. "voices": what an officer says in the field; {name} is the officer, in "won" and "fell" only.
+{
+  "places": {
+    "forge": [
+      ["the plate mill", "the pouring floor", "the water tanks", "the crane hall", "the wages office", "the long sheds", "the slag heaps", "the ore yard"],
+      ["the wire works", "the drying floor", "the oil tanks", "the engine hall", "the timekeeper's house", "the pattern sheds", "the ash tips", "the scrap field"],
+      ["the hammer shop", "the casting floor", "the gas tanks", "the hoist hall", "the foremen's club", "the cable sheds", "the spoil banks", "the loading yard"],
+      ["the old mill", "the marking floor", "the brine tanks", "the winding hall", "the infirmary", "the store sheds", "the cinder heaps", "the truck park"]
+    ],
+    "farm": [
+      ["the hay meadow", "the dues barns", "the grain silos", "the cider press", "the seed tower", "the upper farm", "the orchard wall", "the ploughed strip"],
+      ["the sheep walk", "the shearing barns", "the feed silos", "the dairy", "the bell tower", "the widow's farm", "the stone wall", "the bean rows"],
+      ["the wet meadow", "the tenants' barns", "the seed silos", "the bakehouse", "the water tower", "the steward's farm", "the vine wall", "the turned field"],
+      ["the common", "the tool barns", "the flour silos", "the schoolhouse", "the look-out tower", "the far farm", "the boundary wall", "the potato field"]
+    ],
+    "ice": [
+      ["the landing ice", "the air house", "the ore domes", "the sleeping hall", "the heat plant", "the lamp room", "the broken ice", "the long ridge"],
+      ["the sledge road", "the ice house", "the seed domes", "the mess hall", "the boiler house", "the signal room", "the cracked shelf", "the wind ridge"],
+      ["the harbour ice", "the pump house", "the shell domes", "the garrison hall", "the furnace house", "the chart room", "the shattered ice", "the old crater"],
+      ["the drill field", "the oxygen house", "the store domes", "the miners' hall", "the steam plant", "the infirmary", "the blue ice", "the survey ridge"]
+    ],
+    "city": [
+      ["the parade field", "the fountain square", "the founder's statue", "the printers' corner", "the covered market", "the long colonnade", "the clock tower", "the burnt houses"],
+      ["the customs yard", "the clerks' fountain", "the general's statue", "the bonded stores", "the weigh house", "the money changers' row", "the signal tower", "the porters' lodgings"],
+      ["the public garden", "the dry fountain", "the statue with no name", "the glovers' street", "the grain exchange", "the court steps", "the bell tower", "the empty houses"],
+      ["the landing stage", "the pilots' fountain", "the bronze anchor", "the pay windows", "the fish hall", "the ring gallery", "the harbour tower", "the boatmen's houses"]
+    ]
+  },
+  "companies": {
+    "line": ["The First Foot", "The Second Foot", "The Household Foot", "The Tenants' Company", "The Old Guard", "The Grey Coats", "The Paid Company", "The Third Watch", "The Levy of the Lamps", "The Quiet Company", "The Bakers' Company", "The Third Foot", "The Old Quay Levy", "The Straw Hats", "The Clerks' Company", "The Long Road Foot", "The Nine Bells", "The Sunday Foot", "The Milk Round", "The Blue Doors", "The Ferrymen", "The Left Bank Levy", "The Second Sons", "The Patched Coats"],
+    "assault": ["The Boarding Company", "The Night Party", "The Door Breakers", "The First Ashore", "The Red Belts", "The Ladder Men", "The Window Party", "The Short Swords", "The Chimney Sweeps", "The Black Gloves", "The Early Risers", "The Rope Company", "The Wet Boots", "The Hatchet Men", "The Back Stairs", "The First Boat"],
+    "guns": ["The House Battery", "The Long Guns", "The Tall Battery", "The Orchard Guns", "The Mill Battery", "The Six Sisters", "The Hill Guns", "The Loud Company", "The Vineyard Battery", "The Deaf Battery", "The Quarry Guns", "The Old Bronze"]
+  },
+  "garrison": {
+    "line": ["The {world} Foot", "The Gate Watch", "The {world} Levy", "The Wardens", "The Governor's Company", "The Dock Hands", "The Reservists", "The Fathers' Company", "The Tram Drivers", "The Market Foot", "The Upper Town Levy", "The Schoolmasters", "The Canal Watch", "The Porters"],
+    "assault": ["The Night Watch", "The Street Company", "The Firemen", "The Roof Company", "The Bell Ringers", "The Butchers", "The Tunnel Men"],
+    "guns": ["The {world} Battery", "The Wall Guns", "The Customs Battery", "The Park Guns", "The Harbour Battery"]
+  },
+  "openings": {
+    "attack": [
+      "The transports have come down short of the citadel, and the ramps are open. {world} is in front of you.",
+      "They fired everything they had at the boats on the way down, and most of it missed. The companies are forming up, and {world} knows you are here.",
+      "The last boat is down. Somebody is being sick behind it. In front of you is {world}, with every gun in it awake.",
+      "The fleet has done what a fleet can do. The rest of {world} has to be walked across."
+    ],
+    "defend": [
+      "They came down at first light, more boats than anybody had counted on. {world} is yours to keep until dark.",
+      "The sky over {world} has not been yours for a long time, and now they are on the ground as well. The citadel is behind you.",
+      "Their boats are down. The people of {world} have been told to stay in their cellars, and a good many of them have brought you water instead.",
+      "You can see their companies forming beyond the first walls. There is one gate to the citadel, and you are standing in front of it."
+    ]
+  },
+  "voices": [
+    { "took": ["They are running. Hold the line and let them run.", "That one is done. Dress the ranks."], "lost": ["Fall back on me. Walk, do not run.", "We have lost that company. Close up."],
+      "low": "We cannot take much more of this, and I will not lie to you about it.", "last": "Take the others on. I will wait here.",
+      "won": "{name} went round the companies before eating anything.", "fell": "{name} was the last to come away." },
+    { "took": ["Good. Now the next.", "They will tell their children they stood longer than that."], "lost": ["Who gave them leave to go?", "Then the rest of you will do their work."],
+      "low": "I have counted who is left. I should like not to count again.", "last": "It is nothing. Look to your front.",
+      "won": "{name} sent one line to the fleet, and it was a list of what was needed.", "fell": "{name} wrote it up in half a page, and blamed nobody in it." },
+    { "took": ["There they go! After the flag, all of you.", "I have wanted to see that since the boats."], "lost": ["Not that company. Anybody but that company.", "Get them behind the wall and give them water."],
+      "low": "Stay with me a little longer. Only a little longer.", "last": "Tell them at home that it was quick.",
+      "won": "{name} had the names of the dead written down that night, while people still knew them.", "fell": "{name} counted those who had come back, and then counted again." },
+    { "took": ["Broken. Mark the time.", "That leaves them short on one side. Look for it."], "lost": ["Noted. Move up the next.", "They held as long as I had allowed for."],
+      "low": "On these figures we have a quarter of an hour.", "last": "The second captain has my notes. They are quite clear.",
+      "won": "{name} walked back over the ground by daylight, and said very little.", "fell": "{name} asked for the wounded to be let through, and they were." },
+    { "took": ["Let them go. They have mothers too.", "Enough. Leave them the road out."], "lost": ["Carry who you can. Leave the packs.", "They did all that I asked of them."],
+      "low": "If anybody has a kind word saved up, this is the time for it.", "last": "Do not stop for me. Please.",
+      "won": "{name} sat with the wounded until it was light.", "fell": "{name} would not talk about it, and was not asked twice." }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "//": "WHEN AN AIM IS MET (docs/GOALS.md). Drawn by Presentation.AimPayoff, which raises aim_met, aim_met:<what was met>, aim_offer:<great aim> and the character flags aim_kin and aim_foe.",
+  "events": [
+    {
+      "id": "the_aim_is_met",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 60,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "aim_kin",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "foe",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "foe",
+              "flag": "aim_foe",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "aim_met",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "build_a_realm",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "aim_offer:realm",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "takeAim",
+              "aim": "realm"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} the house would have a realm of its own before {self.he} was done, and sent for the charts."
+            }
+          ]
+        },
+        {
+          "id": "make_the_fortune",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "aim_offer:fortune",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "takeAim",
+              "aim": "fortune"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} the house would be rich enough never to ask anyone for anything, and sent for the ledgers."
+            }
+          ]
+        },
+        {
+          "id": "be_feared",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "aim_offer:feared",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "takeAim",
+              "aim": "feared"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} the house would be feared, and let {foe.name} hear of it."
+            }
+          ]
+        },
+        {
+          "id": "write_the_law",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "aim_offer:law",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "takeAim",
+              "aim": "law"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} the house would put its name to a law, and began to count who would vote for one."
+            }
+          ]
+        },
+        {
+          "id": "leave_a_sure_line",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "aim_offer:blood",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "takeAim",
+              "aim": "blood"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} that worlds and money could wait, and the family could not."
+            }
+          ]
+        },
+        {
+          "id": "see_to_what_is_needed",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {kin.name} the house had done enough for one year, and would see next to whatever needed seeing to."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

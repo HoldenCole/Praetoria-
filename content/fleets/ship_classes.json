@@ -1,0 +1,20 @@
+{
+  // SHIP CLASSES (GDD §6 "fleet composition"; §17 Materials → shipyard → fleet). Attack is what a hull brings
+  // to an assault, defense what it brings holding a system; both are scaled by readiness, the admiral, and
+  // veterancy. A fleet is a composition {class: count}; "strength" (hull count) is kept as the quick measure the
+  // intel/threat layers use. minTitleRank gates the heavy hulls to houses with a seat big enough to build them
+  // (§13, a landless captain does not lay down battleships); `requires` pins a class to a specialization, or to any of several split by "|" (a carrier at a shipyard world or an orbital yard). The heavy hulls want rare earths
+  // (drives, sensors) and the battleship weapons-grade isotopes (GDD §17 "special materials needed for weapons").
+  // All in at the usual prices a cruiser costs 1.11 barracks quarters and a battleship 2.95, under the least great work: the heavy
+  // hulls' materials were raised by half on 2026-12-05 for it (docs/ECONOMY.md, "The scale of things"; tests/WishScaleDTests.cs).
+  // buildMonths is how long a hull of the class takes on the slips (docs/MILITARY.md, "The shipyard"; round 1, J-05): a corvette a season, a
+  // frigate half a year, a cruiser a year, a carrier a year and a half, a battleship two. Laid down in a year, it is worked through that year's
+  // months as it turns and joins in the season it is done; a build of more than a year is paid in yearly shares. 0 or none: it joins at once.
+  "classes": [
+    { "id": "corvette",   "name": "Corvette",   "attack": 1, "defense": 1, "cost": { "materials": 3, "manpower": 1, "credits": 1 }, "upkeep": { "credits": 1 }, "buildMonths": 3 },
+    { "id": "frigate",    "name": "Frigate",    "attack": 2, "defense": 2, "cost": { "materials": 6, "manpower": 3, "credits": 2 }, "upkeep": { "credits": 1 }, "buildMonths": 6 },
+    { "id": "cruiser",    "name": "Cruiser",    "attack": 4, "defense": 3, "cost": { "materials": 15, "manpower": 5, "credits": 4, "rare_earths": 1 }, "upkeep": { "credits": 2 }, "minTitleRank": 2, "buildMonths": 12 },
+    { "id": "carrier",    "name": "Carrier",    "attack": 5, "defense": 5, "cost": { "materials": 21, "manpower": 8, "credits": 6, "rare_earths": 2 }, "upkeep": { "credits": 3 }, "minTitleRank": 3, "requires": "shipyard_world|orbital_yard", "buildMonths": 18 },
+    { "id": "battleship", "name": "Battleship", "attack": 8, "defense": 6, "cost": { "materials": 30, "manpower": 9, "credits": 9, "exotics": 1, "rare_earths": 2, "isotopes": 2 }, "upkeep": { "credits": 4 }, "minTitleRank": 3, "buildMonths": 24 }
+  ]
+}

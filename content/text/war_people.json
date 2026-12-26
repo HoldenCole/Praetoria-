@@ -1,0 +1,135 @@
+{
+  "//": "The words of the people of the line (docs/EVENTS.md).",
+  "texts": [
+    {
+      "id": "a_share_for_the_cook",
+      "title": "A Share for the Cook",
+      "body": "The wreckers have paid for what was left of the enemy's line, and the people of your flagship have divided it on the mess table, in small heaps. There is one heap that nobody will touch. It is the cook's. Perrin Lusk came out of the galley when there was no one left at number four, and laid the gun himself, in an apron. “I missed,” he tells you. “Twice. I hit something the third time, and I don't know what it was.” He wants to know whether that is a share. The mess has stopped eating.",
+      "choices": {
+        "a_gunners_share": "“That is a gunner's share, and you will take it.”",
+        "what_did_he_hit": "Sit down by him, and ask what he thinks it was.",
+        "the_widows_box": "Put the heap in the widows' box, and add as much again (100 credits)."
+      },
+      "replies": {
+        "a_gunners_share": {
+          "mood": "proud",
+          "says": "There is a noise like a wave coming in, which is forty people hitting a table with spoons. Perrin takes the heap in his apron. He gives you the end of the loaf, which is the best bit."
+        },
+        "what_did_he_hit": {
+          "mood": "warm",
+          "says": "“A window, I think,” says Perrin. “There was a light in it, and then there wasn't.” You stay until the bread has to go in. He sets out the share again in the morning, for the widows' box."
+        },
+        "the_widows_box": {
+          "mood": "calm",
+          "says": "“Yes,” says Perrin, straight away. “Yes, that's where it goes.” He looks a good deal lighter. Somebody passes the salt, and the mess begins to eat."
+        }
+      }
+    },
+    {
+      "id": "the_same_letter_forty_times",
+      "title": "The Same Letter, Forty Times",
+      "body": "The letters to the families are the purser's work. Odile Marsh has written forty since the battle, and has brought them up for your name. They are good letters. They are, you notice by the fifth, the same letter. He did not suffer. He was well thought of. “They mostly didn't, and they mostly were,” says Odile. She has ink to the elbow. “But there's this one. Stoker Pell. He'd been aboard nine days, and nobody can tell me a thing about him.” She has left a space.",
+      "choices": {
+        "ask_the_stokehold": "Go down to the stokehold, and ask until somebody knows something.",
+        "write_it_yourself": "Write that one yourself, and say that you never knew him.",
+        "sign_them": "Sign them. There are forty families waiting for the post."
+      },
+      "replies": {
+        "ask_the_stokehold": {
+          "mood": "warm",
+          "says": "By midnight you have three things. He sang flat, he could mend a boot, and he had just bought a hat. Odile puts in the hat."
+        },
+        "write_it_yourself": {
+          "mood": "calm",
+          "says": "It takes longer than the other thirty-nine. An answer comes, months later, from an aunt. It is four pages. You know a great deal about Stoker Pell now."
+        },
+        "sign_them": {
+          "mood": "stern",
+          "says": "They go by the evening boat. Odile looks at the one with the space in it for some time, and writes that he was well thought of."
+        }
+      }
+    },
+    {
+      "id": "somebody_peeling_onions",
+      "title": "Somebody Peeling Onions",
+      "body": "Your boats picked up eleven people from the other side. Ten have gone to the prison ships. The eleventh was in the flour store when they were counted, and is about twelve. She will not say what ship she was in. There is a brass tally round her neck with the other house's mark on it, and the flagship's cook has given her an onion to peel. “She's done forty,” says Perrin Lusk. “I can't send her over there. I've nobody else who can do an onion.” The girl does not look up. The knife has stopped.",
+      "choices": {
+        "only_onions": "Say that you see no prisoner here, only a great many onions.",
+        "send_her_home": "Send her home under a white flag, with a guard and a coat.",
+        "which_ship": "Sit down across the board, and ask her which ship."
+      },
+      "replies": {
+        "only_onions": {
+          "mood": "warm",
+          "says": "The knife starts again. “She'll want an apron,” says Perrin, to nobody. You sign the paper for ten prisoners. When you look back, there is another onion on the board, and it is yours, for soup."
+        },
+        "send_her_home": {
+          "mood": "calm",
+          "says": "She goes in Perrin's second-best coat. She says nothing at all until the boat is casting off, and then it is to the cook. “You put too much salt,” she says."
+        },
+        "which_ship": {
+          "mood": "stern",
+          "says": "She peels two more before she says it. You send a boat back to that wreck, though nobody has asked you to. There are two in it, alive. After that she tells Perrin her name, and not you."
+        }
+      }
+    },
+    {
+      "id": "she_has_a_name_now",
+      "title": "She Has a Name Now",
+      "body": "The girl who peels the onions on your flagship has come to see you, in a clean apron. Her name is Wren Addy, and she has not told you that before. She puts a brass tally down on your desk. A trader has brought word that her mother is alive, on the other side, and cooks for a captain. “I wouldn't have to stay there,” says Wren. “I could only go and see. But they'd ask me where I've been.” She turns the tally over. “And then they'd ask about your guns.”",
+      "choices": {
+        "tell_them_anything": "“Tell them whatever they ask. And come back.”",
+        "bring_the_mother_here": "Have the mother brought here, by a trader who does not talk (200 credits).",
+        "not_yet": "“Not yet. You know too much about this ship.”"
+      },
+      "replies": {
+        "tell_them_anything": {
+          "mood": "warm",
+          "says": "She is gone for four months. She comes back with a string of onions, a better knife, and her mother's opinion of your soup. “They did ask,” says Wren. “I said that I only do onions.”"
+        },
+        "bring_the_mother_here": {
+          "mood": "proud",
+          "says": "There are two of them in the galley now. Perrin Lusk has been moved down to vegetables, in his own kitchen, and tells everybody how he suffers."
+        },
+        "not_yet": {
+          "mood": "stern",
+          "says": "“That's what I thought you'd say,” says Wren. She picks up the tally and puts it round her neck again. The soup is as good as ever it was. She does not bring it up herself any more."
+        }
+      },
+      "versions": [
+        {
+          "if": "onion_girl_kept",
+          "body": "The girl who peels the onions on your flagship has come to see you, in a clean apron. She is fourteen, and on no list of prisoners. Her name is Wren Addy, and she has not told you that before. She puts a brass tally down on your desk. A trader has brought word that her mother is alive, on the other side, and cooks for a captain. “I wouldn't have to stay there,” says Wren. “I could only go and see. But they'd ask me where I've been.” She turns the tally over. “And then they'd ask about your guns.”"
+        },
+        {
+          "if": "onion_girl_asked",
+          "body": "The girl who peels the onions on your flagship has come to see you, in a clean apron. The two who came out of that wreck write to her. Her name is Wren Addy, and she has not told you that before. She puts a brass tally down on your desk. A trader has brought word that her mother is alive, on the other side, and cooks for a captain. “I wouldn't have to stay there,” says Wren. “I could only go and see. But they'd ask me where I've been.” She turns the tally over. “And then they'd ask about your guns.”"
+        }
+      ]
+    },
+    {
+      "id": "it_was_not_the_engines",
+      "title": "It Was Not the Engines",
+      "body": "The stokers have sent somebody up to say that it was not the engines. He is called Renn, and he has to stoop to get through your door. “We gave you all she had,” he says, “and then we gave you some more. I burned the spare decking. I burned my own bunk.” He has the log of it with him, in pencil, for every quarter of an hour. He is not asking for anything. He only wants it put down somewhere that they never stopped. “They'll say it was us,” says Renn. “When it's lost, they always say that.”",
+      "choices": {
+        "bind_the_log": "Have his log bound in with the official one, bunk and all.",
+        "it_was_me": "“It was not you. It was me.”",
+        "one_more_hour": "Spread out the chart, and ask what one more hour would have done."
+      },
+      "replies": {
+        "bind_the_log": {
+          "mood": "calm",
+          "says": "The Admiralty sends it back, to have the pencil taken out. You send it again. It is there now, on the shelf, between two sheets of very good paper: 'Quarter past four. Burned bunk.'"
+        },
+        "it_was_me": {
+          "mood": "warm",
+          "says": "Renn thinks about it. “Well,” he says, “it was a bit.” Then he shakes your hand, and yours comes away black. By supper it has gone round every stokehold in the fleet, and nobody has asked for a transfer."
+        },
+        "one_more_hour": {
+          "mood": "stern",
+          "says": "He puts a thumb on the chart, and leaves a print there. “You turned too late,” says Renn. “We could feel it, down there. We all leaned.” You had not thought of asking the people who lean."
+        }
+      }
+    }
+  ]
+}

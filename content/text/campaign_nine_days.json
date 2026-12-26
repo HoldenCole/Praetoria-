@@ -1,0 +1,314 @@
+{
+ "texts": [
+  {
+   "id": "the_ninth_day",
+   "title": "The Ninth Day",
+   "body": "“Hold the gate nine days,” the order says, “and we shall come back for you.” It is signed by {evander.name}, who has the fleet, and his family, and the good piano. This is the evening of the ninth day. You have three hundred people, forty guns, and a view of the whole of House Stroud's army. At six o'clock a girl was born in the ammunition hoist, between two floors, and her mother did not live. Nobody has thought of a name, so they are calling her Nine. {hob.name} has her in his helmet. “That's the nine days done, Captain,” he says. “What do I tell them?”",
+   "choices": {
+    "read_it_again": "Read them the order again, and say that it is ten days now.",
+    "tell_them_straight": "Tell them that nobody is coming, and that you are staying anyway.",
+    "open_the_postern": "Have the small door opened, and let anybody go who wants to."
+   },
+   "replies": {
+    "read_it_again": {
+     "by": "hob",
+     "mood": "calm",
+     "says": "“Ten,” says {hob.first}. He tries it over. “Well, it's a rounder number.” He goes down, and you hear it travel along the gallery, ten, ten, ten; and then, a long way off, somebody laughing. In the helmet the girl goes on sleeping with her fists up."
+    },
+    "tell_them_straight": {
+     "by": "hob",
+     "mood": "warm",
+     "says": "You say it in the long gallery, standing on a shell case. For a while there is only the sound of the pumps. “We knew that, Captain,” says one of the cooks, kindly. “We watched them load the piano.”"
+    },
+    "open_the_postern": {
+     "by": "hob",
+     "mood": "proud",
+     "says": "“Eleven,” says {hob.first}, when the hour is up. He has shaken hands with every one of them. “Eleven gone, and one of those came back for his kettle, and he's still here. So I make it ten.” He bars the door. He seems to have got taller."
+    }
+   }
+  },
+  {
+   "id": "forty_pounds_of_onions",
+   "title": "Forty Pounds of Onions",
+   "body": "A cart has come over the dead ground under a white cloth, pushed by a very young soldier with his eyes shut. There are forty pounds of onions in it, and a card. “I have been watching your people on the wall through my glass,” says the card. “They walk like people whose teeth are loose. Please accept these, and do boil the water. {emeric.name}, commanding.” Your surgeon, {davin.name}, has looked into nineteen mouths since breakfast. He takes an onion out of the cart and bites it like an apple, and stands there chewing, with his eyes running. “If it is poison,” he says, “it's very good.”",
+   "choices": {
+    "eat_and_thank_him": "Share them out tonight, and send the cart home with a thank-you.",
+    "send_him_a_pump": "Share them out, and send him back a pump, since his trenches are flooding.",
+    "send_them_back": "Send every one of them back, with your regards."
+   },
+   "replies": {
+    "eat_and_thank_him": {
+     "by": "davin",
+     "mood": "warm",
+     "says": "They have them raw, and boiled, and baked in the ash. By midnight the whole fortress smells like somebody's kitchen, and people keep stopping on the stairs. “I had forgotten that,” says {davin.first}. He does not say what it was."
+    },
+    "send_him_a_pump": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "The cart is back next day with another card. “It is a beautiful pump,” {emeric.first} has written. “My left flank has dry feet for the first time since the spring. I am ashamed to tell you that we can now dig a good deal faster.”"
+    },
+    "send_them_back": {
+     "by": "davin",
+     "mood": "stern",
+     "says": "“Every one of them but this,” says {davin.first}. He is still holding it. “I'll put down that it fell off.” He goes back to his nineteen mouths, and he does not look round."
+    }
+   }
+  },
+  {
+   "id": "the_north_wall",
+   "title": "The North Wall",
+   "body": "At ten past four in the morning the north wall comes down, all of it, quite slowly, with the washing still on the line. Where it was there is forty feet of nothing, and beyond that there are three thousand of House Stroud's people. You have a hundred and twenty who can stand. They stand in the gap until it is light, with whatever they have got. Nobody comes. In the morning you can see a row of lamps along the enemy's trench, nicely spaced, where an assault would have formed up. “He had us,” says {hob.name}. “He had us cold. What's he playing at, Captain?”",
+   "choices": {
+    "ask_him_by_lamp": "Signal over to him with a lamp, and ask him straight out.",
+    "call_it_luck": "Call it luck, and have the wall up again before dark.",
+    "raid_his_guns": "Take sixty people over while he sleeps, and spike his guns."
+   },
+   "replies": {
+    "ask_him_by_lamp": {
+     "by": "emeric",
+     "mood": "calm",
+     "says": "The lamp on the other side thinks about it for some time. “It was raining,” says {emeric.first}. It had not been raining. Then, after another minute: “Do mind the loose ones on the left.”"
+    },
+    "call_it_luck": {
+     "by": "hob",
+     "mood": "calm",
+     "says": "“Luck,” says {hob.first}. He turns the word over, like something he has found in his soup. “I've had luck, Captain. It never lined its lamps up for me.” He goes to see about the mortar."
+    },
+    "raid_his_guns": {
+     "by": "hob",
+     "mood": "proud",
+     "says": "You spike eleven of them, and nobody fires a shot until you are nearly home, and then they fire high. “There was a table laid,” says {hob.first}. “In his dugout. With two cups.” He has brought one of them back in his pocket. It is still warm."
+    }
+   }
+  },
+  {
+   "id": "somebodys_boy",
+   "title": "Somebody's Boy",
+   "body": "They found him in the pantry. He is sixteen, or says so, in a Stroud coat with the sleeves turned up twice. He took a wrong turning in the dark on his way back from the latrine, and climbed a wall that he thought was his own, and he has been sitting under your one ham for an hour, being polite. {davin.name} is seeing to his foot. There is a hole in the boot, stuffed with newspaper. {davin.first} smooths the paper flat on his knee, out of habit, and begins to read it. He stops. “Soup first?” he asks the boy. “Or would you sooner be a prisoner first?” He has put the paper in his own pocket.",
+   "choices": {
+    "send_him_home": "Give him soup and a pair of boots, and show him the way home.",
+    "keep_him_for_nine": "Keep him, and set him to minding the little girl.",
+    "ask_him_over_soup": "Ask him how things are over there, while he eats."
+   },
+   "replies": {
+    "send_him_home": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "A card comes over in the morning. “Thank you for returning my Private Lunt,” writes {emeric.name}. “He is my cook's only son, and he could not find his own hat. He speaks highly of your soup. I have tasted your soup, and I am worried about him.”"
+    },
+    "keep_him_for_nine": {
+     "by": "davin",
+     "mood": "warm",
+     "says": "“He has got four sisters,” says {davin.first}, at the end of the week. “He can do hair.” You both watch him doing it. She sits like a queen. “Not one of us could do her hair,” he says. “We had been using the stuff for the guns.”"
+    },
+    "ask_him_over_soup": {
+     "by": "davin",
+     "mood": "calm",
+     "says": "He tells you all of it, the mud, and the singing. “And when do you go home?” you ask him. He looks puzzled. “Oh, we don't want that to happen,” he says. “They'd only send us to the other one.” {davin.first} looks at you over the boy's head. Neither of you asks which other one."
+    }
+   }
+  },
+  {
+   "id": "three_hundred_medals",
+   "title": "Three Hundred Medals",
+   "body": "A ship gets through. She comes in at night with her lamps out, flying the Amory colours, and the whole garrison is down on the dock to meet her, some of them in tears. She has brought no food. She has brought three hundred medals in a crate, and a signed portrait of {evander.name} looking at the horizon. “For the Nine Days,” says the purser, off a card. He wants a signature, and he would like to be gone before it gets light. The receipt is made out already. It has the wrong year on it. {hob.name} unwraps a medal, and weighs it in his palm. “Is it solder?” he says, with some hope.",
+   "choices": {
+    "pin_them_on": "Pin them on, every one of them, and begin with the cooks.",
+    "melt_them_down": "Melt the whole crate, and mend the water pipes with it.",
+    "send_a_list": "Send the crate home, with a list of what you really need."
+   },
+   "replies": {
+    "pin_them_on": {
+     "by": "nine",
+     "mood": "calm",
+     "says": "It takes two hours. The last one goes to the little girl, who is four. “What is it for?” says {nine.first}. For being here, you tell her. She looks at it, and then up at you, to see if it is a joke. “Is there somewhere else?” she says."
+    },
+    "melt_them_down": {
+     "by": "hob",
+     "mood": "proud",
+     "says": "“It runs lovely,” says {hob.first}. By the end of the week there is hot water on three floors. If you hold a lamp close to the big joint by the laundry you can still read FOR VALOUR on it, back to front."
+    },
+    "send_a_list": {
+     "by": "hob",
+     "mood": "stern",
+     "says": "The purser reads it with his lips moving. “Soap,” he says. “Needles. Teeth.” He folds it up small. “I was told that there was nobody much left here,” he says, and then he looks as though he would like to have that back. {hob.first} walks him to his ship. He walks him rather fast."
+    }
+   }
+  },
+  {
+   "id": "the_late_war",
+   "title": "The Late War",
+   "body": "{davin.name} shuts your door and puts his back against it. He has carried it about for two years, he says, and he is a coward, and here it is. It is a piece of newspaper that was once in the toe of a boot. Most of it is about hats. At the bottom, very small, there is a line about a dinner for {evander.name}, on the third anniversary of the peace. The war has been over since your first winter. There was a treaty, with a list at the back; and the Gallows is on the list, made over to House Stroud, between a quarry and some ducks. “Somebody ought to have written,” says {davin.first}.",
+   "choices": {
+    "read_it_to_them_all": "Go down to the long gallery, and read it out to everybody tonight.",
+    "ask_if_he_knew": "Take a lamp up on the wall, and ask the enemy if he knew.",
+    "put_it_in_the_stove": "Put it in the stove, and tell him to go to bed."
+   },
+   "replies": {
+    "read_it_to_them_all": {
+     "by": "hob",
+     "mood": "calm",
+     "says": "Nobody shouts. It would be better if somebody did. “Five years,” says {hob.name}. “I've shot at people, Captain. I've been shot.” It is quiet for a long time. Then one of the cooks puts up her hand, and asks what sort of ducks."
+    },
+    "ask_if_he_knew": {
+     "by": "emeric",
+     "mood": "calm",
+     "says": "It is a long time before the other lamp is lit. “Yes,” says {emeric.name}. There is a gap. Then it goes on for so long that your signaller has to change hands. “I can explain it,” she reads off the pad. “I would rather do it sitting down.”"
+    },
+    "put_it_in_the_stove": {
+     "by": "davin",
+     "mood": "stern",
+     "says": "It burns with a green edge. “Is that an order?” says {davin.first}. You say that it is. “Then I never had it,” he says. He has his hand on the door. “They were rather good hats,” he says, and goes."
+    }
+   }
+  },
+  {
+   "id": "two_folding_chairs",
+   "title": "Two Folding Chairs",
+   "body": "He has brought two folding chairs, and put them in the exact middle of the dead ground. {emeric.name} has a bad cough and a good coat, and he does not waste your time. “I have three thousand boys here,” he says. “My brother has another war on, up the lane, and he sends for any regiment that is not busy. Four in five do not come home. So every month I write to him that yours is the strongest fortress in the Reach, and that I must have more time.” He pours you something out of a flask. “I ought to have told you. I am asking you to go on shooting at me, if you would be so kind.”",
+   "choices": {
+    "shake_hands_on_it": "Shake his hand, and go on missing one another with great care.",
+    "name_your_price": "Agree to it, for flour, medicine and a new schoolbook every month.",
+    "give_him_two_years": "Give him two years, and after that it has to end for everybody."
+   },
+   "replies": {
+    "shake_hands_on_it": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "“Mornings suit us best,” says {emeric.first}. “Shall we say the old chicken house? There has been nobody in it since the second year.” He makes a note. At ten the next day the chicken house is hit by eighty guns, from both sides."
+    },
+    "name_your_price": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "He laughs until he has to hold on to the chair. “A schoolbook,” says {emeric.first}, wiping his eyes. “What age?” Six, you tell him. He writes down six, and draws a line under it. The first one to come is about ducks."
+    },
+    "give_him_two_years": {
+     "by": "emeric",
+     "mood": "calm",
+     "says": "He does a sum on his fingers. “The youngest will be twenty by then,” says {emeric.first}. “That's old enough to say no to my brother. I was forty.” He holds out the flask again. “Two years. I'll do my best to be a trouble to you.”"
+    }
+   },
+   "versions": [
+    {
+     "body": "You told nobody, and it has made no difference, because the enemy wrote to you. There are two folding chairs in the exact middle of the dead ground, and {emeric.name} is in one of them. The war has been over for six years, he says, and sees from your face that he need not go on with that. “I have three thousand boys here,” he says. “My brother has another war on, up the lane. Four in five do not come home. So every month I write to him that yours is the strongest fortress in the Reach, and that I must have more time.” He pours you something out of a flask. “I am asking you to go on shooting at me, if you would be so kind.”"
+    }
+   ]
+  },
+  {
+   "id": "boots_with_tassels",
+   "title": "Boots with Tassels",
+   "body": "The lamp on the other side has been going since midnight. “My brother has sent an inspector,” it says. “He has tassels on his boots. He has counted my dead, and he finds too few.” There will have to be an assault, says {emeric.name}, a proper one, on the north wall, three nights from now, and the man will watch it through a glass. If he thinks that it is false the boys will be sent up the lane by the end of the month, and somebody will come to the Gallows who means it. {hob.name} reads all this off the pad with his spectacles on. “I've never lost on purpose, Captain,” he says. “I don't rightly know how it goes.”",
+   "choices": {
+    "put_on_a_battle": "Give the man a battle, with blank shot and a great deal of smoke.",
+    "give_them_the_gallery": "Let them take the north gallery, and be seen to take it.",
+    "hit_his_launch": "Put one real shell through the inspector's launch, while it is empty."
+   },
+   "replies": {
+    "put_on_a_battle": {
+     "by": "hob",
+     "mood": "proud",
+     "says": "It is the finest battle that anybody there has ever seen. Four people are hurt, all of them by the same ladder. “I died twice,” says {hob.first}. “Once by the pump, and once on the stairs. The second was better.” He is hoarse with it. “That fellow took his hat off to me.”"
+    },
+    "give_them_the_gallery": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "They come in quietly, and wipe their feet. By breakfast there is a Stroud flag on the north gallery, and a chalk line over the floor, and a notice on your side of it that says to mind the step. “He has gone home with a piece of your wall,” says {emeric.first}. “I gave him a big one.”"
+    },
+    "hit_his_launch": {
+     "by": "emeric",
+     "mood": "stern",
+     "says": "“He has written that you are all devils,” says the card, next day, “and that I am to have as long as I need. So I must thank you.” The writing is not as neat as usual. “I do wish that you had told me,” writes {emeric.first}. “I was standing next to it.”"
+    }
+   }
+  },
+  {
+   "id": "what_a_tree_is_for",
+   "title": "What a Tree Is For",
+   "body": "{nine.name} is eight. She can strip a gun lock in the dark, and she knows two hundred songs, eleven of them fit for company, and she has never once been outside. Today she has brought you a page with a picture on it. “What is it for?” she says. It is a tree. You explain about trees. {davin.name} explains about apples. She listens as she would to gun drill, with her hands behind her. “And it only stands there?” she says. “And nobody shoots at it?” She folds up the page. “How long are we staying here?” she says. The last time that you were asked, she was in a helmet.",
+   "choices": {
+    "send_her_to_see_one": "Send her over to the enemy for the summer, to look at one.",
+    "find_one_tonight": "Take her by the hand, and go out and find one tonight.",
+    "sign_her_a_paper": "Tell her two years, and write it down for her, and sign it."
+   },
+   "replies": {
+    "send_her_to_see_one": {
+     "by": "nine",
+     "mood": "warm",
+     "says": "She is gone for seven weeks, and nobody in the fortress can settle to anything. She comes home brown, with a leaf in an envelope. “They've got a cook, and she cried on me,” says {nine.first}. “And the tree was all right.” She thinks about it. “It goes on rather too long at the top.”"
+    },
+    "find_one_tonight": {
+     "by": "nine",
+     "mood": "warm",
+     "says": "There is one, in the dead ground, as high as your knee. Somebody threw an apple core over the wall in the first year. She walks round it twice. “It's very small,” whispers {nine.first}. It is only eight, you tell her. She crouches down, and looks at it for a long time. “So am I,” she says."
+    },
+    "sign_her_a_paper": {
+     "by": "nine",
+     "mood": "calm",
+     "says": "She reads it through. She asks what an undertaking is, and you tell her. She gives you back your pen. “Hob says that that was how it started,” says {nine.first}. “With somebody signing something.” All the same, she folds it very small, and puts it in her boot."
+    }
+   }
+  },
+  {
+   "id": "he_comes_back_for_you",
+   "title": "He Comes Back for You",
+   "body": "He has come back for you. {evander.name} stands on your dock with nineteen ships behind him, holding out his arms. “I said that we should,” he says. His lawyers have found it, he tells you, over your soup. The Gallows was to go to House Stroud on the day that it was given up; and it never was given up; so the treaty was never finished, and he can have his whole war over again. He is delighted. He has brought the piano. {emeric.name} came over for this on a stick, under a white cloth, and has put down his spoon. They are both looking at you. The keys are on the table, by the salt.",
+   "choices": {
+    "push_the_keys_over": "Push the keys down the table to {emeric.first}, and call it given up.",
+    "show_them_the_door": "Put the keys in your pocket, and show the pair of them the door.",
+    "let_him_hold_it": "Give {evander.first} the keys and his own order, and nine days to hold it."
+   },
+   "replies": {
+    "push_the_keys_over": {
+     "by": "evander",
+     "mood": "stern",
+     "says": "“You can't,” says {evander.first}. “I gave you an order.” Nine days, you say. You make it ten years over. He looks round for somebody to agree with him, and there is only the cook. {emeric.first} is holding the keys in both hands, like a man who has been given a baby. “I shall want a tenant,” he says."
+    },
+    "show_them_the_door": {
+     "by": "hob",
+     "mood": "proud",
+     "says": "“Which door, Captain?” says {hob.name}. The big one, you tell him. It has not been opened for ten years. It takes six people and a kettle of hot oil, and it makes a noise like the end of the world. When it is shut again he stands there wiping his hands. “So whose are we?” he says. You find that you have known that for some time."
+    },
+    "let_him_hold_it": {
+     "by": "emeric",
+     "mood": "warm",
+     "says": "He takes it for a compliment. You all go and stay with {emeric.first}, three hundred of you, and the cook cries on everybody. At ten in the morning the guns begin, as usual. On the third day there is a white cloth on the north wall. “I believe that is a tablecloth,” says {emeric.first}, passing you his glass. “Shall we let him have his breakfast?”"
+    }
+   }
+  },
+  {
+   "id": "the_tenth_day",
+   "title": "The Tenth Day",
+   "body": "The Senate has written to ask whose flag that is. It is a sheet with a helmet on it, and Nine painted it, and there is something in the helmet which may be a baby or an onion. Ships have begun to call, because yours is the one door on that lane where nobody is asked whose side they are on. In the dead ground there is an apple tree, from a core that somebody threw over the wall in the first year. It has three apples on it. {hob.name} is on a folding chair beside it, keeping off the goat. {nine.name} is eleven, and has been awake for most of the week. “It's so quiet,” she says. “Is this what it's like?”",
+   "choices": {
+    "ask_her_what_next": "Tell her that this is the tenth day, and ask her what she would like.",
+    "fire_one_gun": "Have one gun fired at the chicken house, so that she can sleep.",
+    "pick_the_apples": "Pick the three apples, and give her the first one."
+   },
+   "replies": {
+    "ask_her_what_next": {
+     "by": "nine",
+     "mood": "warm",
+     "says": "She takes it seriously. She takes everything seriously. “I'd like to see how big they get,” says {nine.first}. The apples? “The trees,” she says. “I want to see a big one. And then I should like to come home.” She means here, you realise. She has never called it that before."
+    },
+    "fire_one_gun": {
+     "by": "hob",
+     "mood": "warm",
+     "says": "It makes the whole dead ground jump. For a moment there is nothing. Then, from the old trench on the other side, one gun answers. “Well, he's still up,” says {hob.first}. He looks down. She has gone to sleep against the wheel of his chair, with her mouth open, in the smoke."
+    },
+    "pick_the_apples": {
+     "by": "nine",
+     "mood": "warm",
+     "says": "One goes over the way on a plate, with a card. One goes to the surgeon, who has to sit down. She eats hers slowly, all of it, with the core. Everybody has stopped pretending not to watch. “It's like an onion,” says {nine.first} at last, “only it likes you.”"
+    }
+   },
+   "versions": [
+    {
+     "body": "The rent is one ham, at midwinter. It has to be carried over the dead ground by the whole garrison, with the band, and {emeric.name} has to say that it is a very fine ham. That is the entire lease. He wrote it on the back of a card. He says that in thirty years of soldiering it is the best siege he ever lost. In the dead ground there is an apple tree, from a core that somebody threw over the wall in the first year. It has three apples on it. {hob.name} is on a folding chair beside it, keeping off the goat. {nine.name} is eleven, and has been awake for most of the week. “It's so quiet,” she says. “Is this what it's like?”"
+    },
+    {
+     "body": "There is a brass plate in the north gallery now. “{evander.name} held this place,” it says, “for two days and a half.” He sent the money for it himself. He seems to have been proud of it. He left in such a hurry that the piano is still here, and one of the cooks turns out to be able to play it. In the dead ground there is an apple tree, from a core that somebody threw over the wall in the first year. It has three apples on it. {hob.name} is on a folding chair beside it, keeping off the goat. {nine.name} is eleven, and has been awake for most of the week. “It's so quiet,” she says. “Is this what it's like?”"
+    }
+   ]
+  }
+ ]
+}

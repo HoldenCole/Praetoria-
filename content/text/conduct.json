@@ -1,0 +1,220 @@
+{
+  "texts": [
+    {
+      "id": "called_honorable",
+      "title": "Good as Your Name",
+      "body": "A carter has left a load of copper at your gate, and gone without a receipt. “I told him that he ought to have a paper for it,” your steward says. “He laughed at me. He said that he had your name, and what would he want with a paper?”\nIt is the third this month. A note with your seal on it passes on the Exchange now for the whole of its face, and nobody holds it up to the light first. It is a great thing to own, and a heavy one. You will have to go on deserving it.",
+      "choices": {
+        "wear_it": "Let him go without his paper, and be what he takes you for.",
+        "send_the_paper": "Send the paper after him. You may have to break your word one day.",
+        "borrow_on_it": "Borrow on it, while your name passes for the whole of its face (+600 credits)."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The carter comes back the next month with another load, and has told a friend."
+        },
+        "send_the_paper": {
+          "by": "none",
+          "mood": "warm",
+          "says": "He sends it back with a thumbprint on it, and a note: “If you say so.”"
+        },
+        "borrow_on_it": {
+          "by": "none",
+          "mood": "stern",
+          "says": "The bankers count it out without a question. One of them seems a little sorry."
+        }
+      }
+    },
+    {
+      "id": "called_just",
+      "title": "Eleven on the Steps",
+      "body": "They have begun to come to you, and not to the magistrate. There are eleven on the steps this morning: a widow with a boundary stone in a sack, two brothers and one boat, a baker who says that his weights were honest. Your secretary has given them numbers.\n“I told them that you have no office to hear them in,” the secretary says. “They know that. They say that you'll be fair, and that the magistrate will be next year.” The baker has brought you a loaf. He has been told twice that you cannot take it, and has put it down where you will find it.",
+      "choices": {
+        "wear_it": "Have chairs brought out, and hear them all in the order they came.",
+        "send_them_on": "Send them on to the magistrate. You are not the law.",
+        "hear_the_widow": "Hear the widow, and see the others home with a slice of the loaf each."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The widow gets her line, and the brothers get half a year each of the boat. By evening there is a twelfth."
+        },
+        "send_them_on": {
+          "by": "none",
+          "mood": "warm",
+          "says": "They go, in the order of their numbers. The loaf is still on the wall when it rains."
+        },
+        "hear_the_widow": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The baker watches his loaf being cut. “It's the full weight,” he tells everybody."
+        }
+      }
+    },
+    {
+      "id": "called_loyal",
+      "title": "Somebody's Child",
+      "body": "A ship's captain whom you have met once has named a child after you. When your secretary writes to ask why, the captain seems surprised at the question. “My brother was turned out of a house like that one, with thirty years in it,” the letter says. “Everybody knows that it doesn't happen there.”\nYou had not known that everybody knew it. That evening you count on your fingers the people who could ruin you with one sentence. You run out of fingers. They are all asleep under your roof, and they sleep soundly, because they suppose the same of you.",
+      "choices": {
+        "wear_it": "Send the child a silver cup, and be what the name says you are.",
+        "send_compliments": "Send your compliments, and remember that everybody has a price.",
+        "ask_two_to_dinner": "Have two of the ones on your fingers to dinner, and never say why."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The cup comes back for a day, to have the spelling of your name put right. It is a hard name for the outer yards."
+        },
+        "send_compliments": {
+          "by": "none",
+          "mood": "stern",
+          "says": "You write the list out, that night, and burn it. You can still say it by heart."
+        },
+        "ask_two_to_dinner": {
+          "by": "none",
+          "mood": "warm",
+          "says": "They bring a bottle. They think that somebody must have died."
+        }
+      }
+    },
+    {
+      "id": "called_proud",
+      "title": "The Child in the Tall Chair",
+      "body": "There is a game that the pages play when they think the hall is empty. One of them sits in the tall chair, and the rest come up and ask for things. You watch it from the gallery stair.\nThe child in the chair looks at the ceiling while the others talk, and lets out a long breath. “Stand up straight,” the child says, “and ask me again.” It is very good. It is so good that you know the breath, and the ceiling. The rest of them fall about laughing. The one in the chair does not laugh, and that is how you can tell that it is you.",
+      "choices": {
+        "wear_it": "Wait for the end, and tell the child to lift the chin a little more.",
+        "go_back_up": "Go back up the stair, and think about it for some time.",
+        "ask_for_a_holiday": "Come down, wait your turn, and ask the chair for a holiday."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "warm",
+          "says": "There is a terrible silence. Then the chin goes up, by about the right amount."
+        },
+        "go_back_up": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The next person who asks you for something is not told to stand up straight. They notice. They stand up straight."
+        },
+        "ask_for_a_holiday": {
+          "by": "none",
+          "mood": "warm",
+          "says": "“No,” says the child, after a long breath. “But you asked nicely.”"
+        }
+      }
+    },
+    {
+      "id": "called_ruthless",
+      "title": "The Good Pen",
+      "body": "You come down to the counting room for a pen, and four clerks stop talking at once. One of them has a pen out and is holding it toward you before you have asked. Nobody here has done anything wrong. You can see that they have not. You can see each of them going back through the week, looking for it.\n“Was there anything else?” the oldest one asks. The voice is quite steady, and the hand is not. They used to talk to you about the weather, you remember. It is very quick, being served like this. It is the good pen, too.",
+      "choices": {
+        "wear_it": "Take the good pen, and leave them to wonder what it was about.",
+        "ask_about_the_weather": "Ask them about the weather, and stay until somebody answers.",
+        "let_it_be_told": "See that the story is told at your rivals' tables, with the hand in it."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "stern",
+          "says": "The door closes. It is a long while before you hear anyone in there breathe."
+        },
+        "ask_about_the_weather": {
+          "by": "none",
+          "mood": "warm",
+          "says": "“It's been dry,” the youngest one says at last, as if it might be a trap."
+        },
+        "let_it_be_told": {
+          "by": "none",
+          "mood": "stern",
+          "says": "It comes back to you in a month. There are nine clerks in it now, and one of them faints."
+        }
+      }
+    },
+    {
+      "id": "called_schemer",
+      "title": "The Bridge at Corrin Quay",
+      "body": "A bridge has come down at Corrin Quay, with nobody on it, on the very morning that a rival of yours was to open it. You have never heard of the bridge. By noon you have had three notes. One of them admires the timing. One asks what you would charge. The last is from an old acquaintance, and it says only: “I do see why. But was it kind?”\nA clerk of your own comes up, for the file, to ask whether it was you. “No,” you say. The clerk writes that down, and looks up at you with real respect.",
+      "choices": {
+        "wear_it": "Say nothing about the bridge to anybody, and let them admire it.",
+        "build_it_again": "Pay for a new bridge, and be the first to walk over it (300 credits).",
+        "name_a_price": "Write back to the second one, and name a price (+500 credits)."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "stern",
+          "says": "The engineers find that it was rust. Nobody believes the engineers."
+        },
+        "build_it_again": {
+          "by": "none",
+          "mood": "warm",
+          "says": "A crowd comes to see you walk over. Several of them, you notice, are waiting for you to get to the other side."
+        },
+        "name_a_price": {
+          "by": "none",
+          "mood": "stern",
+          "says": "The money comes in a plain bag. You wonder now and then which bridge they think that they have bought."
+        }
+      }
+    },
+    {
+      "id": "called_greedy",
+      "title": "What Everything Costs",
+      "body": "You find the first ticket on the hall clock. It is a small one, tied on with thread, and it says 900 credits in a child's hand. There is another on the good chair. There is one on the stair, by the yard. The steward has one on the back of a coat, and has not been told.\nYou follow them as far as the nursery, where two of the pages are writing more, with their tongues between their teeth. “It's how much everything is,” one of them says. “Like you do.” You ask what the last one is for. It has been written out very neatly, and it is for you.",
+      "choices": {
+        "wear_it": "Ask to see the figure, and tell them that it is too low.",
+        "give_something_away": "Give each of them something that has no ticket on it (100 credits).",
+        "sell_the_clock": "Leave the ticket where it is, and sell the clock (+900 credits)."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "warm",
+          "says": "They cross it out, and confer, and put it up by ten."
+        },
+        "give_something_away": {
+          "by": "none",
+          "mood": "warm",
+          "says": "One of them takes a brass bell. The other thinks for a long time, and asks whether you would mind if it was the cat."
+        },
+        "sell_the_clock": {
+          "by": "none",
+          "mood": "stern",
+          "says": "It fetches the 900 exactly. There is a pale round place on the wall now, and people look at it to see the time."
+        }
+      }
+    },
+    {
+      "id": "called_vengeful",
+      "title": "The Names You Keep",
+      "body": "Your secretary has been clearing the old drawers, and comes in with a list in your own hand. There are nine names on it, and four of them have a line through them. “I wasn't sure whether it was still wanted,” the secretary says.\nYou look down it. One of them spoke against you once, in a committee, years ago. One you cannot place at all: only a name, and beside it the word “remember”, underlined twice. The secretary waits, very still. It comes to you that they have had the list since the morning, and that they will have looked to see whether they were on it.",
+      "choices": {
+        "wear_it": "Copy it out fair, with the word again beside the one you cannot place.",
+        "burn_the_list": "Put it on the fire, all nine of them, and ask for the next drawer.",
+        "write_and_ask": "Write to the one you cannot place, and ask them what it was."
+      },
+      "replies": {
+        "wear_it": {
+          "by": "none",
+          "mood": "stern",
+          "says": "You lock it in the desk. It is the best hand that you have written in years."
+        },
+        "burn_the_list": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The secretary watches it catch. “There are two more drawers,” they say, and sound a good deal lighter."
+        },
+        "write_and_ask": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The answer comes in a week. “I lent you an umbrella,” it says. “You were going to bring it back.”"
+        }
+      }
+    }
+  ]
+}

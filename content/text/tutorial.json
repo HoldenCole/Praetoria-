@@ -1,0 +1,61 @@
+{
+  "texts": [
+    {
+      "id": "tutorial_shipwrights_bill",
+      "title": "The Shipwrights' Bill",
+      "body": "Oswin Hesketh brings the first of the year's papers himself, which he has not done since your father's day. It is the bill from the yard at Anvil's Rest for refitting the Lion's Fleet, the master shipwright's seal still soft on it. “They did good work,” he says, “and they know the house can pay. Pay them now and the yard speaks well of us. They would take it in materials, at a pinch. Or it can wait, and Anvil's Rest will hear that the Lion pays late.”",
+      "choices": {
+        "pay_the_shipwrights": "Pay the shipwrights in full today, out of the strongbox.",
+        "pay_in_materials": "Settle it in hull plate from the house's own stores.",
+        "let_the_bill_wait": "Let the bill wait. The yard has waited before."
+      }
+    },
+    {
+      "id": "tutorial_two_haulers",
+      "title": "Two Haulers Overdue",
+      "body": "The factor of the Lion's March has come in person, by the slow boat, because the fast one was the Patience. She is eleven weeks overdue with a full hold of grain, and the Long Furrow is nine. A tender found one of the Furrow's lifeboats at Greywater with its lamps still on and nobody in it. “Thirty-one hands,” the factor says, and puts the crew lists on your desk, folded small. “They used to take the cargo and let the ship go. Now they keep both. The harvest is in, Proconsul, and the other masters are asking me whether they sail.”",
+      "choices": {
+        "pay_the_families": "Send every family a year's wages, and a clerk to count it out at the door.",
+        "plate_the_haulers": "Fit the other haulers with hull plate from the house's own stores.",
+        "sail_on_time": "“They sail on time.” Grain is dear while others wait in harbour."
+      }
+    },
+    {
+      "id": "tutorial_captains_box",
+      "title": "The Captain's Box",
+      "body": "The raiders' captain is brought to the bridge with a cut brow and a tin strongbox, and holds on to the box until the last moment. Inside are three years of payments, one each season, in new coin still in its paper, and the paper has the seal of Oriel's Rest on it. Under the money lies a list: every sailing of the Lion's Fleet, to the day, written out fair. “I was told the old man would never come himself,” the captain says, looking at you. “I was told that by someone who would know.”",
+      "replies": {
+        "box_before_the_senate": {"by": "rival", "mood": "stern", "says": "“How thorough,” says {rival.name}, when the last season has been read. She has not moved at all. “And did the box not hold a list, as well? No? I should look again, if I were you. At home.”"},
+        "box_for_a_price": {"by": "rival", "mood": "proud", "says": "The money comes in a hatbox. “I had wondered which of you would find it,” {rival.name} writes, “and I had wondered what you'd do. Now I've been told both.”"}
+      },
+      "choices": {
+        "box_before_the_senate": "Carry the box into the Senate and read out every payment.",
+        "box_for_a_price": "Send word to {rival.name}: the box is for sale, to one buyer.",
+        "box_in_the_strongroom": "Lock it in the strongroom, let the captain go, and say nothing yet."
+      }
+    },
+    {
+      "id": "tutorial_the_hand",
+      "title": "The Hand on the List",
+      "body": "The Senate asked {rival.name} where the coin came from, and she has had a year to think of an answer. It arrives in the evening courier. The money was hers, she writes, and she regrets it; but the list of sailings was a present, unasked, and she encloses the note that came with it. Oswin Hesketh lays the note beside the household book, open at a page from last winter, and does not need to point. It is {kin.name}'s hand. The long tail on the seven is your father's; he taught it to both of you. Downstairs they are laying the table, and {kin.first}'s chair is next to yours.",
+      "versions": [
+        {
+          "body": "{rival.name} paid for her box, and paid promptly. A year later a second packet comes from Oriel's Rest, with no letter, only a scrap of household paper: the note that came to her with the list of sailings. “She thinks we are owed our change,” says Oswin Hesketh. He lays the scrap beside the household book, open at a page from last winter, and does not need to point. It is {kin.name}'s hand. The long tail on the seven is your father's; he taught it to both of you. Downstairs they are laying the table, and {kin.first}'s chair is next to yours."
+        },
+        {
+          "body": "Oswin Hesketh has had the list of sailings out of the strongroom every night this winter, and the household books beside it, thirty years of them, a page at a time. Tonight he brings you two sheets and a lamp. “I hoped it was a clerk,” he says. One sheet is from the captain's box. The other is a wine order from last winter, signed. It is {kin.name}'s hand. The long tail on the seven is your father's; he taught it to both of you. Downstairs they are laying the table, and {kin.first}'s chair is next to yours."
+        }
+      ],
+      "replies": {
+        "hand_read_at_table": {"by": "kin", "mood": "stern", "says": "Nobody eats. {kin.first} listens to all of it, down to the last sailing. “He always gave you the easy ones,” he says at last. “I wanted somebody to need me for something. It was only going to be the once.”"},
+        "hand_given_a_chair": {"by": "kin", "mood": "warm", "says": "{kin.first} opens the first of the books, and there is his own seven, copied out in your hand, at the top of the page. He looks at it for a very long time. “I'll be careful of them,” he says. “I'll be so careful.”"},
+        "hand_burned": {"by": "kin", "mood": "warm", "says": "{kin.first} holds his hands out to it, as though he were cold. “Does she know?” he says. “Does anybody?” You say that there's nothing to know. He starts to cry then, quite quietly, like a boy."}
+      },
+      "choices": {
+        "hand_read_at_table": "Take the list down to dinner and read it aloud to the family.",
+        "hand_given_a_chair": "Give {kin.first} the sailing books to keep, and never say why.",
+        "hand_burned": "Call {kin.first} up alone, and burn it while he watches."
+      }
+    }
+  ]
+}
