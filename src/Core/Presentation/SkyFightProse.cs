@@ -40,10 +40,11 @@ public static class SkyFightProse
         string Say(SkyEvent e, string what) { string t = Now(e); return t.Length > 0 ? t + what + "." : Cap(what) + "."; } string Of(SkyShip? s) => s == null ? "a ship" : $"{The(s)}"; string House(int s) => Counted.Mid(b.Sides[s].Name);
         int said = 0; foreach (var e in b.Events)
         {
-            if (said >= 12 && e.What is not ("flag" or "off" or "taken")) continue; var s = b.Of(e.Ship); var o = b.Of(e.By); if (s is { Friend: true }) continue; string x = e.What switch
+            if (said >= 12 && e.What is not ("flag" or "off" or "taken" or "led")) continue; var s = b.Of(e.Ship); var o = b.Of(e.By); if (s is { Friend: true }) continue; string x = e.What switch
             {
                 "sunk" => Say(e, o != null && o.Side != e.Side ? One(b, e, $"{Of(o)} sank {Of(s)} of {House(e.Side)}", $"{Of(s)} of {House(e.Side)} went down under the guns of {Of(o)}", $"{House(e.Side)} lost {Of(s)} to {Of(o)}") : $"{Of(s)} of {House(e.Side)} burned out and was lost"),
                 "taken" => Say(e, $"{Of(o)} carried {Of(s)} of {House(e.Side)} by boarding"), "repelled" => Say(e, $"boarders from {Of(s)} were thrown back by the crew of {Of(o)}"),
+                "led" => Say(e, e.Count > 0 ? $"{b.Sides[e.Side].Captain} led the fight on the decks of {Of(o)} in person, blade in hand, and won it" : $"{b.Sides[e.Side].Captain} led the fight on the decks of {Of(o)} in person, and was beaten there"),
                 "flag" => Say(e, $"{b.Sides[e.Side].Captain} was {(b.Sides[e.Side].Fate switch { "killed" => "killed", "taken" => "taken", _ => "struck down" })} aboard {Of(s)}"), "off" => Say(e, $"{House(e.Side)} broke off, and made for home"), "gone" => said < 7 ? Say(e, $"{Of(s)} was sent home, badly hurt") : "", _ => ""
             };
             if (x.Length > 0) { L.Add(x); said++; }
@@ -51,6 +52,19 @@ public static class SkyFightProse
         if (L.Count == 0) L.Add($"{A} and {Counted.Mid(D)} stood off from one another and fired for {(int)Math.Max(1, b.Time / 60)} minutes, and not a ship was lost.");
         L.Add(b.Ended switch { "none" => $"There was nothing left of the line of {House(1 - b.Winner)}.", "time" => $"Neither side would give way, and at the end of it {House(b.Winner)} had the better of the field.", "off" => $"{Cap(House(b.Winner))} let them go, and kept the field.", _ => $"The line of {House(1 - b.Winner)} gave way, and {House(b.Winner)} held the field." }); return L;
     }
+
+    /// <summary>The grapples are in, and the commander may go over with them: what it looks like, from the lock (Systems.SkyDuel).</summary>
+    public static string AtTheLock(SkyFight b, SkyShip s, SkyShip t)
+    {
+        bool mine = s.Side == b.Player; var they = b.Sides[1 - b.Player]; bool chief = mine && they.Flag == t.Id && they.Captain.Length > 0 && they.Fate.Length == 0; ulong h = Systems.DuelSystem.SeedOf(b.Id + s.Id + t.Id) / 7 % 3;
+        if (!mine) return h switch { 0 => $"The deck jumps, and then there is a sound like a great many people hammering on a door. {Cap(The(s))} has hold of you. Her people will come through the plates in about a minute.", 1 => $"“They're through at the second lock,” somebody says, much too calmly. The boarders from {The(s)} are inside, and the way to the bridge is one long passage.", _ => $"Every lamp aboard goes red. {Cap(The(s))} is alongside, and her boarding party is cutting. Your marines are already kneeling across the passage. They look round to see who is coming." };
+        string who = chief ? $" {they.Captain} is aboard her, and will be waiting on the other side." : "";
+        return (h switch { 0 => $"The boarding party is at the lock, helmets on, one hand each on the strap in front. Through the glass you can read the name on the side of {The(t)}. “Room for one more,” says the sergeant, and does not look round.", 1 => $"The two ships grind together, and hold. The cutters are lit. In about a minute there will be a hole in the side of {The(t)}, and somebody will have to be the first one through it.", _ => $"Your people are already stamping their boots on the deck, all together, the way they do. It goes through the hull and into {The(t)}, where they will be able to hear it." }) + who;
+    }
+    public static string OnTheDeck(SkyFight b, DuelFight d) => d.Cause == "flag" ? $"The smoke draws off down the passage. {d.Foe.Name} is standing at the end of it, with nobody in front, waiting for you to finish coming through the hole." : (Systems.DuelSystem.SeedOf(d.Id) / 7 % 3) switch
+    {
+        0 => "It is all noise and smoke, and then there is a space in it. Somebody in an officer's plate is standing in the space, and has seen you.", 1 => "Your sergeant goes left, the rest go right, and you go straight on. So does somebody else, from the other side.", _ => "The lamps are out. In the light from the cut plates you see one of theirs step over the wreckage and salute, quickly, as if there might not be time later."
+    };
 
     /// <summary>What the ground does, in a line, for the one about to fight on it.</summary>
     public static string Ground(string ground) => ground switch { "giant" => "The haze of the giant is thick here. Nobody can shoot two thirds as far as they would like, so ships must close.", "belt" => "There are rocks. They stop fire, and a big ship goes round them slowly.", _ => "" };

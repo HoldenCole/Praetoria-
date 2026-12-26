@@ -134,7 +134,7 @@ public sealed class ActionPools
     public static ActionPools ForPlayer() => new()
     {
         Influence = 2, Treasury = 2, Agents = 2,
-        InfluenceRegen = 2, TreasuryRegen = 2, AgentsRegen = 1
+        InfluenceRegen = 2, TreasuryRegen = 2, AgentsRegen = 2
     };
 
     /// <summary>A lean, abstracted budget for an NPC house (GDD §3). One Treasury point a turn lets a rival

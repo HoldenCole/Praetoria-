@@ -328,6 +328,15 @@ public static class DisownSystem
         return d;
     }
 
+    /// <summary>One who came into the house and was not born to it walks out, nobody having cast them out: to the house in the Reach whose head thinks the worst of theirs (docs/EVENTS.md, "Family threads", the friend with the keys).</summary>
+    public static void WalkOut(World w, Character head, Character who)
+    {
+        if (who.Id == head.Id || who.HouseId != head.HouseId || w.House(head.HouseId) is not { } house) return;
+        var to = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && Economy.HeadOf(w, h) is { Alive: true }).OrderBy(h => Opinion.Of(w, Economy.HeadOf(w, h)!.Id, head.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(); if (to == null) return;
+        Leave(w, house, head, who); if (who.BornHouseId.Length == 0) who.BornHouseId = house.Id; who.HouseId = to.Id; if (!to.Members.Contains(who.Id)) to.Members.Add(who.Id);
+        LadderSystem.LeftTheHouse(w, who, house); ServiceSystem.HouseChanged(w, who, $"{who.Name} left {house.Name}"); LifeSystem.Note(w, who, "failure", $"Left {house.Name} by the front door, for {to.Name}."); w.Log($"{who.Name} was next heard of at the table of {to.Name}.");
+    }
+
     /// <summary>One cast out with nowhere to go founds a name of their own: a house without land, a cadet branch of the name they bear
     /// ("House Serval Minor"), never named for their first name ("Castor Serval of House Castor": docs/PERSONA_PLAYTEST.md, round 1,
     /// A-11), whose treasury is their purse.</summary>

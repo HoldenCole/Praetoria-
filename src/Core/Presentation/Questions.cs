@@ -53,11 +53,11 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle", Landing = "landing",
-        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming", CalledOut = "called_out";
+        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming", CalledOut = "called_out", Agent = "agent";
     /// <summary>What an answer's id begins with when it is a child's name the player wrote.</summary>
     public const string OwnName = "own:";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, Landing, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, CalledOut, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, Landing, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, CalledOut, Slight, Agent, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -78,6 +78,7 @@ public static class Questions
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
         SchemesFound(w, ctx, me, house, list);   // another house's agents found out against yours (round 2, E-04)
+        AnAgent(w, ctx, me, house, list);   // the agents of a scheme want to know what to do (SchemeSteps)
         ACall(w, ctx, me, house, list);   // somebody has called you out (DuelCalls; docs/MILITARY.md, "Blade to blade")
         Slights(w, ctx, me, house, list);   // a slight from another house, to be answered (docs/ALIVE_PLAN.md, item 1)
         FavoursCalled(w, tc, ctx, me, house, list);   // a favour you owe, called in for coin
@@ -352,6 +353,22 @@ public static class Questions
     }
 
     // ---------------- called out (docs/MILITARY.md, "Blade to blade") ----------------
+    private static void AnAgent(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (SchemeSteps.Waiting(w) is not { } s || w.Char(s.TargetId) is not { } t) return; var letter = SchemeSteps.Of(s, t); int works = Math.Min(95, SchemeSystem.Works(w, s.Kind, me, t) + s.Edge), left = SchemeSystem.YearsLeft(w, s, me, t); string scene = s.Kind switch { SchemeSystem.Discredit => "city-roof", SchemeSystem.Befriend => "rain-window", SchemeSystem.Secret => "coin-piles", SchemeSystem.Spy => "moth-room", _ => "intrigue" };
+        QuestionAnswer Answer(SchemeSteps.Way y)
+        {
+            var c = new AnswerAgentCommand(me.Id, s.Id, y.Id); var items = new List<StakeItem>(); int faster = left - (int)Math.Ceiling((100 - Math.Clamp(s.Progress + y.Speed, 1, 99)) / (double)SchemeSystem.Pace(w, me, t, s.Kind));
+            if (faster != 0) items.Add(new("years", "hourglass", faster, (faster > 0 ? "−" : "+") + Counted.Years(Math.Abs(faster)), faster > 0 ? "It comes to its end sooner" : "It takes longer", faster > 0));
+            if (y.Edge != 0) items.Add(new("works", "knife", y.Edge, $"{SchemeSystem.In100(works)} to {SchemeSystem.In100(Math.Min(95, works + y.Edge))}", "The chance that it works", y.Edge > 0));
+            if (y.Risk != 0) items.Add(new("traced", "alert", -y.Risk, (y.Risk > 0 ? "+" : "−") + Math.Abs(y.Risk) + " in 100 seen", "The chance of its being found out, and of its being traced to you", y.Risk < 0));
+            if (y.Credits > 0) items.Add(Credits(house, -y.Credits)); if (y.Influence > 0) items.Add(new("influence", "podium", -y.Influence, "−" + y.Influence, "Influence", false)); if (y.Strain != 0) items.Add(new("stress", "brain", -y.Strain, (y.Strain > 0 ? "+" : "−") + Math.Abs(y.Strain), "Strain", y.Strain < 0));
+            return new(y.Id, y.Says, c, c.Refusal(ctx), items.ToArray(), "");
+        }
+        list.Add(new Question { Key = Agent + ":" + s.Id, Kind = Agent, Scene = scene, Due = w.Turn, Title = letter.Title, Body = letter.Body, Facts = $"{SchemeSystem.Name(s.Kind)}: {t.Name}, since year {s.Since}. It is {s.Progress} of the way in 100, with {Counted.Years(left)} to go, and would work {works} times in 100.", Lapse = "Left unanswered, your agent goes on as before.",
+            Cast = Roles(("target", t.Id)), Go = "person:" + t.Id, GoSays = "See " + t.Name, Answers = letter.Ways.Select(Answer).ToArray() });
+    }
+
     private static void ACall(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
         if (DuelCalls.Caller(w) is not { } by || w.House(by.HouseId) is not { } bh) return; string first = First(by), him = Pronoun.Him(by), he = Pronoun.He(by), his = Pronoun.His(by), He = Cap(he); uint h = FaceCast.Hash(by.Id + ":" + w.Turn + ":call");

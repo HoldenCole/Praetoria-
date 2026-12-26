@@ -29,14 +29,14 @@
     ]
   },
   "companies": {
-    "line": ["The First Foot", "The Second Foot", "The Household Foot", "The Tenants' Company", "The Old Guard", "The Grey Coats", "The Paid Company", "The Third Watch", "The Levy of the Lamps", "The Quiet Company"],
-    "assault": ["The Boarding Company", "The Night Party", "The Door Breakers", "The First Ashore", "The Red Belts", "The Ladder Men"],
-    "guns": ["The House Battery", "The Long Guns", "The Tall Battery", "The Orchard Guns"]
+    "line": ["The First Foot", "The Second Foot", "The Household Foot", "The Tenants' Company", "The Old Guard", "The Grey Coats", "The Paid Company", "The Third Watch", "The Levy of the Lamps", "The Quiet Company", "The Bakers' Company", "The Third Foot", "The Old Quay Levy", "The Straw Hats", "The Clerks' Company", "The Long Road Foot", "The Nine Bells", "The Sunday Foot", "The Milk Round", "The Blue Doors", "The Ferrymen", "The Left Bank Levy", "The Second Sons", "The Patched Coats"],
+    "assault": ["The Boarding Company", "The Night Party", "The Door Breakers", "The First Ashore", "The Red Belts", "The Ladder Men", "The Window Party", "The Short Swords", "The Chimney Sweeps", "The Black Gloves", "The Early Risers", "The Rope Company", "The Wet Boots", "The Hatchet Men", "The Back Stairs", "The First Boat"],
+    "guns": ["The House Battery", "The Long Guns", "The Tall Battery", "The Orchard Guns", "The Mill Battery", "The Six Sisters", "The Hill Guns", "The Loud Company", "The Vineyard Battery", "The Deaf Battery", "The Quarry Guns", "The Old Bronze"]
   },
   "garrison": {
-    "line": ["The {world} Foot", "The Gate Watch", "The {world} Levy", "The Wardens", "The Governor's Company", "The Dock Hands", "The Reservists", "The Fathers' Company"],
-    "assault": ["The Night Watch", "The Street Company", "The Firemen"],
-    "guns": ["The {world} Battery", "The Wall Guns"]
+    "line": ["The {world} Foot", "The Gate Watch", "The {world} Levy", "The Wardens", "The Governor's Company", "The Dock Hands", "The Reservists", "The Fathers' Company", "The Tram Drivers", "The Market Foot", "The Upper Town Levy", "The Schoolmasters", "The Canal Watch", "The Porters"],
+    "assault": ["The Night Watch", "The Street Company", "The Firemen", "The Roof Company", "The Bell Ringers", "The Butchers", "The Tunnel Men"],
+    "guns": ["The {world} Battery", "The Wall Guns", "The Customs Battery", "The Park Guns", "The Harbour Battery"]
   },
   "openings": {
     "attack": [

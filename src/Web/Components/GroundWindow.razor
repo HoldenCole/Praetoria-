@@ -90,11 +90,14 @@ else
                     <div class="gd-row">
                         <button class="gd-btn" data-ground-halt="1" disabled="@(!sel)" title="Stop where they are and hold there (H). A company that stands still shoots far better than one on the move." @onclick="() => Halt(_picked.ToArray())">Hold here</button>
                         <button class="gd-btn" data-ground-captain="1" disabled="@b.Sides[me].Fallen" title="@($"{b.Sides[me].Captain} (C). Companies near their captain shoot better, bear more and get their breath sooner. Pick the captain, then press the ground. A captain can be hit, or caught alone and taken.")" @onclick="PickCaptain"><span class="@(_captain ? "gd-onn" : "")">Captain</span></button>
+                        @{ string? noCall = GroundDuel.Refusal(b); }
+                        <button class="gd-btn" data-ground-call="1" disabled="@(noCall != null)" title="@(noCall != null ? char.ToUpperInvariant(noCall[0]) + noCall[1..] + "." : $"Call {b.Sides[1 - me].Captain} out between the lines, blade to blade, once in a battle. You fight it yourself, blow by blow. Whoever falls takes a good part of their army's will with them. If {b.Sides[1 - me].Captain} will not come, both armies will have seen it.")" @onclick="CallOut"><Icon Name="crossed-sabres" Size="15" /> Call them out</button>
                         @if (b.Sides[me].SkyStrike) { <button class="gd-btn @(_sky ? "on" : "")" data-ground-sky="1" title="Your ships hold the sky. Once in the battle they can strike the ground you point to, and it falls about four seconds later on whoever is there." @onclick="AimSky"><Icon Name="fleet" Size="15" /> Strike from the sky</button> }
                     </div>
                 </div>
             }
         </footer>
+        @if (_duel != null) { <DuelWindow Fight="@_duel" Title="Between the lines" Brief="@GroundProse.BetweenTheLines(b)" SpareSays="They are your prisoner." KillSays="They die here, in front of their own walls." Blood="@BloodOf" Saga="@(Known(me) && Known(1 - me))" OnDone="Met" /> }
         <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button>
     </div>
 }
@@ -129,6 +132,15 @@ else
     {
         _def = d; _b = b; _run = _begun = _leaving = _captain = _sky = _open = _fault = false; _fresh = true; _speed = 1; _told = 0; _wall = 0; _picked = new(); _said = new(); _log.Clear(); _voice = null; _last = null; _focus = true;
     }
+    // one captain and the other, between the lines (Core's GroundDuel)
+    private DuelFight? _duel; private bool _ran;
+    private string BloodOf(string id) { for (int s = 0; s < 2; s++) if (Face(s) == id) return _def!.Side(s).Blood; return ""; }
+    private Task CallOut()
+    {
+        if (_b == null) return Task.CompletedTask; _duel = GroundDuel.Call(_b, Face(_b.Player), Face(1 - _b.Player), Bad(Face(1 - _b.Player)) ? "hot" : ""); _ran = _run; if (_duel != null) { _run = false; Sfx.Play(Soundscape.Horn); } else Tell(_b, _wall); return Done();
+    }
+    private bool Bad(string id) => G.World?.Char(id) is { } c && Praetoria.Core.Systems.DuelCalls.As(G.World, c).Nature == "hot";
+    private Task Met(DuelFight d) { if (_b != null) { GroundDuel.Settle(_b, d); Tell(_b, _wall); } _duel = null; _run = _b is { Over: false }; _focus = true; Sfx.Mood(Soundscape.War); return Done(); }
     private void Start() { Sfx.Mood(Soundscape.War); Sfx.Play(Soundscape.Horn); _begun = true; _run = true; _focus = true; _ = Send(); }
     private void AskLeave() { if (_b == null || _b.Over || !_begun) Leave(); else { _leaving = true; _run = false; _ = Send(); } }
     private void Leave()

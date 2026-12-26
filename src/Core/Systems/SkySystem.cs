@@ -222,7 +222,7 @@ public static class SkySystem
         if (side.Flag == s.Id) { side.Will -= WillFlag; if (side.Fate.Length == 0 && rng.NextDouble() < .55) Struck(b, s.Side, rng.NextDouble() < .35 ? "killed" : "hit", s); Shift(b, s.Side); }
         foreach (var o in on) if (o != s && o.Fights && o.At.To(s.At) < 17) o.Hull = Math.Max(.03, o.Hull - .22 * s.Worth / Math.Max(s.Worth, o.Worth * 2) * (1 - o.At.To(s.At) / 20));   // they go up, and whoever is close feels it
     }
-    private static void Struck(SkyFight b, int side, string fate, SkyShip s) { var x = b.Sides[side]; if (x.Fate.Length > 0 || x.Captain.Length == 0) return; x.Fate = fate; x.Will -= 7; x.Tactics = Math.Max(0, x.Tactics - 3); b.Events.Add(new(b.Time, "flag", side, s.Id, "", s.X, s.Y)); }
+    public static void Struck(SkyFight b, int side, string fate, SkyShip s) { var x = b.Sides[side]; if (x.Fate.Length > 0 || x.Captain.Length == 0) return; x.Fate = fate; x.Will -= 7; x.Tactics = Math.Max(0, x.Tactics - 3); b.Events.Add(new(b.Time, "flag", side, s.Id, "", s.X, s.Y)); }
     /// <summary>The flag goes over to the best ship left, whoever is alive to fly it.</summary>
     private static void Shift(SkyFight b, int side) => b.Sides[side].Flag = b.Ships.Where(s => s.Side == side && s.Fights && !s.Friend).OrderByDescending(s => s.Worth * s.Hull).ThenBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? "";
     private static void Part(SkyFight b, SkyShip s) { var o = b.Of(s.Held); s.Held = null; s.Boarding = s.Board = false; if (o != null) { o.Held = null; o.Boarding = o.Board = false; if (o.Target == s.Id) o.Target = null; if (s.Target == o.Id) s.Target = null; } }

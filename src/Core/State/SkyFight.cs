@@ -47,6 +47,9 @@ public sealed class SkySide
     public string Flag { get; set; } = "";
     public string Fate { get; set; } = "";
     public double Will { get; set; } = 100;
+    /// <summary>How good the commander is with a blade, and what is left of them: for the boardings they lead themselves (Systems.SkyDuel).</summary>
+    public int Hand { get; set; } = 8;
+    public double Blood { get; set; } = 100;
     /// <summary>How hard they are to beat: what makes the odds the staff's own (SkySystem.Hearten).</summary>
     public double Heart { get; set; } = 1;
     /// <summary>What it weighed before a shot was fired: its own ships, without its friends'.</summary>
@@ -130,7 +133,7 @@ public sealed class SkyShot
     public double Harm { get; set; }
 }
 
-/// <summary>Something that happened: "sunk", "taken", "repelled", "grapple", "rake", "fire", "flag" (a commander struck down), "off", "gone" (a ship got away), "spread", "blast" (torpedoes went home), "shot" (they were shot down).</summary>
+/// <summary>Something that happened: "sunk", "taken", "repelled", "grapple", "rake", "fire", "flag" (a commander struck down), "off", "gone" (a ship got away), "spread", "blast" (torpedoes went home), "shot" (they were shot down), "led" (the player's commander fought on the decks; Count, 1 for won).</summary>
 public sealed record SkyEvent(double Time, string What, int Side, string Ship = "", string By = "", double X = 0, double Y = 0, int Count = 0);
 
 /// <summary>What a commander who is not the player means to do, kept between one thought and the next.</summary>

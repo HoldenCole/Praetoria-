@@ -78,7 +78,7 @@
     }
     private void Over() { if (_d.Over) Sfx.Play(_d.Winner == 0 ? Soundscape.Victory : Soundscape.Defeat); }
     private async Task Yield() { if (_busy || _d.Winner >= 0) return; _busy = true; DS.Yield(_d); _last = ""; await Show(new(_d.Beats.Count + 1, Blow.Guard, Blow.Guard, 0, 0, "", "", 0, 0, "")); _busy = false; Over(); }
-    private async Task Rest() { if (_busy) return; while (_d.Winner < 0 && !_gone) await Strike(DS.Own(_d)); }
+    private async Task Rest() { if (_busy) return; if (_open) try { await Js.InvokeVoidAsync("praetoriaDuel.speed", 2.2); } catch (JSException) { } while (_d.Winner < 0 && !_gone) await Strike(DS.Own(_d)); if (_open) try { await Js.InvokeVoidAsync("praetoriaDuel.speed", 1); } catch (JSException) { } }
     private async Task Decide(bool kill) { if (!_d.Mercy) return; DS.Decide(_d, kill); _last = ""; Over(); if (_open) try { await Js.InvokeVoidAsync("praetoriaDuel.end", _d.End); } catch (JSException) { } }
     private Task Key(KeyboardEventArgs e) { if (!_on) { if (e.Key == "Enter") Begin(); return Task.CompletedTask; } return e.Key.Length == 1 && e.Key[0] is >= '1' and <= '6' ? Strike(Blow.All[e.Key[0] - '1']) : Task.CompletedTask; }
     [JSInvokable] public void Sound(string what, double pan) { _ = Js.InvokeVoidAsync("praetoriaSound.ground", what == "hit" ? "flesh" : "blade", pan, 1); }

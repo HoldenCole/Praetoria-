@@ -201,6 +201,7 @@ public static class ChoiceStakes
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
+                case LeaveHouseEffect lh when ctx.Actor(lh.Role) is { } off: parts.Add(off.Name + " leaves the house"); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
                 case AdjustCounterEffect or CourtshipEffect or BeginCourtshipEffect or TakeInEffect or AddBondEffect or AddTraitEffect when Unshown(e, ctx, player) is { } shown: parts.Add(Counted.Lower(shown.Words)); break;
             }

@@ -690,6 +690,320 @@
           "body": "Her name is Hanne Orrick, and she has come across the court on a stick, to see your window from the wrong side. She looks at your lamp for some time, as if they had been introduced. She has brought you a parcel. It is the printer's proof of the lists: every sailor lost in the Reach since the last one, in small type. “They set them, and nobody looks,” she says. “So I look. I had a boy in there once, and they'd spelled him with a K.” She is eighty, and her eyes are going. “It only wants reading through,” says Hanne, “by somebody who minds.”"
         }
       ]
+    },
+    {
+      "id": "a_ship_on_the_tide",
+      "title": "A Ship on the Tide",
+      "body": "A cruiser has come in on the tide with nobody aboard. She went past the outer beacon at four in the morning with every lamp out, and a tug captain put a line on her because it seemed rude not to. The war she was built for has been over for sixty years. By the old rule, whoever pays the tug and signs for her has her. “Nobody will,” says the harbour clerk, who has the form ready all the same. “She's all rust and echoes.” He looks at the form. “There's something in her tanks, though. I could hear it.”",
+      "choices": {
+        "pay_the_tug": "“What does the captain of the tug want for her?”",
+        "sleep_aboard_her": "Go aboard alone for a night, and see what you are signing for.",
+        "halves_with_the_tug": "“Halves, with whoever was out there at four in the morning.”"
+      },
+      "replies": {
+        "pay_the_tug": {
+          "mood": "calm",
+          "says": "Two hundred, and a new line. The captain counts it twice, not because it is short, but because nobody has ever paid at once before."
+        },
+        "sleep_aboard_her": {
+          "mood": "calm",
+          "says": "She creaks all night, like somebody turning over. In the mess there are forty mugs on forty hooks, and one hook with nothing on it. You sign."
+        },
+        "halves_with_the_tug": {
+          "mood": "warm",
+          "says": "“Halves of that?” says the captain of the tug, and laughs until the clerk has to fetch some water. Then they spit on their hand, and hold it out."
+        }
+      }
+    },
+    {
+      "id": "for_getting_home",
+      "title": "For Getting Home",
+      "body": "There was fuel in her: two tanks of it, sixty years old, and as good as the day it was loaded. Somebody had welded the bulkhead shut by hand, and carefully. On it, in chalk, it says FOR GETTING HOME. The foreman has stood his whole crew in front of it, and has not let anybody touch the chalk. “We could have it out by Thursday,” he says. “You'd run ships on that for a good while. Or sell it, the price being what it is.” He turns his cap round in his hands. “Only they never used it, did they?”",
+      "choices": {
+        "fill_your_own_tanks": "“Take it out, and leave them their chalk.”",
+        "sell_the_fuel": "“Sell it. They would not have wanted it wasted.”",
+        "leave_it_till_we_know": "“Open one. Leave the other until we know who wrote that.”"
+      },
+      "replies": {
+        "fill_your_own_tanks": {
+          "mood": "calm",
+          "says": "It takes until Friday. They cut round the words, and the plate with the chalk on it is hung up in the foreman's office, where he can see it."
+        },
+        "sell_the_fuel": {
+          "mood": "calm",
+          "says": "It goes in a day, to four buyers. The foreman counts the money out to you himself. He does not say what he thinks, and you notice him not saying it."
+        },
+        "leave_it_till_we_know": {
+          "mood": "warm",
+          "says": "“Right,” says the foreman. He puts his cap back on. “Right. I'll ask about.” It turns out that he has asked about already."
+        }
+      },
+      "versions": [
+        {
+          "if": "hulk_paid",
+          "body": "There was fuel in her: two tanks of it, sixty years old, and as good as the day it was loaded. Somebody had welded the bulkhead shut by hand, and carefully. On it, in chalk, it says FOR GETTING HOME. The foreman has stood his whole crew in front of it, and has not let anybody touch the chalk. “We could have it out by Thursday,” he says. “You'd run ships on that for a good while. Or sell it, the price being what it is.” The captain of the tug, who only came to look, says that they would have asked for more. He turns his cap round in his hands. “Only they never used it, did they?”"
+        },
+        {
+          "if": "hulk_slept",
+          "body": "There was fuel in her: two tanks of it, sixty years old, and as good as the day it was loaded. Somebody had welded the bulkhead shut by hand, and carefully. On it, in chalk, it says FOR GETTING HOME. The foreman has stood his whole crew in front of it, and has not let anybody touch the chalk. “We could have it out by Thursday,” he says. “You'd run ships on that for a good while. Or sell it, the price being what it is.” You slept thirty feet from it, that night, and never knew. He turns his cap round in his hands. “Only they never used it, did they?”"
+        },
+        {
+          "if": "hulk_halves",
+          "body": "There was fuel in her: two tanks of it, sixty years old, and as good as the day it was loaded. Somebody had welded the bulkhead shut by hand, and carefully. On it, in chalk, it says FOR GETTING HOME. The foreman has stood his whole crew in front of it, and has not let anybody touch the chalk. “We could have it out by Thursday,” he says. “You'd run ships on that for a good while. Or sell it, the price being what it is.” The captain of the tug, who owns the half of it, says that it is up to you. He turns his cap round in his hands. “Only they never used it, did they?”"
+        }
+      ]
+    },
+    {
+      "id": "somebody_who_knew_her",
+      "title": "Somebody Who Knew Her",
+      "body": "The old woman at the gate has been eleven days on a freighter, and has brought sandwiches in case it was further. She was the youngest aboard: seventeen, third watch, signals. The others shut up the last of the fuel, put her in the one boat that would float, and sent her for help. “I did fetch it,” she says. “They said it was a training drift.” She asks if she might see the signals room. Then she asks, as if it had only just come to her, whether anybody found the other forty.",
+      "choices": {
+        "take_her_aboard": "Give her your arm, and go aboard with her.",
+        "tell_me_their_names": "“No. But tell me their names, and I will write them down.”",
+        "who_said_it": "“Who was it that said she was not worth a tug?”"
+      },
+      "replies": {
+        "take_her_aboard": {
+          "mood": "warm",
+          "says": "She finds the signals room in the dark, without a lamp. She sits down at the key, and sends something, very fast. “What did you say?” you ask. “That I'm back,” she says."
+        },
+        "tell_me_their_names": {
+          "mood": "calm",
+          "says": "She does it by watches. She has them all, and what each was called really, and who snored. It is dark when she stops. “There,” she says. “Now that's two of us.”"
+        },
+        "who_said_it": {
+          "mood": "stern",
+          "says": "She has the name. She has had it for sixty years. He has a street, it turns out, and a school. By the week's end his grandchildren have written to you, three times."
+        }
+      },
+      "versions": [
+        {
+          "if": "hulk_filled",
+          "body": "The old woman at the gate has been eleven days on a freighter, and has brought sandwiches in case it was further. She was the youngest aboard: seventeen, third watch, signals. The others shut up the last of the fuel, put her in the one boat that would float, and sent her for help. “I did fetch it,” she says. “They said it was a training drift.” You tell her where the fuel went, and she thinks about it. “Well, somebody got home on it,” she says. She asks if she might see the signals room. Then she asks, as if it had only just come to her, whether anybody found the other forty."
+        },
+        {
+          "if": "hulk_sold",
+          "body": "The old woman at the gate has been eleven days on a freighter, and has brought sandwiches in case it was further. She was the youngest aboard: seventeen, third watch, signals. The others shut up the last of the fuel, put her in the one boat that would float, and sent her for help. “I did fetch it,” she says. “They said it was a training drift.” You tell her that the fuel was sold. “Did it fetch much?” she says, and is pleased that it did. She asks if she might see the signals room. Then she asks, as if it had only just come to her, whether anybody found the other forty."
+        },
+        {
+          "if": "hulk_left",
+          "body": "The old woman at the gate has been eleven days on a freighter, and has brought sandwiches in case it was further. She was the youngest aboard: seventeen, third watch, signals. The others shut up the last of the fuel, put her in the one boat that would float, and sent her for help. “I did fetch it,” she says. “They said it was a training drift.” You tell her that one tank is still shut, with the chalk on it. She knows the hand. He was called Osk, and he could not spell anything else. She asks if she might see the signals room. Then she asks, as if it had only just come to her, whether anybody found the other forty."
+        }
+      ]
+    },
+    {
+      "id": "what_to_call_her",
+      "title": "What to Call Her",
+      "body": "She floats level now. She will never go to war again, the foreman says, but she would sit at a quay until your grandchildren were tired of her. He has left a blank on the bow for the name. Everybody has an opinion. The clerk would break her up, and has done the sum. The harbour wants a school. The old signaller has written. The letter is eleven words long, and says that the ship had a name already, and it was the Patience.",
+      "choices": {
+        "she_is_the_patience": "“Then she is the Patience. Paint it, and find her a berth.”",
+        "a_school_for_signallers": "“Give her to the harbour, and let them learn signals in her.”",
+        "break_her_up": "“The clerk is right about the sum. Break her up.”"
+      },
+      "replies": {
+        "she_is_the_patience": {
+          "mood": "proud",
+          "says": "They paint it by hand, in letters as tall as a child. The tugs all sound off as they pass her, that first evening, and after that they always do."
+        },
+        "a_school_for_signallers": {
+          "mood": "warm",
+          "says": "Eleven children come on the first day. Somebody has chalked over the door of the signals room, FOR GETTING HOME, and spelled it right."
+        },
+        "break_her_up": {
+          "mood": "calm",
+          "says": "It takes nine weeks. The foreman does his share, and does it well, and does not come to the supper afterwards. You had them keep forty mugs. You are not sure for what."
+        }
+      },
+      "versions": [
+        {
+          "if": "hulk_aboard",
+          "body": "She floats level now. She will never go to war again, the foreman says, but she would sit at a quay until your grandchildren were tired of her. He has left a blank on the bow for the name. Everybody has an opinion. The clerk would break her up, and has done the sum. The harbour wants a school. The old signaller has written. She thanks you for your arm. The letter is eleven words long, and says that the ship had a name already, and it was the Patience."
+        },
+        {
+          "if": "hulk_names",
+          "body": "She floats level now. She will never go to war again, the foreman says, but she would sit at a quay until your grandchildren were tired of her. He has left a blank on the bow for the name. Everybody has an opinion. The clerk would break her up, and has done the sum. The harbour wants a school. The old signaller has written. She has thought of one more name, a cook, and is ashamed to have missed him. The letter is eleven words long, and says that the ship had a name already, and it was the Patience."
+        },
+        {
+          "if": "hulk_blame",
+          "body": "She floats level now. She will never go to war again, the foreman says, but she would sit at a quay until your grandchildren were tired of her. He has left a blank on the bow for the name. Everybody has an opinion. The clerk would break her up, and has done the sum. The harbour wants a school. The old signaller has written. She has heard about the street, and that they are thinking of calling it something else. The letter is eleven words long, and says that the ship had a name already, and it was the Patience."
+        }
+      ]
+    },
+    {
+      "id": "one_thing_while_im_here",
+      "title": "One Thing, While I'm Here",
+      "body": "{friend.name} has the keys to this house, and has never once used them after dark. Tonight {friend.he} knocks. {friend.He} asks about your day, and puts the lamp straight, and is halfway out again before it comes. There is a sister. There is a man the sister married. There is a debt, to people who send somebody round. “I'm not asking,” {friend.he} says. “I only thought you'd sooner hear it from me.” {friend.He} is looking at the lamp. In all this time, you cannot remember {friend.him} asking you for anything.",
+      "choices": {
+        "how_much_sit_down": "“How much? No, sit down. How much?”",
+        "after_the_quarter_day": "“Come to me after the quarter day, and we'll see.”",
+        "everybody_has_a_sister": "“Everybody has a sister. I can't pay for all of them.”"
+      },
+      "replies": {
+        "how_much_sit_down": {
+          "mood": "warm",
+          "says": "It is three hundred. {friend.He} says it as if it were three thousand. When you have written the note {friend.he} folds it very small, and holds it all the way to the door."
+        },
+        "after_the_quarter_day": {
+          "mood": "calm",
+          "says": "“Of course,” says {friend.first}. “It was only a thought.” The quarter day comes, and goes. {friend.He} does not bring it up again, and by then you have forgotten."
+        },
+        "everybody_has_a_sister": {
+          "mood": "calm",
+          "says": "“No,” {friend.he} says. “No, I see that.” {friend.He} says good night quite as usual. It is a small thing, but {friend.he} has left the lamp crooked."
+        }
+      }
+    },
+    {
+      "id": "a_better_coat",
+      "title": "A Better Coat",
+      "body": "{friend.name} has a new coat. It is grey, and very good, and {friend.he} has told three people where it came from: a cousin, a sale, and a bet on a boat race. None of them had asked. {friend.He} has been out on four evenings this month, and came in each time by the yard. Nothing is missing. The accounts are right to the last credit, which is more than they were last year. “It's only a coat,” {friend.he} says, when {friend.he} sees you looking. {friend.He} has put a hand over the lining, where a maker's name would be.",
+      "choices": {
+        "whose_coat_is_it": "“Whose coat is it? You can tell me, you know.”",
+        "have_them_followed": "Say that it is a good coat, and have {friend.him} followed.",
+        "it_suits_you": "“It suits you. I'm glad somebody is doing well.”"
+      },
+      "replies": {
+        "whose_coat_is_it": {
+          "mood": "calm",
+          "says": "“A friend's,” says {friend.first}, after rather too long. “I'd tell you if it mattered.” {friend.He} stays a minute more than {friend.he} needs to, as if there might be another question."
+        },
+        "have_them_followed": {
+          "mood": "calm",
+          "says": "Your watcher loses {friend.him} at the corn bridge, which {friend.he} has crossed every day for years. Nobody gets lost there by mistake. Nor, after this, does {friend.first} look at you for a week."
+        },
+        "it_suits_you": {
+          "mood": "calm",
+          "says": "“Are you?” says {friend.first}. It is said so quickly that you do not think about it until you are in bed. Then you think about it for some time."
+        }
+      },
+      "versions": [
+        {
+          "if": "keys_paid",
+          "body": "{friend.name} has a new coat. It is grey, and very good, and {friend.he} has told three people where it came from: a cousin, a sale, and a bet on a boat race. None of them had asked. {friend.He} has been out on four evenings this month, and came in each time by the yard. Nothing is missing. The accounts are right to the last credit, which is more than they were last year. The sister has written to thank you, twice. “It's only a coat,” {friend.he} says, when {friend.he} sees you looking. {friend.He} has put a hand over the lining, where a maker's name would be."
+        },
+        {
+          "if": "keys_later",
+          "body": "{friend.name} has a new coat. It is grey, and very good, and {friend.he} has told three people where it came from: a cousin, a sale, and a bet on a boat race. None of them had asked. {friend.He} has been out on four evenings this month, and came in each time by the yard. Nothing is missing. The accounts are right to the last credit, which is more than they were last year. You ask after the sister, late, and {friend.he} says that it has been seen to. {friend.He} does not say by whom. “It's only a coat,” {friend.he} says, when {friend.he} sees you looking. {friend.He} has put a hand over the lining, where a maker's name would be."
+        },
+        {
+          "if": "keys_refused",
+          "body": "{friend.name} has a new coat. It is grey, and very good, and {friend.he} has told three people where it came from: a cousin, a sale, and a bet on a boat race. None of them had asked. {friend.He} has been out on four evenings this month, and came in each time by the yard. Nothing is missing. The accounts are right to the last credit, which is more than they were last year. You ask after the sister. “She's managing,” says {friend.first}. “Somebody helped.” “It's only a coat,” {friend.he} says, when {friend.he} sees you looking. {friend.He} has put a hand over the lining, where a maker's name would be."
+        }
+      ]
+    },
+    {
+      "id": "the_wrong_nail",
+      "title": "The Wrong Nail",
+      "body": "There are nine nails by the door of the paper room, and nine keys. This morning the sixth key is on the seventh nail. You would not have seen it, but you hung it there yourself last night. Two people in the house can open that door, and you are one of them. Inside, every paper is where it ought to be, and squared off a little neater than you leave them. {friend.name} brings in the post, as usual, and says good morning, as usual, and looks at the nails before {friend.he} looks at you.",
+      "choices": {
+        "trust_you_with_all_nine": "Hang it back. “I trust you with all nine, you know.”",
+        "leave_a_false_letter": "Say nothing, and leave a false letter on the top.",
+        "change_the_lock": "Have the lock changed before {friend.he} is back from lunch."
+      },
+      "replies": {
+        "trust_you_with_all_nine": {
+          "mood": "calm",
+          "says": "{friend.He} goes red, and then white. “You shouldn't,” says {friend.first}, “say that sort of thing before breakfast.” {friend.He} forgets to leave you the post."
+        },
+        "leave_a_false_letter": {
+          "mood": "stern",
+          "says": "It says that you are ruined, and selling the plate. Four days later a man you hardly know offers you a price for the plate."
+        },
+        "change_the_lock": {
+          "mood": "calm",
+          "says": "The locksmith is quick, and wants paying. In the evening {friend.first} hangs up {friend.his} coat, and looks at the new brass, and says that it is very smart."
+        }
+      },
+      "versions": [
+        {
+          "if": "keys_asked",
+          "body": "There are nine nails by the door of the paper room, and nine keys. This morning the sixth key is on the seventh nail. You would not have seen it, but you hung it there yourself last night. Two people in the house can open that door, and you are one of them. Inside, every paper is where it ought to be, and squared off a little neater than you leave them. {friend.name} brings in the post, as usual, and says good morning, as usual, in the grey coat, and looks at the nails before {friend.he} looks at you."
+        },
+        {
+          "if": "keys_followed",
+          "body": "There are nine nails by the door of the paper room, and nine keys. This morning the sixth key is on the seventh nail. You would not have seen it, but you hung it there yourself last night. Two people in the house can open that door, and you are one of them. Inside, every paper is where it ought to be, and squared off a little neater than you leave them. {friend.name} brings in the post, as usual, and says good morning, as usual, though not to the one who followed {friend.him}, and looks at the nails before {friend.he} looks at you."
+        },
+        {
+          "if": "keys_blind",
+          "body": "There are nine nails by the door of the paper room, and nine keys. This morning the sixth key is on the seventh nail. You would not have seen it, but you hung it there yourself last night. Two people in the house can open that door, and you are one of them. Inside, every paper is where it ought to be, and squared off a little neater than you leave them. {friend.name} brings in the post, as usual, and says good morning, as usual, in the grey coat that suits {friend.him}, and looks at the nails before {friend.he} looks at you."
+        }
+      ]
+    },
+    {
+      "id": "the_door_was_open",
+      "title": "The Door Was Open",
+      "body": "The door of the paper room is standing open, and so is the one to the street. Nine keys are laid in a row on your desk, in their right order. Whatever could be sold is gone, and by noon another house will be reading it aloud at table. {friend.name} has left the grey coat behind. It is folded over your chair, and there is a note pinned to the lining. “I did mean to tell you,” it says. Your watch has found a driver who remembers the address. If you are quick, {friend.he} will not have had time to spend it.",
+      "choices": {
+        "nobody_lays_a_hand": "“Bring {friend.him} home. Nobody is to lay a hand on {friend.him}.”",
+        "shut_both_doors": "Shut both doors, and let {friend.him} go.",
+        "give_the_address": "Give the address to the magistrate, and sit down."
+      },
+      "replies": {
+        "nobody_lays_a_hand": {
+          "mood": "calm",
+          "says": "{friend.He} comes in between two of the watch, and cannot look at anything but the lamp. After a time {friend.first} puts it straight. Neither of you says a word, but you both sit down."
+        },
+        "shut_both_doors": {
+          "mood": "calm",
+          "says": "It is a cold night. You find that you are hoping {friend.first} had the sense to buy another coat. You put the keys back on their nails, one to nine, and it takes you two tries."
+        },
+        "give_the_address": {
+          "mood": "stern",
+          "says": "They tell you that {friend.first} came quietly, and asked only who had given the address. They did not know whether they ought to say. You tell them that they may."
+        }
+      },
+      "versions": [
+        {
+          "if": "keys_trusted",
+          "body": "The door of the paper room is standing open, and so is the one to the street. Nine keys are laid in a row on your desk, in their right order. Whatever could be sold is gone, and by noon another house will be reading it aloud at table. {friend.name} has left the grey coat behind. It is folded over your chair, and there is a note pinned to the lining. “You shouldn't have trusted me with nine,” it says. Your watch has found a driver who remembers the address. If you are quick, {friend.he} will not have had time to spend it."
+        },
+        {
+          "if": "keys_false",
+          "body": "The door of the paper room is standing open, and so is the one to the street. Nine keys are laid in a row on your desk, in their right order. Whatever could be sold is gone, and by noon another house will be reading it aloud at table. {friend.name} has left the grey coat behind. It is folded over your chair, and there is a note pinned to the lining. “It was a good letter, the false one,” it says. “You might have just asked me.” Your watch has found a driver who remembers the address. If you are quick, {friend.he} will not have had time to spend it."
+        },
+        {
+          "if": "keys_lock",
+          "body": "The door of the paper room is standing open, and so is the one to the street. Nine keys are laid in a row on your desk, in their right order. Whatever could be sold is gone, and by noon another house will be reading it aloud at table. {friend.name} has left the grey coat behind. It is folded over your chair, and there is a note pinned to the lining. “I had the new key too,” it says. “I only wanted you to say something.” Your watch has found a driver who remembers the address. If you are quick, {friend.he} will not have had time to spend it."
+        }
+      ]
+    },
+    {
+      "id": "what_the_coat_cost",
+      "title": "What the Coat Cost",
+      "body": "{friend.name} shuts your door, takes off the grey coat, and lays it on the desk with the lining up. There is a pocket there that no tailor would have put in. Out of it come a purse, still tied, and a little book. “They gave me the coat first,” {friend.he} says. “So that I'd be ashamed to give it back.” They have wanted the paper room for two years. What they got is written in the book, every word, and {friend.he} made it all up. “I'd have told you,” {friend.he} says. “I wanted to see if you'd notice.”",
+      "choices": {
+        "i_noticed": "“I noticed. I was waiting for you to say.”",
+        "have_a_better_one": "“Then I owe you a coat. Come on. Now, before they shut.”",
+        "who_are_they": "“Who are they? I should like to write to them.”"
+      },
+      "replies": {
+        "i_noticed": {
+          "mood": "warm",
+          "says": "“You never did,” says {friend.first}. You tell {friend.him} about the nail. {friend.He} sits down. “I hung it wrong on purpose,” {friend.he} says, “in the end. I thought you'd never look.”"
+        },
+        "have_a_better_one": {
+          "mood": "warm",
+          "says": "It is a brown one, and a little short in the arm. {friend.He} looks at {friend.himself} in the glass for a long time. “It's got no secret pocket,” says {friend.first}. “I'll have to tell you things.”"
+        },
+        "who_are_they": {
+          "mood": "proud",
+          "says": "{friend.He} writes the name down, and helps you with the letter. It thanks them for the coat. It lists what they were told, page by page, and which of it they have already repeated."
+        }
+      },
+      "versions": [
+        {
+          "if": "keys_trusted",
+          "body": "{friend.name} shuts your door, takes off the grey coat, and lays it on the desk with the lining up. There is a pocket there that no tailor would have put in. Out of it come a purse, still tied, and a little book. “They gave me the coat first,” {friend.he} says. “So that I'd be ashamed to give it back.” They have wanted the paper room for two years. What they got is written in the book, every word, and {friend.he} made it all up. “And then you go and say all nine,” {friend.he} says. “I didn't sleep.” “I'd have told you,” {friend.he} says. “I wanted to see if you'd notice.”"
+        },
+        {
+          "if": "keys_false",
+          "body": "{friend.name} shuts your door, takes off the grey coat, and lays it on the desk with the lining up. There is a pocket there that no tailor would have put in. Out of it come a purse, still tied, and a little book. “They gave me the coat first,” {friend.he} says. “So that I'd be ashamed to give it back.” They have wanted the paper room for two years. What they got is written in the book, every word, and {friend.he} made it all up. “I read your letter. I told them it was forged,” {friend.he} says. “It was a very bad forgery.” “I'd have told you,” {friend.he} says. “I wanted to see if you'd notice.”"
+        },
+        {
+          "if": "keys_lock",
+          "body": "{friend.name} shuts your door, takes off the grey coat, and lays it on the desk with the lining up. There is a pocket there that no tailor would have put in. Out of it come a purse, still tied, and a little book. “They gave me the coat first,” {friend.he} says. “So that I'd be ashamed to give it back.” They have wanted the paper room for two years. What they got is written in the book, every word, and {friend.he} made it all up. “You were right to change the lock,” {friend.he} says. “I'd have been hurt if you hadn't.” “I'd have told you,” {friend.he} says. “I wanted to see if you'd notice.”"
+        }
+      ]
     }
   ]
 }

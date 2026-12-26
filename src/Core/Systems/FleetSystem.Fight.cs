@@ -23,7 +23,7 @@ public sealed partial class FleetSystem
         for (int k = 0; k < 2; k++)
         {
             var s = k == 0 ? b.Attacker : b.Defender; var x = f.Sides[k]; var c = s.CommanderId.Length > 0 ? w.Char(s.CommanderId) : null; var house = w.House(s.HouseId);
-            x.Name = NameOf(w, s); x.Colour = house?.AccentColor is { Length: > 0 } a ? a : k == 0 ? "#d9962a" : "#8f4bb0"; x.Captain = c != null && s.Style != "flag" ? c.Name : ""; x.Sex = c?.Sex ?? s.CaptainSex; x.Age = c?.Age ?? 45; x.Tactics = s.Tactics; x.Bold = s.Style == "front" || Bold(c);
+            x.Name = NameOf(w, s); x.Colour = house?.AccentColor is { Length: > 0 } a ? a : k == 0 ? "#d9962a" : "#8f4bb0"; x.Captain = c != null && s.Style != "flag" ? c.Name : ""; x.Sex = c?.Sex ?? s.CaptainSex; x.Age = c?.Age ?? 45; x.Tactics = s.Tactics; x.Bold = s.Style == "front" || Bold(c); x.Hand = c != null ? FeudSystem.Prowess(c) : 5 + s.Tactics / 2;
             x.Spreads = s.CanTorpedo ? 2 : 0; x.Parties = s.CanBoard ? Math.Clamp(1 + s.Hulls / 7, 1, 3) : 0; x.Book = s.Book;
             for (int i = 0; i < s.Hulls && i < s.Worth.Count; i++) f.Ships.Add(new SkyShip { Id = (k == 0 ? "a" : "d") + i, Side = k, No = i, Class = s.ClassAt(i), Name = s.NameAt(i), Worth = s.Worth[i] });
             x.Weight = Math.Max(.1, f.Ships.Where(o => o.Side == k).Sum(o => o.Worth));

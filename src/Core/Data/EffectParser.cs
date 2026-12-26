@@ -46,6 +46,8 @@ public static class EffectParser
                 return new AdjustSkillEffect(S(el, "role"), S(el, "skill"), I(el, "delta", 0));
             case "adjustStress":
                 return new AdjustStressEffect(S(el, "role"), I(el, "delta", 0));
+            case "leaveHouse":
+                return new LeaveHouseEffect(S(el, "role"));
             case "adjustCounter":
                 return new AdjustCounterEffect(S(el, "key"), I(el, "delta", 0));
             case "capitalTerms":

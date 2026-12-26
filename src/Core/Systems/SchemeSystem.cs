@@ -210,11 +210,11 @@ public static class SchemeSystem
             var owner = w.Char(s.OwnerId); var t = w.Char(s.TargetId);
             if (owner?.Alive != true || t?.Alive != true || owner.HouseId == t.HouseId) { w.Schemes.Remove(s); continue; }   // a hold ends with either of them; one taken into the house is no target
             if (s.Held) continue;
-            if (s.Since < w.Turn && Draw(s, w.Turn, "found") < Found(w, owner, t)) { FoundOut(w, s, owner, t, atTheEnd: false); w.Schemes.Remove(s); continue; }
+            if (s.Since < w.Turn && Draw(s, w.Turn, "found") < Found(w, owner, t) + s.Risk) { FoundOut(w, s, owner, t, atTheEnd: false); w.Schemes.Remove(s); continue; }
             s.Progress = Math.Min(100, s.Progress + Pace(w, owner, t, s.Kind));
             if (s.Progress < 100) continue;
-            bool works = Draw(s, w.Turn, "works") < Works(w, s.Kind, owner, t);
-            bool traced = Draw(s, w.Turn, "traced") < Traced(w, owner, t, failed: !works);
+            bool works = Draw(s, w.Turn, "works") < Math.Min(95, Works(w, s.Kind, owner, t) + s.Edge);
+            bool traced = Draw(s, w.Turn, "traced") < Math.Max(TraceLeast, Traced(w, owner, t, failed: !works) + s.Risk);
             if (works) Work(w, s, owner, t, traced);
             if (traced) FoundOut(w, s, owner, t, atTheEnd: true, worked: works);
             else if (!works && owner.Id == w.ProtagonistId) SchemeEnds.Raise(w, SchemeEnds.Lost, t);

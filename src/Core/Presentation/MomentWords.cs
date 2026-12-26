@@ -629,12 +629,15 @@ public static class MomentWords
     /// <summary>How the seat was found when it fell: another line for each seat, so two wars do not end in the same kitchen.</summary>
     private static string LeftBy(World w, Holding seat, Character? head)
     {
-        int n = (Math.Max(0, w.Counter("seizures")) + seat.Id.Sum(ch => ch)) % 4;   // and another to begin with in another place
+        int n = (Math.Max(0, w.Counter("seizures")) + (head?.Id ?? "").Sum(ch => ch) + seat.Id.Sum(ch => ch)) % (head == null ? 4 : 11);   // and another to begin with in another place
         if (head == null) return n switch { 0 => "The lamps were still lit.", 1 => "Dinner was on the table, for forty.", 2 => "Every clock in it had been stopped.", _ => "Somebody had swept it first." };
         return n switch
         {
             0 => $"{head.Name} left by the kitchens, and left the lamps lit.", 1 => $"{head.Name} took the portraits, and left the nails in the wall.",
-            2 => $"{head.Name} had the floors swept before the shuttle came, and nobody has said why.", _ => $"{head.Name} left the keys on the hall table, each with its label, in a very neat hand.",
+            2 => $"{head.Name} had the floors swept before the shuttle came, and nobody has said why.",
+            4 => $"{head.Name} was gone by morning. The gardener had been told to go on watering, and had.", 5 => $"{head.Name} went on foot, with one bag, and shook hands with everybody at the gate.",
+            6 => $"There was a fire laid in every grate, and nobody to light them. {head.Name} had thought that your people might be cold.", 7 => $"{head.Name} had taken the doors off, for some reason, and stacked them in the yard, and numbered them.",
+            8 => $"The clocks were all right, to the minute. {head.Name} had stayed to wind them.", 9 => $"{head.Name} had left a note about the boiler, which is difficult, and which nobody else understands.", 10 => $"The bells were gone from the tower. {head.Name} had them put down the well, and says so, and does not say which well.", _ => $"{head.Name} left the keys on the hall table, each with its label, in a very neat hand.",
         };
     }
     /// <summary>A world won, in written words: what it had been to the house where the house had lost it, whose it was, and how it fell.</summary>

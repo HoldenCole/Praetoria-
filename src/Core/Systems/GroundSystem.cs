@@ -204,6 +204,8 @@ public static class GroundSystem
         if (foe < 26 && rng.NextDouble() < Step * (foe < 13 ? .012 : .003)) Struck(b, side, rng);
     }
     private static void Struck(GroundBattle b, int side, IRng rng) => Fall(b, side, rng.NextDouble() < .45 ? "killed" : "hit");
+    /// <summary>One captain met the other between the lines, and lost: the whole field saw it (GroundDuel).</summary>
+    public static void Met(GroundBattle b, int side, string fate, double will) { if (b.Sides[side].Fallen) return; b.Sides[side].Will -= will; Fall(b, side, fate); }
     private static void Fall(GroundBattle b, int side, string fate)
     {
         var s = b.Sides[side]; if (s.Fallen) return; s.Fallen = true; s.Fate = fate; s.Will -= WillCaptain; s.Path.Clear(); b.Events.Add(new(b.Time, "captain", side, X: s.X, Y: s.Y));

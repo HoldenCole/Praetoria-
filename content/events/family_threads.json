@@ -1,5 +1,5 @@
 {
-  "//": "Family threads (docs/EVENTS.md): five long stories of the household, four scenes each, cast and dealt by src/Core/Systems/FamilyThread.cs.",
+  "//": "Family threads (docs/EVENTS.md): seven long stories, four scenes each (the friend with the keys has two endings), cast and dealt by src/Core/Systems/FamilyThread.cs.",
   "events": [
     {
       "id": "a_ship_in_the_onions",
@@ -2315,6 +2315,1049 @@
             {
               "type": "log",
               "text": "The names of the lost were read out at the gate of {self.house}, all of them, and it took an hour and ten minutes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_ship_on_the_tide",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:hulk",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_the_tug",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_paid",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid a tug captain for a dead cruiser that nobody else would sign for."
+            }
+          ]
+        },
+        {
+          "id": "sleep_aboard_her",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_slept",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent a night alone aboard a dead cruiser, and signed for her in the morning."
+            }
+          ]
+        },
+        {
+          "id": "halves_with_the_tug",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_halves",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went halves in a dead cruiser with the captain of a harbour tug."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "for_getting_home",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:hulk",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_ship_on_the_tide",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "fill_your_own_tanks",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_filled",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "Fuel sixty years old was drawn out of the dead cruiser, and went into the tanks of {self.house}."
+            }
+          ]
+        },
+        {
+          "id": "sell_the_fuel",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_sold",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold the fuel in the dead cruiser, at a very good price."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_till_we_know",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_left",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not have the last tank of the dead cruiser opened until somebody could say who had shut it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somebody_who_knew_her",
+      "scene": "rain-window",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:hulk",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "for_getting_home",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_her_aboard",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_aboard",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took an old signaller by the arm, and went with her over the ship that she had left at seventeen."
+            }
+          ]
+        },
+        {
+          "id": "tell_me_their_names",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_names",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote down forty names, in the order in which they had stood their watches."
+            }
+          ]
+        },
+        {
+          "id": "who_said_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hulk_blame",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked who had once called a wreck a training drift, and several old families were sorry to be asked."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_to_call_her",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:hulk",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "somebody_who_knew_her",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "she_is_the_patience",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The dead cruiser was painted with her own name, the Patience, and given a berth by the harbour gate."
+            }
+          ]
+        },
+        {
+          "id": "a_school_for_signallers",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the Patience to the harbour as a school for signallers. The first class was eleven children and a dog."
+            }
+          ]
+        },
+        {
+          "id": "break_her_up",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "The Patience was broken up for her plates, in nine weeks, and fetched what the clerk had said she would."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_thing_while_im_here",
+      "scene": "night-door",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "friend",
+              "flag": "thread_keys",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "friend",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "friend",
+              "op": "gte",
+              "value": 16
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:keys",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "how_much_sit_down",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_paid",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid a debt for the sister of {friend.name}, the same night, and asked nothing about it."
+            }
+          ]
+        },
+        {
+          "id": "after_the_quarter_day",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_later",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{friend.name} asked {self.name} for help, for the first time, and was told to come back after the quarter day."
+            }
+          ]
+        },
+        {
+          "id": "everybody_has_a_sister",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_refused",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{friend.name} asked {self.name} for help, for the first time, and did not get it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_better_coat",
+      "scene": "cold-hall",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "friend",
+              "flag": "thread_keys",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "friend",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "friend",
+              "op": "gte",
+              "value": 16
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:keys",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "one_thing_while_im_here",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "whose_coat_is_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_asked",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {friend.name}, straight out, who had bought {friend.him} a coat."
+            }
+          ]
+        },
+        {
+          "id": "have_them_followed",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "influence",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_followed",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had an old friend followed through the town, and was not proud of it."
+            }
+          ]
+        },
+        {
+          "id": "it_suits_you",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_blind",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{friend.name} had a new coat that winter, and more evenings out than {friend.he} used to."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_wrong_nail",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "friend",
+              "flag": "thread_keys",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "friend",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "friend",
+              "op": "gte",
+              "value": 16
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:keys",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_better_coat",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust_you_with_all_nine",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_trusted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} found a key on the wrong nail, and hung it back, and said that {friend.name} might have the use of all nine."
+            }
+          ]
+        },
+        {
+          "id": "leave_a_false_letter",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_false",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left a letter in the paper room for whoever had been reading there. There was not a true word in it."
+            }
+          ]
+        },
+        {
+          "id": "change_the_lock",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_lock",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "keys_doubt",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "The lock of the paper room was changed over one lunch, and nobody in the house spoke of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_door_was_open",
+      "scene": "moth-room",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "friend",
+              "flag": "thread_keys",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "friend",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "friend",
+              "op": "gte",
+              "value": 16
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:keys",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_wrong_nail",
+          "value": true,
+          "years": 1
+        },
+        {
+          "type": "counter",
+          "key": "keys_doubt",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "nobody_lays_a_hand",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_forgave",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{friend.name} sold the papers of {self.house}, and was fetched back, and forgiven. It was years before either of them could make a joke of it."
+            }
+          ]
+        },
+        {
+          "id": "shut_both_doors",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "leaveHouse",
+              "role": "friend"
+            },
+            {
+              "type": "log",
+              "text": "{friend.name} sold the papers of {self.house} to another, and walked out by the front door. {self.name} would not have {friend.him} followed."
+            }
+          ]
+        },
+        {
+          "id": "give_the_address",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": -60
+            },
+            {
+              "type": "leaveHouse",
+              "role": "friend"
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the magistrate an address, and {friend.name} was taken there with the money still tied up in its string."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_coat_cost",
+      "scene": "two-chairs",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "friend",
+              "flag": "thread_keys",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "friend",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "friend",
+              "op": "gte",
+              "value": 16
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:keys",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_wrong_nail",
+          "value": true,
+          "years": 1
+        },
+        {
+          "type": "counter",
+          "key": "keys_doubt",
+          "op": "lte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "i_noticed",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_stood",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "Another house had tried for two years to buy {friend.name}, and had paid for two years of nonsense."
+            }
+          ]
+        },
+        {
+          "id": "have_a_better_one",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_stood",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought {friend.name} a coat. It was not as good as the one {friend.he} had been bribed with, and {friend.he} wore it for years."
+            }
+          ]
+        },
+        {
+          "id": "who_are_they",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_over",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "keys_stood",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "friend",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a purse back to the house that had paid it, with a list of what they had bought."
             }
           ]
         }

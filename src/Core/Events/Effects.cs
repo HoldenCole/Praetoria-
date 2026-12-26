@@ -626,6 +626,14 @@ public sealed class CaughtEffect : IEffect
     }
 }
 
+/// <summary>One of the house walks out of it, to whoever thinks the worst of its head (Systems.DisownSystem.WalkOut). JSON: { "type": "leaveHouse", "role": "friend" }.</summary>
+public sealed class LeaveHouseEffect : IEffect
+{
+    public string Role { get; }
+    public LeaveHouseEffect(string role) { Role = role; }
+    public void Apply(EvalContext ctx) { if (ctx.Actor(Role) is { Alive: true } c && ctx.Actor("self") is { } head) Systems.DisownSystem.WalkOut(ctx.World, head, c); }
+}
+
 /// <summary>Set the course a child of the house is brought up on (docs/EDUCATION.md): arms, forum, counting, or empty to let
 /// them follow their own bent. JSON: { "type": "setUpbringing", "role": "child", "course": "" }.</summary>
 public sealed class SetUpbringingEffect : IEffect

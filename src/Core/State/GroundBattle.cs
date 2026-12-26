@@ -14,6 +14,8 @@ public sealed class GroundBattle
     public string Kind { get; set; } = "city";
     /// <summary>The side the player commands.</summary>
     public int Player { get; set; }
+    /// <summary>The player's captain has called the other out, once today (Systems.GroundDuel).</summary>
+    public bool Called { get; set; }
     public GroundSide[] Sides { get; set; } = { new(), new() };
     public List<GroundCompany> Companies { get; set; } = new();
     public double Time { get; set; }
@@ -53,6 +55,8 @@ public sealed class GroundSide
     /// <summary>How hard they are to frighten: 1 as a rule, less for people with a wall or a home behind them, more for the many against the few.</summary>
     public double Heart { get; set; } = 1;
     public double Will { get; set; } = 100;
+    /// <summary>How good the captain is with a blade (Systems.GroundDuel).</summary>
+    public int Hand { get; set; } = 8;
     /// <summary>The side holds the sky and has not yet used its one strike from it.</summary>
     public bool SkyStrike { get; set; }
     /// <summary>What the captain means to do, when it is not the player: kept between one thought and the next.</summary>
@@ -122,7 +126,7 @@ public sealed class GroundShell
 }
 
 /// <summary>Something that happened: "broke" (a company ran; By, who did it), "lost" (it will not be back), "rally", "flank" (caught from the side), "captain" (struck down),
-/// "sky" (the strike landed; Men, how many fell), "gate" (the attacker has reached it), "off" (they were thrown back from it).</summary>
+/// "sky" (the strike landed; Men, how many fell), "gate" (the attacker has reached it), "off" (they were thrown back from it), "shy" (a captain was called out, and would not come).</summary>
 public sealed record GroundEvent(double Time, string What, int Side, string Company = "", string By = "", double X = 0, double Y = 0, int Men = 0);
 
 /// <summary>What a captain who is not the player has in mind.</summary>

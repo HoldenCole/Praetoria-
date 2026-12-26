@@ -84,3 +84,16 @@ public sealed class SchemeCommand : ICommand
         }
     }
 }
+
+/// <summary>An answer to what the agents of a scheme have written home (Systems.SchemeSteps).</summary>
+public sealed class AnswerAgentCommand : ICommand
+{
+    private readonly string _id, _way;
+    public AnswerAgentCommand(string actorId, string id, string way) { ActorId = actorId; _id = id; _way = way; }
+    public string ActorId { get; }
+    public string Describe() => $"answer the agents of {_id}: {_way}";
+    public string Said(World w) => "Answer your agent";
+    public string? Refusal(CommandContext ctx) => ctx.World.ProtagonistId != ActorId ? "no one to answer" : SchemeSteps.Refusal(ctx.World, _id, _way);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => SchemeSteps.Answer(ctx.World, _id, _way);
+}

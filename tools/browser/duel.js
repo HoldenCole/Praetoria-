@@ -6,7 +6,7 @@ const url = process.env.PRAETORIA_URL || 'http://localhost:8080/', shots = proce
 (async () => {
   const d = JSON.parse(fs.readFileSync(save, 'utf8')), w = d.World, me = w.Characters[w.ProtagonistId], foe = Object.values(w.Characters).filter(c => c.Alive !== false && c.Age > 24 && c.Age < 46 && c.HouseId && c.HouseId !== me.HouseId && w.Houses[c.HouseId] && c.Health > 60 && !/^(marauder|pirate|free|nation)/.test(c.HouseId)).sort((a, b) => a.Id < b.Id ? -1 : 1)[0];
   // the flag is written into the text of the save, and not into what was read of it: the game's random seeds are larger than this language's numbers can hold
-  const text0 = fs.readFileSync(save, 'utf8'), flag = (how === 'win' ? 'duel:slight:' : 'duel:calling:') + foe.Id, file = path.join(os.tmpdir(), 'duel-save.json'); fs.writeFileSync(file, text0.replace(/"WorldFlags"\s*:\s*\[/, m => m + JSON.stringify(flag) + ','));
+  const text0 = fs.readFileSync(save, 'utf8'), flag = (how === 'win' ? 'duel:slight:' : 'duel:calling:') + foe.Id, file = path.join(os.tmpdir(), `duel-save-${how}.json`); fs.writeFileSync(file, text0.replace(/"WorldFlags"\s*:\s*\[/, m => m + JSON.stringify(flag) + ','));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H } }); let bad = 0; const errors = [];
   p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) bad++; }, shot = n => shots ? p.screenshot({ path: `${shots}/duel-${how}-${n}.png` }) : 0, text = async s => (await p.locator(s).innerText()).replace(/\s+/g, ' ');

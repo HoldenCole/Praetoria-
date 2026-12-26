@@ -23,4 +23,9 @@ public sealed class Scheme
     [JsonPropertyName("h")] public bool Held { get; set; }
     /// <summary>The year the hold was won.</summary>
     [JsonPropertyName("y")] public int HeldSince { get; set; }
+    /// <summary>What the agents were told as they went (Systems.SchemeSteps): the last year they wrote home, how many letters were answered, what the answers added to the chance that it works, and to the chance of being found out or traced.</summary>
+    [JsonPropertyName("a")] public int Asked { get; set; }
+    [JsonPropertyName("n")] public int Letters { get; set; }
+    [JsonPropertyName("e")] public int Edge { get; set; }
+    [JsonPropertyName("r")] public int Risk { get; set; }
 }

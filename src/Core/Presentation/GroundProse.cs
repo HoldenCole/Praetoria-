@@ -26,6 +26,7 @@ public static class GroundProse
             "lost" => $"{Cap(who)} broke{at}, and will not be back.",
             "rally" => mine ? $"{Cap(who)} rallied and wait for orders." : $"{Cap(who)} rallied{at}.",
             "flank" => mine ? $"{Cap(who)} are taken in the flank{at}." : by.Length > 0 ? $"{Cap(by)} have {who} in the flank{at}." : "",
+            "shy" => $"{captain} was called out in front of both armies, and would not come.",
             "captain" => b.Sides[e.Side].Fate switch { "killed" => $"{captain} was killed{at}.", "taken" => $"{captain} was caught alone{at}, and taken.", _ => $"{captain} was hit{at}, and carried from the field." },
             "sky" => e.Men < 1 ? $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}, and nobody was there." : $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}. {e.Men} men fell.",
             "gate" => b.Player == 0 ? "Your men are at the citadel's gate. Hold it fifteen seconds." : "They are at the citadel's gate. Get somebody to it.",
@@ -82,4 +83,13 @@ public static class GroundProse
         string what = turn.What == "captain" ? $"{b.Sides[l].Captain} was {(b.Sides[l].Fate == "taken" ? "taken" : "struck down")}" : $"{Name(b, turn.Company)} broke"; return $"{how} It turned in the {Nth((int)(turn.Time / 60) + 1)} minute, when {what}{Where(places, turn.X, turn.Y)}.";
     }
     private static string Nth(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", _ => "eighth" };
+    /// <summary>The two captains walk out (Systems.GroundDuel).</summary>
+    public static string BetweenTheLines(GroundBattle b)
+    {
+        var f = b.Sides[1 - b.Player]; return (Systems.DuelSystem.SeedOf(b.Id + (int)b.Time) / 7 % 3) switch
+        {
+            0 => $"The firing slows, and then stops, a company at a time. {f.Captain} is walking out across the broken ground, and has left {Pronoun.His(f.Sex)} helmet open so that you can see who it is.", 1 => $"Somebody on their side is waving a shirt on a pole. Behind it comes {f.Captain}, on foot, testing the edge of a blade on one thumb.",
+            _ => $"For a while nothing happens, and your people begin to jeer. Then the smoke in the gateway moves, and {f.Captain} steps out of it."
+        };
+    }
 }

@@ -17,8 +17,8 @@ public class FamilyThreadTests
     [Fact]
     public void Every_scene_of_a_thread_is_written_and_every_written_scene_has_its_thread()
     {
-        var listed = FamilyThread.All.SelectMany(t => t.Scenes).ToList(); Assert.Equal(listed.Count, listed.Distinct().Count());
-        foreach (var (id, _, scenes) in FamilyThread.All)
+        var listed = FamilyThread.All.SelectMany(t => t.Scenes).Concat(FamilyThread.OtherEnd.Values).ToList(); Assert.Equal(listed.Count, listed.Distinct().Count());
+        foreach (var (id, _, all) in FamilyThread.All) foreach (var scenes in FamilyThread.OtherEnd.TryGetValue(id, out var other) ? new[] { all, all.SkipLast(1).Append(other).ToArray() } : new[] { all })
             for (int k = 0; k < scenes.Length; k++)
             {
                 var def = Content.Event(scenes[k]); Assert.NotNull(def); Assert.True(def!.Moment && !def.Repeatable, scenes[k]);
@@ -52,7 +52,7 @@ public class FamilyThreadTests
         Assert.True(seen.Count >= 4, all); Assert.Equal(seen.Count, seen.Select(s => s.Year).Distinct().Count()); Assert.DoesNotContain(seen, s => plots.Contains(s.Year));
         foreach (var (_, _, scenes) in FamilyThread.All)
         {
-            var told = seen.Where(s => scenes.Contains(s.Id)).ToList();
+            var told = seen.Where(s => scenes.Contains(s.Id)).ToList(); if (told.Count == 0) continue;
             Assert.Equal(scenes.Take(told.Count), told.Select(s => s.Id)); Assert.True(told.Select(s => s.Who).Distinct().Count() <= 1, all);
         }
         Assert.Contains(FamilyThread.All, x => seen.Any(s => s.Id == x.Scenes[1]));   // at least one goes on past its first scene

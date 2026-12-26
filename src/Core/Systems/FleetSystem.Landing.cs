@@ -124,7 +124,7 @@ public sealed partial class FleetSystem
         GroundSide Of(int s)
         {
             var c = w.Char(l.Leads[s]); var house = w.House(l.House(s));
-            return new() { Name = house?.Name ?? l.House(s), Colour = house?.AccentColor is { Length: > 0 } a ? a : s == l.Mine ? "#d9962a" : "#8f4bb0", Captain = c?.Name ?? (s == 0 ? "The senior officer" : "The commander of the garrison"), Sex = c?.Sex ?? "male", Age = c?.Age ?? 46, Tactics = LandTactics(w, l.Leads[s]), SkyStrike = s == 0 };
+            return new() { Name = house?.Name ?? l.House(s), Colour = house?.AccentColor is { Length: > 0 } a ? a : s == l.Mine ? "#d9962a" : "#8f4bb0", Hand = c != null ? FeudSystem.Prowess(c) : 7, Captain = c?.Name ?? (s == 0 ? "The senior officer" : "The commander of the garrison"), Sex = c?.Sex ?? "male", Age = c?.Age ?? 46, Tactics = LandTactics(w, l.Leads[s]), SkyStrike = s == 0 };
         }
         var b = GroundSystem.Draw("landing:" + l.Id, l.Seed, field, l.Attack.Select(c => c.Kind).ToList(), l.Defend.Select(c => c.Kind).ToList(), Of(0), Of(1)); var all = l.Attack.Concat(l.Defend).ToList();
         for (int i = 0; i < all.Count; i++) { var o = b.Companies[i]; o.Name = all[i].Name; o.Men = o.Began = all[i].Men; o.Grade = all[i].Grade; o.Spirit = Math.Min(100, 30 + .7 * all[i].Men + 5 * all[i].Grade); }

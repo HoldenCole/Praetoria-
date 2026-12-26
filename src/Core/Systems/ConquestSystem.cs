@@ -281,7 +281,7 @@ public sealed class ConquestSystem
     public GroundBattle Draw(ConquestWar c, int player)
     {
         var x = c.Fight!; var f = c.Fleet(x.Fleet)!; var w = c.World(x.World); var d = Def.World(x.World); int by = f.Side; var field = _content.Ground.Fields[d.Ground]; if (d.Mirror) field = field.Mirror();
-        GroundSide Of(int s, bool lands) { string id = x.Leads[s]; var p = Def.Person(id); return new() { Name = House(s), Colour = Def.Sides[s].Colour, Captain = p?.Name ?? "The senior officer", Sex = p?.Sex ?? "male", Age = p?.Age ?? 40, Tactics = Math.Clamp(Tactics(c, id), 1, 9), SkyStrike = lands && c.Sides[s].Edges.Contains("strike") }; }
+        GroundSide Of(int s, bool lands) { string id = x.Leads[s]; var p = Def.Person(id); return new() { Name = House(s), Colour = Def.Sides[s].Colour, Hand = 5 + (p?.Tactics ?? 2), Captain = p?.Name ?? "The senior officer", Sex = p?.Sex ?? "male", Age = p?.Age ?? 40, Tactics = Math.Clamp(Tactics(c, id), 1, 9), SkyStrike = lands && c.Sides[s].Edges.Contains("strike") }; }
         var b = GroundSystem.Draw(Def.Id + ":" + x.World, x.Seed, field, f.Companies.Select(k => k.Kind).ToList(), w.Garrison.Select(k => k.Kind).ToList(), Of(by, true), Of(1 - by, false)); var all = f.Companies.Concat(w.Garrison).ToList();
         for (int i = 0; i < all.Count; i++) { var o = b.Companies[i]; o.Name = all[i].Name; o.Men = o.Began = all[i].Men; o.Grade = all[i].Grade; o.Spirit = Math.Min(100, 30 + .7 * all[i].Men + 5 * all[i].Grade); }
         // the fewer they are, the less any of them thinks of giving way; the many expect to be home for supper

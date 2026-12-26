@@ -47,7 +47,7 @@ public sealed partial class FleetSystem
     {
         if (RuseRefusal(w, r) != null) return; string mine = w.Protagonist!.HouseId; var me = w.House(mine)!; var foe = w.House(r.FoeId)!; var did = new List<string>();
         bool works = Ruses.RollWorks(w, r); r.Where = Ruses.Place(w, r); var war = w.Wars.FirstOrDefault(x => x.Between(mine, r.FoeId)); w.Fleets.TryGetValue(r.TargetId, out var f);
-        var scene = RuseTexts.Def(r.Kind) is { } d ? Presentation.RuseProse.Fill(w, r, works ? d.Works : d.Fails) : "";   // before anything moves: the scene names who is there
+        var scene = RuseTexts.Def(r.Kind) is { } d ? Presentation.RuseProse.Fill(w, r, Presentation.RuseProse.Scene(w, r, d, works)) : "";   // before anything moves: the scene names who is there
         switch (r.Kind)
         {
             case Ruses.Signals:

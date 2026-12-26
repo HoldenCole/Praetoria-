@@ -100,6 +100,22 @@ public static class DuelProse
         var f = d.Foe; if (d.Winner < 0) return ""; bool won = d.Winner == 0; string S(params string[] x) => Fill(x[(int)(DuelSystem.SeedOf(d.Id + ":end") % (ulong)x.Length)], f);
         if (d.Mercy) return d.End == "yield" ? S("{He} goes down on one knee and holds the blade out to you, hilt first. “Enough,” {he} says. “It was well done.”", "{His} blade rings on the floor. {He} is on one knee, with a hand pressed to {his} side. “Yours,” {he} says.", "“Stop,” says {him}. “I have a house to go home to.”".Replace("says {him}", "{he} says")) : S("{He} is down, and trying to reach a blade that is not where {he} left it.", "{He} falls, and does not get up. {He} is looking at you, and breathing.");
         if (d.End == "touches") return won ? S("{He} pulls off {his} helmet. “Again tomorrow,” {he} says. “I had the sun in my eyes.” There is no sun.", "{He} bows, and holds the bow a little too long, because {he} has no breath to get up again.") : S("“You drop your shoulder,” {he} says, not unkindly. “Everybody can see it from the street.”", "{He} salutes. “Better,” {he} says. “Last time you never got near me.”");
+        if (d.Scene == "deck") return (won, d.End) switch
+        {
+            (true, "killed") => S("{He} goes down across the threshold, and does not move. Behind {him} the deck goes quiet, one blade at a time.", "It is over between one breath and the next. Somebody at the back of their line lays a rifle down, very carefully."),
+            (true, "parted") => "You are both leaning on the walls by the end of it. But it is your people who are still coming through the hole.",
+            (true, _) => S("{He} holds the blade out to you by the wrong end, and says a word over {his} shoulder. All down the passage, people stop.", "“Enough. Enough!” {he} shouts, and it is not you {he} is shouting at. The fighting stops, deck by deck."),
+            (false, "killed") => "The deck is cold against your back, and the ship is very loud, and then it is not.",
+            _ => S("Somebody has you by the collar, and is dragging you back through the hole. It is your own sergeant. “Next time, sir, let us go first.”".Replace(", sir", ""), "You are pulled out of it by the straps, with your boots trailing. The lock shuts on the noise.")
+        };
+        if (d.Scene == "gate") return (won, d.End) switch
+        {
+            (true, "killed") => S("{He} falls in the gateway. Nobody on the wall makes a sound.", "{He} is dead before {he} reaches the ground, and the whole wall has seen it."),
+            (true, "parted") => "Neither of you can lift an arm. But it is {he} who goes back in through the gate, and everybody sees it.".Replace("{he}", Pronoun.He(f.Sex)),
+            (true, _) => S("{He} kneels in the gateway, in front of {his} own walls, and gives you the blade.", "You step back and let {him} up. {He} walks in through the gate without {his} sword, and they have to watch {him} do it."),
+            (false, "killed") => "You are looking at the sky over the gate. It is full of sparks, going up.",
+            _ => S("You are carried back to your own line on a door. From the wall, they are singing.", "{He} lets you go. You walk back across all that open ground, and it is a long way.")
+        };
         return d.End switch
         {
             "blood" => won ? S("That one went deep. {He} looks at it, and the seconds step between you.", "The seconds have seen enough. They step in with their arms out, and {he} lets them.") : S("That one went deep, and it is yours. The seconds step between you.", "The seconds have seen enough of your blood. They step in, and {he} puts up {his} blade at once."),

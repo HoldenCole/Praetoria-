@@ -73,6 +73,13 @@
                 </div>
             }
         </footer>
+        @if (_lead is { } go && _duel == null)
+        {
+            bool ours = go.Boarder.Side == _b.Player;
+            <div class="sf-lead" data-fleet-lead="@(ours ? "board" : "defend")" role="dialog" aria-label="Lead it yourself"><h2>@(ours ? "The grapples are in" : "They are aboard the flagship")</h2><p>@SkyFightProse.AtTheLock(_b, go.Boarder, go.Held)</p>
+                <div class="gd-acts"><button class="plate-btn" data-fleet-lead-yes="1" @onclick="LeadIt">@(us.Captain == _you || !Saga ? "Lead it yourself" : $"Let {us.Captain.Split(' ')[0]} lead it")</button><button class="gd-btn" data-fleet-lead-no="1" @onclick="LeaveIt">Leave it to the marines <small>@Odds(ours ? SS.Chance(_b, go.Boarder, go.Held) : 1 / Math.Max(.01, SS.Chance(_b, go.Boarder, go.Held)))</small></button></div></div>
+        }
+        @if (_duel != null) { <DuelWindow Fight="@_duel" Title="@($"Aboard {SkyFightProse.The(_lead!.Value.Held)}")" Brief="@SkyFightProse.OnTheDeck(_b, _duel)" SpareSays="They are your prisoner, and the ship is yours." KillSays="They die here, and the ship is yours." Blood="@Blood" Saga="@Saga" OnDone="Led" /> }
         <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button>
     </div>
 </div>
@@ -134,7 +141,7 @@
     {
         for (; _told < b.Events.Count; _told++)
         {
-            var e = b.Events[_told]; string s = SkyFightProse.Line(b, e); bool good = e.What is "grapple" or "spread" ? e.Side == b.Player : e.Side != b.Player;
+            var e = b.Events[_told]; if (_lead == null && SkyDuel.Call(b, e) is { } call) { _lead = call; _run = false; _aim = ""; Sfx.Play(Soundscape.Horn); } string s = SkyFightProse.Line(b, e); bool good = e.What is "grapple" or "spread" ? e.Side == b.Player : e.Side != b.Player;
             if (s.Length > 0) _log.Add((_no++, s, good, _wall)); if (_wall - _voiceAt > 5 && SkyFightProse.Voice(b, e, _said) is { } v) { _voice = v; _voiceAt = _wall; }
         }
     }
@@ -156,6 +163,11 @@
     [JSInvokable] public void Aiming(string what) { _aim = what; StateHasChanged(); }
     [JSInvokable] public void Aim(string what) { var x = _b.Sides[_b.Player]; if (_b.Over || _picked.Count == 0 || (what == "board" ? x.Parties : x.Spreads) == 0) return; _aim = _aim == what ? "" : what; _focus = true; _ = Js.InvokeVoidAsync("praetoriaSky.aim", _aim); StateHasChanged(); }
     [JSInvokable] public void Escape() { if (_leaving) _leaving = false; else AskLeave(); StateHasChanged(); }
+    // the commander goes aboard (Core's SkyDuel)
+    private (SkyShip Boarder, SkyShip Held)? _lead; private DuelFight? _duel;
+    private void LeadIt() { if (_lead is { } l) _duel = SkyDuel.Draw(_b, l.Boarder, l.Held, Faces[_b.Player], Faces[1 - _b.Player]); }
+    private Task LeaveIt() { _lead = null; _duel = null; _run = !_b.Over; _focus = true; return Done(); }
+    private Task Led(DuelFight d) { if (_lead is { } l) { SkyDuel.Settle(_b, l.Boarder.Id, d); Tell(_b); } Sfx.Mood(Soundscape.War); return LeaveIt(); }
     private void Say(string s, bool good) => _log.Add((_no++, char.ToUpperInvariant(s[0]) + s[1..], good, _wall));
     private static string Odds(double x) => x > 1.6 ? "good" : x > 1.05 ? "a little better than even" : x > .8 ? "about even" : "poor";
     private void SendHome() { SS.Leave(_b, _picked.ToList()); _picked = new(); _ = Js.InvokeVoidAsync("praetoriaSky.pick", Array.Empty<string>()); _ = Send(); }
