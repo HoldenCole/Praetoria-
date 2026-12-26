@@ -80,7 +80,7 @@
                 <div class="gd-acts"><button class="plate-btn" data-fleet-lead-yes="1" @onclick="LeadIt">@(us.Captain == _you || !Saga ? "Lead it yourself" : $"Let {us.Captain.Split(' ')[0]} lead it")</button><button class="gd-btn" data-fleet-lead-no="1" @onclick="LeaveIt">Leave it to the marines <small>@Odds(ours ? SS.Chance(_b, go.Boarder, go.Held) : 1 / Math.Max(.01, SS.Chance(_b, go.Boarder, go.Held)))</small></button></div></div>
         }
         @if (_duel != null) { <DuelWindow Fight="@_duel" Title="@($"Aboard {SkyFightProse.The(_lead!.Value.Held)}")" Brief="@SkyFightProse.OnTheDeck(_b, _duel)" SpareSays="They are your prisoner, and the ship is yours." KillSays="They die here, and the ship is yours." Blood="@Blood" Saga="@Saga" OnDone="Led" /> }
-        <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button>
+        @if (_duel == null) { <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button> }
     </div>
 </div>
 @code {

@@ -737,7 +737,7 @@
       },
       {
        "type": "log",
-       "text": "{self.name} went alone to meet Nobody, and found four people on folding chairs. {self.name} came back with a paper to read to the Senate."
+       "text": "{self.name} went alone to meet Nobody, and found four people on folding chairs. {self.He} came back with a paper to read to the Senate."
       }
      ]
     },
@@ -766,7 +766,7 @@
       },
       {
        "type": "log",
-       "text": "{self.name} went alone to meet Nobody, and asked for a turn. They let {self.him} have a week."
+       "text": "{self.name} went alone to meet Nobody, and asked to be Nobody for a week. They said yes."
       }
      ]
     },
