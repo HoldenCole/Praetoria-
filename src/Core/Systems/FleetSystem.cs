@@ -571,7 +571,7 @@ public sealed partial class FleetSystem
             int officers = PolicySystem.Approval(w, f.OwnerId, "officers");
             if (officers <= PolicySystem.Hostile) d -= 2; else if (officers >= PolicySystem.Loyal) d += 1;
             if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { Alive: true } adm && adm.Flags.Contains(FrontFlag)) d += 1;   // crews love a commander who shares the line
-            if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { Alive: true } known && AcademySystem.Primus(known)) d += 1;   // and have heard of one who won the Institute
+            if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { Alive: true } known && AcademySystem.Primus(known)) d += 1;   // and have heard of one who won the Lyceum
             f.Loyalty = Math.Clamp(f.Loyalty + d, 0, 100);
             if (f.Loyalty < _rules.LoyaltyMutiny && f.Strength > 1)
             {

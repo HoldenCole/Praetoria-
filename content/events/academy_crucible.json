@@ -648,7 +648,7 @@
             },
             {
               "type": "log",
-              "text": "When the trial came, {self.name} sent {comrade.name} through first, under the guns: the debt, called. {comrade.first} survived, and came back changed towards {self.him}, and {self.first} was changed as well. The Institute had named {self.him}: Ruthless."
+              "text": "When the trial came, {self.name} sent {comrade.name} through first, under the guns: the debt, called. {comrade.first} survived, and came back changed towards {self.him}, and {self.first} was changed as well. The Lyceum had named {self.him}: Ruthless."
             }
           ]
         },
@@ -681,7 +681,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went through first in {comrade.name}'s place and took the wounds that came with it. The debt was never called; it was forgiven. The Institute had named {self.him}: Honourable."
+              "text": "{self.name} went through first in {comrade.name}'s place and took the wounds that came with it. The debt was never called; it was forgiven. The Lyceum had named {self.him}: Honourable."
             }
           ]
         },
@@ -708,7 +708,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went through beside {comrade.name}, shoulder to shoulder, and the debt went up in the smoke. They came out together. The Institute had named {self.him}: Loyal."
+              "text": "{self.name} went through beside {comrade.name}, shoulder to shoulder, and the debt went up in the smoke. They came out together. The Lyceum had named {self.him}: Loyal."
             }
           ]
         }
@@ -1817,7 +1817,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did neither, only watched, and waited, and slept lighter. {enemy.name}'s hatred went out of the Institute's gates with them both, into whatever came next. Some debts are not settled, only lived alongside."
+              "text": "{self.name} did neither, only watched, and waited, and slept lighter. {enemy.name}'s hatred went out of the Lyceum's gates with them both, into whatever came next. Some debts are not settled, only lived alongside."
             }
           ]
         }

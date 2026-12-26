@@ -30,9 +30,9 @@
             @if (w.Academy is { Graduated: true } year)
             {
                 string laurels = AcademySystem.LaurelsName(p); int got = AcademySystem.Laurels(p);
-                string acTip = "How you did in your year is remembered for life. Winning the Institute as its captain counts most, then first of the year, then the ranks that won, then honours. It counts toward your renown (" + (got * AcademySystem.RenownPerLaurel) + " of it), toward an election, and with your classmates." + (AcademySystem.Primus(p) ? " As the year's captain you were commissioned a rung up, crews follow you, and you may lead more hulls than your rank allows." : "");
+                string acTip = "How you did in your year is remembered for life. Winning the Lyceum as its captain counts most, then first of the year, then the ranks that won, then honours. It counts toward your renown (" + (got * AcademySystem.RenownPerLaurel) + " of it), toward an election, and with your classmates." + (AcademySystem.Primus(p) ? " As the year's captain you were commissioned a rung up, crews follow you, and you may lead more hulls than your rank allows." : "");
                 <p class="you-note academy-line" title="@acTip">
-                    <b>@(year.IsImperium ? "The Institute" : "The Academy")</b>: passed out @AcademySystem.Ordinal(year.Place) of @year.Of@(laurels.Length > 0 ? ", " + laurels : "").
+                    <b>@(year.IsImperium ? "The Lyceum" : "The Academy")</b>: passed out @AcademySystem.Ordinal(year.Place) of @year.Of@(laurels.Length > 0 ? ", " + laurels : "").
                 </p>
             }
             <div class="you-acts">

@@ -1,7 +1,7 @@
 @inject GameClient G
 @using Praetoria.Core.Presentation
 @* The Academy year (docs/ACADEMY.md; docs/VISUAL_SYSTEM.md 5.3): one framed window over the night, built of the shared parts. The hall
-   at its head (the Institute's colonnade under the Imperium), the school's glyph in a brass medallion, the term as the kicker, the cadet
+   at its head (the Lyceum's colonnade under the Imperium), the school's glyph in a brass medallion, the term as the kicker, the cadet
    and what they read as the facts, and five figures on the plinth: the place in the order of merit, standing, marks, strain and the
    terms to go. Five tabs, each a page of sections and rows: this term (the reports at the door, the timetable, the commissioning
    board), the lecture hall, the Reach (the state of it, the houses that matter, your house), the year (the order of merit, the
@@ -306,7 +306,7 @@
                 @if (imperium)
                 {
                     <Section Title="The Standards" Count="@a.Standards.Count.ToString()" Info="Each Standard gains a little a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest. Some cadets do not come back from the night exercises.">
-                        <Right><span>the last banner standing wins the Institute</span></Right>
+                        <Right><span>the last banner standing wins the Lyceum</span></Right>
                         <ChildContent>
                         @foreach (var s in a.Standards)
                         {

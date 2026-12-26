@@ -53,7 +53,7 @@ public class ContentIntegrationTests
             return null;
         }
 
-        // The crucible is the Institute's year now (docs/ACADEMY.md): its events fire only while the cadet is there, under the Imperium's
+        // The crucible is the Lyceum's year now (docs/ACADEMY.md): its events fire only while the cadet is there, under the Imperium's
         // register, with roles bound from the cohort. first_formation gates on the first term; fire it to open the barracks scene.
         world.Academy = new AcademyState { Active = true, Register = "imperium", Term = 1, Cohort = world.Characters.Keys.Where(id => id != world.ProtagonistId).ToList() };
         var ff = Find("first_formation");

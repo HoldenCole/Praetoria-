@@ -196,7 +196,7 @@ public static class ReportFacts
             int now = n == null ? 0 : w.Counter(NationSystem.HostLastKey(n.Id));
             string again = times == 2 && prev > 0 ? $"Another host of {Counted.Mid(d.Name)} is through the march, the second in {Counted.Years(Math.Max(1, now - prev))}. "
                 : times > 2 && first > 0 ? $"Another host of {Counted.Mid(d.Name)} is through the march, the {WarLedger.Nth(times)} since year {first}. " : "";
-            // a host of invasion is told by the invasion's line; a line that names the nation is not led by its name again (the Institute
+            // a host of invasion is told by the invasion's line; a line that names the nation is not led by its name again (the Lyceum
             // playthrough, 2026-12-16: "The host of the Vashti Khanates: The Host of the Vashti Khanates is through the march")
             string? sailed = Said(t => (t.Contains(" was through the march and bound for ", StringComparison.Ordinal) || t.Contains(" is through the march and bound for ", StringComparison.Ordinal)) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal)))
                 ?? Said(t => t.StartsWith($"{d.Name} invaded the Reach", StringComparison.Ordinal) || t.StartsWith($"{d.Name} invades the Reach", StringComparison.Ordinal));

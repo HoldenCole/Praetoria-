@@ -15,7 +15,7 @@ public class EventReachabilityTests
         var root = ContentLocator.FindContentDir(); var content = ContentLoader.LoadFromDirectory(root);
         return (content, WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, scenario), seed));
     }
-    /// <summary>Put the world in the Institute's year (docs/ACADEMY.md): the old crucible's events fire only there, with every other character a cadet of the year.</summary>
+    /// <summary>Put the world in the Lyceum's year (docs/ACADEMY.md): the old crucible's events fire only there, with every other character a cadet of the year.</summary>
     private static void Institute(World w, int term) => w.Academy = new AcademyState { Active = true, Register = "imperium", Term = term, Cohort = w.Characters.Keys.Where(id => id != w.ProtagonistId).ToList() };
     private static Character Other(World w, Character self) => w.Characters.Values.Where(c => c.Alive && c.Id != self.Id && c.HouseId != self.HouseId).OrderBy(c => c.Id, StringComparer.Ordinal).First();
     private static void Eligible(string scenario, string eventId, Action<World, Character> setup)

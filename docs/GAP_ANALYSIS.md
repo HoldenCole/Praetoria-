@@ -770,19 +770,19 @@ conquest yields; the consuls' war prerogative; then the map expansion.
 **Owner's play notes acted on.** (1) The Academy must be separate from the main game: a year from sixteen, no
 interaction with the world, and the tutorial, with a full course for a first run and a briefing for a returning one.
 (2) No noble titles in the Republic. (3) The Republic's Academy is academics and friendly competition; the Imperium's
-is the Institute. (4) The economy and a stock market are to be planned before anything is built: docs/ECONOMY_MARKET.md.
+is the Lyceum. (4) The economy and a stock market are to be planned before anything is built: docs/ECONOMY_MARKET.md.
 
 **Done.** docs/TITLES.md: two names a rung on the house ladder and the career ladders, every screen and log line by
 era, `{role.title}` and `{era:A|B}` in prose, about ninety event sentences reworded, a test that no Republic event names
 a noble rank. docs/ACADEMY.md: `AcademySystem`, the bus guard, the event filter, two registers, 17 Republic events, 4
-new Institute events and 18 re-gated ones, eight lessons, the Academy screen and shell, two new starts. 449 tests.
+new Lyceum events and 18 re-gated ones, eight lessons, the Academy screen and shell, two new starts. 449 tests.
 
-**Measured.** Headless, naive first-choice play: Republic places of 3rd and 6th of 12 on two seeds; Institute 1st of 12
+**Measured.** Headless, naive first-choice play: Republic places of 3rd and 6th of 12 on two seeds; Lyceum 1st of 12
 and 1st of 10 with two dead on one seed and none on the other. Browser: both years played end to end, full and brief,
 no console errors; no rail or world screen during the year; turn one opens as Prefect (Republic) or Knight (Imperium).
-Soak, eight scenarios, six seeds: no exceptions; every Republic event fired; five Institute chain events did not.
+Soak, eight scenarios, six seeds: no exceptions; every Republic event fired; five Lyceum chain events did not.
 
-**Watch.** The Institute's events hand out standing more freely than the Republic's, so first place there is easy.
+**Watch.** The Lyceum's events hand out standing more freely than the Republic's, so first place there is easy.
 The Academy fixture's world has only seven people of cadet age, so four or five of the cohort are enrolled by the
 muster. Heirs born in play do not go to the Academy. The four older starts still open with the short primer.
 
@@ -2084,18 +2084,18 @@ Lion in two years. `ProgressionSystem.NextTitle` now stops below the throne; one
 **Mapped.** Fifteen rows, R1 to R15. R8 and R9 are forms of government and R10 and R13 are new systems, so those four
 wait on the owner with G1 to G7. Nothing else was built in this pass: it was a reading of the game, not a change to it.
 
-## 70. The Institute remembered, and Nero au Augustus — 2026-11-17
+## 70. The Lyceum remembered, and Nero au Augustus — 2026-11-17
 
 **The owner's answers.** "Nero" was Nero au Augustus, and is now on docs/ROLEPLAY.md (3 beats can be played, 6 partly,
 2 not; rows R16 to R18). Yes to the blood feud (R4), emergency powers (R8) and a throne that can be lost (R5); more to
 do as emperor and as the heir (R6, R7) is a later expansion; a faith and castes (R13) are not for now; and how well
-you did at the Institute is to be remembered, winning most of all.
+you did at the Lyceum is to be remembered, winning most of all.
 
-**Built: the Institute remembered** (docs/ACADEMY.md, "What is remembered"). Laurels on the player and on every
+**Built: the Lyceum remembered** (docs/ACADEMY.md, "What is remembered"). Laurels on the player and on every
 classmate, read by renown, elections, the first posting and promotion, a fleet's crews and command cap, the year's
 regard for one another, and six later events.
 
-**Found while measuring.** The Institute was not a contest. Answering every report with its first choice, the player
+**Found while measuring.** The Lyceum was not a contest. Answering every report with its first choice, the player
 won it as captain in 30 years of 30 and was first of the year in 30 of 30; answering with the last choice, still won
 in 27. The rival Standards finished on the same strength in every game and the classmates on the same scores: nothing
 in the year took its dice from the world. Fixed: each year has its own dice, each rival Standard a captain worth
@@ -2261,7 +2261,7 @@ nature held on the nation.
 
 **Found while measuring.**
 - As first built, every game had the same rulers dying in the same years: a nation's dice took nothing from the
-  world. It is the flaw the Institute had. Each nation's people are salted from the world's own dice now.
+  world. It is the flaw the Lyceum had. Each nation's people are salted from the world's own dice now.
 - Nearly six rulers in ten ended up warlike, because a commander who took the chair was always warlike and did so
   half the time. One time in three now, and never mild but not always warlike.
 - Other houses almost never held a march (41 raids met in 60 games). A house that has been raided now posts a fleet

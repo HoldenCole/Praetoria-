@@ -120,7 +120,7 @@
         "done": "did:buy", "show": "exchange:goods", "ring": ["rail:exchange", "goods"] }
     ],
     "the_institute": [
-      { "id": "report", "term": 1, "title": "Answer a report", "text": "Reports still come as they did at the Institute, now to the list on the right and to your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "term": 1, "title": "Answer a report", "text": "Reports still come as they did at the Lyceum, now to the list on the right and to your Office. Open one, read what each answer costs and gives, and choose.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
       { "id": "you", "term": 1, "title": "Open the You window", "text": "Your rank in the service you passed into, your skills, and your ambition. Every rung of a service opens doors: a Commander, for one, may lead from the flag.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },

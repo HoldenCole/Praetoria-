@@ -1,5 +1,5 @@
 {
-  "//": "THE ACADEMY (docs/ACADEMY.md; the owner's direction, 2026-11-11). A prologue apart from the world: the cadet enters at sixteen, reads a subject a term for a year of four terms, and graduates at seventeen into a service. Two registers, fixed by the era at entry. `republic`: a school, academics, friendly competition, a war game on the tactical table; nobody is hurt. `imperium`: the Institute, cadets sorted into Standards that take each other's banners; the strong command the weak and some do not come back. `subjects` name the skill a term's reading trains and the service it leads to. `lessons` are the tutorial: `brief` is the one line a returning player sees, `full` the paragraphs a first run is taught (`imperiumFull`, `imperiumTitle` and `imperiumBrief` replace them under the Imperium).",
+  "//": "THE ACADEMY (docs/ACADEMY.md; the owner's direction, 2026-11-11). A prologue apart from the world: the cadet enters at sixteen, reads a subject a term for a year of four terms, and graduates at seventeen into a service. Two registers, fixed by the era at entry. `republic`: a school, academics, friendly competition, a war game on the tactical table; nobody is hurt. `imperium`: the Lyceum, cadets sorted into Standards that take each other's banners; the strong command the weak and some do not come back. `subjects` name the skill a term's reading trains and the service it leads to. `lessons` are the tutorial: `brief` is the one line a returning player sees, `full` the paragraphs a first run is taught (`imperiumFull`, `imperiumTitle` and `imperiumBrief` replace them under the Imperium).",
   "republic": {
     "name": "The Academy of the Reach",
     "cadet": "cadet",
@@ -12,7 +12,7 @@
     "blurb": "A year of lectures, examinations and friendly rivalry among the sons and daughters of the Republic's houses. The world waits outside the gates: no Senate, no fleets, no ledgers until you pass out. The worst that happens here is a bad mark or a lost regatta."
   },
   "imperium": {
-    "name": "The Institute",
+    "name": "The Lyceum",
     "cadet": "cadet",
     "terms": [
       "The Sorting",
@@ -20,7 +20,7 @@
       "The Long Night",
       "The Last Banner"
     ],
-    "blurb": "A year of war in miniature. The Institute sorts its cadets under four Standards and lets them take each other's banners: after the second and third terms, the weakest Standard loses its banner to the strongest, and its cadets serve the victor. Those who command here are remembered. Not everyone who enters leaves."
+    "blurb": "A year of war in miniature. The Lyceum sorts its cadets under four Standards and lets them take each other's banners: after the second and third terms, the weakest Standard loses its banner to the strongest, and its cadets serve the victor. Those who command here are remembered. Not everyone who enters leaves."
   },
   "subjects": [
     {

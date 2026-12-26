@@ -454,7 +454,7 @@ public static class WarLedger
         int had = a ? war.DeclaredHullsA : war.DeclaredHullsB; if (had < 0) had = FleetSystem.StrengthOf(w, houseId) + lost;
         long wealth = Math.Max(1L, (w.House(houseId)?.Treasury.Credits ?? 0) + (long)credits);
         if (lost >= 2 && lost * 3 >= Math.Max(1, had)) return 1;
-        if (credits >= 10 && credits * 4L >= wealth) return 2;
+        if (lost == 0 && credits >= 10 && credits * 4L >= wealth) return 2;   // its lines say that every hull came home
         return lost <= 1 && credits * 10L <= wealth ? -1 : 0;
     }
 

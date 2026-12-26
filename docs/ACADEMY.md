@@ -5,7 +5,7 @@ not interact with the world. You enter at sixteen, the year takes about a year, 
 player is taught how everything works and what the state of politics is; a returning player can skip the teaching and
 be told only the state of politics, the houses that matter and who is in their year. In the **Republic** the Academy is
 academics and friendly competition: there are war games, but nobody kills a classmate and the brutality is low. Under
-the **Imperium** it is the Institute: warlike, cadets in command of factions, and people get hurt.
+the **Imperium** it is the Lyceum: warlike, cadets in command of factions, and people get hurt.
 
 ## How a run opens
 A scenario with `"academy": true` (`the_academy`, Republic; `the_institute`, Imperium) starts in the Academy year.
@@ -48,12 +48,12 @@ nobody left to pay; and, with no parents on the tree, "the last of House Vey, or
   turn one of the world.
 
 ## The two registers
-| | Republic: the Academy of the Reach | Imperium: the Institute |
+| | Republic: the Academy of the Reach | Imperium: the Lyceum |
 |---|---|---|
 | Terms | Matriculation, Winter, the War Game, Examinations | The Sorting, The Standards, The Long Night, The Last Banner |
 | Events | 16: matriculation, lectures, the study circle, the fencing salle, the debating society, the regatta, a prank, the tutor's hour, a visiting senator, borrowed notes, examinations, the rival's hand. The war game is played on This term over three terms (below) | 22: the old crucible (feuds, duels, sabotage, the marked man) and the Standards (the sorting, the banner raid, a captain's justice, the last banner) |
 | Harm | None. No Republic event can wound, mark or kill; a test enforces it by content and by play. | Cadets are wounded and humiliated; about one term in three a cadet does not come back, never the last of a house, never more than a fifth of the year. |
-| Factions | None. | Four Standards. Each gains strength a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest and its cadets serve the victor. Hold the last banner and you have won the Institute. |
+| Factions | None. | Four Standards. Each gains strength a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest and its cadets serve the victor. Hold the last banner and you have won the Lyceum. |
 
 Conditions: `{ "type": "academy", "register": "republic", "termGte": 2, "termLte": 3 }` and
 `{ "type": "cohort", "role": "friend" }` (the role must be a cadet of the year; `"present": false` for someone outside it).
@@ -68,7 +68,7 @@ This term, over three terms (`AcademySystem.WarGame.cs`, `AcademyState.Game`).
 
 - **Drawn as the second term opens.** The year's front-runner (the best score as the term opens) commands the Red side and the cadet the
   Blue; the rest of the year is dealt between them by score, turn and turn about from the top, so neither side has the year's best twice.
-  Each cadet shows the three skills the game is fought with: tactics, leadership and intrigue. The Institute has no war game: its
+  Each cadet shows the three skills the game is fought with: tactics, leadership and intrigue. The Lyceum has no war game: its
   Standards are its war.
 - **The second term: a second and a preparation.** The cadet names a second from the Blue side (else the umpires name its best at the
   table when the term closes), and prepares the side one of three ways: drill it in the evenings (8 in the hundred more in every
@@ -156,7 +156,7 @@ the four terms onto the real screen, two steps a term, each wearing its term's n
 | The Risen Officer | Answer a report · Open the You window · Open Military · See the ladder of offices · Declare your vote |
 | The Imperial Court | Answer a report · Open the Senate · Open the Laws · Begin a building · Read the House ledger · Declare your vote |
 | The New Man | Answer a report · Open the You window · Read the House ledger · See what a seat would take (the census, under Senate, Orders) · Look over the Exchange (and spend nothing the census fee will want: his aim puts it by, docs/GOALS.md, "One list") · Declare your vote |
-| The Academy, The Institute | I: Answer a report, Open the You window · II: Declare your vote, Open the Laws · III: Order your squadron (or, for a house with no fleet, Find your world on the map), Open Military · IV: Read the House ledger, Buy on the Exchange |
+| The Academy, The Lyceum | I: Answer a report, Open the You window · II: Declare your vote, Open the Laws · III: Order your squadron (or, for a house with no fleet, Find your world on the map), Open Military · IV: Read the House ledger, Buy on the Exchange |
 | A character of one's own | Answer a report · Open the You window · Begin a building (a house with a world) or Put your coin to work (one without) · Order your fleet (a house with one) · Read the House ledger · Declare your vote |
 
 The New Man holds no world and no fleet, so nothing on his list asks for either: a step's `needs` keeps it to a house that has (or lacks)
@@ -238,7 +238,7 @@ How a cadet did is written on them for life, and the better they did the more it
 
 | What | Who | Laurels |
 |---|---|---|
-| Won the Institute as its captain (the year's *primus*) | One person a year: the player if they led the Standard that held the last banner, otherwise the best cadet who began under it | 3 |
+| Won the Lyceum as its captain (the year's *primus*) | One person a year: the player if they led the Standard that held the last banner, otherwise the best cadet who began under it | 3 |
 | First of the year | Whoever tops the order of merit | 2 |
 | Stood in the ranks that won | Everyone who began under the winning Standard. A cadet whose banner was taken does not wear it, though they finished the year in the winner's ranks | 1 |
 | Passed out with honours | The top third | 1 |
@@ -253,15 +253,15 @@ the player is. A cadet in the bottom third is remembered for that too.
 - An election on the ladder of offices: one more for each laurel, directly.
 - The first posting: the year's captain is commissioned a rung above the rest of the year. Anyone with two laurels or
   more is promoted a rung ahead of their age for the rest of their career.
-- A fleet: crews are steadier under a captain of the Institute, and such a commander leads one rank's allowance of
+- A fleet: crews are steadier under a captain of the Lyceum, and such a commander leads one rank's allowance of
   hulls more than their rank gives.
 - The year itself: classmates who won under you think better of you (more if you led them), those whose banner your
   Standard took think worse (more if you led it), and the cadet you beat to first place does not forget.
-- Six later events (`content/events/academy_remembered.json`): the Institute sends for its first; the cadet whose
+- Six later events (`content/events/academy_remembered.json`): the Lyceum sends for its first; the cadet whose
   banner you took; one who stood in the ranks with you; the one who came second; the year's captain calling on the
   year, when it was not you; and a senior who has looked up where you passed out.
 
-**It is a contest now.** Measuring this found the Institute was not one: the player's Standard won in 30 years of 30,
+**It is a contest now.** Measuring this found the Lyceum was not one: the player's Standard won in 30 years of 30,
 the player was first of the year in 30 of 30, and every year was the same year (the classmates' scores and the rival
 Standards' strength did not change from game to game). Each year now takes its dice from the world, each rival
 Standard has a captain of its own worth nothing, a little or a good deal, and classmates score more. Over 30 years:
@@ -278,7 +278,7 @@ Republic's Academy, where there is no banner, the bold cadet is first of the yea
 ## Files
 `src/Core/State/AcademyState.cs`, `Systems/AcademySystem.cs`, `Commands/AcademyCommands.cs`, `Data/AcademyCatalog.cs`,
 `Presentation/AcademyProjection.cs`; `content/academy/academy.json`, `content/events/academy_republic.json`,
-`academy_institute.json`, `academy_crucible.json` (re-gated to the Institute) and their texts; `tests/AcademyTests.cs`;
+`academy_institute.json`, `academy_crucible.json` (re-gated to the Lyceum) and their texts; `tests/AcademyTests.cs`;
 `src/Web/Components/AcademyScreen.razor` and the Academy shell in `Pages/Index.razor`.
 The first years and the report cards: `src/Core/State/FirstSteps.cs`, `Systems/FirstStepsSystem.cs`, `Data/FirstYearsCatalog.cs`,
 `Presentation/FirstStepsProjection.cs`, `AcademyProjection.Card`; `content/academy/first_years.json`; `tests/FirstStepsTests.cs`;
@@ -286,12 +286,12 @@ The first years and the report cards: `src/Core/State/FirstSteps.cs`, `Systems/F
 `wwwroot/css/win/firstyears.css`; `tools/browser/firststeps.js`.
 
 ## Not yet
-- Only the player's own year is remembered. Other people's children do not go through an Institute year of their
+- Only the player's own year is remembered. Other people's children do not go through a Lyceum year of their
   own, so a rival of forty has no laurels (E1).
 - Nothing under a throne yet offers the year's captain a place in a great household or a command (R1).
-- When the Republic falls in play, the next generation's heir does not yet go to the Institute: heirs still begin in
+- When the Republic falls in play, the next generation's heir does not yet go to the Lyceum: heirs still begin in
   the world. The Academy runs only at the start of a run.
-- Five Institute chain events (the oath, the blooding, the humiliated returns, the marked man, the frame unravels) need
+- Five Lyceum chain events (the oath, the blooding, the humiliated returns, the marked man, the frame unravels) need
   more than four terms to line up and were not reached in the soak.
 - Character creation's choice of service is overwritten at passing out by what the cadet read or asked for.
 - The other starts begin in the world with older characters: they have the primer, now pointing at the screen, and the first years' list,

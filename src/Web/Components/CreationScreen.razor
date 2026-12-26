@@ -265,7 +265,7 @@
     private static (string word, string tone, string why)? Hardness(string id) => id switch
     {
         "the_academy" => ("tutorial", "good", "Four terms at the Academy before the map: the lectures teach the screens one at a time, then you take a first posting with a house behind you. To go straight to the map, take The Old Lion."),
-        "the_institute" => ("tutorial", "good", "The tutorial of the Imperium: a year at the Institute under an Emperor, then a first posting."),   // one word, as the Academy's: the era is on the line above it (G-25)
+        "the_institute" => ("tutorial", "good", "The tutorial of the Imperium: a year at the Lyceum under an Emperor, then a first posting."),   // one word, as the Academy's: the era is on the line above it (G-25)
         "the_old_lion" => ("gentle", "good", "A good place to begin. The house is great and rich, and the head of it is sixty-eight. Everybody at the table knows it, and nobody has said so."),
         "the_circling_heir" => ("moderate", "", "You have wealth and a name, and relatives who want both."),
         "the_imperial_court" => ("moderate", "", "A small house under a living Emperor. There is a ladder to climb, and he likes to watch."),
@@ -423,7 +423,7 @@
     {
         var hard = Hardness(id);
         return $"[{(sc.Era == "imperium" ? "throne-king" : "columns")}] {Title(id)}\n{(hard is { } h ? Cap(h.word) + ". " : "")}{Describe(sc)}{(hard is { } hw ? "\n" + hw.why : "")}\n{Lore.FirstOf(id)}\n"
-            + $"{(sc.Academy ? (sc.Era == "imperium" ? "Begins at the Institute · " : "Begins at the Academy · the tutorial · ") : "")}{(sc.Era == "imperium" ? "the Imperium" : "the Republic")} · {sc.Houses.Count(h => TheHouses.Counts(h.Id))} houses · {sc.Characters.Count} souls{(sc.Galaxy != null ? $" · {sc.Galaxy.Systems.Count} systems" : "")}";
+            + $"{(sc.Academy ? (sc.Era == "imperium" ? "Begins at the Lyceum · " : "Begins at the Academy · the tutorial · ") : "")}{(sc.Era == "imperium" ? "the Imperium" : "the Republic")} · {sc.Houses.Count(h => TheHouses.Counts(h.Id))} houses · {sc.Characters.Count} souls{(sc.Galaxy != null ? $" · {sc.Galaxy.Systems.Count} systems" : "")}";
     }
     /// <summary>The creator's opening line, under the header that already names the protagonist: how hard the start is and what is in play.</summary>
     private string BodyLede(Scenario sc)
@@ -433,7 +433,7 @@
         if (sc.Academy) return $"{(hard is { } ha ? ha.why + " " : "")}Enters {G.Content!.Academy.Register(sc.Era == "imperium" ? "imperium" : "republic").Name}: a year of four terms apart from the world, then a commission and the first turn.";
         return hard is { } h ? h.why : "";
     }
-    private static string KickerOf(Scenario sc) => sc.Campaign ? "A written story · the Republic" : sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
+    private static string KickerOf(Scenario sc) => sc.Campaign ? "A written story · the Republic" : sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Lyceum" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
     /// <summary>The header's line: the protagonist as the choices so far make them (their name, their rank in the service they rise in).</summary>
     private string LedeOf(Scenario sc, Character p, House? house, CreationPreview.Made m)
     {

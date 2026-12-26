@@ -31,7 +31,7 @@ public class AcademyTests
     public void TheCatalogLoads_BothRegisters_SevenSubjects_FourStandards_AndALessonForEveryTerm()
     {
         var a = Content.Academy;
-        Assert.Equal("The Academy of the Reach", a.Republic.Name); Assert.Equal("The Institute", a.Imperium.Name);
+        Assert.Equal("The Academy of the Reach", a.Republic.Name); Assert.Equal("The Lyceum", a.Imperium.Name);
         Assert.Equal(4, a.Republic.Terms.Count); Assert.Equal(4, a.Imperium.Terms.Count);
         Assert.Equal(7, a.Subjects.Count); Assert.Equal(4, a.Standards.Count);
         foreach (var t in AcademySystem.Tracks) Assert.Contains(a.Subjects, s => s.Track == t);
@@ -152,7 +152,7 @@ public class AcademyTests
         Assert.Equal(2, a.Fallen.Count);                                   // two banners taken, after the second term and the third
         Assert.DoesNotContain(a.StandardOf.Values, s => a.Fallen.Contains(s));   // their cadets serve the victors
         Assert.True(w.Academy!.Graduated);
-        // the old crucible is the Institute's alone, and it can hurt
+        // the old crucible is the Lyceum's alone, and it can hurt
         var crucible = Content.Events.Where(e => e.Conditions.OfType<AcademyCondition>().Any(c => c.Register == "imperium")).ToList();
         Assert.True(crucible.Count >= 20); Assert.Contains(crucible, e => e.Id == "the_reckoning"); Assert.Contains(crucible, e => e.Id == "the_sorting");
         Assert.Contains(crucible.SelectMany(e => e.Choices).SelectMany(c => c.Effects), fx => fx is KillEffect || fx is SetCharFlagEffect { Flag: "wounded" });
@@ -261,7 +261,7 @@ public class AcademyTests
         Assert.Equal(a.Standard, a.Victor); Assert.True(AcademySystem.Primus(p)); Assert.Equal(AcademySystem.PrimusRank, p.CareerRank);
         Assert.InRange(AcademySystem.Laurels(p), AcademySystem.PrimusLaurels, 5);
         Assert.Contains(p.Life!.Deeds, d => d.Kind == "primus");
-        Assert.Contains("won the Institute as its captain", AcademySystem.LaurelsName(p));
+        Assert.Contains("won the Lyceum as its captain", AcademySystem.LaurelsName(p));
         // more than first of the year alone would be: winning counts most
         var first = new Character { Id = "x", Flags = { AcademySystem.FirstFlag } }; var ranks = new Character { Id = "y", Flags = { AcademySystem.WonInstituteFlag } }; var honours = new Character { Id = "z", Flags = { AcademySystem.HonoursFlag } };
         Assert.True(AcademySystem.PrimusLaurels > AcademySystem.Laurels(first) && AcademySystem.Laurels(first) > AcademySystem.Laurels(ranks) && AcademySystem.Laurels(ranks) == AcademySystem.Laurels(honours) && AcademySystem.Laurels(new Character { Id = "n" }) == 0);

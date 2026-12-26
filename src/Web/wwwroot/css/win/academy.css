@@ -9,7 +9,7 @@
 .ac-win { flex: 0 1 auto; min-height: 0; max-height: 100%; }   /* a short tab ends at its content, the foot under it (4.1); a long one fills the height and scrolls */
 .ac-win > .ui-win-body { display: flex; flex-direction: column; }
 
-/* the header: the hall (the Institute's colonnade), the school's glyph, the term, the cadet; Save and Quit at the top right */
+/* the header: the hall (the Lyceum's colonnade), the school's glyph, the term, the cadet; Save and Quit at the top right */
 .ac .ui-head-shade { background:
   linear-gradient(90deg, rgba(23, 7, 14,.84) 0%, rgba(23, 7, 14,.55) 30%, rgba(23, 7, 14,.06) 60%, rgba(23, 7, 14,.12) 100%),
   linear-gradient(180deg, rgba(23, 7, 14,.3) 0%, rgba(23, 7, 14,0) 26%, rgba(23, 7, 14,0) 60%, rgba(23, 7, 14,.86) 100%); }

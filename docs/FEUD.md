@@ -15,7 +15,7 @@ one of the other's hold two debts, one each way. The debt is the house's, so it 
   the killer's, or whose head already thinks very ill of the killer, needs no proof.
 - **A death in battle**, but only of the head of a house or the head's near blood (parent, child, brother or sister).
   Any other commander who goes down with the line is war, and forgotten at the peace.
-- **A killing by hand** in an event: the cadet killed at the Institute, the wedding feast, the purge after a
+- **A killing by hand** in an event: the cadet killed at the Lyceum, the wedding feast, the purge after a
   proclamation. An event's `kill` now names whose hand it was (`"by"`).
 
 **What it does while it stands.**
@@ -95,7 +95,7 @@ The Republic stood in all 60. The full account is docs/GAP_ANALYSIS.md, section 
 - A knife that is not traced leaves nothing behind: no suspicion that grows, nothing that can come out later (R2).
 - A marriage cannot end a feud, and nobody mediates one: not the Senate, not a court, not a third house.
 - Nobody takes a side. A feud is between two houses and their friends are not asked to choose.
-- A duel exists only inside a feud. There is no duel over an insult, and none at the Institute (the rest of F3).
+- A duel exists only inside a feud. There is no duel over an insult, and none at the Lyceum (the rest of F3).
 - Other houses' knives go at houses, not at the player's, except in a feud or at war.
 - A relative of the player who is called out goes or does not go by their own nature. The player is not asked, and
   cannot forbid it or go in their place.

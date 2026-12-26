@@ -63,7 +63,7 @@ public static class Ties
         if (old) return new(ChiefEnemy, "your old enemy");
         if (me.Life != null && me.Life.Enemies.ContainsKey(other.Id)) return new(Enemy, "your enemy");
         if (theirs <= LifeSystem.EnemyAt) return new(Enemy, "no friend of yours");
-        if (YearMates(w, me, other)) return new(YearMate, $"of your year at {(w.Academy!.IsImperium ? "the Institute" : "the Academy")}");
+        if (YearMates(w, me, other)) return new(YearMate, $"of your year at {(w.Academy!.IsImperium ? "the Lyceum" : "the Academy")}");
         if (me.Life != null && me.Life.Friends.TryGetValue(other.Id, out int since)) return new(Friend, w.Turn - since >= LifeSystem.OldTieYears ? "your old friend" : $"your friend since year {since}");
         if (me.MentorId.Length > 0 && me.MentorId == other.Id) return new(Mentor, "your mentor");
         if (other.MentorId.Length > 0 && other.MentorId == me.Id) return new(Mentor, F(other) ? "your protégée" : "your protégé");
@@ -97,7 +97,7 @@ public static class Ties
         return tie.Kind switch
         {
             ChiefEnemy or Enemy => tie.Words + "'s house",
-            YearMate => "a house of your year at " + (w.Academy?.IsImperium == true ? "the Institute" : "the Academy"),
+            YearMate => "a house of your year at " + (w.Academy?.IsImperium == true ? "the Lyceum" : "the Academy"),
             Friend => (tie.Words == "your old friend" ? "your old friend " : "your friend ") + c.Name.Split(' ')[0] + "'s house",
             Mentor => tie.Words + "'s house",
             Sworn => $"the house of {c.Name}, who is sworn to you",

@@ -78,7 +78,7 @@ public static class Callbacks
         if (!t.Any || t.Hostile || t.Words == "no friend of yours") return fam.Length > 0 ? $"{foe.Name} is {fam}, and kin by marriage is no bar to a war." : "";
         return t.Kind switch
         {
-            Ties.YearMate => $"{name} sat your year at {(w.Academy?.IsImperium == true ? "the Institute" : "the Academy")}, and has signed the declaration in the same hand {hePlain} wrote the papers in.",
+            Ties.YearMate => $"{name} sat your year at {(w.Academy?.IsImperium == true ? "the Lyceum" : "the Academy")}, and has signed the declaration in the same hand {hePlain} wrote the papers in.",
             Ties.Friend => $"{name} has been {(t.Words == "your old friend" ? "your friend for years" : t.Words)}. The declaration does not mention it, and neither, you notice, does {firstName}.",
             Ties.Sworn => $"{name} is sworn to you. The oath, it seems, was not meant to reach this far.",
             Ties.Mentor => $"{name}, {t.Words}, taught you most of what you know. You are about to learn what {hePlain} kept back.",

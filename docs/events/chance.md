@@ -95,14 +95,14 @@ feast's `first` and `second`, whose names other files use for parts that may be 
 ## The events
 
 ### 1. A Classmate in the City (`a_classmate_in_the_city`)
-- **What happened.** Someone who was in your year at the Academy (the Institute, under the Imperium) is in the same room as you,
+- **What happened.** Someone who was in your year at the Academy (the Lyceum, under the Imperium) is in the same room as you,
   years later, and has come over.
 - **When it fires.** You passed out of the Academy (`academy_graduated`), it is the third year or later, and a classmate (`cohort`)
   is alive, grown, and not of your line. Ambient, weight 2, repeatable. Only the two Academy starts have a year of classmates, so
   it is weightier than the rest.
 - **Roles.** `classmate` (outside your house): `cohort` present.
-- **The school.** The text says "a cadet of your year" and never names the school: `{era:Academy|Institute}` follows the era now,
-  and the school is the one you went to, so a graduate of the Academy was said to have been at the Institute once the Imperium was
+- **The school.** The text says "a cadet of your year" and never names the school: `{era:Academy|Lyceum}` follows the era now,
+  and the school is the one you went to, so a graduate of the Academy was said to have been at the Lyceum once the Imperium was
   proclaimed (round 2).
 - **Choices.**
   - *Put in a word for them where it counts* (needs 1 influence): influence -1, their regard +12, and they owe you a favour

@@ -3,7 +3,7 @@
     {
       "id": "the_second_book",
       "title": "The Clerk's Second Book",
-      "body": "The man at the door blotted your name on the Institute's rolls the day you came. He has been let go. He kept two books, he says. One was for the marks. The other was kept in a drawer, and in it, every year for thirty years, he wrote a line about each cadet: what they were afraid of, and what they could be got to do, and for how much. He was told to. Somebody has bought the book out of the drawer. “I took one page before it went,” he says, and holds it out. It is yours. It says: Thorne. Will not be bought. Could be owed.",
+      "body": "The man at the door blotted your name on the Lyceum's rolls the day you came. He has been let go. He kept two books, he says. One was for the marks. The other was kept in a drawer, and in it, every year for thirty years, he wrote a line about each cadet: what they were afraid of, and what they could be got to do, and for how much. He was told to. Somebody has bought the book out of the drawer. “I took one page before it went,” he says, and holds it out. It is yours. It says: Thorne. Will not be bought. Could be owed.",
       "choices": {
         "pay_him_for_it": "Pay him for the page, and ask who bought the rest (300 credits).",
         "give_it_back": "Give it back to him. Ask why he wrote them at all.",
@@ -37,7 +37,7 @@
     {
       "id": "the_boy_on_the_ice",
       "title": "Valmont's Line",
-      "body": "{marius.name} comes at night, on foot, and takes some time to begin. He was in that book before you were born. In his year at the Institute he took five cadets over a frozen reservoir in the dark because he had said that he would, and four came back. “There was an inquiry,” he says. “I said that the ice had been marked safe. There was one other person who knew it had not.” He looks at the lamp. “Your father was asked, and said that he had not been watching. He never mentioned it to me again, and I waited thirty years for him to. Do you know what it is to hate a man for that?”",
+      "body": "{marius.name} comes at night, on foot, and takes some time to begin. He was in that book before you were born. In his year at the Lyceum he took five cadets over a frozen reservoir in the dark because he had said that he would, and four came back. “There was an inquiry,” he says. “I said that the ice had been marked safe. There was one other person who knew it had not.” He looks at the lamp. “Your father was asked, and said that he had not been watching. He never mentioned it to me again, and I waited thirty years for him to. Do you know what it is to hate a man for that?”",
       "choices": {
         "tell_him_you_never_knew": "Tell him your father never said a word of it to you either.",
         "ask_for_the_boys_name": "Ask him the name of the cadet who did not come back.",
@@ -61,7 +61,7 @@
     {
       "id": "the_line_on_a_dead_man",
       "title": "A Line on a Dead Man",
-      "body": "It has come in a plain cover: one leaf from the grey book, older than the rest, with a brown edge. It is about a Valmont. In his year at the Institute he led five cadets over a frozen reservoir in the dark, and four came back. He told the inquiry that the ice had been marked safe. Under that the clerk of the day has written: Thorne the elder knows otherwise. Says he was not watching. Will not be moved. That was your father, at seventeen. It explains thirty years of a great house looking at yours as though you owed them something. You did not. It was the other way about.",
+      "body": "It has come in a plain cover: one leaf from the grey book, older than the rest, with a brown edge. It is about a Valmont. In his year at the Lyceum he led five cadets over a frozen reservoir in the dark, and four came back. He told the inquiry that the ice had been marked safe. Under that the clerk of the day has written: Thorne the elder knows otherwise. Says he was not watching. Will not be moved. That was your father, at seventeen. It explains thirty years of a great house looking at yours as though you owed them something. You did not. It was the other way about.",
       "choices": {
         "send_it_to_valmont": "Send it to House Valmont, with nothing written on the cover.",
         "have_a_stone_cut": "Find the name of the fifth cadet, and have a stone cut (200 credits)."
@@ -70,7 +70,7 @@
     {
       "id": "the_man_who_asked_for_it",
       "title": "Whose Idea It Was",
-      "body": "{octavian.name} sends for you, and there are only the two of you and a fire. “It was mine,” he says. “The second book. I had charge of the Institute at your age, more or less, and there was no throne yet. I thought, if we know them young enough, then nobody need ever be surprised.” The grey book is on the arm of his chair. “I have read all of it now. Do you know what it is? It is thirty years of frightened children being told that somebody had noticed.” His hands are not steady. “I am old. I should like to be told what to do with it by someone who is in it.”",
+      "body": "{octavian.name} sends for you, and there are only the two of you and a fire. “It was mine,” he says. “The second book. I had charge of the Lyceum at your age, more or less, and there was no throne yet. I thought, if we know them young enough, then nobody need ever be surprised.” The grey book is on the arm of his chair. “I have read all of it now. Do you know what it is? It is thirty years of frightened children being told that somebody had noticed.” His hands are not steady. “I am old. I should like to be told what to do with it by someone who is in it.”",
       "choices": {
         "put_it_on_the_fire": "Tell him that there is a fire, and that it is a cold night.",
         "send_them_their_pages": "Tell him to send every page to the one it was written about.",
@@ -93,14 +93,14 @@
       "versions": [
         {
           "if": "book_read",
-          "body": "{octavian.name} sends for you, and there are only the two of you and a fire. “It was mine,” he says. “The second book. I hear that you have been helping my daughter to read it.” He lets that lie for a while. “I had charge of the Institute then, and there was no throne yet. I thought, if we know them young enough, nobody need ever be surprised.” The grey book is on the arm of his chair. “It is thirty years of frightened children being told that somebody had noticed.” His hands are not steady. “You have had the use of it, and you are in it. So you can tell me. What should I do?”"
+          "body": "{octavian.name} sends for you, and there are only the two of you and a fire. “It was mine,” he says. “The second book. I hear that you have been helping my daughter to read it.” He lets that lie for a while. “I had charge of the Lyceum then, and there was no throne yet. I thought, if we know them young enough, nobody need ever be surprised.” The grey book is on the arm of his chair. “It is thirty years of frightened children being told that somebody had noticed.” His hands are not steady. “You have had the use of it, and you are in it. So you can tell me. What should I do?”"
         }
       ]
     },
     {
       "id": "left_to_you",
       "title": "Left to You",
-      "body": "Octavian Aurelian left the Imperium to his heir, and his horses to his groom, and one parcel to you. It takes two men to bring it up. It is the grey book. There is a note under the string in a hand that has begun to wander. It was mine, he has written. The second book. I had charge of the Institute at your age, more or less, and there was no throne yet. I thought, if we know them young enough, then nobody need ever be surprised. I have read it all again. It is thirty years of frightened children being told that somebody had noticed. You are in it, so I think that it is yours to say.",
+      "body": "Octavian Aurelian left the Imperium to his heir, and his horses to his groom, and one parcel to you. It takes two men to bring it up. It is the grey book. There is a note under the string in a hand that has begun to wander. It was mine, he has written. The second book. I had charge of the Lyceum at your age, more or less, and there was no throne yet. I thought, if we know them young enough, then nobody need ever be surprised. I have read it all again. It is thirty years of frightened children being told that somebody had noticed. You are in it, so I think that it is yours to say.",
       "choices": {
         "burn_the_book": "Put it on the fire, and stay until it is done.",
         "post_the_pages": "Send every page to the one it was written about.",
@@ -110,7 +110,7 @@
     {
       "id": "your_page_again",
       "title": "What They Say Now",
-      "body": "At a reception somebody you were at the Institute with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough, and you have not spoken since. They have had a good deal of wine. “Mine said, will do anything to be liked,” they tell you. “Sixteen. I read it, or I heard that it was in there, I forget which. And I thought, well, and has anyone ever seen me do anything else?” They laugh. Then they do not. “I resigned my post this morning. Everyone is furious.” They look much better than they did. “What was yours?”",
+      "body": "At a reception somebody you were at the Lyceum with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough, and you have not spoken since. They have had a good deal of wine. “Mine said, will do anything to be liked,” they tell you. “Sixteen. I read it, or I heard that it was in there, I forget which. And I thought, well, and has anyone ever seen me do anything else?” They laugh. Then they do not. “I resigned my post this morning. Everyone is furious.” They look much better than they did. “What was yours?”",
       "choices": {
         "tell_them_yours": "Tell them what yours said, both halves of it.",
         "say_it_was_wrong": "Say that yours was wrong, and that you made sure of it.",
@@ -119,14 +119,14 @@
       "versions": [
         {
           "if": "book_kept",
-          "body": "At a reception somebody you were at the Institute with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough. They have had a good deal of wine, and they are keeping their voice down. “They say you had it kept,” they say. “So there is a line about me in the palace. I know what it is, too. Will do anything to be liked. I was sixteen.” They let go of your sleeve and smooth it flat. “I did not come to shout at you. I would, but you see I should like you to like me.” Then: “What does yours say?”"
+          "body": "At a reception somebody you were at the Lyceum with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough. They have had a good deal of wine, and they are keeping their voice down. “They say you had it kept,” they say. “So there is a line about me in the palace. I know what it is, too. Will do anything to be liked. I was sixteen.” They let go of your sleeve and smooth it flat. “I did not come to shout at you. I would, but you see I should like you to like me.” Then: “What does yours say?”"
         }
       ]
     },
     {
       "id": "an_empty_drawer",
       "title": "The Chair by the Rolls",
-      "body": "The Institute needs somebody to look over its new clerk, and has thought of you. The hall smells as it did: floor polish, and wet wool, and fear. The clerk is young, and stands up too fast. The rolls are on the desk. There is one drawer. When you pull it open there is a book in it, a grey one, quite new, and the first page has been ruled in columns. The clerk goes scarlet. “Nobody told me to,” the clerk says. “I found the marks on the old one's desk, where it used to be. I thought it must be part of the work.” Outside, someone is reading out this year's names.",
+      "body": "The Lyceum needs somebody to look over its new clerk, and has thought of you. The hall smells as it did: floor polish, and wet wool, and fear. The clerk is young, and stands up too fast. The rolls are on the desk. There is one drawer. When you pull it open there is a book in it, a grey one, quite new, and the first page has been ruled in columns. The clerk goes scarlet. “Nobody told me to,” the clerk says. “I found the marks on the old one's desk, where it used to be. I thought it must be part of the work.” Outside, someone is reading out this year's names.",
       "choices": {
         "write_the_first_line": "Take the pen, and write in it: ask them yourself.",
         "take_the_drawer_out": "Have the drawer taken out, and the hole boarded over.",

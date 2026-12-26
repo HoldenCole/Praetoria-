@@ -4,7 +4,7 @@ namespace Praetoria.Core.Data;
 
 /// <summary>A subject read at the Academy: the skill it trains and the service it leads to.</summary>
 public sealed record AcademySubject(string Id, string Name, string Skill, string Track, string Description);
-/// <summary>A Standard of the Institute (imperium register): the faction a cadet is sorted into.</summary>
+/// <summary>A Standard of the Lyceum (imperium register): the faction a cadet is sorted into.</summary>
 public sealed record AcademyStandard(string Id, string Name, string Accent, string Motto);
 /// <summary>A lesson of the tutorial (docs/ACADEMY.md): the term it is taught in, a one-line brief, and the full paragraphs for a first run.
 /// <see cref="ImperiumFull"/> replaces <see cref="Full"/> under the Imperium when it is not empty.</summary>
@@ -18,7 +18,7 @@ public sealed record AcademyRegister(string Name, string CadetWord, IReadOnlyLis
 public sealed class AcademyCatalog
 {
     public AcademyRegister Republic { get; init; } = new("The Academy", "cadet", Array.Empty<string>(), "");
-    public AcademyRegister Imperium { get; init; } = new("The Institute", "cadet", Array.Empty<string>(), "");
+    public AcademyRegister Imperium { get; init; } = new("The Lyceum", "cadet", Array.Empty<string>(), "");
     public IReadOnlyList<AcademySubject> Subjects { get; init; } = Array.Empty<AcademySubject>();
     public IReadOnlyList<AcademyStandard> Standards { get; init; } = Array.Empty<AcademyStandard>();
     public IReadOnlyList<AcademyLesson> Lessons { get; init; } = Array.Empty<AcademyLesson>();
@@ -55,7 +55,7 @@ public sealed class AcademyCatalog
         IEnumerable<JsonElement> Arr(string name) => root.TryGetProperty(name, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object) : Enumerable.Empty<JsonElement>();
         return new AcademyCatalog
         {
-            Republic = Reg(root, "republic", "The Academy"), Imperium = Reg(root, "imperium", "The Institute"),
+            Republic = Reg(root, "republic", "The Academy"), Imperium = Reg(root, "imperium", "The Lyceum"),
             Subjects = Arr("subjects").Select(el => new AcademySubject(ConditionParser.Str(el, "id"), ConditionParser.Str(el, "name"), ConditionParser.Str(el, "skill"), ConditionParser.Str(el, "track"), ConditionParser.OptStr(el, "description", ""))).ToList(),
             Standards = Arr("standards").Select(el => new AcademyStandard(ConditionParser.Str(el, "id"), ConditionParser.Str(el, "name"), ConditionParser.OptStr(el, "accent", "#C9D1DC"), ConditionParser.OptStr(el, "motto", ""))).ToList(),
             Lessons = Arr("lessons").Select(el => new AcademyLesson(ConditionParser.Str(el, "id"), ConditionParser.Int(el, "term", 1), ConditionParser.Str(el, "title"), ConditionParser.OptStr(el, "brief", ""), Strings(el, "full"), Strings(el, "imperiumFull"), ConditionParser.OptStr(el, "imperiumTitle", ""), ConditionParser.OptStr(el, "imperiumBrief", ""))).ToList(),

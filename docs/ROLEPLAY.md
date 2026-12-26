@@ -15,7 +15,7 @@ The owner's answers of 2026-11-17 are at the foot of the page.
 
 | Story | Yes | Partly | No | Where it stops |
 |---|---|---|---|---|
-| Darrow (Red Rising) | 2 | 4 | 4 | After the Institute. No false identity, no service in a greater house, no rising |
+| Darrow (Red Rising) | 2 | 4 | 4 | After the Lyceum. No false identity, no service in a greater house, no rising |
 | Reinhard von Lohengramm | 1 | 8 | 2 | At the first command. Under a throne nobody is given a fleet |
 | Yang Wen-li | 0 | 2 | 0 | Close. The recall and the choice to obey are built; the Empire he defends against is not |
 | Nero au Augustus | 3 | 6 | 2 | At the bargain. You cannot put someone else on a throne, or be paid for it |
@@ -36,7 +36,7 @@ The owner's answers of 2026-11-17 are at the foot of the page.
 4. **Losing.** Nobody is taken prisoner (R3). A throne, once held by the player, cannot be taken from them (R5). A
    house that loses everything goes on but has no way back (R11).
 
-**What already works**, and reads like the stories: the Institute and the cohort you keep from it; the commander who
+**What already works**, and reads like the stories: the Lyceum and the cohort you keep from it; the commander who
 fights with the fleet, with stance, loadout and prizes; the Republic's Caesar road (the triumph, the recall, obey or
 cross); a match for love and an elopement; the Senate climb and the favours owed along it; a seized throne that sits
 on a powder keg; and losing every world while the line goes on.
@@ -58,7 +58,7 @@ character with the Academy year.
 |---|---|---|
 | Born at the bottom of a society of castes | Partly | The lowest birth is a landless new house. There are no castes and nothing is barred by birth (R13) |
 | Remade and sent in under a false name | No | No secrets, no hidden allegiance, nothing to be found out (R2) |
-| Wins the Institute | Yes | `the_institute`, the war of the standards, a cohort that stays with you. Winning it is then read by nothing (R14) |
+| Wins the Lyceum | Yes | `the_institute`, the war of the standards, a cohort that stays with you. Winning it is then read by nothing (R14) |
 | Taken into a great lord's household | Partly | Clients and patrons exist in the Republic. You cannot join another house's household or command its ships, and patronage is off under a throne (R1, J6) |
 | Duels and a blood feud | No | No duels (F3), and a killing does not bind the kin to answer it (R4) |
 | Commands fleets, takes ships by boarding | Partly | The boarding stance takes prizes. A siege is a timer. A landless house cannot get a fleet (Q15) |
@@ -83,7 +83,7 @@ install a new one; got a great position for it; plotted and carried out revenge 
 | A long hatred of one house | Partly | Regard between persons, old enemies who vote against you, a rival named at creation. All of it is between persons and dies with them: a house has no enemy (R4) |
 | Plots and carries out his revenge | Partly | An assassin (any adult of another house; odds from 5 to 90 in a hundred by skill), war in either era with no leave needed, sieges, a world ceded at the peace, censure, embargo, a takeover of their companies. No charge can be laid against a house, and the house you strike does nothing in answer (R4, C4) |
 | Takes a gifted nobody into his household | Yes | A protégé, sworn, with the head as mentor; adoption puts them in the line. No named second (R14) |
-| Sends his children through the Institute, judges them by it, and disowns one | Partly | An upbringing, a tutor, and naming an heir over the lawful one. Only the player goes to the Institute (E1), and nobody can be disowned (R18) |
+| Sends his children through the Lyceum, judges them by it, and disowns one | Partly | An upbringing, a tutor, and naming an heir over the lawful one. Only the player goes to the Lyceum (E1), and nobody can be disowned (R18) |
 | Rebels against the sovereign he made | Yes | Declaring independence under a throne, or seizing it with a fleet over the capital. The sovereign is never one he seated |
 | Killed by the son he cast out | No | Kin defy and defect. They cannot strike at the head: an assassin must be of another house, other houses' knives spare the head, and no event kills the player (R18) |
 
@@ -168,7 +168,7 @@ In the order that unlocks the most, for the least building:
 4. **Something hidden that can come out (R2).** Opens Darrow's first act and Palpatine's whole method. A cycle.
 5. **Captivity and the blood feud (R3, R4, with F3).** A cycle each.
 6. **Small things that make a story feel owned (R14):** a named second, a death that marks you, a new name for a
-   house, the Institute's winner remembered. Hours each.
+   house, the Lyceum's winner remembered. Hours each.
 
 Two rows touch what the owner has set aside (the forms of government, G1 to G7) and wait with them: emergency powers
 (R8) and a throne put down for a Republic (R9). The rising that Darrow leads is G6 itself. Two more are new systems and
@@ -177,7 +177,7 @@ wait on the rule that none is begun until the worklist is short: a rival state o
 
 ## The owner's answers, 2026-11-17
 
-- **The Institute:** how well you did is to be remembered, and winning most of all. Built the same day
+- **The Lyceum:** how well you did is to be remembered, and winning most of all. Built the same day
   (docs/ACADEMY.md, "What is remembered").
 - **The blood feud (R4):** yes. Built the same day (docs/FEUD.md), with duels.
 - **Emergency powers (R8):** yes. Built the same day (docs/EMERGENCY.md).

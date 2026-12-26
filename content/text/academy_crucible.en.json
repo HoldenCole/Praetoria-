@@ -3,7 +3,7 @@
     {
       "id": "first_formation",
       "title": "The First Morning",
-      "body": "Snow on the yard of the Institute, and the whole year in one line before dawn, every cadet in a new coat that does not fit. The instructor walks the line slowly and stops at each face in turn. “By spring, half of you will be giving orders to the other half,” the instructor says. “I don't know which half yet. Neither do you. That is what this morning is for.” A few places down, someone's teeth are chattering loud enough to hear. Nobody looks round. Everybody is looking.",
+      "body": "Snow on the yard of the Lyceum, and the whole year in one line before dawn, every cadet in a new coat that does not fit. The instructor walks the line slowly and stops at each face in turn. “By spring, half of you will be giving orders to the other half,” the instructor says. “I don't know which half yet. Neither do you. That is what this morning is for.” A few places down, someone's teeth are chattering loud enough to hear. Nobody looks round. Everybody is looking.",
       "choices": {
         "stand_tall": "Stand the line without a flicker, eyes front, until the instructor has passed.",
         "measure_them": "Keep still and watch the others: who shivers, who fidgets, who looks away."
@@ -28,7 +28,7 @@
     {
       "id": "the_reckoning",
       "title": "The Reckoning",
-      "body": "It has been coming since the barracks. A cadet you barely know brings a message from {rival.name} of {rival.house} to your table in the mess, loud enough to carry. “The long hall, after the proctors' last round,” they say. “Edges, not blunts. And if you don't come, {rival.first} says {rival.he} will tell the year why.” Every spoon on the table has stopped. The proctors will not stop a fight in the long hall. At the Institute they only write down who won it, and how.",
+      "body": "It has been coming since the barracks. A cadet you barely know brings a message from {rival.name} of {rival.house} to your table in the mess, loud enough to carry. “The long hall, after the proctors' last round,” they say. “Edges, not blunts. And if you don't come, {rival.first} says {rival.he} will tell the year why.” Every spoon on the table has stopped. The proctors will not stop a fight in the long hall. At the Lyceum they only write down who won it, and how.",
       "replies": {
         "duel_just": {"by": "rival", "mood": "warm", "says": "{rival.first}'s blade goes away across the boards, and {rival.he} stands with empty hands, breathing. “You had me,” {rival.he} says. “I felt it. You had me, and you stopped.”"},
         "ruin_quietly": {"by": "rival", "mood": "stern", "says": "{rival.first} waits in the long hall until the lamps go out. On rest day {rival.his} name is read from the list of lapses. {rival.He} does not look surprised. {rival.He} looks at you."},
@@ -125,7 +125,7 @@
     {
       "id": "the_deciding_trial",
       "title": "The Deciding Trial",
-      "body": "The last trial of the year, in the long hall, with every cadet of the Institute along the gallery rail and the instructors at a table with their books open. It has come down to you and {best.name} of {best.house}, as everyone said it would, and whoever takes it passes out first. {best.first} is very good, and knows that you know it. While the proctor chalks the floor, {best.he} leans close. “Don't hold back on my account,” {best.he} says. “I shan't on yours.”",
+      "body": "The last trial of the year, in the long hall, with every cadet of the Lyceum along the gallery rail and the instructors at a table with their books open. It has come down to you and {best.name} of {best.house}, as everyone said it would, and whoever takes it passes out first. {best.first} is very good, and knows that you know it. While the proctor chalks the floor, {best.he} leans close. “Don't hold back on my account,” {best.he} says. “I shan't on yours.”",
       "replies": {
         "win_clean": {"by": "best", "mood": "warm", "says": "{best.first} is flat on {best.his} back inside the chalk, laughing up at the roof. “All year,” {best.he} says. “All year I've been wondering what that would be like.” {best.He} holds up a hand to be pulled up."},
         "win_dirty": {"by": "best", "mood": "stern", "says": "“Was that allowed?” {best.first} asks the table. The instructors look in their books. “It isn't forbidden,” one of them says. “I see,” says {best.first}. {best.He} looks at you a little longer than that needs."},
@@ -170,7 +170,7 @@
     {
       "id": "the_wounded_mercy",
       "title": "The Infirmary",
-      "body": "{rival.name} of {rival.house} has been in the infirmary a week with the wound you gave {rival.him}, fairly, by the Institute's rules and before the year. Whatever was between you is settled, and you won. The surgeon catches you in the passage. “{rival.first} keeps asking whether you will come,” the surgeon says. “I can't tell if {rival.he} wants you to. I don't think {rival.he} can either.” The door to the ward stands open. From here you can see the foot of {rival.his} bed.",
+      "body": "{rival.name} of {rival.house} has been in the infirmary a week with the wound you gave {rival.him}, fairly, by the Lyceum's rules and before the year. Whatever was between you is settled, and you won. The surgeon catches you in the passage. “{rival.first} keeps asking whether you will come,” the surgeon says. “I can't tell if {rival.he} wants you to. I don't think {rival.he} can either.” The door to the ward stands open. From here you can see the foot of {rival.his} bed.",
       "replies": {
         "visit_the_infirmary": {"by": "rival", "mood": "warm", "says": "“You didn't bring grapes,” says {rival.first}. {rival.He} has got hold of your hand and seems to have forgotten about it. “Everyone who comes brings grapes. I'm so tired of grapes.”"},
         "send_word": {"by": "rival", "mood": "warm", "says": "The surgeon brings the note back out with a line written under yours. “Correct,” it says. “As ever.” It could be a joke. The writing is not very steady."},
@@ -185,7 +185,7 @@
     {
       "id": "the_proctors_offer",
       "title": "A Quiet Arrangement",
-      "body": "{proctor.name} of {proctor.house} falls into step beside you after evening drill and puts an arm round your shoulders, as if the two of you were old friends. “The Institute has always understood that talent wants a little help,” {proctor.first} says. “Marks go into a book. Books are kept by people. People have expenses.” A squeeze of the shoulder, and the arm comes away. “A rung early, for a cadet who understands how things are done. Think it over. Not for too long.”",
+      "body": "{proctor.name} of {proctor.house} falls into step beside you after evening drill and puts an arm round your shoulders, as if the two of you were old friends. “The Lyceum has always understood that talent wants a little help,” {proctor.first} says. “Marks go into a book. Books are kept by people. People have expenses.” A squeeze of the shoulder, and the arm comes away. “A rung early, for a cadet who understands how things are done. Think it over. Not for too long.”",
       "replies": {
         "take_the_offer": {"by": "proctor", "mood": "warm", "says": "“There,” says {proctor.first}, and the purse goes into a sleeve so smoothly that you'd doubt it was there. “I never forget a face. You'll find that a comfort, or you won't.”"},
         "refuse_clean": {"by": "proctor", "mood": "proud", "says": "“Quite right. Quite right,” says {proctor.first}, warmly, and takes the arm away. “I only ever ask once.” {proctor.He} makes a small mark in the book, there in front of you."}
@@ -199,7 +199,7 @@
     {
       "id": "the_letter_home",
       "title": "A Letter Home",
-      "body": "A quiet hour after lights, a stub of candle, and a sheet of the Institute's grey paper. The letter from home that came with the last wagon is under your elbow, read so often the folds have gone soft. “Write and tell us how you do,” it ends. “Everyone asks. We say you are well, and then we wonder.” Whatever you send will be read aloud at the long table at home, more than once. The page is blank. The candle is not long.",
+      "body": "A quiet hour after lights, a stub of candle, and a sheet of the Lyceum's grey paper. The letter from home that came with the last wagon is under your elbow, read so often the folds have gone soft. “Write and tell us how you do,” it ends. “Everyone asks. We say you are well, and then we wonder.” Whatever you send will be read aloud at the long table at home, more than once. The page is blank. The candle is not long.",
       "choices": {
         "honest_account": "Write it plainly: the rivals, the cold, the slow climb, all of it.",
         "burnished_account": "Write the version where every victory shines and no doubt appears.",
@@ -209,7 +209,7 @@
     {
       "id": "the_marked_man",
       "title": "Marked for Death",
-      "body": "Someone at the Institute wants you dead, and it is not a figure of speech. {enemy.name} of {enemy.house} has had a reason since what was done to {enemy.him}, and has worked out whose doing it was. A cadet of your file sits down beside you at the range and does not look at you. “{enemy.first} has been asking which way you walk back from here,” they say. “And at what time.” It will end before the year passes out, one way or another.",
+      "body": "Someone at the Lyceum wants you dead, and it is not a figure of speech. {enemy.name} of {enemy.house} has had a reason since what was done to {enemy.him}, and has worked out whose doing it was. A cadet of your file sits down beside you at the range and does not look at you. “{enemy.first} has been asking which way you walk back from here,” they say. “And at what time.” It will end before the year passes out, one way or another.",
       "replies": {
         "disarm_the_grudge": {"by": "enemy", "mood": "warm", "says": "{enemy.first} has the blade out, and holds it, and nothing happens. “Pick something up,” {enemy.he} says. {enemy.His} voice cracks. “Pick something up! I can't do it if you just stand there.”"}
       },

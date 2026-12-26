@@ -3,7 +3,7 @@ using Praetoria.Core.State;
 namespace Praetoria.Core.Systems;
 
 /// <summary>What the year is remembered for (docs/ACADEMY.md, "What is remembered"): how a cadet did is written on them for life, and the
-/// better they did the more it counts. Winning the Institute as its captain counts most, then passing out first of the year, then standing
+/// better they did the more it counts. Winning the Lyceum as its captain counts most, then passing out first of the year, then standing
 /// in the ranks that won, then honours. Classmates carry theirs too. It is read by renown, the first posting, promotion, elections, the
 /// crews of a fleet, and what the year thinks of one another.</summary>
 public sealed partial class AcademySystem
@@ -13,7 +13,7 @@ public sealed partial class AcademySystem
     public const int PrimusLaurels = 3, WonLaurels = 1, FirstLaurels = 2, HonoursLaurels = 1, WarGameLaurels = 1, RenownPerLaurel = 3, PrimusRank = 2;
     public const int FollowedYou = 8, WonWithYou = 4, YouTookTheirBanner = -8, YoursTookTheirBanner = -4, BeatenToFirst = -4, RespectForFirst = 2;
 
-    /// <summary>How well a person did in their year, 0 to 5: three for winning the Institute as its captain (one for standing in the ranks that
+    /// <summary>How well a person did in their year, 0 to 5: three for winning the Lyceum as its captain (one for standing in the ranks that
     /// won), or one for commanding the side that won the Academy's war game; and two for passing out first of the year (one for honours).</summary>
     public static int Laurels(Character? c) => c == null ? 0
         : (c.Flags.Contains(PrimusFlag) ? PrimusLaurels : c.Flags.Contains(WonInstituteFlag) ? WonLaurels : c.Flags.Contains(WonWarGameFlag) ? WarGameLaurels : 0)
@@ -23,13 +23,13 @@ public sealed partial class AcademySystem
     public static string LaurelsName(Character? c)
     {
         if (c == null) return "";
-        string war = c.Flags.Contains(PrimusFlag) ? "won the Institute as its captain" : c.Flags.Contains(WonInstituteFlag) ? "stood in the ranks that won the Institute"
+        string war = c.Flags.Contains(PrimusFlag) ? "won the Lyceum as its captain" : c.Flags.Contains(WonInstituteFlag) ? "stood in the ranks that won the Lyceum"
             : c.Flags.Contains(WonWarGameFlag) ? "won the war game as a commander" : "";
         string merit = c.Flags.Contains(FirstFlag) ? "first of the year" : c.Flags.Contains(HonoursFlag) ? "passed out with honours" : c.Flags.Contains(PassedLowFlag) ? "passed out near the bottom of the year" : "";
         return war.Length > 0 && merit.Length > 0 ? war + ", " + merit : war + merit;
     }
 
-    /// <summary>A commander the crews have heard of before they met them: one who won the Institute as its captain.</summary>
+    /// <summary>A commander the crews have heard of before they met them: one who won the Lyceum as its captain.</summary>
     public static bool Primus(Character? c) => c != null && c.Flags.Contains(PrimusFlag);
 
     /// <summary>Passing out: write the year on everyone who was in it. The cadet's own laurels go into the record of their life; the classmates
@@ -45,8 +45,8 @@ public sealed partial class AcademySystem
         int third = Math.Max(1, a.Of / 3);
         if (a.Of >= 6 && a.Place > a.Of - third) p.Flags.Add(PassedLowFlag);
         string standard = _cat.Standard(a.Standard)?.Name ?? a.Standard, school = _cat.Register(a.Register).Name;
-        if (captain) LifeSystem.Note(w, p, "primus", $"Won the Institute as captain of {standard}.");
-        else if (won) LifeSystem.Note(w, p, "banner", $"Stood in the ranks of {standard}, which won the Institute.");
+        if (captain) LifeSystem.Note(w, p, "primus", $"Won the Lyceum as captain of {standard}.");
+        else if (won) LifeSystem.Note(w, p, "banner", $"Stood in the ranks of {standard}, which won the Lyceum.");
         LifeSystem.Note(w, p, p.Flags.Contains(FirstFlag) ? "laurel" : p.Flags.Contains(HonoursFlag) ? "honours" : "passed",
             $"Passed out of {school} {Ordinal(a.Place)} of {a.Of}{(p.Flags.Contains(FirstFlag) ? ", first of the year" : p.Flags.Contains(HonoursFlag) ? ", with honours" : "")}.");
 

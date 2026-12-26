@@ -1,5 +1,5 @@
 {
-  "//": "THE INSTITUTE'S PLOT, 'The Second Book': the Institute's clerk kept a second book, a line on what each cadet was afraid of and could be got to do. Livia Aurelian has bought it; Marius Valmont is in it, for a thing Cassian's father saw and never told; and the Emperor had it begun. StartPlot deals it a step every other year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "//": "THE INSTITUTE'S PLOT, 'The Second Book': the Lyceum's clerk kept a second book, a line on what each cadet was afraid of and could be got to do. Livia Aurelian has bought it; Marius Valmont is in it, for a thing Cassian's father saw and never told; and the Emperor had it begun. StartPlot deals it a step every other year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
   "events": [
     {
       "id": "the_second_book",
@@ -47,7 +47,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} paid the Institute's old clerk for a single sheet of paper. The clerk left the city that night."
+              "text": "{self.name} paid the Lyceum's old clerk for a single sheet of paper. The clerk left the city that night."
             }
           ]
         },
@@ -72,7 +72,7 @@
             },
             {
               "type": "log",
-              "text": "The Institute's old clerk sat in {self.name}'s kitchen until it was light, talking about thirty years of other people's children."
+              "text": "The Lyceum's old clerk sat in {self.name}'s kitchen until it was light, talking about thirty years of other people's children."
             }
           ]
         },
@@ -91,7 +91,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} burned a page in front of the Institute's old clerk, who seemed relieved."
+              "text": "{self.name} burned a page in front of the Lyceum's old clerk, who seemed relieved."
             }
           ]
         }
@@ -305,7 +305,7 @@
             },
             {
               "type": "log",
-              "text": "House Valmont paid for a stone at the Institute, beside the reservoir. There is one name on it. The masons were told to ask no questions."
+              "text": "House Valmont paid for a stone at the Lyceum, beside the reservoir. There is one name on it. The masons were told to ask no questions."
             }
           ]
         },
@@ -423,7 +423,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} paid for a stone beside the reservoir at the Institute, with one name on it."
+              "text": "{self.name} paid for a stone beside the reservoir at the Lyceum, with one name on it."
             }
           ]
         }
@@ -561,7 +561,7 @@
             },
             {
               "type": "log",
-              "text": "It was given out that the Institute's grey book was in the palace, and would stay there. Several people of rank went to the country for their health."
+              "text": "It was given out that the Lyceum's grey book was in the palace, and would stay there. Several people of rank went to the country for their health."
             }
           ]
         }
@@ -678,7 +678,7 @@
             },
             {
               "type": "log",
-              "text": "It was given out that the Institute's grey book was at Lesser Marrow. Several people of rank went to the country for their health."
+              "text": "It was given out that the Lyceum's grey book was at Lesser Marrow. Several people of rank went to the country for their health."
             }
           ]
         }
@@ -742,7 +742,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} was seen laughing at a reception with somebody from the Institute, over what neither would explain."
+              "text": "{self.name} was seen laughing at a reception with somebody from the Lyceum, over what neither would explain."
             }
           ]
         },
@@ -767,7 +767,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told an old enemy from the Institute that nobody is what they were at sixteen, unless they try to be."
+              "text": "{self.name} told an old enemy from the Lyceum that nobody is what they were at sixteen, unless they try to be."
             }
           ]
         },
@@ -839,7 +839,7 @@
             },
             {
               "type": "log",
-              "text": "There is still a grey book in the drawer at the Institute. It has three words in it, in {self.name}'s hand, and each new clerk is shown them."
+              "text": "There is still a grey book in the drawer at the Lyceum. It has three words in it, in {self.name}'s hand, and each new clerk is shown them."
             }
           ]
         },
@@ -858,7 +858,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} had a drawer taken out of a desk at the Institute. The board over the hole is of a slightly different wood."
+              "text": "{self.name} had a drawer taken out of a desk at the Lyceum. The board over the hole is of a slightly different wood."
             }
           ]
         },
@@ -883,7 +883,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} stood at the back of the Institute's hall while the roll was called, and stayed until the last and least of the houses had been read."
+              "text": "{self.name} stood at the back of the Lyceum's hall while the roll was called, and stayed until the last and least of the houses had been read."
             }
           ]
         }

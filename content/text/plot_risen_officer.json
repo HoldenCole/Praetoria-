@@ -108,7 +108,7 @@
         },
         {
           "if": "page_shared",
-          "body": "{calderon.name} receives you standing up, with his back to the window. His niece has not dined with him since the spring, and he knows why you have come. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”"
+          "body": "{calderon.name} receives you standing up, with his back to the window. There is a chair at his table that nobody has sat in since the page came to light, and he knows why you have come. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”"
         }
       ]
     },

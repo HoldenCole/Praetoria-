@@ -51,7 +51,7 @@ deterministic and saves and loads.
 | The household | Found family (wards, protégés, companions, adoption), a mentor for yourself, people who come asking, and two duties (steward, marshal) you can hand to any member of the house | `HOUSEHOLD` |
 | Love, courting and marriage | Courtship over years (the person's favour and the family's consent), rivals, a bargained contract, promises between children, suits for your kin, and a marriage with a warmth that moves | `MARRIAGE` |
 | A character of your own | Every dial on the person, the face, the house, its holdings and its family; a fair budget or none; presets, dice, a saved file | `CHARACTER` |
-| The Academy | A year apart from the world at sixteen; a school in the Republic, the Institute under the Imperium; the tutorial in full or in brief | `ACADEMY` |
+| The Academy | A year apart from the world at sixteen; a school in the Republic, the Lyceum under the Imperium; the tutorial in full or in brief | `ACADEMY` |
 | Crises and endgame | Revolts, civil war, coalition war, the Great Crisis, proclaiming or seizing the Imperium, the epilogue | `MILESTONE_5_NOTES` |
 | Browser client | Twelve screens including the galaxy map, procedural portraits and sigils, role and era theming, primer, saves | `WEB_CLIENT`, `ART_DIRECTION` |
 
@@ -105,7 +105,7 @@ Ranked within each group by how much they hurt play. The list of what the 2026-1
    to join a larger one.
 
 **Starts**
-1. *The Institute* is lethal by design: the line ends in about 1 to 3 of 10 unattended runs. Every other start is 0 or 1.
+1. *The Lyceum* is lethal by design: the line ends in about 1 to 3 of 10 unattended runs. Every other start is 0 or 1.
 
 **Presentation**
 1. No sound.

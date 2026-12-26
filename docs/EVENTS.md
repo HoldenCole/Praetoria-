@@ -337,7 +337,7 @@ every report; "different of answered" is the different events among those answer
 | The Circling Heir | 80.6% → 96.2% | 30 → 0 | 26 → 0 | 11 → 0 | 54.7% → 85.7% | 162 → 133 |
 | The Fallen House | 78.9% → 95.0% | 29 → 0 | 30 → 0 | 19 → 0 | 57.4% → 79.9% | 162 → 139 |
 | The Imperial Court | 76.7% → 97.8% | 31 → 0 | 36 → 1 | 11 → 0 | 54.5% → 81.6% | 162 → 123 |
-| The Institute | 81.0% → 98.6% | 25 → 0 | 45 → 0 | 9 → 0 | 57.3% → 90.0% | 174 → 127 |
+| The Lyceum | 81.0% → 98.6% | 25 → 0 | 45 → 0 | 9 → 0 | 57.3% → 90.0% | 174 → 127 |
 | The New Man | 75.0% → 97.8% | 31 → 0 | 42 → 0 | 18 → 0 | 58.4% → 80.2% | 162 → 129 |
 | The Old Lion | 77.2% → 96.1% | 22 → 0 | 28 → 0 | 11 → 0 | 52.7% → 80.9% | 162 → 136 |
 | The Risen Officer | 76.7% → 97.8% | 30 → 0 | 37 → 1 | 21 → 0 | 54.6% → 84.9% | 152 → 106 |
@@ -478,7 +478,7 @@ alone. A knife has its own card. What the plot did is done by the time the scene
 Every start tells a story of its own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
 (`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 4), the Circling Heir (`plot_circling_heir.json`, from year 2),
 the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 2) the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 2), and since 2026-12-24 the Academy (`plot_academy.json`,
-"The Tessaly Problem", from year 3: the staff school's problem with no answer is the last fight of your father), the Institute
+"The Tessaly Problem", from year 3: the staff school's problem with no answer is the last fight of your father), the Lyceum
 (`plot_institute.json`, "The Second Book", from year 3: a line on each cadet, and who bought them) and the Imperial Court
 (`plot_imperial_court.json`, "The Washing", from year 2: your wife is the last of a proscribed house).
 

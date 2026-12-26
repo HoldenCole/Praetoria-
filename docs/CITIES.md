@@ -62,7 +62,7 @@ on the map.
 | the Capital of the Reach | the seat of the world the Senate sits on | +2 influence, +200 credits, +2 manpower | unrest −1, defence +0.5, muster +10 | The Senate's Precinct (on the home world) |
 | the Exchange city | the most peopled trading world that is not the capital | +400 credits | prosperity +3 | The Great Exchange |
 | the Lode | the solid world with most in the ground | +4 materials | unrest +1 | The Great Pit |
-| the Academy city | the most peopled living world that is none of those | +2 influence, +1 manpower | prosperity +2, muster +4 | The Institute's Halls |
+| the Academy city | the most peopled living world that is none of those | +2 influence, +1 manpower | prosperity +2, muster +4 | The Lyceum's Halls |
 
 On the starting map: Dramont on Aurelia Prime, Calene on Lucent, Novion on Oriel's Rest and Wynvale on Highmarch Terraces.
 

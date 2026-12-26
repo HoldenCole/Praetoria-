@@ -26,8 +26,8 @@ const seeded = require('./address')();
 
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } }); page.setDefaultTimeout(180000);   // a busy machine draws the map slowly, and a click waits for the page to settle
   const errors = []; page.on('pageerror', e => errors.push(e.message.slice(0, 200))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+  await page.addInitScript(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.setItem('praetoria.settings', JSON.stringify({ enterEnds: true })); } catch (e) {} });   // before the page reads its settings
   await page.goto(seeded, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
-  await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.setItem('praetoria.settings', JSON.stringify({ enterEnds: true })); } catch (e) {} });
   await page.click('.scenario:has-text("The Old Lion")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 120000 });
   await page.waitForTimeout(2500);
   const turn = () => page.$eval('[data-turn]', e => +e.dataset.turn);

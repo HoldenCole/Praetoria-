@@ -18,7 +18,7 @@ public static class SkillWords
         "intrigue" => "Seven points in the hundred on a knife in the dark for each point; in a courtship it does a rival more harm and is less often found out.",
         "administration" => "The governor's skill: each point lifts what a world's prosperity settles at by 4, and a governor of 3 or more brings in a hundred credits more a year. It makes a steward fit for the post, and is what a governor is picked by.",
         "economics" => "Makes a steward fit for the post (3 or more does two things a year, not one), and a head who has 2 will always see to a failing venture before it folds.",
-        "engineering" => "Read at the Institute for its marks. Nothing else in the Reach turns on it yet.",
+        "engineering" => "Read at the Lyceum for its marks. Nothing else in the Reach turns on it yet.",
         _ => "",
     };
 }

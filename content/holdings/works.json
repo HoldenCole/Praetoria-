@@ -2495,7 +2495,7 @@
   },
   {
    "id": "institute_halls",
-   "name": "The Institute's Halls",
+   "name": "The Lyceum's Halls",
    "category": "military",
    "city": "academy_city",
    "cost": {
@@ -2511,7 +2511,7 @@
     "manpower": 2
    },
    "prosperity": 2,
-   "description": "New halls for the Institute, with the builder's name over the door. There is one, in the Academy city."
+   "description": "New halls for the Lyceum, with the builder's name over the door. There is one, in the Academy city."
   },
   {
    "id": "senate_precinct",

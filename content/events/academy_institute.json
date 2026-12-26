@@ -59,7 +59,7 @@
             },
             {
               "type": "log",
-              "text": "The Institute sorted the year under four Standards and left them to choose their own captains. {self.name} did not wait for a vote: {rival.name} of {rival.house} was on the floor before the proctors had left the yard, and the Standard had a captain."
+              "text": "The Lyceum sorted the year under four Standards and left them to choose their own captains. {self.name} did not wait for a vote: {rival.name} of {rival.house} was on the floor before the proctors had left the yard, and the Standard had a captain."
             }
           ]
         },
@@ -93,7 +93,7 @@
             },
             {
               "type": "log",
-              "text": "The Institute sorted the year under four Standards and left them to choose their own captains. {self.name} spoke last and shortest, and carried the count over {rival.name} of {rival.house} by three hands."
+              "text": "The Lyceum sorted the year under four Standards and left them to choose their own captains. {self.name} spoke last and shortest, and carried the count over {rival.name} of {rival.house} by three hands."
             }
           ]
         },
@@ -118,7 +118,7 @@
             },
             {
               "type": "log",
-              "text": "The Institute sorted the year under four Standards. {self.name} looked at who would win the captaincy, and stood beside {rival.name} of {rival.house} before anyone else did."
+              "text": "The Lyceum sorted the year under four Standards. {self.name} looked at who would win the captaincy, and stood beside {rival.name} of {rival.house} before anyone else did."
             }
           ]
         }
@@ -471,7 +471,7 @@
             },
             {
               "type": "log",
-              "text": "Before the last assault {self.name} went alone to {best.name} of {best.house} and proposed that two Standards take the Institute together. Whatever the proctors made of it, the two of them left as something the Imperium would hear of again."
+              "text": "Before the last assault {self.name} went alone to {best.name} of {best.house} and proposed that two Standards take the Lyceum together. Whatever the proctors made of it, the two of them left as something the Imperium would hear of again."
             }
           ]
         }

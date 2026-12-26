@@ -22,7 +22,7 @@ rules waits on it.
 | The Fallen House | Restore the house | the treasury at 2,000 credits with nothing owed; the house worth 15,000 credits, or as much as the middle house of the Reach if that is more; a second world |
 | The Risen Officer | Earn a command and a name | a fleet commanded (or a command by service); a battle won; a rank of 4; a world of the house's own |
 | The Imperial Court | Rise at the Emperor's court | the Emperor at 25 or warmer toward you; the house raised a rank above where it began; an office |
-| The Academy, The Institute | Make your name in the service | after passing out: a fleet commanded; a battle won; a rank of 2 |
+| The Academy, The Lyceum | Make your name in the service | after passing out: a fleet commanded; a battle won; a rank of 2 |
 | A character of one's own | the ambition, from the first year | |
 
 The world keeps which start it began from (`World.Start`) and the rank and worlds the player's house began with (the counters

@@ -3,7 +3,7 @@
     {
       "id": "the_sorting",
       "title": "The Sorting",
-      "body": "The yard of the Institute, the first morning, and the proctors reading names off a list under four Standards: Eagle, Wolf, Serpent, Bull. Each Standard is given a keep in the valley and a banner to fly over it. “Captains are your own affair,” the senior proctor says, rolling up the list. “So is everything else. Whoever holds the last banner at the year's end has won. We will see the rest of you then. Most of you.” Under your Standard, {rival.name} of {rival.house} is already counting who will follow {rival.him}.",
+      "body": "The yard of the Lyceum, the first morning, and the proctors reading names off a list under four Standards: Eagle, Wolf, Serpent, Bull. Each Standard is given a keep in the valley and a banner to fly over it. “Captains are your own affair,” the senior proctor says, rolling up the list. “So is everything else. Whoever holds the last banner at the year's end has won. We will see the rest of you then. Most of you.” Under your Standard, {rival.name} of {rival.house} is already counting who will follow {rival.him}.",
       "replies": {
         "seize_the_standard": {"by": "rival", "mood": "stern", "says": "{rival.first} looks up at you from the frozen mud, and spits, and feels {rival.his} jaw. “You might have asked,” {rival.he} says. “I'd have said no. But you might have asked.”"},
         "win_the_vote": {"by": "rival", "mood": "warm", "says": "“Forty words,” says {rival.first}. “I counted. I did four hundred, and I had a bit about my grandfather.” {rival.He} falls in. {rival.He} falls in right behind you, where you can feel it."},
@@ -55,7 +55,7 @@
       "choices": {
         "lead_the_assault": "Lead the assault up the breach yourself, at the head of the column.",
         "let_them_bleed": "Let the other Standards spend themselves on the walls first, and wait.",
-        "strike_a_bargain": "Go up to the parapet alone, and offer {best.first} the Institute shared."
+        "strike_a_bargain": "Go up to the parapet alone, and offer {best.first} the Lyceum shared."
       }
     }
   ]

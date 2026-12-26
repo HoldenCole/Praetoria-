@@ -105,7 +105,7 @@
         },
         {
           "if": "aim_met:the_institute",
-          "body": "There is a photograph of your year at the Institute, all in rows. {kin.name} found it at the bottom of a trunk and has gone along the back with a pencil. This one left the service. This one died at a place with a number for a name. This one is a clerk. You have a command, and a victory, and people salute the door you have just gone through. {foe.name} asked at dinner who your people were. It went rather quiet, and an old captain answered for you. {foe.He} has not asked since. {kin.first} props the photograph against the lamp. “You did what you said you would. They look so young. What would they tell you to do now?”"
+          "body": "There is a photograph of your year at the Lyceum, all in rows. {kin.name} found it at the bottom of a trunk and has gone along the back with a pencil. This one left the service. This one died at a place with a number for a name. This one is a clerk. You have a command, and a victory, and people salute the door you have just gone through. {foe.name} asked at dinner who your people were. It went rather quiet, and an old captain answered for you. {foe.He} has not asked since. {kin.first} props the photograph against the lamp. “You did what you said you would. They look so young. What would they tell you to do now?”"
         },
         {
           "if": "aim_met:realm",

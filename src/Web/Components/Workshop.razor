@@ -91,7 +91,7 @@
         @* the person as a strategy game's creator lays it out (docs/VISUAL_SYSTEM.md 4.19): who (the face as each sex, the name as an engraved
            line, the age), the service as cards with the ladder of its ranks under them beside the ambitions as gold tiles, the backgrounds as
            cards with what each gives, the traits as tiles, and each skill as a row of pips to click *@
-        <Section Title="The person" Info="@($"Who you are when the saga opens. " + (c.Academy ? $"A cadet at {(c.Imperium ? "the Institute" : "the Academy")} is {Counted.Word(CharacterWorkshop.AcademyAge)}: the age is fixed while that start is chosen, on The world." : $"The age is yours to set, from {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}. A start at {(c.Imperium ? "the Institute" : "the Academy")}, chosen on The world, makes it {Counted.Word(CharacterWorkshop.AcademyAge)}."))">
+        <Section Title="The person" Info="@($"Who you are when the saga opens. " + (c.Academy ? $"A cadet at {(c.Imperium ? "the Lyceum" : "the Academy")} is {Counted.Word(CharacterWorkshop.AcademyAge)}: the age is fixed while that start is chosen, on The world." : $"The age is yours to set, from {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}. A start at {(c.Imperium ? "the Lyceum" : "the Academy")}, chosen on The world, makes it {Counted.Word(CharacterWorkshop.AcademyAge)}."))">
             <Right><span>@previewName</span></Right>
             <ChildContent>
             <div class="cc-who ws-who">
@@ -637,7 +637,7 @@
     {
         @* the age and where the story opens as two pairs of large cards; a friend and a rival each with the house's arms beside its Select *@
         var friend = houses.FirstOrDefault(h => h.Id == c.FriendId); var rival = houses.FirstOrDefault(h => h.Id == c.RivalId);
-        <Section Title="When and where" Info="@($"The Republic of houses, or the Imperium under a living Emperor; in the world at the age you chose, or a year at the Academy (the Institute, in the Imperium) at {Counted.Word(CharacterWorkshop.AcademyAge)}.")">
+        <Section Title="When and where" Info="@($"The Republic of houses, or the Imperium under a living Emperor; in the world at the age you chose, or a year at the Academy (the Lyceum, in the Imperium) at {Counted.Word(CharacterWorkshop.AcademyAge)}.")">
             <ChildContent>
             <div class="cc-two">
                 <div class="cc-block" data-setting="era">
@@ -648,10 +648,10 @@
                     </div>
                 </div>
                 <div class="cc-block" data-setting="opening">
-                    <div class="cc-k">Where the story opens<span>@(c.Academy ? (c.Imperium ? "at the Institute" : "at the Academy") : "in the world")</span></div>
+                    <div class="cc-k">Where the story opens<span>@(c.Academy ? (c.Imperium ? "at the Lyceum" : "at the Academy") : "in the world")</span></div>
                     <div class="ws-pair">
                         <PickCard Big="true" Icon="ringed-planet" Label="In the world" Sub="At the age chosen" On="@(!c.Academy)" Tip="In the world, at the age chosen on The person." OnClick="() => { c.Academy = false; Changed(); }" data-opening="world" />
-                        <PickCard Big="true" Icon="open-book" Label="@(c.Imperium ? "At the Institute" : "At the Academy")" Sub="@($"A year of four terms, at {Counted.Word(CharacterWorkshop.AcademyAge)}")" On="@c.Academy" Tip="A year of four terms at sixteen, then a commission and the first turn. A cadet has no spouse or children." OnClick="StartAtAcademy" data-opening="academy" />
+                        <PickCard Big="true" Icon="open-book" Label="@(c.Imperium ? "At the Lyceum" : "At the Academy")" Sub="@($"A year of four terms, at {Counted.Word(CharacterWorkshop.AcademyAge)}")" On="@c.Academy" Tip="A year of four terms at sixteen, then a commission and the first turn. A cadet has no spouse or children." OnClick="StartAtAcademy" data-opening="academy" />
                     </div>
                 </div>
             </div>

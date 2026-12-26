@@ -218,7 +218,7 @@ public class FactsTests
             var w = WorldBuilder.FromScenario(sc, 1);
             Assert.Equal(sc.AgeAtStart, w.Protagonist!.Age);               // and the game opens on it
         }
-        Assert.True(starts >= 2);   // The Academy and The Institute
+        Assert.True(starts >= 2);   // The Academy and The Lyceum
         Assert.Equal("sixteen", Counted.Word(AcademySystem.EntryAge));
         Assert.Equal(AcademySystem.EntryAge, CharacterWorkshop.AcademyAge);   // a cadet of one's own making enters at the same age
     }

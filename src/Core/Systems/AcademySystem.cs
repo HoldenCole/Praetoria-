@@ -10,7 +10,7 @@ namespace Praetoria.Core.Systems;
 /// <see cref="EndTerm"/> in place of every world system, and the command bus refuses anything that is not the Academy's own business.
 /// RNG-free: every roll is a hash of the term and the cadet.
 /// <para>Two registers. The Republic's Academy is a school: lectures, examinations, the debating society, a war game on the tactical table;
-/// rivalry is friendly and nobody is hurt. The Imperium's Institute is a war: cadets are sorted into Standards that take each other's
+/// rivalry is friendly and nobody is hurt. The Imperium's Lyceum is a war: cadets are sorted into Standards that take each other's
 /// banners, the strong command the weak, and some cadets do not come back.</para>
 /// </summary>
 public sealed partial class AcademySystem
@@ -67,7 +67,7 @@ public sealed partial class AcademySystem
             for (int i = 0; i < all.Count; i++) a.StandardOf[all[i]] = _cat.Standards[(int)((Hash($"sort:{a.Salt}:{all[i]}") / 7 + (uint)i) % (uint)_cat.Standards.Count)].Id;
             a.Standard = a.StandardOf[p.Id];
             foreach (var s in _cat.Standards) a.StandardStrength[s.Id] = a.StandardOf.Values.Count(x => x == s.Id) * 2;
-            w.Log($"The Institute sorts its cadets under {_cat.Standards.Count} Standards. {p.Name} stood under {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
+            w.Log($"The Lyceum sorts its cadets under {_cat.Standards.Count} Standards. {p.Name} stood under {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
         }
         else w.Log($"{p.Name} of {w.House(p.HouseId)?.Name} matriculated at {_cat.Register(a.Register).Name}, one of {a.Cohort.Count + 1} cadets of the year.");
     }
@@ -159,7 +159,7 @@ public sealed partial class AcademySystem
         return 1 + a.Cohort.Count(id => w.Char(id) is { Alive: true } && a.Scores.GetValueOrDefault(id) > mine);
     }
 
-    /// <summary>The Institute's war (imperium register): each Standard gains a little each term and the cadet's gains what their choices won
+    /// <summary>The Lyceum's war (imperium register): each Standard gains a little each term and the cadet's gains what their choices won
     /// it; after the second and third terms the weakest standing Standard loses its banner to the strongest and its cadets serve the victor;
     /// about one term in three a cadet of another house does not come back from the night exercise. After the last term the strongest wins.</summary>
     private void WarOfTheStandards(World w)
@@ -186,14 +186,14 @@ public sealed partial class AcademySystem
                 w.WorldCounters[StandingKey] = w.Counter(StandingKey) - 2;
             }
         }
-        // the Institute is not a school: a cadet of a house with someone left to carry the name may not come back
+        // the Lyceum is not a school: a cadet of a house with someone left to carry the name may not come back
         if (Hash($"night:{a.Term}:{w.RngState}") % 3 == 0 && w.Counter("institute_dead") < Math.Max(1, a.Cohort.Count / 5))
         {
             var lost = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && w.LivingCharacters().Count(o => o.HouseId == c.HouseId) >= 2 && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id != c.Id)
                 .OrderBy(c => a.Scores.GetValueOrDefault(c!.Id)).ThenBy(c => c!.Id, StringComparer.Ordinal).FirstOrDefault();
             if (lost != null)
             {
-                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} did not come back from the night exercise. The Institute posted the name and held the next drill at dawn.");
+                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} did not come back from the night exercise. The Lyceum posted the name and held the next drill at dawn.");
                 w.WorldCounters["institute_dead"] = w.Counter("institute_dead") + 1;
                 DynastySystem.Die(w, lost.Id);
             }
@@ -204,7 +204,7 @@ public sealed partial class AcademySystem
         else if (a.Term >= a.Terms && standing.Count > 0 && standing[0] == a.Standard)
         {
             w.WorldFlags.Add(WonInstituteFlag); w.WorldCounters[StandingKey] = w.Counter(StandingKey) + (w.Counter(CaptainKey) > 0 ? 5 : 2);
-            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. The Institute was {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " stood in the ranks that won it")}.");
+            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. The Lyceum was {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " stood in the ranks that won it")}.");
         }
     }
 

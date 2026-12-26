@@ -259,6 +259,6 @@ public class FeudTests
     {
         var kill = Content.Events.SelectMany(e => e.Choices.Select(c => (e, c))).SelectMany(x => x.c.Effects.OfType<KillEffect>().Select(k => (x.e.Id, k))).ToList();
         Assert.True(kill.Count >= 4); Assert.All(kill, k => Assert.NotEqual("", k.k.By));
-        Assert.Contains(kill, k => k.Id == "the_marked_man" && k.k.By == "self");   // a cadet killed at the Institute is remembered by their house
+        Assert.Contains(kill, k => k.Id == "the_marked_man" && k.k.By == "self");   // a cadet killed at the Lyceum is remembered by their house
     }
 }

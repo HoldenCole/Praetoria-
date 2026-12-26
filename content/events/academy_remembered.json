@@ -312,7 +312,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "{self.name} heard that {comrade.name} of {comrade.house} was in difficulty, and remembered the Institute, and did nothing in particular."
+              "text": "{self.name} heard that {comrade.name} of {comrade.house} was in difficulty, and remembered the Lyceum, and did nothing in particular."
             }
           ]
         }
@@ -514,7 +514,7 @@
             },
             {
               "type": "log",
-              "text": "{captain.name} of {captain.house} sent round to the year as its captain. {self.name} answered that the Institute ended when they passed out of it. Not everyone in the year thought that well said."
+              "text": "{captain.name} of {captain.house} sent round to the year as its captain. {self.name} answered that the Lyceum ended when they passed out of it. Not everyone in the year thought that well said."
             }
           ]
         }
