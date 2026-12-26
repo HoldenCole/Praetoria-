@@ -70,7 +70,7 @@ const pairs = text => {
   const rail = async (page, id) => { await page.evaluate(i => document.querySelector(`[data-rail="${i}"]`)?.click(), id); await page.waitForTimeout(1500); };
   const tab = async (page, id) => { await page.evaluate(i => document.querySelector(`.screen.window [data-tab="${i}"]`)?.click(), id); await page.waitForTimeout(900); };
   const figures = page => page.evaluate(() => [...document.querySelectorAll('.screen.window .ui-plinth .ui-fig')].map(f => ({
-    value: (f.querySelector('.ui-fig-v') || {}).innerText || '', label: (f.querySelector('.ui-fig-l') || {}).innerText || '', tip: f.getAttribute('title') || '',
+    value: (f.querySelector('.ui-fig-v') || {}).innerText || '', label: (f.querySelector('.ui-fig-l') || {}).innerText || '', sub: (f.querySelector('.ui-fig-s') || {}).innerText || '', tip: f.getAttribute('title') || '',
     slash: !!f.querySelector('.ui-fig-v small') && /\//.test((f.querySelector('.ui-fig-v small') || {}).innerText || '') })));
   const sectionCount = (page, title) => page.evaluate(t => { const s = [...document.querySelectorAll('.screen.window .ui-sec')].find(b => (b.querySelector('h3') || {}).innerText?.trim().toLowerCase() === t.toLowerCase()); return s ? ((s.querySelector('.ui-n') || {}).innerText || '') : null; }, title);
 
@@ -79,7 +79,7 @@ const pairs = text => {
     const said = [];
     await rail(page, 'house');
     let figs = await figures(page);
-    const richest = figs.find(f => /^Richest of/i.test(f.label)); if (richest) said.push(['House, the plinth ("' + richest.label + '")', num(richest.label)]);
+    const richest = figs.find(f => /^Richest/i.test(f.label)); if (richest) said.push(['House, the plinth ("' + richest.label + ' ' + richest.sub + '")', num(richest.sub)]);
     const wealthTip = figs.find(f => /Rank: .* of \d+ houses/.test(f.tip)); if (wealthTip) said.push(['House, the wealth tooltip', num(wealthTip.tip.match(/of (\d+) houses/)[1])]);
     const legit = figs.find(f => /^Legitimacy/i.test(f.label));
     if (legit) {
@@ -95,7 +95,7 @@ const pairs = text => {
     await rail(page, 'houses');
     const standings = await sectionCount(page, 'The standings'); if (standings) said.push(['Houses, the standings', num(standings)]);
     figs = await figures(page);
-    const rank = figs.find(f => /^Of \d+/i.test(f.label)); if (rank) said.push(['Houses, the plinth ("' + rank.label + '")', num(rank.label)]);
+    const rank = figs.find(f => /^of \d+ houses/i.test(f.sub)); if (rank) said.push(['Houses, the plinth ("' + rank.label + ' ' + rank.sub + '")', num(rank.sub)]);
     const lede = await page.evaluate(() => (document.querySelector('.screen.window .hu-lede') || {}).innerText || '');
     const ledeOf = lede.match(/of (\d+)(?: houses)? by/); if (ledeOf) said.push(['Houses, the lede', +ledeOf[1]]);
     const nationRows = await page.evaluate(() => [...document.querySelectorAll('.screen.window table.standings:not(.nations) tbody tr')].filter(r => /^(The Outer Compact|The Ardent Concord|The Hollow Crown|The Free Cities of Thessar|The Vashti Khanates)/.test((r.querySelector('.hn') || {}).innerText?.trim() || '')).length);

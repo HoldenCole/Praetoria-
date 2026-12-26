@@ -515,3 +515,6 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-spends .hs-spend { grid-template-columns: 3.6rem minmax(0, 1fr); row-gap: .4rem; }
 .hs-spends .hs-spend > .ui-cols { display: none; }
 .hs-spends .hs-spend > div:last-child { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; }
+
+/* the ledger's three pages stand in the column, under the tabs, not against the frame */
+.hs-ledger-when { margin: .8rem var(--hs-gut-r) 0 var(--hs-gut-l); }

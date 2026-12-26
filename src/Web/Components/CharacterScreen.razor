@@ -310,7 +310,7 @@
                             for (int i = 0; i < y.Lines.Count; i++)
                             {
                                 var l = y.Lines[i];
-                                <div class="you-line @(l.Turning ? "turning" : "")" data-story-year="@y.Number"><span>@(i == 0 ? $"Year {y.Number}" : "")</span><p>@l.Text</p></div>
+                                <div class="you-line @(l.Turning ? "turning" : "")" data-story-year="@y.Number"><span>@(i == 0 ? y.Number > 0 ? $"Year {y.Number}" : "Before" : "")</span><p>@l.Text</p></div>
                             }
                         }
                     </div>

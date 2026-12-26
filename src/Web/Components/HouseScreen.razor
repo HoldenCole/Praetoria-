@@ -88,7 +88,7 @@
         OnClick: m.Standing?.Made != null ? EventCallback.Factory.Create(this, () => { _view = "household"; _made = true; }) : default,
         Attrs: new Dictionary<string, object> { ["data-legitimacy-tile"] = house.Legitimacy }));
     if (lg != null)
-        figures.Add(new("trophy", Ordinal(lg.Rank), $"Richest of {lg.Houses}", lg.Rank * 3 <= lg.Houses ? "brass" : "ivory",
+        figures.Add(new("trophy", Ordinal(lg.Rank), "Richest", lg.Rank * 3 <= lg.Houses ? "brass" : "ivory", Sub: $"of {lg.Houses} houses",
             Tip: $"[trophy] Among the richest\n{Cap(Counted.Richest(lg.Rank))} of {lg.Houses} houses, {lg.Tier}.{(above != null ? $" {Money.Show(above.Wealth - lg.Wealth)} behind {above.Name}." : below != null ? $" {Money.Show(lg.Wealth - below.Wealth)} ahead of {below.Name}." : "")}\nkey: The Ledger tab has the wealth of the houses"));
 
     int councilFilled = house.Duties.Count, courtFilled = house.Court.Count;

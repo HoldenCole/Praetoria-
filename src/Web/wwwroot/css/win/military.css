@@ -325,7 +325,7 @@
 .mc-general { display: flex; align-items: center; gap: .9333rem; padding: .8rem var(--g-r) .4rem var(--g-l); }
 .mc-gt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .1333rem; } .mc-gt b { font: 600 1.0667rem/1.25 var(--f-ui); color: var(--ink); }
 .mc-sub { font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
-.mc-fig { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; white-space: nowrap; cursor: help; } .mc-fig b { font: 600 1.3333rem/1 var(--f-ui); color: var(--ink); } .mc-fig small { font: 500 .8333rem/1 var(--f-ui); color: var(--ink-dim); }
+.mc-fig { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; white-space: nowrap; cursor: help; } .mc-fig b { font: 600 1.3333rem/1 var(--f-ui); color: var(--ink); } .mc-fig { flex: 0 1 auto; max-width: 42%; white-space: normal; text-align: right; } .mc-fig small { font: 500 .8333rem/1.25 var(--f-ui); color: var(--ink-dim); }   /* its words wrap: on one line they pressed the general's own into a column a word wide */
 .mc-meters { padding: .2667rem var(--g-r) .2667rem calc(var(--g-l) + 4rem); } .mc-meters .ui-meter { cursor: help; }
 .mil-caesar .ac-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .6667rem; align-items: baseline; padding: .5333rem var(--g-r) .5333rem var(--g-l); margin: 0; border: 0; background: none; }
 .mil-caesar .ac-fact > span, .mil-caesar .ac-fact .k { font: 600 .8rem/1.6 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
