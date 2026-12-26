@@ -98,6 +98,7 @@ else
             </div>
             <div class="cq-end">
                 <p title="Your worlds send supply to your seat, but only those joined to it by worlds of yours that no enemy fleet lies over."><Icon Name="cargo-crate" Tone="ivory" Size="24" /><b data-supply="@c.Sides[me].Supply">@c.Sides[me].Supply</b><span>supply<small>+@_rules.Earns(c, me) a season</small></span></p>
+                @if (_before.Length > 0 && c.Fight == null && !c.Over && !_busy) { <button class="gd-btn cq-back" data-move-back="1" title="The fleet goes back to where it was, and so does anything you have bought since it moved." @onclick="TakeBack">Take back the move</button> }
                 <button class="plate-btn" data-end-season="1" disabled="@(_busy || c.Fight != null || c.Over || c.Turn != me)" @onclick="End">End the season<small>@(c.Moved || c.Over || _busy ? "" : "No fleet has moved yet")</small></button>
             </div>
         </footer>
@@ -167,7 +168,7 @@ else
     }
     private void Begin(WarDef d, int side) { _def = d; _rules = new(G.Content!, d); _war = _rules.Begin(side, (ulong)Random.Shared.NextInt64()); _brief = true; Open(); if (_war.Turn != side) _ = Enemy(); else Save(); }
     private void GoOnWith(ConquestWar kept) { _war = kept; _def = G.Content!.Conquest.Def(_war.Id)!; _rules = new(G.Content!, _def); _brief = false; Open(); if (_war.Turn != _war.Player && _war.Fight == null && !_war.Over) _ = Enemy(); }
-    private void Open() { _picked = null; _world = null; _report = null; _sky = null; _ground = null; Ways = new(); _marks.Clear(); _focus = true; Sfx.Mood(Soundscape.War); }
+    private void Open() { _picked = null; _world = null; _report = null; _sky = null; _ground = null; _before = ""; Ways = new(); _marks.Clear(); _focus = true; Sfx.Mood(Soundscape.War); }
     private void Save() { _kept[_war!.Id] = _war; _ = Js.InvokeVoidAsync("localStorage.setItem", Store + "." + _war.Id, System.Text.Json.JsonSerializer.Serialize(_war)); }
     private void Leave() { _busy = false; Save(); _war = null; _painted = ""; Sfx.Mood(Soundscape.Title); _focus = true; }
     public void Dispose() { _gone = true; if (_war != null) Sfx.Mood(Soundscape.Title); }
@@ -192,8 +193,16 @@ else
     }
     private void World(string id)
     {
-        var c = _war!; if (_picked is { } f && Ways.ContainsKey(id)) { int n = c.Log.Count; if (_rules!.Move(c, f, id)) { Sfx.Play(Soundscape.Horn); _picked = c.Fight == null ? f : null; Mark(n); Reckon(); if (c.Fight != null) Meets(); Save(); if (c.Over) Finish(); return; } }
+        var c = _war!; if (_picked is { } f && Ways.ContainsKey(id)) { int n = c.Log.Count; string was = System.Text.Json.JsonSerializer.Serialize(c); if (_rules!.Move(c, f, id)) { _before = was; Sfx.Play(Soundscape.Horn); _picked = c.Fight == null ? f : null; Mark(n); Reckon(); if (c.Fight != null) Meets(); Save(); if (c.Over) Finish(); return; } }
         _picked = null; Ways = new(); _world = _world == id ? null : id;
+    }
+    /// <summary>The war as it stood before this season's move, for as long as the move can be taken back: until the season ends or a shot is fired. The dice are drawn with it, so nothing is
+    /// to be learned by trying a battle twice.</summary>
+    private string _before = "";
+    private void TakeBack()
+    {
+        if (_before.Length == 0 || _busy || System.Text.Json.JsonSerializer.Deserialize<ConquestWar>(_before) is not { } was) return; string id = _picked?.Id ?? _war!.Fight?.Fleet ?? "";
+        _war = was; _before = ""; _marks.Clear(); _world = null; _picked = was.Fleet(id); Reckon(); Sfx.Play(Soundscape.Open); Save(); _focus = true;
     }
     private void Mark(int from) { _marks.Clear(); foreach (var e in _war!.Log.Skip(from)) if (e.World.Length > 0) _marks.Add(e.World); }
     /// <summary>The other side sees it coming too.</summary>
@@ -203,7 +212,7 @@ else
     private void Post(WarFleet f, WarCompany k, bool ashore) { if (_rules!.Post(_war!, f, k, ashore)) { Reckon(); Save(); _focus = true; } }
     private void Pass(WarFleet a, WarFleet b, WarShip s) { if (_rules!.Transfer(_war!, a, b, s)) { Reckon(); Save(); _focus = true; } }
 
-    private Task End() { if (_busy || _war!.Fight != null) return Task.CompletedTask; Nothing(); _marks.Clear(); _rules!.EndTurn(_war); if (_war.Over) { Finish(); return Task.CompletedTask; } return Enemy(); }
+    private Task End() { if (_busy || _war!.Fight != null) return Task.CompletedTask; Nothing(); _before = ""; _marks.Clear(); _rules!.EndTurn(_war); if (_war.Over) { Finish(); return Task.CompletedTask; } return Enemy(); }
     /// <summary>The other side's season, an order at a time so that it can be seen; it stops where a battle has to be fought.</summary>
     private async Task Enemy()
     {
@@ -214,15 +223,15 @@ else
     private void Finish() { Nothing(); _busy = false; Save(); Sfx.Play(_war!.Winner == _war.Player ? Soundscape.Victory : Soundscape.Defeat); }
 
     // --- battles ------------------------------------------------------------------------------------------------------------------------------
-    private void TakeSky() { _sky = _rules!.Stage(_war!, _war!.Player); Sfx.Play(Soundscape.Horn); }
+    private void TakeSky() { _before = ""; _sky = _rules!.Stage(_war!, _war!.Player); Sfx.Play(Soundscape.Horn); }
     private void SkyClosed() { var s = _sky!; if (!s.Done) { _sky = null; _focus = true; return; } _sky = null; After(() => _rules!.SkyDone(_war!, s.Result()), false, "sky"); }
-    private void LeaveSky() => After(() => { var s = _rules!.Stage(_war!, -1); s.Leave(); _rules.SkyDone(_war!, s.Result()); }, true, "sky");
-    private void LandNow(bool myself) { var c = _war!; int n = c.Log.Count; _rules!.Land(c); if (c.Fight is { Stage: "ground" }) { Meets(); if (myself) TakeGround(); else LeaveGround(); } else { Mark(n); Save(); if (c.Over) Finish(); } }
-    private void Withdraw() { int n = _war!.Log.Count; _rules!.Withdraw(_war); Mark(n); _focus = true; Save(); Onward(); }
-    private void GiveUp() { int n = _war!.Log.Count; _rules!.GiveUp(_war); Mark(n); _focus = true; Save(); Onward(); }
-    private void Off() { int n = _war!.Log.Count; _rules!.HoldOff(_war); Mark(n); Save(); }
-    private void TakeGround() { var c = _war!; _ground = _rules!.Draw(c, c.Player); _written = CP.Written(_def!, c, _ground, G.Content!.Ground); _faces = c.Fight!.By == 0 ? c.Fight.Leads : new[] { c.Fight.Leads[1], c.Fight.Leads[0] }; Save(); }
-    private void LeaveGround() => After(() => _rules!.LeaveIt(_war!), true, "ground");
+    private void LeaveSky() => After(() => { _before = ""; var s = _rules!.Stage(_war!, -1); s.Leave(); _rules.SkyDone(_war!, s.Result()); }, true, "sky");
+    private void LandNow(bool myself) { _before = ""; var c = _war!; int n = c.Log.Count; _rules!.Land(c); if (c.Fight is { Stage: "ground" }) { Meets(); if (myself) TakeGround(); else LeaveGround(); } else { Mark(n); Save(); if (c.Over) Finish(); } }
+    private void Withdraw() { _before = ""; int n = _war!.Log.Count; _rules!.Withdraw(_war); Mark(n); _focus = true; Save(); Onward(); }
+    private void GiveUp() { _before = ""; int n = _war!.Log.Count; _rules!.GiveUp(_war); Mark(n); _focus = true; Save(); Onward(); }
+    private void Off() { _before = ""; int n = _war!.Log.Count; _rules!.HoldOff(_war); Mark(n); Save(); }
+    private void TakeGround() { _before = ""; var c = _war!; _ground = _rules!.Draw(c, c.Player); _written = CP.Written(_def!, c, _ground, G.Content!.Ground); _faces = c.Fight!.By == 0 ? c.Fight.Leads : new[] { c.Fight.Leads[1], c.Fight.Leads[0] }; Save(); }
+    private void LeaveGround() => After(() => { _before = ""; _rules!.LeaveIt(_war!); }, true, "ground");
     private void GroundOver(GroundBattle b) { _ground = null; After(() => _rules!.GroundDone(_war!, b), false, "ground"); }
     /// <summary>A battle is over: what came of it is written, told if the player did not see it, and the season goes on.</summary>
     private void After(Action settle, bool tell, string what)
@@ -314,7 +323,7 @@ else
                 <h2>The sky over @CS.In(w.Name)</h2><p>@(by ? $"{mine.Name} has found {CS.In(foe.Name)} waiting there." : $"{foe.Name} has come for {CS.In(mine.Name)}.") Whoever wins has the world under their guns. @CP.Before(c, _def, mine.Admiral, foe.Admiral)</p>
                 <div class="cq-meet">@Line(mine, true)<div class="cq-odds"><b>@odds</b><small>in 100, says the staff</small></div>@Line(foe, false)</div>
                 @Extras("torpedoes", "boarders")
-                <div class="cq-acts"><button class="plate-btn" data-fight-take="1" @onclick="TakeSky">Take command</button><button class="gd-btn" data-fight-leave="1" @onclick="LeaveSky">Leave it to @(a?.Name ?? "the senior captain")</button>@if (!by) { <button class="gd-btn" data-fight-back="1" title="Your fleet goes to the nearest world of yours that is free, and whoever has come has the sky here." @onclick="Withdraw">Fall back, and do not fight</button> }</div>
+                <div class="cq-acts"><button class="plate-btn" data-fight-take="1" @onclick="TakeSky">Take command</button><button class="gd-btn" data-fight-leave="1" @onclick="LeaveSky">Leave it to @(a?.Name ?? "the senior captain")</button>@if (!by) { <button class="gd-btn" data-fight-back="1" title="Your fleet goes to the nearest world of yours that is free, and whoever has come has the sky here." @onclick="Withdraw">Fall back, and do not fight</button> }@if (by && _before.Length > 0) { <button class="gd-btn" data-move-back="1" title="The fleet goes back to where it was, and can still move this season." @onclick="TakeBack">Turn back, and do not fight</button> }</div>
             </section>
         }
         else
@@ -328,6 +337,7 @@ else
                 <div class="cq-acts">
                     <button class="plate-btn" data-fight-take="1" @onclick="() => { if (land) LandNow(true); else TakeGround(); }">@(land ? "Land, and take command" : "Take command")</button><button class="gd-btn" data-fight-leave="1" @onclick="() => { if (land) LandNow(false); else LeaveGround(); }">@(land ? "Land, and leave it to" : "Leave it to") @name</button>
                     @if (!land && !by) { <button class="gd-btn" data-fight-yield="1" title="The companies are lost to you, but nobody is hurt, and the world is theirs." @onclick="GiveUp">March out, and save the men</button> }
+                    @if (by && _before.Length > 0) { <button class="gd-btn" data-move-back="1" title="The fleet goes back to where it was, and can still move this season." @onclick="TakeBack">Turn back</button> }
                     @if (land) { <button class="gd-btn" data-fight-off="1" title="Nothing the world makes gets out while the fleet is here, its garrison loses men each season, and you can land in another season." @onclick="Off">Hold off, and shut them in</button> }
                 </div>
             </section>

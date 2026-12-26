@@ -20,6 +20,7 @@ the sky is fought in, `Presentation/ConquestProse.cs` the telling; the screen is
 - **A world** with a fleet over it is fought for in the sky, then on the ground. Either is fought by hand in the windows the game has, or left to the admiral or the captain.
   An enemy fleet does not wait for a fight it has 15 in 100 of winning or less, unless it is cornered; a garrison goes out of a world at 7 in 100 or less. The player's own fleet, and
   a garrison of two companies or more, never leave unless they are told to: the sheet has a button for it.
+- **A move can be taken back** until the season is ended or a shot is fired, with anything bought since. The dice are part of the war, so nothing is learned by trying twice.
 - **A seat** ends the war. Where a war has no prize to be taken first, nobody can land on a seat before two of the worlds beside it are theirs.
 - **Six painted fields, more worlds.** A second world of a kind has its field the other way about, and the places on it have the names its own people use (`mirror`, `places`).
 - **Supply** comes from worlds joined to the seat. It buys ships (eight to a fleet), companies (six), and one of each advantage for the next battle: torpedoes, boarders, a strike

@@ -77,3 +77,6 @@
 .cq-over { position: absolute; inset: 0; z-index: 45; } .cq > .gd { z-index: 50; }
 @media (max-width: 1500px), (max-height: 860px) { .cq-world { --s: 4.4rem; } .cq-world.fort { --s: 5.4rem; } .cq-world.seat { --s: 6rem; } .cq-ship { width: 7.6rem; } .cq-card b { font-size: 1.15rem; } .cq-card small { font-size: .9rem; } .cq-card { width: 16.5rem; } .cq-card .portrait { width: 3.9rem !important; height: 3.9rem !important; } .cq-side-panel { width: 25rem; } .cq-map.tight { right: 24rem; } .cq-war { padding: 7rem 2rem 1.5rem; } .cq-wars { left: 2rem; top: 1rem; } .cq-war h1 { font-size: 3.2rem; } .cq-end { width: 12.5rem; } .cq-who { width: 14rem; } .cq-view { height: 6.4rem; } }
 @media (prefers-reduced-motion: reduce) { .cq-lanes line.go, .cq-world.news .cq-globe::after { animation: none; } .cq-fleet { transition: none; } }
+
+.cq-end:has(.cq-back) { grid-template-columns: 1fr auto; } .cq-end:has(.cq-back) .plate-btn { grid-column: 1 / -1; } .cq-end .cq-back { width: 6.2rem; padding: .2rem .4rem; font-size: .92rem; line-height: 1.15; }
+@media (max-width: 1500px), (max-height: 860px) { .cq-end:has(.cq-back) { width: 14.4rem; } .cq-end:has(.cq-back) .cq-back { width: 5.6rem; font-size: .86rem; } }

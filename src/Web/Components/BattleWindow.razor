@@ -91,7 +91,7 @@
                     {
                         string id = card.Id; bool spent = us.Spent.Contains(id); string? no = fs.TacticRefusal(w, us, id); if (Stage != null && no != null && !spent && id is BattleTactics.Boarding or BattleTactics.Torpedoes) no = no != null && Stage != null && !spent ? (id == BattleTactics.Boarding ? "none were bought for this battle, or the lines are not close enough yet" : "none were bought for this battle") : no;
                         <PickCard Icon="@Glyph(id)" Label="@card.Name" Sub="@(card.Once ? "Once a battle" : "Any round")" Locked="@(no != null)" Mark="@(spent ? "played" : "")"
-                                  Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
+                                  Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
                     }
                 </div>
                 @foreach (var n in b.Notes.Where(n => n.Contains("'s line before a shot was fired", StringComparison.Ordinal) || n.Contains("'s line after round", StringComparison.Ordinal) || n.Contains(" changed sides ", StringComparison.Ordinal))) { <p class="bt-note" data-muster="1">@(n).</p> }
@@ -482,17 +482,17 @@
                 int l = k; var sign = signs[l]; string name = l == Lanes.Centre ? "Your centre" : l == Lanes.Left ? "Your left wing" : "Your right wing"; int afloat = Lanes.Afloat(us, l);
                 bool shaken = us.Shaken.Contains(l) && stands != l;
                 <div class="bt-wing @(shaken ? "shaken" : "")" data-wing-lane="@l">
-                    <p class="bt-sign @(sign.Shaken || sign.Gone ? "open" : "")" data-sign="@(sign.Gone ? "gone" : sign.Shaken ? "shaken" : sign.Order)" data-sign-in="@sign.InTen" title="@(sign.Shaken ? "A wing of yours that comes on or cuts across here has the better of it for certain. A round steadies them, or their flagship." : "What your officers make of the wing opposite. It is as good as their read of the other admiral.")">@if (!sign.Shaken && !sign.Gone) { @Arrow(sign.Order, theirs: true) }<span>@SignSays(sign)</span></p>
+                    <p data-keep-clear="1" class="bt-sign @(sign.Shaken || sign.Gone ? "open" : "")" data-sign="@(sign.Gone ? "gone" : sign.Shaken ? "shaken" : sign.Order)" data-sign-in="@sign.InTen" title="@(sign.Shaken ? "A wing of yours that comes on or cuts across here has the better of it for certain. A round steadies them, or their flagship." : "What your officers make of the wing opposite. It is as good as their read of the other admiral.")">@if (!sign.Shaken && !sign.Gone) { @Arrow(sign.Order, theirs: true) }<span>@SignSays(sign)</span></p>
                     <div class="bt-wing-row">
                         <b>@name <small>@(afloat == 0 ? "gone" : shaken ? "shaken" : Counted.Hulls(afloat))</small></b>
                         <span class="bt-wo-set" role="group" aria-label="@name">
                             @foreach (var way in WingWays)
                             {
                                 bool on = _orders[l] == way.Id; string? no = afloat == 0 ? "There is no ship left in that wing" : shaken ? "Beaten last round, it will not answer: it steadies in a round, or at once if your flagship goes to it" : null;
-                                <button type="button" class="bt-wo @(on ? "on" : "")" data-wing-order="@way.Id" aria-pressed="@(on ? "true" : "false")" disabled="@(no != null)" title="@(no != null ? no + "." : way.Tip)" @onclick="() => Order(l, way.Id, most)">@Arrow(way.Id)<span>@way.Label</span></button>
+                                <button type="button" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" class="bt-wo @(on ? "on" : "")" data-wing-order="@way.Id" aria-pressed="@(on ? "true" : "false")" disabled="@(no != null)" title="@(no != null ? no + "." : way.Tip)" @onclick="() => Order(l, way.Id, most)">@Arrow(way.Id)<span>@way.Label</span></button>
                             }
                         </span>
-                        @if (flag >= 0) { <button type="button" class="bt-flag @(stands == l ? "on" : "")" data-wing-flag="@l" aria-pressed="@(stands == l ? "true" : "false")" disabled="@(afloat == 0)" aria-label="@("Your flagship in " + name.ToLowerInvariant())" title="@(stands == l ? "Your flagship is here. What this wing wins or loses counts for two fifths more, and it answers even when it has been beaten. If it is beaten, its commander is in the more danger." : "Send your flagship here. What the wing wins or loses then counts for two fifths more, and a shaken wing answers again.")" @onclick="() => Flag(l, flag)"><Icon Name="flying-flag" Size="17" /></button> }
+                        @if (flag >= 0) { <button type="button" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" class="bt-flag @(stands == l ? "on" : "")" data-wing-flag="@l" aria-pressed="@(stands == l ? "true" : "false")" disabled="@(afloat == 0)" aria-label="@("Your flagship in " + name.ToLowerInvariant())" title="@(stands == l ? "Your flagship is here. What this wing wins or loses counts for two fifths more, and it answers even when it has been beaten. If it is beaten, its commander is in the more danger." : "Send your flagship here. What the wing wins or loses then counts for two fifths more, and a shaken wing answers again.")" @onclick="() => Flag(l, flag)"><Icon Name="flying-flag" Size="17" /></button> }
                     </div>
                 </div>
             }

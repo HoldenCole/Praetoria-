@@ -1,3 +1,4 @@
+using Praetoria.Core.Rng;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -112,6 +113,30 @@ public class ConquestTests
     {
         var r = Of("crown"); var c = r.Begin(1, 9); c.Turn = 0; var f = c.Fleets.First(x => x.Side == 0); var o = c.Fleets.First(x => x.Side == 1); f.At = "belts"; f.Came = "vigil"; o.At = "tern"; o.Ships.RemoveRange(1, o.Ships.Count - 1); f.Companies.ForEach(k => k.Men = 100); c.World("tern").Garrison.RemoveRange(2, c.World("tern").Garrison.Count - 2);
         c.World("belts").Owner = 0; c.World("vigil").Owner = 0; Assert.True(r.Move(c, f, "tern")); Assert.Equal("sky", c.Fight?.Stage); Assert.True(r.Withdraw(c)); Assert.NotEqual("tern", o.At); Assert.NotEmpty(o.At); Assert.Equal("land", c.Fight?.Stage); Assert.True(r.Land(c)); Assert.Equal("ground", c.Fight?.Stage); Assert.True(r.GiveUp(c)); Assert.Equal(0, c.World("tern").Owner); Assert.Null(c.Fight);
+    }
+
+    /// <summary>One who answers what the signs say in every round does better than an admiral left to it, and is not sure of anything by it: the
+    /// first player to fight by the signs won at 29 in 100, and lost none of eight at 78 (25 December 2026).</summary>
+    [Fact]
+    public void FollowingTheSigns_Helps_AndDecidesNothing()
+    {
+        int lowN = 0, lowW = 0, evenN = 0, evenW = 0, highN = 0, highW = 0, saidN = 0, saidW = 0; double evenSaid = 0, highSaid = 0, lowSaid = 0;
+        foreach (var id in new[] { "anvils_rest", "crown" }) for (ulong n = 1; n <= 260; n++)
+        {
+            var r = Of(id); var c = r.Begin((int)(n % 2), n); var a = c.Fleets.First(f => f.Side == 0); var d = c.Fleets.First(f => f.Side == 1); var rng = new SplitMix64Rng(n * 77);
+            foreach (var f in new[] { a, d }) { int keep = 4 + (int)(rng.NextDouble() * 5); while (f.Ships.Count > keep) f.Ships.RemoveAt(f.Ships.Count - 1); f.Ready = 60 + (int)(rng.NextDouble() * 40); }
+            var s = SkyStage.Of(Content, c, r.Def, a, d, d.At, n * 991, c.Player); string mine = SkyStage.House(c.Player); var us = s.Battle.Side(mine); int said = c.Player == 0 ? s.Chance(0) : 100 - s.Chance(0);
+            for (int k = 0; k < 9 && !s.Done; k++)
+            {
+                var signs = s.Fleets.SignsOf(s.World, s.Battle, mine); var orders = new[] { "", "", "" };
+                foreach (var g in signs.Where(g => FleetSystem.WingRefusal(s.Battle, mine, g.Lane) == null).OrderByDescending(g => g.InTen).Take(Lanes.Signals(us))) orders[g.Lane] = g.Shaken || g.Gone ? Lanes.On : Lanes.Counter(g.Order);
+                var read = s.Fleets.ReadOf(s.World, s.Battle, mine); string card = BattleTactics.Counter(read.Tactic); if (card.Length == 0 || s.Fleets.TacticRefusal(s.World, us, card) != null) card = BattleTactics.Press; if (!s.Play(card, "", false, orders)) break;
+            }
+            if (!s.Done) s.Leave(); bool won = s.Result().Winner == c.Player; saidN += said; saidW += won ? 1 : 0;
+            if (said is >= 15 and < 38) { lowN++; lowSaid += said; lowW += won ? 1 : 0; } else if (said is >= 38 and < 62) { evenN++; evenSaid += said; evenW += won ? 1 : 0; } else if (said is >= 62 and < 85) { highN++; highSaid += said; highW += won ? 1 : 0; }
+        }
+        _out.WriteLine($"by the signs: low said {lowSaid / lowN:0} won {100.0 * lowW / lowN:0} of {lowN}; even said {evenSaid / evenN:0} won {100.0 * evenW / evenN:0} of {evenN}; high said {highSaid / highN:0} won {100.0 * highW / highN:0} of {highN}");
+        Assert.InRange((double)evenW / evenN, evenSaid / evenN / 100 + .06, evenSaid / evenN / 100 + .24); Assert.InRange((double)lowW / lowN, lowSaid / lowN / 100, lowSaid / lowN / 100 + .26); Assert.InRange((double)highW / highN, highSaid / highN / 100, .92);
     }
 
     /// <summary>Eighty wars of each leave a share uncertain by some eight in a hundred, and a rush is allowed that much and no more.</summary>

@@ -46,6 +46,8 @@ public sealed partial class FleetSystem
     /// since round 2 (it was 0.3): with the dice at 0.5 to 1.5 it puts an even fight on its own ground at about 69 in 100, not 83, and leaves
     /// the weaker side of two to one about one battle in sixteen (the war gamer's W-W2: "a card duel is tense only between 35 and 65").</summary>
     public const double RoundEdge = 0.5;
+    /// <summary>How much of their habits an admiral keeps, once caught by the right card in a battle.</summary>
+    public const double CaughtKeeps = 0.2;
     /// <summary>A round won by the right call sinks at least one hull where the damage on it comes to this share of its weight ("guessed right
     /// twice, sank nothing": the war gamer, 2026-12-24). It tells in small battles; in large ones the blow sinks more than one anyway.</summary>
     public const double RightCallSinks = 0.3;
@@ -546,6 +548,9 @@ public sealed partial class FleetSystem
             var theirs = Leanings(w, b, !attacker, lookAhead: false);
             Add(BattleTactics.Counter(theirs.OrderByDescending(x => x.Weight).First().Tactic), 2);
         }
+        // one whose card has been caught by the right answer this battle knows that they are being read, and stops keeping to their habits (26 December 2026: a player
+        // who answered every read won 87 even battles in 100)
+        if (b.Rounds.Any(r => r.Edge == (attacker ? -1 : 1))) foreach (var t in hand) if (t != BattleTactics.Withdraw) lean[t] = 1 + (lean[t] - 1) * CaughtKeeps;
         double breakAt = bold ? 0.25 : careful ? 0.5 : 0.35;
         if (n >= 2 && ratio < breakAt) lean[BattleTactics.Withdraw] = 3;
         return hand.Select(t => (t, lean[t])).ToList();
@@ -584,7 +589,8 @@ public sealed partial class FleetSystem
         double r = Reliability(w, b, viewer, why);
         var lean = Leanings(w, b, attacker: !att);
         var (shown, inTen, _) = Read(lean, r, b.Seed, b.Rounds.Count + 1, att);
-        double top = lean.Max(x => x.Weight);
+        double top = lean.Max(x => x.Weight), seen = SeesYou(b.Other(viewer)); inTen = Math.Max(1, (int)Math.Round(inTen * (1 - seen)));
+        if (seen >= 0.1) why.Add($"Their admiral is reading you as well: about {Math.Round(seen * 10):0} times in 10 they see the card you mean to play, and answer it if they can");
         return new BattleRead(shown, inTen, r, why, !b.Other(viewer).Unled, lean.First(x => x.Tactic == shown).Weight >= top - 1e-9);
     }
 
@@ -836,6 +842,11 @@ public sealed partial class FleetSystem
         return TacticRefusal(w, b.Side(houseId), tactic);
     }
 
+    /// <summary>How often the other admiral sees what the player is about, and answers it: more with more tactics; captains with nobody over them never do. The read of
+    /// their card is the less sure by as much.</summary>
+    public static double SeesYou(BattleSide them) => them.Unled ? 0 : Math.Clamp(SeesPerPoint * them.Tactics, 0, SeesMost);
+    public const double SeesPerPoint = 0.05, SeesMost = 0.36;
+
     /// <summary>A round played by hand: the house plays its tactic, the other admiral theirs, by the same draw the read was made from. The round
     /// is final. When it ends the battle, the battle is concluded, as it would have been as the year turned.</summary>
     public BattleRound? PlayRound(World w, JoinedBattle b, string houseId, string tactic, string aim = "", bool send = false, IReadOnlyList<string>? orders = null, int flag = -1)
@@ -845,7 +856,8 @@ public sealed partial class FleetSystem
         if (PlayRefusal(w, b, houseId, tactic) != null) return null;
         var u = Draws(b.Seed, b.Rounds.Count + 1);
         bool att = b.Attacker.HouseId == houseId;
-        string other = Pick(Leanings(w, b, attacker: !att), u[att ? UDef : UAtt]);
+        string other = Pick(Leanings(w, b, attacker: !att), u[att ? UDef : UAtt]), answer = BattleTactics.Counter(tactic);
+        if (other != BattleTactics.Withdraw && answer.Length > 0 && new SplitMix64Rng(Hash($"{b.Id}|{b.Seed}|seen|{b.Rounds.Count}")).NextDouble() < SeesYou(b.Other(houseId)) && Hand(w, b.Other(houseId)).Contains(answer)) other = answer;
         AdmiralsSend(b); var us = b.Side(houseId); Lanes.Form(b.Attacker); Lanes.Form(b.Defender);
         if (InWings(b))
         {
@@ -1206,7 +1218,7 @@ public sealed partial class FleetSystem
     }
 
     /// <summary>The table as the battles below come out: written down, since working it out takes a browser three seconds and more (tests/ConquestTests.cs, TheStaffsTable, says when it has to be written down again).</summary>
-    public static readonly double[] ChanceTable = { 0.5, 0.563, 0.584, 0.6145, 0.6875, 0.6875, 0.7195, 0.7525, 0.8015, 0.8435, 0.904, 0.92, 0.9735, 0.9955, 0.9995 };
+    public static readonly double[] ChanceTable = { 0.5, 0.5545, 0.571, 0.618, 0.6815, 0.687, 0.719, 0.753, 0.8055, 0.8465, 0.898, 0.921, 0.9735, 0.9945, 0.9995 };
     public static double[] ReckonChances()
     {
         var fs = new FleetSystem(FleetRules.Default);

@@ -130,6 +130,19 @@
     tipEl.style.left = l + 'px'; tipEl.style.top = t + 'px'; return Promise.resolve();
   };
 
+  /** Where a button's tooltip hides the fewest other things that can be pressed, or null for a thing that is no button or has no clear side: then it goes by the pointer. */
+  const PRESS = 'button, a[href], input, select, [role=button], [data-keep-clear]';
+  const clear = (tipEl, owner) => {
+    const b = owner.closest('button, [role=button]'); if (!b) return null;
+    const o = owner.getBoundingClientRect(), t = tipEl.getBoundingClientRect(), gap = 18; let best = null, least = 1e9;
+    const near = [...document.querySelectorAll(PRESS)].filter(e => e !== b && !b.contains(e) && !e.contains(b) && !e.closest('.gtip')).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0 && r.width * r.height < innerWidth * innerHeight / 6 && r.right > o.left - t.width - 40 && r.left < o.right + t.width + 40 && r.bottom > o.top - t.height - 40 && r.top < o.bottom + t.height + 40);
+    for (const [side, l, y] of [['bottom-start', o.left, o.bottom + gap], ['top-start', o.left, o.top - gap - t.height], ['bottom-end', o.right - t.width, o.bottom + gap], ['top-end', o.right - t.width, o.top - gap - t.height], ['right-start', o.right + gap, o.top], ['left-start', o.left - gap - t.width, o.top]]) {
+      if (l < 6 || y < 6 || l + t.width > innerWidth - 6 || y + t.height > innerHeight - 6) continue;
+      let v = 0; for (const r of near) v += Math.max(0, Math.min(l + t.width, r.right) - Math.max(l, r.left)) * Math.max(0, Math.min(y + t.height, r.bottom) - Math.max(y, r.top)); if (v < least - 40) { least = v; best = side; }
+    }
+    return best;
+  };
+
   // ---- opening and closing ----
   const prune = n => { clearTimeout(closeT); while (stack.length > n) stack.pop().el.remove(); if (!stack.length) { clearInterval(watch); watch = 0; misses = 0; } };
   const hideAll = () => { clearTimeout(showT); pending = null; prune(0); };
@@ -149,8 +162,11 @@
     const beside = () => { const pr = stack[level - 1].el.getBoundingClientRect(), tr = owner.getBoundingClientRect(); return { getBoundingClientRect: () => ({ x: pr.left, y: tr.top, left: pr.left, right: pr.right, top: tr.top, bottom: tr.bottom, width: pr.width, height: tr.height }) }; };
     // a thing may say where its tooltip goes (data-tip-at, a placement, and data-tip-anchor, a box round it to stand clear of): the
     // minimap's opens above the console, never over End Year beside it (the persona loop, G-06)
-    const pin = owner.dataset ? owner.dataset.tipAt : '', anchor = pin && owner.dataset.tipAnchor ? owner.closest(owner.dataset.tipAnchor) || owner : owner;
-    const done = level > 0 ? place(el, beside(), 'right-start', 6) : pin ? place(el, anchor, pin, 6) : byKey || !wide && !isFinite(x) ? place(el, owner, 'bottom-start', 8) : place(el, at(x, y), 'bottom-start', 16);
+    const pin = owner.dataset ? owner.dataset.tipAt : '', home = pin && owner.dataset.tipAnchor ? owner.closest(owner.dataset.tipAnchor) : null, over = home && owner.dataset.tipOver ? home.querySelector(owner.dataset.tipOver) : null;
+    // data-tip-over, a thing inside the box: the tooltip stands above that, in line with its owner (a battle's over the open field, clear of every order below it)
+    const anchor = over ? { getBoundingClientRect: () => { const t = over.getBoundingClientRect(), o = owner.getBoundingClientRect(); return { x: o.left, y: t.top, left: o.left, right: o.right, top: t.top, bottom: t.bottom, width: o.width, height: t.height }; } } : home && !owner.dataset.tipOver ? home : owner;
+    const near = level === 0 && !pin && !byKey && !wide ? clear(el, owner) : null;
+    const done = near ? place(el, owner, near, 4) : level > 0 ? place(el, beside(), 'right-start', 6) : pin ? place(el, anchor, pin, 6) : byKey || !wide && !isFinite(x) ? place(el, owner, 'bottom-start', 8) : place(el, at(x, y), 'bottom-start', 16);
     done.then(() => el.classList.add('on'));
     if (!watch) watch = setInterval(check, 700);
   };

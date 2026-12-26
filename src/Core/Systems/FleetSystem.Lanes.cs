@@ -15,7 +15,7 @@ public static class Lanes
     /// <summary>A side fights in wings when both lines joined the battle with this many hulls.</summary>
     public const int From = 3;
     /// <summary>What winning a wing's fight does to each side's fire there; what a flagship in the wing makes of it; what the card that suits the order adds.</summary>
-    public const double WonStrikes = 0.32, LostStrikes = -0.22, FlagMult = 1.4, CardAdds = 0.10, FreeStrikes = 0.30, FreeLost = -0.10;
+    public const double WonStrikes = 0.28, LostStrikes = -0.18, FlagMult = 1.4, CardAdds = 0.10, FreeStrikes = 0.30, FreeLost = -0.10;
     /// <summary>A commander whose wing is beaten is this much likelier to fall in the round.</summary>
     public const double FallMult = 1.6;
     /// <summary>An admiral of this skill can signal all three wings in a round; a lesser one two; a line with nobody to command it one.</summary>
@@ -171,7 +171,7 @@ public sealed partial class FleetSystem
     {
         var signs = new List<WingSign>(); if (!InWings(b)) return signs;
         var them = b.Other(viewer); var truth = TheirOrders(w, b, them); int flag = Lanes.FlagIn(them);
-        double r = Math.Clamp(0.35 + 0.6 * Reliability(w, b, viewer), 0.4, 0.9);
+        double r = Math.Clamp(0.15 + 0.5 * Reliability(w, b, viewer), 0.2, 0.7);
         for (int l = 0; l < Lanes.Count; l++)
         {
             if (Lanes.Afloat(them, l) == 0) { signs.Add(new(l, "", 10, false, true, false)); continue; }

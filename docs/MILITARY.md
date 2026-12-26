@@ -947,8 +947,8 @@ Every hull has a wing and a place in its row that it keeps (`BattleSide.LaneOf`,
 | Draw back | come on (it runs into the fire of the line) | cut across | the line |
 | Cut across | draw back (cut off as it goes) | come on | skirmish, torpedoes |
 
-A wing with no order **keeps its station**: an order against it changes the fire of both sides alike. Winning a wing's fight is +0.32 on that
-wing's share of the side's fire (+0.10 more with the card that suits it) and −0.22 on the loser's. The fire falls on a beaten wing first, so
+A wing with no order **keeps its station**: an order against it changes the fire of both sides alike. Winning a wing's fight is +0.28 on that
+wing's share of the side's fire (+0.10 more with the card that suits it) and −0.18 on the loser's. The fire falls on a beaten wing first, so
 its hulls are the next to be lost.
 
 - **Shaken.** A wing that is beaten takes no order in the next round, and one that comes on or cuts across against it wins for certain. After
@@ -957,7 +957,7 @@ its hulls are the next to be lost.
   loses counts ×1.4, a shaken wing it goes to is steady at once, and if its wing is beaten its commander is ×1.6 likelier to fall.
 - **Signals.** An admiral with five or more in tactics can order all three wings in a round, a lesser one two, captains with nobody over them one.
 - **The signs.** Over each wing the window says what the ships opposite seem to be about and how likely, in ten, and they stand so in the
-  field. A sign is true as often as it says (0.35 + 0.6 × the read's reliability, between 0.4 and 0.9; else drawn from the admiral's leanings).
+  field. A sign is true as often as it says (0.15 + 0.5 × the read's reliability, between 0.2 and 0.7; else drawn from the admiral's leanings).
 - **The other admiral** orders by temper, numbers and the card they favour; with four in tactics they answer what a wing did last round, and
   take their flagship to a wing that is shaken. Only against a line fought by hand: left to the admirals, nobody orders a wing.
 - **What turned it.** The round's account has a line for each wing that had an order, and the result says which round won or lost the battle and why.
@@ -965,6 +965,12 @@ its hulls are the next to be lost.
 A round in which nobody orders a wing is fought to the last figure as before. The staff's chance does not count the wings. Measured in
 `WingsTests` (six against six, alike in skill): no wing ordered by the player 50 in 100; one order given always, 43 to 55; signs right 55 times
 in 100 and answered, about 64; right 80 times, about 72. Five against six with good signs is about even.
+
+**They read you as well** (built 2026-12-26: a player who answered every sign and every read won 87 even battles in 100, and 76 at odds of 29).
+In a battle fought by hand the other admiral sees the card the player means to play 5 times in 100 for each point of tactics they have, 36 at
+most, and answers it if they hold the answer (`SeesYou`); the read of their own card is given as the less sure by as much, so it stays honest.
+And an admiral whose card has been caught by the right answer keeps to a fifth of their habits for the rest of the battle (`CaughtKeeps`).
+Measured in `ConquestTests.FollowingTheSigns_Helps_AndDecidesNothing`: answering everything wins about 45 in 100 at odds of 29, 70 at 50, and 80 at 71.
 
 ### What became of the commander
 
