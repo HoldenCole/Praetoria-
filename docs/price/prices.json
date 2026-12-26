@@ -269,5 +269,54 @@
    "buy_at_30": 20,
    "refund": 12
   }
+ },
+ {
+  "build": "26 Dec",
+  "note": "two wars fought in the sky and on the ground, ground battles, two more stories, fleets that hunt",
+  "commit": "d330191",
+  "given": {
+   "strategy": 34,
+   "story": 25,
+   "war": 27,
+   "casual": 26
+  },
+  "yardstick": {
+   "strategy": 29,
+   "story": 17,
+   "war": 15,
+   "casual": 18
+  },
+  "strategy": {
+   "pay": 46,
+   "buy_at_10": 95,
+   "buy_at_15": 88,
+   "buy_at_20": 77,
+   "buy_at_30": 52,
+   "refund": 12
+  },
+  "story": {
+   "pay": 39,
+   "buy_at_10": 85,
+   "buy_at_15": 74,
+   "buy_at_20": 57,
+   "buy_at_30": 19,
+   "refund": 11
+  },
+  "war": {
+   "pay": 40,
+   "buy_at_10": 92,
+   "buy_at_15": 84,
+   "buy_at_20": 70,
+   "buy_at_30": 36,
+   "refund": 11
+  },
+  "casual": {
+   "pay": 34,
+   "buy_at_10": 88,
+   "buy_at_15": 77,
+   "buy_at_20": 63,
+   "buy_at_30": 25,
+   "refund": 10
+  }
  }
 ]

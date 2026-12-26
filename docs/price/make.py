@@ -23,7 +23,7 @@ slim = [{'n': r['build'], 'note': r['note'], 'p': [r[b]['pay'] for b, _ in B], '
 wish = [{'t': x['what'], 'g': round(gain(x), 2), 'w': [[names[b], v] for b, v in x['adds'].items()], 's': x['state'], 'k': x['kind']} for x in W]
 js = lambda x: json.dumps(x, ensure_ascii=False).replace('<', '\\u003c')
 SAY = ['', 'one', 'two', 'three', 'four'][len(B)]; WAIT = '' if len(B) == 4 else ' The fourth, a casual player, is still playing and will be added.'
-for k, v in {'/*WHO*/': js([n for _, n in B]), '{{SAY}}': SAY, '{{WAIT}}': WAIT, '/*DATA*/': js(slim), '/*WISH*/': js(wish), '{{FIRST}}': usd(mean(a, 'pay')), '{{LAST}}': usd(mean(z, 'pay')), '{{FIRSTNAME}}': html.escape(a['build']),
+for k, v in {'/*WHO*/': js([n for _, n in B]), '{{SAY}}': SAY, '{{WAIT}}': WAIT, '/*DATA*/': js(slim), '/*WISH*/': js(wish), '{{FIRST}}': usd(mean(a, 'pay')), '{{LAST}}': usd(mean(z, 'pay')), '{{GIVEN}}': usd(sum(z.get('given', {}).get(b, z[b]['pay']) for b, _ in B) / len(B)), '{{FIRSTNAME}}': html.escape(a['build']),
              '{{CHANGE}}': ('up ' if d > 0 else 'down ') + usd(abs(d)) if abs(d) >= .005 else 'no change', '{{B20}}': f"{mean(z, 'buy_at_20'):.0f}%", '{{A20}}': f"{mean(a, 'buy_at_20'):.0f}%",
              '{{RF}}': f"{mean(z, 'refund'):.0f}%", '{{RA}}': f"{mean(a, 'refund'):.0f}%"}.items(): page = page.replace(k, v)
 open(D + '/index.html', 'w').write(page); print('\n'.join(rows)); print('\n'.join(wants))

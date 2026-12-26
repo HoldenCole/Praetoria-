@@ -260,10 +260,11 @@
   "state": "Out"
  },
  {
-  "what": "The rules obey the story: nobody married to you or written into a chapter acts against it unanswered",
+  "what": "The game remembers the written story: nobody guilty, fled, dead, married to you or at war with you acts as if nothing had happened",
   "kind": "fix",
   "adds": {
-   "story": 5
+   "story": 5,
+   "casual": 1.5
   },
   "state": "Partly out; more to do"
  },
@@ -397,5 +398,151 @@
    "casual": 1
   },
   "state": "Partly out; more to do"
+ },
+ {
+  "what": "Fight the long game's sieges as ground battles, with your family's officers in them, or leave them to the captain",
+  "kind": "feature",
+  "adds": {
+   "casual": 5,
+   "strategy": 5,
+   "war": 4
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Deeper battles between fleets: more rounds in big fights, ship types that play differently, wing orders you can see, closer odds",
+  "kind": "feature",
+  "adds": {
+   "war": 3,
+   "strategy": 2,
+   "casual": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Rivals with plans you can see, who build and pool navies and ally against a rising house",
+  "kind": "feature",
+  "adds": {
+   "strategy": 3,
+   "war": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Many more evenings with a spouse, friends and children, by temperament and by what you have lived through",
+  "kind": "feature",
+  "adds": {
+   "story": 3.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "No stock card or line twice in one saga; fewer slights, and each one leads somewhere",
+  "kind": "fix",
+  "adds": {
+   "story": 2,
+   "strategy": 1.5,
+   "war": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "More Conquest wars, shorter and longer",
+  "kind": "feature",
+  "adds": {
+   "casual": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "An easy setting for Conquest, and a guided first ground battle",
+  "kind": "feature",
+  "adds": {
+   "casual": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A real economic choice in the first five years of a small house",
+  "kind": "fix",
+  "adds": {
+   "strategy": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Real scenes when kin plead, a couple elopes, or a spouse's house goes to war with yours",
+  "kind": "feature",
+  "adds": {
+   "story": 2.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Fewer things at once: a cap on the reports in a year, minor alerts folded away",
+  "kind": "fix",
+  "adds": {
+   "casual": 2.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Short text on the big buttons, with the sums behind a click; a story view that folds the ledgers away",
+  "kind": "fix",
+  "adds": {
+   "casual": 2,
+   "story": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A won war pays: more kinds of peace terms, a clear way to take the world, and a report when an enemy sues",
+  "kind": "feature",
+  "adds": {
+   "strategy": 2,
+   "casual": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A clear war screen: every battle order above the fold on a laptop, and nothing over the letter or the target",
+  "kind": "fix",
+  "adds": {
+   "war": 2,
+   "strategy": 0.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A single battle between fleets on the title page, with sides, sizes and ground to choose",
+  "kind": "feature",
+  "adds": {
+   "war": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Hired captains whose story ends: a parley, a counter-bid, a fate",
+  "kind": "feature",
+  "adds": {
+   "war": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Fair odds in the courts: a rich house does not win nearly every suit",
+  "kind": "fix",
+  "adds": {
+   "strategy": 1
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Go back to a story chapter's start, and keep an unanswered chapter waiting",
+  "kind": "feature",
+  "adds": {
+   "story": 1
+  },
+  "state": "To do"
  }
 ]
