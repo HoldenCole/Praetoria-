@@ -12,7 +12,7 @@ public static class GroundDuel
         if (b.Player < 0 || b.Over) return "it is over"; var me = b.Sides[b.Player]; var they = b.Sides[1 - b.Player];
         return b.Called ? "you have called them out once already today" : me.Fallen ? "your captain is down" : they.Fallen ? "their captain is down" : b.Time < Sooner ? "nobody would hear you yet: let it begin" : null;
     }
-    public static bool Comes(GroundBattle b) => b.Sides[1 - b.Player].Will < b.Sides[b.Player].Will - 4 || DuelSystem.SeedOf(b.Id + b.Sides[1 - b.Player].Captain) / 7 % 100 < 55;
+    public static bool Comes(GroundBattle b) => b.Sides[1 - b.Player].Will < b.Sides[b.Player].Will - 4 || DuelSystem.SeedOf(b.Id + b.Seed + b.Sides[1 - b.Player].Captain) / 7 % 100 < 70;
     /// <summary>The call is made. The two of them, or null where the other will not come.</summary>
     public static DuelFight? Call(GroundBattle b, string myId = "", string theirId = "", string nature = "")
     {
