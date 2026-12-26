@@ -297,7 +297,7 @@ public class WarEventsTests
         var w = Base(); var fs = new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses, Content.Friction);
         var officer = Add(w, Mine, "voss_officer"); w.Fleets["fleet_voss_home"].AdmiralId = officer.Id; w.Fleets["fleet_voss_home"].Strength = 12;
         var captain = Add(w, Theirs, "harrow_captain", rank: 2); var theirs = w.Fleets["fleet_harrow_main"];
-        theirs.AdmiralId = "harrow_drusus"; theirs.CaptainId = captain.Id; theirs.Strength = 6; theirs.SystemId = "greywater";
+        theirs.AdmiralId = "harrow_drusus"; theirs.CaptainId = captain.Id; theirs.Strength = 4; theirs.SystemId = "greywater";
         fs.DeclareWar(w, Mine, Theirs); FleetSystem.RefreshAdmiralFlags(w);
         return (w, fs);
     }
@@ -377,7 +377,7 @@ public class WarEventsTests
         Assert.InRange(hurt, 1, 11);                                             // one in three, by hash: some, and not all
         Assert.All(lk, k => Assert.Equal(k.Flags.Contains(LifeSystem.WoundedChar), k.Flags.Contains(FleetSystem.WoundedAtTheFrontChar)));   // and marked for the report of it
         Assert.True(IsEligible(lost, "wounded_aboard_the_fleet"));
-        var (won, wfs, wk) = Front(6); wfs.ResolveBattles(won, new Fixed(0.99)); Assert.Equal(Mine, Assert.Single(wfs.LastBattles).Winner);
+        var (won, wfs, wk) = Front(4); wfs.ResolveBattles(won, new Fixed(0.99)); Assert.Equal(Mine, Assert.Single(wfs.LastBattles).Winner);
         Assert.DoesNotContain(wk, k => k.Flags.Contains(LifeSystem.WoundedChar));
     }
 

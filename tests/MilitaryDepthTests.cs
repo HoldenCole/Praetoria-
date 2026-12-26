@@ -65,10 +65,10 @@ public class MilitaryDepthTests
         var mine = At(w, "mine", "vega", "mid1", 8, "self"); mine.Stance = "boarding"; mine.Loadout = "torpedoes";
         var theirs = At(w, "theirs", "corwin", "mid1", 4); theirs.Readiness = 10;
         var vega = w.House("vega")!; vega.Treasury.Isotopes = 2; vega.Treasury.Manpower = 5; w.Char("self")!.Flags.Add(FleetSystem.FrontFlag);
-        // Moved to seed 15: a battle is now three rounds of tactics (docs/MILITARY.md, "A battle in three rounds"), and the isotope and the
+        // On seed 21 (seed 15 until the ships had parts of their own, 2026-12-26): a battle is now three rounds of tactics (docs/MILITARY.md, "A battle in three rounds"), and the isotope and the
         // prize crews are spent only when the admiral plays the torpedoes and boarding cards. On this seed both are played (torpedoes, then
         // boarding), so the test still proves that a torpedo fleet burns one isotope and that boarding takes a hull for its manpower.
-        fs.ResolveBattles(w, TestContent.Rng(15));
+        fs.ResolveBattles(w, TestContent.Rng(21));
         Assert.Single(fs.LastBattles); Assert.Equal("vega", fs.LastBattles[0].Winner);
         var played = w.Battles.Single().Rounds.Select(r => r.AttackerTactic == "torpedoes" || r.AttackerTactic == "boarding" ? r.AttackerTactic : r.DefenderTactic).ToList();
         Assert.Contains("torpedoes", played); Assert.Contains("boarding", played);

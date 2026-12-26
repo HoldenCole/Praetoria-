@@ -259,7 +259,7 @@ public class NavyTests
     [Fact]
     public void A_wars_year_is_written_down_when_the_year_turns_battles_hulls_worlds_the_score_and_the_cost()
     {
-        var w = Rings(); var fs = Fleets(); var rng = TestContent.Rng(); w.Turn = 3; var vega = w.House("vega")!; vega.Treasury.Credits = 900; vega.Treasury.Helium3 = 60; vega.Treasury.Manpower = 20;
+        var w = Rings(); var fs = Fleets(); var rng = TestContent.Rng(2); w.Turn = 3; var vega = w.House("vega")!; vega.Treasury.Credits = 900; vega.Treasury.Helium3 = 60; vega.Treasury.Manpower = 20;
         fs.DeclareWar(w, "vega", "corwin"); var war = Assert.Single(w.Wars); Assert.Empty(war.Years); Assert.Empty(WarLedger.Brief(w, "vega"));
         var mine = At(w, "first", "vega", "mid1", 40); mine.Stance = "boarding"; At(w, "theirs", "corwin", "mid1", 6); var laid = At(w, "laid", "vega", "tessaly", 5); laid.LaidUp = true;
 

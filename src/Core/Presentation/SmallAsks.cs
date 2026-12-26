@@ -107,7 +107,7 @@ public static class SmallAsks
 
     private static string Put(World w, ContentDatabase content, SmallAsk a, string s)
     {
-        string post = a.Key.Length > 0 && EmptyPosts.Find(w, content, a.Key) is { } p ? Counted.Lower(p.What) : "the empty post";
+        string post = a.Key.Length > 0 && EmptyPosts.Find(w, content, a.Key) is { What.Length: > 0 } p ? char.ToLowerInvariant(p.What[0]) + p.What[1..].Replace(Places.Joint, " at ") : "the empty post";
         return s.Replace("{who}", w.Char(a.ById) is { } by ? First(by) : "them").Replace("{about}", w.Char(a.AboutId) is { } x ? First(x) : "them").Replace("{sum}", Money.Credits(a.Want))
             .Replace("{post}", post).Replace("{Post}", char.ToUpperInvariant(post[0]) + post[1..]);
     }
