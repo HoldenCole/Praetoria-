@@ -46,7 +46,7 @@ public sealed partial class AcademySystem
         if (a.Of >= 6 && a.Place > a.Of - third) p.Flags.Add(PassedLowFlag);
         string standard = _cat.Standard(a.Standard)?.Name ?? a.Standard, school = _cat.Register(a.Register).Name;
         if (captain) LifeSystem.Note(w, p, "primus", $"Won the Lyceum as captain of {standard}.");
-        else if (won) LifeSystem.Note(w, p, "banner", $"Stood in the ranks of {standard}, which won the Lyceum.");
+        else if (won) LifeSystem.Note(w, p, "banner", $"Served in {standard}, the first ship out of the ice at the Lyceum.");
         LifeSystem.Note(w, p, p.Flags.Contains(FirstFlag) ? "laurel" : p.Flags.Contains(HonoursFlag) ? "honours" : "passed",
             $"Passed out of {school} {Ordinal(a.Place)} of {a.Of}{(p.Flags.Contains(FirstFlag) ? ", first of the year" : p.Flags.Contains(HonoursFlag) ? ", with honours" : "")}.");
 

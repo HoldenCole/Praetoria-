@@ -12,26 +12,26 @@
     },
     {
       "id": "the_banner_you_took",
-      "title": "The Banner You Took",
-      "body": "At a reception in the capital, {fallen.name} of {fallen.house} is across the room with a glass {fallen.he} has not touched. You were cadets together. It was your Standard that took {fallen.hers}, and {fallen.he} finished the year serving under your colours. {fallen.He} has risen a long way since. A guest at your elbow follows your look. “Wasn't that the one whose banner you brought down?” the guest asks, not quietly. {fallen.first} has heard, and is watching to see what you say.",
+      "title": "The Ship You Laid Up",
+      "body": "At a reception in the capital, {fallen.name} of {fallen.house} is across the room with a glass {fallen.he} has not touched. You were cadets together. It was your ship that did for {fallen.hers}, and {fallen.he} finished the year in your crew. {fallen.He} has risen a long way since. A guest at your elbow follows your look. “Wasn't that the one whose ship you had for parts?” the guest asks, not quietly. {fallen.first} has heard, and is watching to see what you say.",
       "replies": {
-        "offer_a_hand": {"by": "fallen", "mood": "warm", "says": "{fallen.first} drinks from the glass at last. {fallen.He} crosses the room to you. “It was in the bread oven,” {fallen.he} says, close to your ear. “We'd hidden it in the bread oven. I've waited years for someone to ask.”"},
-        "remind_them": {"by": "fallen", "mood": "stern", "says": "{fallen.first} puts the glass down on a tray, still full. “That's right,” {fallen.he} says, in a clear voice, to your guest. “I carried it over myself. I remember what it weighed.”"},
+        "offer_a_hand": {"by": "fallen", "mood": "warm", "says": "{fallen.first} drinks from the glass at last. {fallen.He} crosses the room to you. “There was a third coil,” {fallen.he} says, close to your ear. “We'd hidden it in the bread oven. I've waited years for someone to ask.”"},
+        "remind_them": {"by": "fallen", "mood": "stern", "says": "{fallen.first} puts the glass down on a tray, still full. “That's right,” {fallen.he} says, in a clear voice, to your guest. “I carried her bell over myself. I remember what it weighed.”"},
         "say_nothing": {"by": "fallen", "mood": "proud", "says": "{fallen.first} waits to the end of your sentence, which is about the price of ore. Then {fallen.he} turns {fallen.his} back, not at all rudely, and says something to a woman in grey, who looks round at you."}
       },
       "choices": {
-        "offer_a_hand": "Say, loud enough to carry, that it was a banner well kept and hard to take.",
-        "remind_them": "“It was.” Let the room remember whose Standard took whose.",
+        "offer_a_hand": "Say, loud enough to carry, that she was a good ship and hard to beat.",
+        "remind_them": "“It was.” Let the room remember whose ship beat whose.",
         "say_nothing": "Say nothing of it, and talk about something else."
       }
     },
     {
       "id": "the_ranks_that_won",
       "title": "The Ranks That Won",
-      "body": "{comrade.name} of {comrade.house} stood beside you on the wall when the last banner was held. This year has gone badly for {comrade.him}, and the coat {comrade.he} is wearing was a good one some years ago. {comrade.He} sits in your study and talks about the Lyceum for an hour without coming to the point. “I was passing,” {comrade.he} says at last, which is not true. “I thought I'd see how you did.” {comrade.He} has not asked for anything. {comrade.He} is waiting to see whether {comrade.he} has to.",
+      "body": "{comrade.name} of {comrade.house} was beside you in the engine room the day your ship came out of the ice. This year has gone badly for {comrade.him}, and the coat {comrade.he} is wearing was a good one some years ago. {comrade.He} sits in your study and talks about the Lyceum for an hour without coming to the point. “I was passing,” {comrade.he} says at last, which is not true. “I thought I'd see how you did.” {comrade.He} has not asked for anything. {comrade.He} is waiting to see whether {comrade.he} has to.",
       "replies": {
         "stand_by_them": {"by": "comrade", "mood": "warm", "says": "{comrade.first} reads what you've written and folds it up small. “I really was passing,” {comrade.he} says. {comrade.He} gets to the gate and comes all the way back. “I wasn't passing,” {comrade.he} says."},
-        "call_on_them": {"by": "comrade", "mood": "proud", "says": "“That's so,” says {comrade.first}. “You held my belt.” {comrade.He} gets up, and looks round for a hat that {comrade.he} did not bring. “I haven't got much, just now. You can have it when I have.”"}
+        "call_on_them": {"by": "comrade", "mood": "proud", "says": "“That's so,” says {comrade.first}. “You held the lamp.” {comrade.He} gets up, and looks round for a hat that {comrade.he} did not bring. “I haven't got much, just now. You can have it when I have.”"}
       },
       "choices": {
         "stand_by_them": "Give {comrade.first} what is needed, and do not make {comrade.him} ask for it.",
@@ -55,9 +55,9 @@
     {
       "id": "the_captain_calls_the_year",
       "title": "The Captain Calls the Year",
-      "body": "{captain.name} of {captain.house} held the last banner at the Lyceum, and has never quite stopped being the year's captain. A letter has gone round to everyone who was a cadet with {captain.him}, in the same hand that used to post the watch lists. “I have a matter before the houses this year,” {captain.first} writes, “and I shall want the year behind me, as it was on the wall. I know I can count on you.” It is not phrased as a question.",
+      "body": "{captain.name} of {captain.house} took the first ship out of the ice at the Lyceum, and has never quite stopped being the year's captain. A letter has gone round to everyone who was a cadet with {captain.him}, in the same hand that used to post the watch lists. “I have a matter before the houses this year,” {captain.first} writes, “and I shall want the year behind me, as it was on the ice. I know I can count on you.” It is not phrased as a question.",
       "replies": {
-        "answer": {"by": "captain", "mood": "warm", "says": "“Knew it,” {captain.first} writes back, on half a sheet. “You had the north stair. You never once came down off it until I told you. Bring a coat.”"},
+        "answer": {"by": "captain", "mood": "warm", "says": "“Knew it,” {captain.first} writes back, on half a sheet. “You had the forward pump. You never once left it until I told you. Bring a coat.”"},
         "refuse": {"by": "captain", "mood": "stern", "says": "“Did it?” {captain.first} writes. “I've got you down as absent, then.” It is the same small mark that {captain.he} used to put on the lists. You had forgotten how it made your stomach drop."}
       },
       "choices": {

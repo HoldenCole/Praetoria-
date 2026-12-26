@@ -1,8 +1,8 @@
 {
-  "//": "THE INSTITUTE, the Imperium's opening (docs/ACADEMY.md). You are Cassian Thorne, sixteen, the orphaned heir of a knightly house, sent to the Lyceum: a year of war between the Standards before the Imperial court ever sees you. The world is the Imperial Court's, ten years earlier in Cassian's life: unmarried, untried, bottom of every ladder.",
+  "//": "THE INSTITUTE, the Imperium's opening (docs/ACADEMY.md). You are Emeric Thorne, sixteen, the orphaned heir of a knightly house, sent to the Lyceum: a year at the four ships before the Imperial court ever sees you. The world is the Imperial Court's, ten years earlier in his life: unmarried, untried, bottom of every ladder.",
   "id": "the_institute",
   "protagonist": "cassian_thorne",
-  "came": "The mourning band is still on your sleeve when the Lyceum's clerk writes your name on its rolls. Your father was a knight with one fief, Lesser Marrow, held at the Emperor's pleasure. He died this spring, and the fief is yours in name and your steward's in fact until you come of age. The Emperor knew your father a little. Marius Valmont thinks the Thornes a knight's family with ideas above it. You are sixteen. “A year of war between the Standards,” the clerk says, blotting the page, “and then the court.”",
+  "came": "The mourning band is still on your sleeve when the Lyceum's clerk writes your name on its rolls. Your father was a knight with one fief, Lesser Marrow, held at the Emperor's pleasure. He died this spring, and the fief is yours in name and your steward's in fact until you come of age. The Emperor knew your father a little. Marius Valmont thinks the Thornes a knight's family with ideas above it. You are sixteen. “A year at the ships,” the clerk says, blotting the page, “and then the court.”",
   "era": "imperium",
   "galaxy": "the_reach",
   "houses": [
@@ -56,7 +56,7 @@
     {
       "id": "cassian_thorne",
       "parentage": "son of the late Sir Aldo Thorne",
-      "name": "Cassian Thorne",
+      "name": "Emeric Thorne",
       "house": "thorne",
       "age": 16,
       "sex": "male",
@@ -126,7 +126,7 @@
       },
       "ambition": "seize_the_throne",
       "father": "octavian_aurelian",
-      "//": "The heir who will not wait. Outranks Cassian; could be patron or nemesis."
+      "//": "The heir who will not wait. Outranks Emeric; could be patron or nemesis."
     },
     {
       "id": "marius_valmont",

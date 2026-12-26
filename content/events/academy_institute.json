@@ -1,5 +1,5 @@
 {
-  "//": "THE INSTITUTE'S STANDARDS (docs/ACADEMY.md, imperium register): the sorting, the banner raids, a captain's justice, the last banner. Counters: standard_captain (you lead your Standard), standard_edge (what your choices win it this term; spent at the term's end).",
+  "//": "THE LYCEUM'S FOUR SHIPS (docs/ACADEMY.md, imperium register): the crews drawn, a spare coil, short rations, the first ship out of the ice. The ids are older than the story. Counters: standard_captain (you lead your crew), standard_edge (what your choices win it this term; spent at the term's end).",
   "events": [
     {
       "id": "the_sorting",
@@ -59,7 +59,7 @@
             },
             {
               "type": "log",
-              "text": "The Lyceum sorted the year under four Standards and left them to choose their own captains. {self.name} did not wait for a vote: {rival.name} of {rival.house} was on the floor before the proctors had left the yard, and the Standard had a captain."
+              "text": "The Lyceum drew its year into the crews of four old ships and left them to choose their own captains. {self.name} did not wait for a vote: {rival.name} of {rival.house} was flat on the ice before the bosun had put the bucket away, and the ship had a captain."
             }
           ]
         },
@@ -93,7 +93,7 @@
             },
             {
               "type": "log",
-              "text": "The Lyceum sorted the year under four Standards and left them to choose their own captains. {self.name} spoke last and shortest, and carried the count over {rival.name} of {rival.house} by three hands."
+              "text": "The Lyceum drew its year into the crews of four old ships and left them to choose their own captains. {self.name} spoke last and shortest, and carried the count over {rival.name} of {rival.house} by three hands."
             }
           ]
         },
@@ -118,7 +118,7 @@
             },
             {
               "type": "log",
-              "text": "The Lyceum sorted the year under four Standards. {self.name} looked at who would win the captaincy, and stood beside {rival.name} of {rival.house} before anyone else did."
+              "text": "The Lyceum drew its year into the crews of four old ships. {self.name} looked at who would win the captaincy, and stood beside {rival.name} of {rival.house} before anyone else did."
             }
           ]
         }
@@ -181,7 +181,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took thirty cadets over the wall of the rival keep at the dark of the moon. {enemy.name} of {enemy.house} held the stair for longer than anyone should have, and was carried to the infirmary when it was over."
+              "text": "{self.name} took thirty cadets up the side of the next ship in the dark, and came away with her spare coil. {enemy.name} of {enemy.house} held the ladder for longer than anyone should have, and was carried to the infirmary when it was over."
             }
           ]
         },
@@ -206,7 +206,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} spent a week learning when the rival keep changed its watch, and walked in through the kitchen door behind the bread. {enemy.name} of {enemy.house} woke to find the banner gone."
+              "text": "{self.name} spent a week learning when the next ship changed her watch, and walked in through the galley behind the bread. {enemy.name} of {enemy.house} woke to find the spare coil gone."
             }
           ]
         },
@@ -232,7 +232,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} came to the rival keep under a white cloth and offered {enemy.name} of {enemy.house} a bargain: “Your banner stays up if your spears march with mine.” It held, for as long as it suited both."
+              "text": "{self.name} walked over to the next ship by daylight and offered {enemy.name} of {enemy.house} a trade: “Meat for the coil, and we'll both keep warm.” It held, for as long as it suited both."
             }
           ]
         }
@@ -291,7 +291,7 @@
             },
             {
               "type": "log",
-              "text": "{offender.name} of {offender.house} had been stealing from the Standard's rations. {self.name} had it settled with the lash before the whole keep. The stealing stopped. So did a certain amount of talk at the fires."
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} said so before the whole crew, and sent {offender.him} out to scrape ice for a month. The stealing stopped. So did a certain amount of talk round the stove."
             }
           ]
         },
@@ -322,7 +322,7 @@
             },
             {
               "type": "log",
-              "text": "{offender.name} of {offender.house} had been stealing from the Standard's rations. {self.name} said the captain who lets cadets go hungry has stolen first, took half the punishment, and halved the captain's ration for a month."
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} said that a hungry crew was the captain's fault, and put the captain's ration on half for a month."
             }
           ]
         },
@@ -353,7 +353,7 @@
             },
             {
               "type": "log",
-              "text": "{offender.name} of {offender.house} had been stealing from the Standard's rations. {self.name} put {offender.him} outside the gate in the snow. Another Standard took {offender.him} in, and learned everything {offender.he} knew."
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} put {offender.him} off the ship with a kitbag. Another crew took {offender.him} in, and learned everything {offender.he} knew."
             }
           ]
         }
@@ -411,7 +411,7 @@
             },
             {
               "type": "log",
-              "text": "The last keep, the last banner. {self.name} led the assault up the breach in person, with {best.name} of {best.house} waiting at the top of it. The proctors watched from the wall and wrote it all down."
+              "text": "Two ships were left with a chance of getting out of the ice. {self.name} led a crew across in person to put out the other's fires, with {best.name} of {best.house} waiting for them with a hose. The instructors watched from the quay and wrote it all down."
             }
           ]
         },
@@ -431,7 +431,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the other Standards spend themselves on the last keep for three days, and came down on what was left on the fourth. {best.name} of {best.house} called it cowardice. The proctors called it something else."
+              "text": "{self.name} let {best.name} of {best.house} spend three days breaking the ice, and took the open water on the fourth. {best.first} called it cowardice. The instructors called it something else."
             }
           ]
         },
@@ -471,7 +471,7 @@
             },
             {
               "type": "log",
-              "text": "Before the last assault {self.name} went alone to {best.name} of {best.house} and proposed that two Standards take the Lyceum together. Whatever the proctors made of it, the two of them left as something the Imperium would hear of again."
+              "text": "In the last week {self.name} went alone to {best.name} of {best.house} and proposed that they share one cable and take both ships out. Whatever the instructors made of it, the two of them left as something the Imperium would hear of again."
             }
           ]
         }

@@ -18,7 +18,7 @@ low walls let a man through and **shelter** him. A company finds its own way rou
 | Company | shoots | pace | |
 |---|---|---|---|
 | line | 46, best standing still | 5.6 | on the move, three shots in ten |
-| storm troops | 27, and hardest close to | 8.2 | nearly as good on the move; less helped by cover |
+| assault companies | 27, and hardest close to | 8.2 | nearly as good on the move; less helped by cover |
 | guns | 125, a shell every five or six seconds | 3.6 | only standing, only at what they can see; helpless close to |
 
 (A house is about twelve across.)
@@ -34,7 +34,7 @@ The attacker wins by standing **fifteen seconds at the citadel's gate** with nob
 
 ## The other captain
 `GroundCommand.cs`. They see what the player sees, give only the orders the player can give, and think every three to five seconds, sooner with more tactics. An attacker sets the guns where they can see most, and either gathers on the side where the fewest are and
-goes in together, or goes straight in with everybody; the storm troops wait until somebody has the enemy's attention. A defender draws up behind what there is, sends help where it is going worst, shifts across to meet a march round, goes for a flank that is
+goes in together, or goes straight in with everybody; the assault companies wait until somebody has the enemy's attention. A defender draws up behind what there is, sends help where it is going worst, shifts across to meet a march round, goes for a flank that is
 offered, and thinks of the gate before everything. Both take a company out before it breaks, if they are good enough to see it.
 
 ## What is shown

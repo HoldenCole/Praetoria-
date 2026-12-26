@@ -303,7 +303,7 @@ public class FirstStepsTests
             }
             Assert.Equal(w.Academy.Place, seen[^1].PlaceTo);   // the last card ends where the passing out says
             Assert.Equal(Cat.Tip("last"), seen[^1].Tip);
-            if (scenario == "the_institute") Assert.Contains(seen, c => c.Moved.Any(l => l.Kind == "banner" && l.Text.Contains("took the banner of")));
+            if (scenario == "the_institute") Assert.Contains(seen, c => c.Moved.Any(l => l.Kind == "banner" && l.Text.Contains("was laid up for parts")));
         }
     }
 

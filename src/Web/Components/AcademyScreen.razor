@@ -32,7 +32,7 @@
         new("term", "This term", "scroll-quill", open > 0 ? open.ToString() : "", open > 0, Tip: "The reports at your door, the timetable, and at the last term the commissioning board"),
         new("lectures", "Lectures", "open-book", full ? termLessons.Count.ToString() : "", Tip: "The lecture hall: this term's lectures and the ones before"),
         new("reach", "The Reach", "columns", Tip: "The state of the Reach the year you enter, the houses that matter, and your house"),
-        new("year", "The year", "three-friends", a.Cohort.Count.ToString(), Tip: imperium ? "The order of merit and the Standards: click a cadet" : "The order of merit: click a cadet"),
+        new("year", "The year", "three-friends", a.Cohort.Count.ToString(), Tip: imperium ? "The order of merit and the four ships: click a cadet" : "The order of merit: click a cadet"),
         new("record", "So far", "scroll-unfurled", a.Record.Count > 0 ? a.Record.Count.ToString() : "", Tip: "Every term's report card, and the year so far as it was written")
     };
 }
@@ -43,7 +43,7 @@
                 <Facts>
                     <span><Icon Name="stone-bust" Tone="ivory" Size="16" />Cadet <b>@p.Name</b> of @house.Name, @p.Age</span>
                     <span title="@(reading?.Description ?? "Nothing is read this term: choose a subject on This term")"><Icon Name="@(reading != null ? Workshop.SkillIcon(reading.Skill) : "open-book")" Tone="ivory" Size="16" />Reading <b>@(reading?.Name ?? "nothing")</b></span>
-                    @if (mineStd != null) { <span title="@mineStd.Motto"><i class="ac-std" style="background:@mineStd.Accent"></i>Your Standard <b style="color:@mineStd.Accent">@Cap(mineStd.Name)@(mineStd.Captain ? " · captain" : "")</b></span> }
+                    @if (mineStd != null) { <span title="@mineStd.Motto"><i class="ac-std" style="background:@mineStd.Accent"></i>Your ship <b style="color:@mineStd.Accent">@Cap(mineStd.Name)@(mineStd.Captain ? " · captain" : "")</b></span> }
                     <span class="ui-dim"><Icon Name="ringed-planet" Tone="steel" Size="16" />Outside the gates the world waits</span>
                 </Facts>
             </WindowHeader>
@@ -266,7 +266,7 @@
             }
             else if (_tab == "year")
             {
-                <p class="ui-lede">You stand <b>@AcademySystem.Ordinal(a.Place)</b> of <b>@a.Of</b> on a score of <b>@a.Score</b>@(a.Graduated ? "." : ", as the order was posted when the term opened.")@if (a.InstructorName != null) { @($" {(imperium ? "Chief proctor" : "Senior instructor")}: {a.InstructorName}, {a.InstructorNote}.") }</p>
+                <p class="ui-lede">You stand <b>@AcademySystem.Ordinal(a.Place)</b> of <b>@a.Of</b> on a score of <b>@a.Score</b>@(a.Graduated ? "." : ", as the order was posted when the term opened.")@if (a.InstructorName != null) { @($" {(imperium ? "Officer of the year" : "Senior instructor")}: {a.InstructorName}, {a.InstructorNote}.") }</p>
                 <Section Title="The order of merit" Count="@a.Cohort.Count.ToString()" Info="The cadets of the year by score, as posted when the term opened; yours is your standing twice and every mark of the year. Click a cadet for who they are and what they think of you; you will sit beside their houses in the Senate for the rest of your life.">
                     <Right><span>click a cadet</span></Right>
                     <ChildContent>
@@ -305,18 +305,18 @@
                 </Section>
                 @if (imperium)
                 {
-                    <Section Title="The Standards" Count="@a.Standards.Count.ToString()" Info="Each Standard gains a little a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest. Some cadets do not come back from the night exercises.">
-                        <Right><span>the last banner standing wins the Lyceum</span></Right>
+                    <Section Title="The four ships" Count="@a.Standards.Count.ToString()" Info="Each crew gets a little further with its ship every term; yours gains what your choices win it. After the second and third terms the ship furthest behind is laid up, and her crew goes to the leader. The night exercises on the ice are dangerous, and some cadets do not come back.">
+                        <Right><span>the first ship out of the ice wins the Lyceum</span></Right>
                         <ChildContent>
                         @foreach (var s in a.Standards)
                         {
                             <div class="ac-standard @(s.Fallen ? "gone" : "") @(s.Yours ? "mine" : "")" title="@s.Motto">
                                 <i class="ac-std" style="background:@s.Accent"></i>
-                                <span class="nm"><b>@Cap(s.Name)</b><span class="k">@(s.Yours ? "yours" : "")@(s.Fallen ? (s.Yours ? " · " : "") + "banner taken" : "")</span></span>
+                                <span class="nm"><b>@Cap(s.Name)</b><span class="k">@(s.Yours ? "yours" : "")@(s.Fallen ? (s.Yours ? " · " : "") + "laid up" : "")</span></span>
                                 <span class="ac-score"><span class="ui-trk"><i class="ui-fill" style="width:@(100 * s.Strength / maxStd)%;--mc:@s.Accent"></i></span><b>@s.Strength</b></span>
                             </div>
                         }
-                        <p class="ac-note">Each Standard gains a little a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest. Some cadets do not come back from the night exercises.</p>
+                        <p class="ac-note">Each crew gets a little further with its ship every term; yours gains what your choices win it. After the second and third terms the ship furthest behind is laid up, and her crew goes to the leader. The night exercises on the ice are dangerous, and some cadets do not come back.</p>
                         </ChildContent>
                     </Section>
                 }

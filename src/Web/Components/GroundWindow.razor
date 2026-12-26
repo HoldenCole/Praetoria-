@@ -119,7 +119,7 @@ else
     private string Of2(int s) => s == _b!.Player ? Us : Them; private string Us => _b?.Sides[_b.Player].Colour ?? "#d9962a"; private string Them => _b?.Sides[1 - _b.Player].Colour ?? "#8f4bb0";
     private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); private static double R(double v) => Math.Round(v, 2);
     private int Whole(int s) => (int)Math.Round(_b!.Companies.Where(c => c.Side == s).Sum(c => c.Began));
-    private static string Kind(string k) => k switch { "assault" => "Storm troops", "guns" => "Guns", _ => "Line" };
+    private static string Kind(string k) => k switch { "assault" => "Assault companies", "guns" => "Guns", _ => "Line" };
 
     private void Begin(GroundBattleDef d, int side)
     {
@@ -199,7 +199,7 @@ else
     private void AimSky() { _sky = !_sky; _focus = true; _ = Js.InvokeVoidAsync("praetoriaGround.sky", _sky); }
 
     private string Does(GroundCompany c) => c.Lost || c.Off ? "Gone from the field" : c.Broken ? "Running" : c.Flanked > .4 ? "Taken in the flank" : c.Target != null && _b!.Of(c.Target) is { } t ? "Going for " + (t.Name.StartsWith("The ") ? "the " + t.Name[4..] : t.Name) : c.Moving || c.Path.Count > 0 && _b!.Time < .2 ? c.Firing != null ? "Moving, firing badly" : "On the march" : c.Firing != null ? _b!.Field.Cover(c.X, c.Y) >= .2 ? "Firing from cover" : "Firing in the open" : c.Kind == "guns" && c.Calm > 3 ? "No target in sight" : _b!.Field.Cover(c.X, c.Y) >= .2 ? "Waiting in cover" : "Waiting";
-    private static string Tip(GroundCompany c) => $"{c.Name}. " + c.Kind switch { "assault" => "Storm troops are quick and deadly close to, and cannot shoot far.", "guns" => "Guns shell whoever they can see from a long way off. They cannot fire on the move, and are helpless close to.", _ => "Line companies shoot far and straight when they stand still, and badly on the move." } + " The lower bar is their spirit: when it is gone they run, and may rally if they are let alone." + (c.Grade > 0 ? " They have been through this before, and shoot and bear it better for that." : "");
+    private static string Tip(GroundCompany c) => $"{c.Name}. " + c.Kind switch { "assault" => "Assault companies are quick and deadly close to, and cannot shoot far.", "guns" => "Guns shell whoever they can see from a long way off. They cannot fire on the move, and are helpless close to.", _ => "Line companies shoot far and straight when they stand still, and badly on the move." } + " The lower bar is their spirit: when it is gone they run, and may rally if they are let alone." + (c.Grade > 0 ? " They have been through this before, and shoot and bear it better for that." : "");
     private RenderFragment Side(int s) => __builder =>
     {
         var x = _b!.Sides[s]; bool mine = s == _b.Player; int w = (int)Math.Ceiling(x.Will);

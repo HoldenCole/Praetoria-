@@ -167,7 +167,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said to {fallen.name} of {fallen.house}, before others, that the banner had been well kept and hard to take. It cost a little. {fallen.first} had waited years to hear it from that mouth."
+              "text": "{self.name} said to {fallen.name} of {fallen.house}, before others, that {fallen.his} had been a good ship and hard to beat. It cost a little. {fallen.first} had waited years to hear it from that mouth."
             }
           ]
         },
@@ -198,7 +198,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it be remembered, in company, whose Standard had taken whose. The room laughed. {fallen.name} of {fallen.house} did not, and will not."
+              "text": "{self.name} let it be remembered, in company, whose ship had beaten whose. The room laughed. {fallen.name} of {fallen.house} did not, and will not."
             }
           ]
         },
@@ -213,7 +213,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} and {fallen.name} of {fallen.house} met as people meet who were cadets together, and neither spoke of the night the banner came down. It was in the room all the same."
+              "text": "{self.name} and {fallen.name} of {fallen.house} met as people meet who were cadets together, and neither spoke of the night the lamps went out in one ship and came on in the other. It was in the room all the same."
             }
           ]
         }
@@ -278,7 +278,7 @@
             },
             {
               "type": "log",
-              "text": "{comrade.name} of {comrade.house} came to {self.name} in a bad year and asked for nothing by name. {self.first} gave what was needed. They had held the last banner together, and that is a kind of kinship."
+              "text": "{comrade.name} of {comrade.house} came to {self.name} in a bad year and asked for nothing by name. {self.first} gave what was needed. They had taken a ship out of the ice together, and that is a kind of kinship."
             }
           ]
         },
@@ -303,7 +303,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} reminded {comrade.name} of {comrade.house} who had stood beside whom when the last banner was held, and asked for a thing in return. It was given, and counted."
+              "text": "{self.name} reminded {comrade.name} of {comrade.house} who had stood beside whom in the engine room, the day their ship came out of the ice, and asked for a thing in return. It was given, and counted."
             }
           ]
         },
@@ -489,7 +489,7 @@
             },
             {
               "type": "log",
-              "text": "{captain.name} of {captain.house}, who held the last banner, sent round to the year for support, as one who expects it. {self.name} gave it. The year is still, in some sense, {captain.first}'s."
+              "text": "{captain.name} of {captain.house}, who took the first ship out of the ice, sent round to the year for support, as one who expects it. {self.name} gave it. The year is still, in some sense, {captain.first}'s."
             }
           ]
         },

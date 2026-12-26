@@ -1,5 +1,5 @@
 {
-  "//": "THE ACADEMY (docs/ACADEMY.md; the owner's direction, 2026-11-11). A prologue apart from the world: the cadet enters at sixteen, reads a subject a term for a year of four terms, and graduates at seventeen into a service. Two registers, fixed by the era at entry. `republic`: a school, academics, friendly competition, a war game on the tactical table; nobody is hurt. `imperium`: the Lyceum, cadets sorted into Standards that take each other's banners; the strong command the weak and some do not come back. `subjects` name the skill a term's reading trains and the service it leads to. `lessons` are the tutorial: `brief` is the one line a returning player sees, `full` the paragraphs a first run is taught (`imperiumFull`, `imperiumTitle` and `imperiumBrief` replace them under the Imperium).",
+  "//": "THE ACADEMY (docs/ACADEMY.md; the owner's direction, 2026-11-11). A prologue apart from the world: the cadet enters at sixteen, reads a subject a term for a year of four terms, and graduates at seventeen into a service. Two registers, fixed by the era at entry. `republic`: a school, academics, friendly competition, a war game on the tactical table; nobody is hurt. `imperium`: the Lyceum, cadets drawn into the crews of four old ships and racing to get theirs out of the ice; some are hurt. (`standards` are the ships; the ids are older than the story.) `subjects` name the skill a term's reading trains and the service it leads to. `lessons` are the tutorial: `brief` is the one line a returning player sees, `full` the paragraphs a first run is taught (`imperiumFull`, `imperiumTitle` and `imperiumBrief` replace them under the Imperium).",
   "republic": {
     "name": "The Academy of the Reach",
     "cadet": "cadet",
@@ -15,12 +15,12 @@
     "name": "The Lyceum",
     "cadet": "cadet",
     "terms": [
-      "The Sorting",
-      "The Standards",
+      "The Four Ships",
+      "The Frozen Moorings",
       "The Long Night",
-      "The Last Banner"
+      "Under Way"
     ],
-    "blurb": "A year of war in miniature. The Lyceum sorts its cadets under four Standards and lets them take each other's banners: after the second and third terms, the weakest Standard loses its banner to the strongest, and its cadets serve the victor. Those who command here are remembered. Not everyone who enters leaves."
+    "blurb": "Four old warships lie frozen in below the Lyceum. The year is drawn into four crews, and the first to get its ship out under her own power has won. After the second and third terms the ship furthest behind is laid up for parts, and her crew goes to the leader. It is cold work, and dangerous, and those who command here are remembered."
   },
   "subjects": [
     {
@@ -76,25 +76,25 @@
   "standards": [
     {
       "id": "eagle",
-      "name": "the Eagle Standard",
+      "name": "the Halcyon",
       "accent": "#C9D1DC",
       "motto": "Seen first."
     },
     {
       "id": "wolf",
-      "name": "the Wolf Standard",
+      "name": "the Fellowship",
       "accent": "#C9D1DC",
       "motto": "Together or not at all."
     },
     {
       "id": "serpent",
-      "name": "the Serpent Standard",
+      "name": "the Patience",
       "accent": "#2EC27E",
-      "motto": "Patience is a weapon."
+      "motto": "She will wait."
     },
     {
       "id": "bull",
-      "name": "the Bull Standard",
+      "name": "the Obstinate",
       "accent": "#A3324A",
       "motto": "Through."
     }

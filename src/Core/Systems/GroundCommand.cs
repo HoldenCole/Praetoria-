@@ -106,7 +106,7 @@ public static class GroundCommand
         {
             if (c.Kind != Guns && (mark == null || open || left < 70 && c.At.To(GroundField.Gate) < 90)) { if (c.Path.Count == 0 || c.Path[^1].To(GroundField.Gate) > 12) GroundSystem.March(b, new[] { c.Id }, new[] { GroundField.Gate }); continue; }
             var t = foes.OrderByDescending(f => Prize(f, c.At) + (f == mark ? 1.4 : 0)).First();
-            // the storm troops wait until somebody has the enemy's attention
+            // the assault companies wait until somebody has the enemy's attention
             if (c.Kind == Assault && skill > 2 && t.Calm > 3 && c.At.To(t.At) > 40 && c.At.To(t.At) < 75 && c.Calm > 3 && main.Any(o => o.Kind == GroundSystem.Line)) { if (c.Path.Count > 0 && c.Path[^1].To(t.At) < 40) GroundSystem.Halt(b, new[] { c.Id }); continue; }
             Engage(b, c, t, foes, us, skill, rng);
         }
@@ -140,7 +140,7 @@ public static class GroundCommand
         foreach (var c in free.Where(c => c.Id != goes))
         {
             var close = foes.OrderBy(f => f.At.To(c.At)).First(); double d = close.At.To(c.At);
-            // a flank offered, an enemy alone, one that is nearly done: the storm troops do not wait to be asked, nor does anybody the better led they are
+            // a flank offered, an enemy alone, one that is nearly done: the assault companies do not wait to be asked, nor does anybody the better led they are
             var chance = foes.Where(f => f.At.To(c.At) < (c.Kind == Assault ? 95 : 58) && f.Y > -40).Select(f => (F: f, V: (GroundSystem.Bared(f, c.At) - 1) * 1.6 + (f.Firing != null && f.Firing != c.Id ? .5 : 0) + (1 - f.Spirit / 100) - Near(f.At, foes, 36) * .75 + Near(f.At, us, 60) * .35 - f.At.To(c.At) / 110)).OrderByDescending(x => x.V).FirstOrDefault();
             if (chance.F != null && chance.V > (c.Kind == Assault ? .15 : .75) - skill * .02 && (c.Kind == Assault || !Busy(c))) { Engage(b, c, chance.F, foes, us, skill, rng); continue; }
             if (Busy(c)) { if (d < 24 && c.Kind != Assault && Near(c.At, foes, 40) > Near(c.At, us, 30) * 1.7 && c.Spirit < 60 && rng.NextDouble() < .1 + skill * .05) Back(b, c, foes); continue; }
@@ -166,7 +166,7 @@ public static class GroundCommand
         if (best.F != null && (best.V > 1.25 || b.Time > 150) && rng.NextDouble() < .3 + skill * .05) GroundSystem.Sky(b, side, best.F.X, best.F.Y);
     }
 
-    /// <summary>Where the defender stands to begin with: behind what shelter there is, in an arc before the gate, able to see out; the guns behind, the storm troops in hand.</summary>
+    /// <summary>Where the defender stands to begin with: behind what shelter there is, in an arc before the gate, able to see out; the guns behind, the assault companies in hand.</summary>
     public static void Post(GroundBattle b)
     {
         var rng = new SplitMix64Rng(b.Seed * 31 + 7); int skill = b.Sides[1].Tactics; var set = new List<GroundPoint>(); var land = new GroundPoint(b.Field.Land, -60); int n = b.Companies.Count(c => c.Side == 1 && c.Kind == GroundSystem.Line), k = 0;

@@ -90,7 +90,7 @@ New to the game: a siege in a saga today is one roll. It is commanded from above
 (Built, and no longer a board of posts: the owner did not like "set paths and zones". docs/GROUND.md says how it is.)
 
 - **Open ground**, painted, with houses, woods and ridges that stop a man, hide him or shelter him. Companies go wherever they are sent.
-- **Running time**, which can be stopped to give orders. Three kinds of company: **line** holds and shoots far, **storm troops** are quick and deadly close to,
+- **Running time**, which can be stopped to give orders. Three kinds of company: **line** holds and shoots far, **assault companies** are quick and deadly close to,
   **guns** shell whoever they can see. A company shot at from the side or behind breaks far sooner.
 - **Will.** Each side has a number that falls with men, companies and captains lost. At nothing, it gives way. The attacker also wins at the citadel's gate, and the defender at dark.
 - **The sky matters below.** Who holds it may strike once from orbit, and chooses where to land. If a relief fleet wins the sky back, the

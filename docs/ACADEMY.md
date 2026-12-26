@@ -5,7 +5,7 @@ not interact with the world. You enter at sixteen, the year takes about a year, 
 player is taught how everything works and what the state of politics is; a returning player can skip the teaching and
 be told only the state of politics, the houses that matter and who is in their year. In the **Republic** the Academy is
 academics and friendly competition: there are war games, but nobody kills a classmate and the brutality is low. Under
-the **Imperium** it is the Lyceum: warlike, cadets in command of factions, and people get hurt.
+the **Imperium** it is the Lyceum: warlike, cadets in command of ships' crews, and people get hurt.
 
 ## How a run opens
 A scenario with `"academy": true` (`the_academy`, Republic; `the_institute`, Imperium) starts in the Academy year.
@@ -50,10 +50,10 @@ nobody left to pay; and, with no parents on the tree, "the last of House Vey, or
 ## The two registers
 | | Republic: the Academy of the Reach | Imperium: the Lyceum |
 |---|---|---|
-| Terms | Matriculation, Winter, the War Game, Examinations | The Sorting, The Standards, The Long Night, The Last Banner |
-| Events | 16: matriculation, lectures, the study circle, the fencing salle, the debating society, the regatta, a prank, the tutor's hour, a visiting senator, borrowed notes, examinations, the rival's hand. The war game is played on This term over three terms (below) | 22: the old crucible (feuds, duels, sabotage, the marked man) and the Standards (the sorting, the banner raid, a captain's justice, the last banner) |
+| Terms | Matriculation, Winter, the War Game, Examinations | The Four Ships, The Frozen Moorings, The Long Night, Under Way |
+| Events | 16: matriculation, lectures, the study circle, the fencing salle, the debating society, the regatta, a prank, the tutor's hour, a visiting senator, borrowed notes, examinations, the rival's hand. The war game is played on This term over three terms (below) | 22: the old crucible (feuds, duels, sabotage, the marked man) and the four ships (drawing the crews, a spare coil, short rations, the first ship out of the ice) |
 | Harm | None. No Republic event can wound, mark or kill; a test enforces it by content and by play. | Cadets are wounded and humiliated; about one term in three a cadet does not come back, never the last of a house, never more than a fifth of the year. |
-| Factions | None. | Four Standards. Each gains strength a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest and its cadets serve the victor. Hold the last banner and you have won the Lyceum. |
+| Factions | None. | Four crews, each with an old ship frozen in at the moorings (the code calls them `Standards`; the ids and counters are older than the story). Each gets a little further a term; yours gains what your choices win it. After the second and third terms the ship furthest behind is laid up for parts and her crew goes to the leader. The first ship out of the ice has won the Lyceum. |
 
 Conditions: `{ "type": "academy", "register": "republic", "termGte": 2, "termLte": 3 }` and
 `{ "type": "cohort", "role": "friend" }` (the role must be a cadet of the year; `"present": false` for someone outside it).
@@ -69,7 +69,7 @@ This term, over three terms (`AcademySystem.WarGame.cs`, `AcademyState.Game`).
 - **Drawn as the second term opens.** The year's front-runner (the best score as the term opens) commands the Red side and the cadet the
   Blue; the rest of the year is dealt between them by score, turn and turn about from the top, so neither side has the year's best twice.
   Each cadet shows the three skills the game is fought with: tactics, leadership and intrigue. The Lyceum has no war game: its
-  Standards are its war.
+  four ships are its contest.
 - **The second term: a second and a preparation.** The cadet names a second from the Blue side (else the umpires name its best at the
   table when the term closes), and prepares the side one of three ways: drill it in the evenings (8 in the hundred more in every
   engagement, and 2 marks fewer of the term's reading), have the Red side's plan read (its orders known in every engagement; the umpires
@@ -126,14 +126,14 @@ The review found the Academy ranked a cadet 7th, then 12th of 12, and never said
 with a report card. `AcademySystem` writes where the order of merit stood as the term opened (`AcademyState.Opening`: the cadet's score,
 place, standing and Standard, and every classmate's score) and, as the term closes, a `TermReport`: the subject read and its marks,
 standing before and after, the score before and after, the place before and after, the least, most and average the rest of the year
-gained, how many passed whom, and under the Imperium the banner taken that term. `AcademyProjection.Card` says it in words, each line with
+gained, how many passed whom, and under the Imperium the ship laid up that term. `AcademyProjection.Card` says it in words, each line with
 its figures:
 
 - "You read Fleet Tactics: 4 marks." "Your standing rose from 0 to 2: 4 more marks on your score, since standing counts twice."
 - "Your score went from 0 to 8." "The other 11 cadets gained 6 to 10 each, 8 on average." "2 cadets passed you, and you passed 4 cadets."
-- "The Wolf Standard took the banner of the Bull Standard." (and, when it was yours, that you serve under the victor and lost 2 standing)
+- "The Obstinate was laid up for parts, and her crew went to the Fellowship." (and, when she was yours, that you serve in the victor now and lost 2 standing)
 
-and one tip, the first that fits: your own banner taken; the last term (what honours and first place bring); a subject that would give
+and one tip, the first that fits: your own ship laid up; the last term (what honours and first place bring); a subject that would give
 2 marks more than the one read; standing that did not rise ("Standing counts twice ..."); a lead to hold; a climb to keep up; the pace of
 the year. The tips are content (`tips` in `first_years.json`). The card stands at the head of **This term** from the second term on (the
 term just ended), every card is under **So far**, and the passing-out card carries the last (`TermCard.razor`).
@@ -238,9 +238,9 @@ How a cadet did is written on them for life, and the better they did the more it
 
 | What | Who | Laurels |
 |---|---|---|
-| Won the Lyceum as its captain (the year's *primus*) | One person a year: the player if they led the Standard that held the last banner, otherwise the best cadet who began under it | 3 |
+| Won the Lyceum as its captain (the year's *primus*) | One person a year: the player if they led the crew of the first ship out, otherwise the best cadet who began under it | 3 |
 | First of the year | Whoever tops the order of merit | 2 |
-| Stood in the ranks that won | Everyone who began under the winning Standard. A cadet whose banner was taken does not wear it, though they finished the year in the winner's ranks | 1 |
+| Served in the crew that won | Everyone who began in the winning ship. A cadet whose ship was laid up does not wear it, though they finished the year in the winner's crew | 1 |
 | Passed out with honours | The top third | 1 |
 | Won the war game as a commander (the Republic's Academy) | The player, or the Red commander who beat them | 1 |
 
@@ -255,10 +255,10 @@ the player is. A cadet in the bottom third is remembered for that too.
   more is promoted a rung ahead of their age for the rest of their career.
 - A fleet: crews are steadier under a captain of the Lyceum, and such a commander leads one rank's allowance of
   hulls more than their rank gives.
-- The year itself: classmates who won under you think better of you (more if you led them), those whose banner your
-  Standard took think worse (more if you led it), and the cadet you beat to first place does not forget.
+- The year itself: classmates who won under you think better of you (more if you led them), those whose ship lost to
+  yours think worse (more if you led it), and the cadet you beat to first place does not forget.
 - Six later events (`content/events/academy_remembered.json`): the Lyceum sends for its first; the cadet whose
-  banner you took; one who stood in the ranks with you; the one who came second; the year's captain calling on the
+  ship you laid up; one who served in the crew with you; the one who came second; the year's captain calling on the
   year, when it was not you; and a senior who has looked up where you passed out.
 
 **It is a contest now.** Measuring this found the Lyceum was not one: the player's Standard won in 30 years of 30,
@@ -266,7 +266,7 @@ the player was first of the year in 30 of 30, and every year was the same year (
 Standards' strength did not change from game to game). Each year now takes its dice from the world, each rival
 Standard has a captain of its own worth nothing, a little or a good deal, and classmates score more. Over 30 years:
 
-| How the cadet answers | Won as captain | First of the year | Honours | Near the bottom | Own banner taken |
+| How the cadet answers | Won as captain | First of the year | Honours | Near the bottom | Own ship laid up |
 |---|---|---|---|---|---|
 | Boldly (the first choice) | 10 | 13 | 22 | 0 | 9 |
 | By guile (the middle choice) | 14 | 0 | 4 | 15 | 5 |

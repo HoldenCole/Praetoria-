@@ -252,7 +252,7 @@ public static class AcademyProjection
         else if (r.PassedBy > 0) lines.Add(new("passed", $"{Counted.Of(r.PassedBy, "cadet")} passed you."));
         else if (r.Passed > 0) lines.Add(new("passed", $"You passed {Counted.Of(r.Passed, "cadet")}."));
         if (r.BannerLost.Length > 0)
-            lines.Add(new("banner", $"{Std(r.BannerTaker, true)}{(r.BannerOurs ? ", your own," : "")} took the banner of {Std(r.BannerLost)}." + (r.BannerYours ? $" It was yours: you serve under {Std(r.BannerTaker)} now, and lost 2 standing with it." : "")));
+            lines.Add(new("banner", $"{Std(r.BannerLost, true)} was laid up for parts, and her crew went to {Std(r.BannerTaker)}{(r.BannerOurs ? ", your own" : "")}." + (r.BannerYours ? $" She was yours: you serve in {Std(r.BannerTaker)} now, and lost 2 standing with her." : "")));
         // a classmate who died in the term is on its card, not only in the chronicle (the Institute playthrough, 2026-12-16: the year went
         // from 12 to 11 and the card said nothing of why)
         foreach (var id in r.Lost)

@@ -69,15 +69,15 @@ public static class ConquestProse
     /// <summary>What became of them afterwards, for those who have it written.</summary>
     public static string After(WarDef d, ConquestWar c, WarPerson p) => p.Fate == "killed" ? "" : p.Fate == "taken" ? c.Winner == p.Side ? "Came home when the prisoners were exchanged." : "Was sent home in the spring, on foot from the port." : d.Person(p.Id) is { } w ? c.Winner == p.Side ? w.Won : w.Lost : "";
     public static string Grade(WarCompany k) => k.Grade == 0 ? k.Fights > 0 ? "blooded" : "untried" : k.Grade == 1 ? "seasoned" : "old soldiers";
-    public static string Kind(string k) => k switch { "assault" => "Storm troops", "guns" => "Guns", _ => "Line" };
+    public static string Kind(string k) => k switch { "assault" => "Assault companies", "guns" => "Guns", _ => "Line" };
     /// <summary>A company's story, for its hover.</summary>
     public static string Life(WarCompany k) => $"{k.Name}, {Kind(k.Kind).ToLowerInvariant()}, {k.Men} men, {Grade(k)}.{(k.Honour.Length > 0 ? $" {k.Honour} is on its flag." : "")}{(k.Deeds.Count > 0 ? "\n" + string.Join("\n", k.Deeds) : "\nIt has not fought yet.")}";
     /// <summary>What a thing that can be bought does.</summary>
     public static string Buys(string what) => what switch
     {
         "corvette" => "A corvette: quick, cheap and thin.", "frigate" => "A frigate: the ordinary ship of a line.", "cruiser" => "A cruiser: worth two frigates to stand behind.", "carrier" => "A carrier: its craft strike before the guns can.", "battleship" => "A battleship: slow to pay for and hard to stop.",
-        "line" => "A line company: shoots far and straight when it stands still.", "assault" => "Storm troops: quick, and deadly close to.", "guns" => "Guns: they shell whoever they can see, and cannot fire on the move.",
+        "line" => "A line company: shoots far and straight when it stands still.", "assault" => "Assault companies: quick, and deadly close to.", "guns" => "Guns: they shell whoever they can see, and cannot fire on the move.",
         "torpedoes" => "Torpedoes for the next battle in the sky. They are at their best in the first round.", "boarders" => "Boarders for the next battle in the sky. They can take a hull and bring it home.", "strike" => "One strike from orbit in the next landing, wherever you point.", "surgeons" => "Surgeons for the next battle on the ground. Far more of the hurt come back.", _ => ""
     };
-    public static string Called(string what) => what switch { "assault" => "Storm troops", "strike" => "Strike from orbit", _ => char.ToUpperInvariant(what[0]) + what[1..] };
+    public static string Called(string what) => what switch { "assault" => "Assault companies", "strike" => "Strike from orbit", _ => char.ToUpperInvariant(what[0]) + what[1..] };
 }

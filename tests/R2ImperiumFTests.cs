@@ -304,7 +304,7 @@ public class R2ImperiumFTests
     public void F06_TheHeirYouMarried_TakesTheThrone_AndTheCardIsTheConsorts_WithNoAudienceToAsk()
     {
         // the Institute playthrough of 2026-12-17: the player married the Emperor's heir; the reign's card had her "not yet made up her mind"
-        // about her own husband, and the next year opened the throne room on "Cassian Thorne, her consort, stands at her shoulder", to him
+        // about her own husband, and the next year opened the throne room on "Emeric Thorne, her consort, stands at her shoulder", to him
         var (tc, w, me, _) = Court();
         var old = Monarch(w); var heir = DynastySystem.FindHeir(w, old)!;
         foreach (var m0 in w.Marriages.Where(m => m.Has(me.Id) || m.Has(heir.Id)).ToList()) foreach (var id in new[] { m0.A, m0.B }) if (id != me.Id && id != heir.Id && w.Char(id) is { } sp) sp.Alive = false;

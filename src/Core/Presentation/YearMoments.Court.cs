@@ -22,7 +22,7 @@ public static partial class YearMoments
         int regard = ImperialCourt.Regard(w, head);
         var consort = DynastySystem.Spouse(w, now);
         // the head is the new monarch's consort: the card is the head's own (the Institute playthrough of 2026-12-17: the Empress was "your
-        // wife", and the card had her not yet made up her mind about you, with Cassian Thorne twice on it, as consort and as you)
+        // wife", and the card had her not yet made up her mind about you, with Emeric Thorne twice on it, as consort and as you)
         bool mine = consort?.Id == head.Id;
         string how = old.Alive ? $"{old.Name} is cast down" : $"{old.Name}, {oldStyle}, is dead";
         string favour = old.Alive || before == 0 ? "" : $" {old.Name} thought {Counted.Signed(before)} of you, and that went with {Pronoun.Him(old)}.";

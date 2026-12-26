@@ -67,7 +67,7 @@ public sealed partial class AcademySystem
             for (int i = 0; i < all.Count; i++) a.StandardOf[all[i]] = _cat.Standards[(int)((Hash($"sort:{a.Salt}:{all[i]}") / 7 + (uint)i) % (uint)_cat.Standards.Count)].Id;
             a.Standard = a.StandardOf[p.Id];
             foreach (var s in _cat.Standards) a.StandardStrength[s.Id] = a.StandardOf.Values.Count(x => x == s.Id) * 2;
-            w.Log($"The Lyceum sorts its cadets under {_cat.Standards.Count} Standards. {p.Name} stood under {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
+            w.Log($"The Lyceum drew its cadets into the crews of {_cat.Standards.Count} old ships. {p.Name} drew {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
         }
         else w.Log($"{p.Name} of {w.House(p.HouseId)?.Name} matriculated at {_cat.Register(a.Register).Name}, one of {a.Cohort.Count + 1} cadets of the year.");
     }
@@ -179,7 +179,7 @@ public sealed partial class AcademySystem
                 if (w.Char(id) is { } fallen && id != p.Id) { fallen.Flags.Add(LostBannerFlag); if (victor == a.Standard) fallen.Flags.Add(LostToYouFlag); }
             }
             a.StandardStrength[victor] += a.StandardStrength[loser] / 2;
-            w.Log($"{_cat.Standard(victor)?.Name ?? victor} took the banner of {_cat.Standard(loser)?.Name ?? loser}; its cadets serve the victor now.");
+            w.Log($"{Cap(_cat.Standard(loser)?.Name ?? loser)} was laid up for parts at the Lyceum, and her crew went to {_cat.Standard(victor)?.Name ?? victor}.");
             if (loser == a.Standard)
             {
                 a.Standard = victor; w.WorldFlags.Add(StandardFallenFlag); w.WorldCounters.Remove(CaptainKey);
@@ -200,13 +200,15 @@ public sealed partial class AcademySystem
         }
         if (a.Term >= a.Terms && standing.Count > 0) a.Victor = standing[0];
         if (a.Term >= a.Terms && standing.Count > 0 && standing[0] == a.Standard && w.WorldFlags.Contains(StandardFallenFlag))
-            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. {p.Name} finished the year in its ranks, and began it under another.");
+            w.Log($"{Cap(_cat.Standard(a.Standard)?.Name ?? a.Standard)} was the first ship out of the ice. {p.Name} finished the year in her crew, and began it in another.");
         else if (a.Term >= a.Terms && standing.Count > 0 && standing[0] == a.Standard)
         {
             w.WorldFlags.Add(WonInstituteFlag); w.WorldCounters[StandingKey] = w.Counter(StandingKey) + (w.Counter(CaptainKey) > 0 ? 5 : 2);
-            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. The Lyceum was {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " stood in the ranks that won it")}.");
+            w.Log($"{Cap(_cat.Standard(a.Standard)?.Name ?? a.Standard)} was the first ship out of the ice. The Lyceum was {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " served in the crew that won it")}.");
         }
     }
+
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     /// <summary>What a rival Standard's own captain is worth to it each term: nothing, a little, or a good deal. Fixed for the year.</summary>
     public static int Lead(AcademyState a, string standard) => (int)(Hash($"lead:{a.Salt}:{standard}") / 7 % LeadSpread);

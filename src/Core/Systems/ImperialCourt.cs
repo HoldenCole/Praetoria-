@@ -171,7 +171,7 @@ public static class ImperialCourt
         if (!AtCourt(w, out var me, out var monarch)) return null;
         // the monarch's own consort is not called to an audience with the monarch, whispered against to the monarch, nor shown the court's
         // lists; the commission still comes, from the monarch's own hand (the Institute playthrough of 2026-12-17: "the doors of the throne
-        // room open on Livia Aurelian... Cassian Thorne, her consort, stands at her shoulder", to Cassian Thorne)
+        // room open on Livia Aurelian... Emeric Thorne, her consort, stands at her shoulder", to Emeric Thorne)
         bool wed = DynastySystem.Spouse(w, monarch)?.Id == me.Id;
         int regard = Regard(w, me); string? raise = null;
         Said.Keep(w, "court_consort", DynastySystem.Spouse(w, monarch) is { } consort ? $"{consort.Name}, {Pronoun.His(monarch)} consort, stands at {Pronoun.His(monarch)} shoulder" : $"{Pronoun.HeCap(monarch)} sits alone: there is no consort on the dais");

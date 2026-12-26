@@ -12,7 +12,7 @@
     {
       "id": "barracks_slight",
       "title": "Words in the Barracks",
-      "body": "The barracks go quiet when {rival.name} of {rival.house} steps into the aisle between the cots and stops at yours, smiling. “I asked the proctor who had the bed by the stove,” {rival.first} says, pleasantly, so the whole room can hear. “I was told {self.house}. I said, surely not. In my house we let the guests have the warm places.” {rival.He} waits. Nobody on any cot is pretending to sleep now. Answer and something begins; say nothing, and something begins all the same.",
+      "body": "The barracks go quiet when {rival.name} of {rival.house} steps into the aisle between the cots and stops at yours, smiling. “I asked the duty officer who had the bed by the stove,” {rival.first} says, pleasantly, so the whole room can hear. “I was told {self.house}. I said, surely not. In my house we let the guests have the warm places.” {rival.He} waits. Nobody on any cot is pretending to sleep now. Answer and something begins; say nothing, and something begins all the same.",
       "replies": {
         "humiliate": {"by": "rival", "mood": "stern", "says": "The whole room goes up. {rival.first} stands in it, and {rival.his} smile stays just where it was, like a hat that somebody has left behind. By breakfast they are singing it."},
         "cold_courtesy": {"by": "rival", "mood": "proud", "says": "“Not at all,” says {rival.first}, and for a moment cannot think how to go on. “Sleep well.” It sounds a good deal less pleasant than {rival.he} meant it to."},
@@ -28,7 +28,7 @@
     {
       "id": "the_reckoning",
       "title": "The Reckoning",
-      "body": "It has been coming since the barracks. A cadet you barely know brings a message from {rival.name} of {rival.house} to your table in the mess, loud enough to carry. “The long hall, after the proctors' last round,” they say. “Edges, not blunts. And if you don't come, {rival.first} says {rival.he} will tell the year why.” Every spoon on the table has stopped. The proctors will not stop a fight in the long hall. At the Lyceum they only write down who won it, and how.",
+      "body": "It has been coming since the barracks. A cadet you barely know brings a message from {rival.name} of {rival.house} to your table in the mess, loud enough to carry. “The long hall, after the last round,” they say. “Edges, not blunts. And if you don't come, {rival.first} says {rival.he} will tell the year why.” Every spoon on the table has stopped. The officers will not stop a fight in the long hall. At the Lyceum they only write down who won it, and how.",
       "replies": {
         "duel_just": {"by": "rival", "mood": "warm", "says": "{rival.first}'s blade goes away across the boards, and {rival.he} stands with empty hands, breathing. “You had me,” {rival.he} says. “I felt it. You had me, and you stopped.”"},
         "ruin_quietly": {"by": "rival", "mood": "stern", "says": "{rival.first} waits in the long hall until the lamps go out. On rest day {rival.his} name is read from the list of lapses. {rival.He} does not look surprised. {rival.He} looks at you."},
@@ -44,15 +44,15 @@
     {
       "id": "night_watch_lapse",
       "title": "The Empty Post",
-      "body": "Third watch, the dead hours, and the post on the wall walk is empty where {comrade.name} should be standing. You find {comrade.him} in the guardroom, asleep sitting up, boots off, a heel of bread in {comrade.his} lap. “Five minutes,” {comrade.he} mumbles, when you say {comrade.his} name. “I'm on next.” {comrade.He} is on now. The duty proctor walks the wall at the turn of the watch with a lamp and a book, and writes down every empty post. That is in a quarter of an hour.",
+      "body": "Third watch, the dead hours, and the post on the wall walk is empty where {comrade.name} should be standing. You find {comrade.him} in the guardroom, asleep sitting up, boots off, a heel of bread in {comrade.his} lap. “Five minutes,” {comrade.he} mumbles, when you say {comrade.his} name. “I'm on next.” {comrade.He} is on now. The duty officer walks the wall at the turn of the watch with a lamp and a book, and writes down every empty post. That is in a quarter of an hour.",
       "replies": {
         "cover_for_them": {"by": "comrade", "mood": "warm", "says": "In the grey of the morning {comrade.first} comes up the wall with two mugs. {comrade.He} can't seem to find how to start. “It's hot,” {comrade.he} says at last. “I put the sugar in. I put all the sugar in.”"},
-        "report_them": {"by": "comrade", "mood": "stern", "says": "“A watch is a watch,” says {comrade.first}, lacing {comrade.his} boots in front of the proctor. {comrade.He} says it exactly as you did. The bread is still on the bench when they've gone."},
+        "report_them": {"by": "comrade", "mood": "stern", "says": "“A watch is a watch,” says {comrade.first}, lacing {comrade.his} boots in front of the instructor. {comrade.He} says it exactly as you did. The bread is still on the bench when they've gone."},
         "wake_them": {"by": "comrade", "mood": "warm", "says": "“Ow,” says {comrade.first}, and then, “Oh no,” and then nothing but boots on the stair. You find the rest of the bread on your cot that night, with a note. “Your half.”"}
       },
       "choices": {
         "cover_for_them": "Take {comrade.first}'s post yourself, stand both watches, and tell nobody.",
-        "report_them": "Wake the duty proctor and report the empty post. A watch is a watch.",
+        "report_them": "Wake the duty officer and report the empty post. A watch is a watch.",
         "wake_them": "Kick the bench until {comrade.first} is on {comrade.his} feet and out the door."
       }
     },
@@ -74,7 +74,7 @@
     {
       "id": "the_blooding",
       "title": "The Blooding",
-      "body": "The trial nobody warns you about. The range guns have been turned on the cut below the keep with live rounds, and the instructor has handed you the order of march. “Someone goes through first, under the guns,” the instructor says. “The rest follow when it goes quiet. Your choice, cadet. I'll be on the wall.” {comrade.name} is beside you in the snow. {comrade.He} has not forgotten the night you stood {comrade.his} watch, and you can see {comrade.him} working out what you are about to say.",
+      "body": "The trial nobody warns you about. The range guns have been turned on the cut below the wall with live rounds, and the instructor has handed you the order of march. “Someone goes through first, under the guns,” the instructor says. “The rest follow when it goes quiet. Your choice, cadet. I'll be on the wall.” {comrade.name} is beside you in the snow. {comrade.He} has not forgotten the night you stood {comrade.his} watch, and you can see {comrade.him} working out what you are about to say.",
       "replies": {
         "call_the_debt": {"by": "comrade", "mood": "stern", "says": "{comrade.first} looks at you, and you can see it go in. “That was for bread,” {comrade.he} says. “I fell asleep.” {comrade.He} pulls {comrade.his} strap tight, and goes."},
         "shield_them": {"by": "comrade", "mood": "warm", "says": "When you can hear again, somebody is shouting. It is {comrade.first}, who has come in after you, against orders, with the guns still going. “You idiot,” {comrade.he} is saying. “You idiot, it was my turn.”"}
@@ -102,7 +102,7 @@
     {
       "id": "mess_hall",
       "title": "The Mess",
-      "body": "The evening meal: long tables, grey stew, and the noise of the whole year talking at once. At the end of your bench a cadet is telling the story of the night march again, and it has grown a river since the last telling. “Up to here,” they say, a hand at the chin. “Freezing.” It was ankle deep. Somebody throws a crust. This is the one hour of the day the proctors do not own. There is room on the bench beside the noise, and a corner by the stove with light enough to read.",
+      "body": "The evening meal: long tables, grey stew, and the noise of the whole year talking at once. At the end of your bench a cadet is telling the story of the night march again, and it has grown a river since the last telling. “Up to here,” they say, a hand at the chin. “Freezing.” It was ankle deep. Somebody throws a crust. This is the one hour of the day the officers do not own. There is room on the bench beside the noise, and a corner by the stove with light enough to read.",
       "choices": {
         "trade_stories": "Stay at the table, tell a story of your own, and laugh at the river.",
         "study_alone": "Take your bowl and a tactics primer to the corner by the stove."
@@ -110,7 +110,7 @@
     },
     {
       "id": "the_petitioner",
-      "title": "A Banner to Follow",
+      "title": "Somebody to Follow",
       "body": "{junior.name} has been waiting outside the armoury for some time, by the look of {junior.his} hands, which are blue. {junior.He} looks younger than {junior.he} is. “I saw you stand the line the first morning,” {junior.he} says, all at once, as if it had been rehearsed on the way. “I want to be in your file. I'll clean your kit. I'll stand any watch you like. I'm not much good yet, but I will be.” Every great house began with somebody's first yes. So did a few disasters.",
       "replies": {
         "accept": {"by": "junior", "mood": "warm", "says": "“Oh,” says {junior.first}. It appears that {junior.he} had prepared only for no. {junior.He} salutes, with the wrong hand, which is the blue one, and then changes hands and does it again."},
@@ -125,7 +125,7 @@
     {
       "id": "the_deciding_trial",
       "title": "The Deciding Trial",
-      "body": "The last trial of the year, in the long hall, with every cadet of the Lyceum along the gallery rail and the instructors at a table with their books open. It has come down to you and {best.name} of {best.house}, as everyone said it would, and whoever takes it passes out first. {best.first} is very good, and knows that you know it. While the proctor chalks the floor, {best.he} leans close. “Don't hold back on my account,” {best.he} says. “I shan't on yours.”",
+      "body": "The last trial of the year, in the long hall, with every cadet of the Lyceum along the gallery rail and the instructors at a table with their books open. It has come down to you and {best.name} of {best.house}, as everyone said it would, and whoever takes it passes out first. {best.first} is very good, and knows that you know it. While the instructor chalks the floor, {best.he} leans close. “Don't hold back on my account,” {best.he} says. “I shan't on yours.”",
       "replies": {
         "win_clean": {"by": "best", "mood": "warm", "says": "{best.first} is flat on {best.his} back inside the chalk, laughing up at the roof. “All year,” {best.he} says. “All year I've been wondering what that would be like.” {best.He} holds up a hand to be pulled up."},
         "win_dirty": {"by": "best", "mood": "stern", "says": "“Was that allowed?” {best.first} asks the table. The instructors look in their books. “It isn't forbidden,” one of them says. “I see,” says {best.first}. {best.He} looks at you a little longer than that needs."},
@@ -140,13 +140,13 @@
     {
       "id": "the_sabotage",
       "title": "The Spoiled Kit",
-      "body": "Your kit is laid out on the inspection table, and the straps of the pack have been cut, neatly, just where they would have held. The orders from your locker are gone. The proctor writes in the book without looking up. “I don't care who did it, cadet,” the proctor says. “It's your kit. It goes against your name.” Across the room {rival.name} of {rival.house} is buckling {rival.his} own pack with great care, and does not once look your way, which is how you know.",
+      "body": "Your kit is laid out on the inspection table, and the straps of the pack have been cut, neatly, just where they would have held. The orders from your locker are gone. The instructor writes in the book without looking up. “I don't care who did it, cadet,” the instructor says. “It's your kit. It goes against your name.” Across the room {rival.name} of {rival.house} is buckling {rival.his} own pack with great care, and does not once look your way, which is how you know.",
       "replies": {
         "prove_it": {"by": "rival", "mood": "stern", "says": "{rival.first} watches the last strap being laid on the table. “How long did that take you?” {rival.he} asks. You say nine days. “Nine days,” {rival.he} says. “I should have been flattered, if you'd told me.”"},
-        "answer_in_kind": {"by": "rival", "mood": "stern", "says": "{rival.first} opens {rival.his} locker before the proctor, and shuts it again, and opens it. {rival.He} doesn't look across the room at you. That is how you know that {rival.he} knows."}
+        "answer_in_kind": {"by": "rival", "mood": "stern", "says": "{rival.first} opens {rival.his} locker before the instructor, and shuts it again, and opens it. {rival.He} doesn't look across the room at you. That is how you know that {rival.he} knows."}
       },
       "choices": {
-        "prove_it": "Have it traced, strap by strap, and lay the proof before the proctors.",
+        "prove_it": "Have it traced, strap by strap, and lay the proof before the instructors.",
         "answer_in_kind": "Say nothing, and see to it that {rival.first}'s next inspection goes worse.",
         "endure_and_excel": "Mend the straps tonight, pass the next inspection, and name nobody.",
         "let_it_fester": "Take it against your name, do nothing at all, and let it rankle."
@@ -231,14 +231,14 @@
     {
       "id": "the_frame_unravels",
       "title": "The Frame Unravels",
-      "body": "A cut strap mended with the wrong thread. A locker key signed out twice in the same hour. The proctors have reopened {rival.name}'s failed inspection, and the thread they are pulling leads, slowly, towards your cot. {rival.first} has worked it out already, and stops you on the stair. “I know,” {rival.he} says, very quietly. “They don't, yet. I want to see what you do when they do.” The inquiry sits on the first day of next week.",
+      "body": "A cut strap mended with the wrong thread. A locker key signed out twice in the same hour. The instructors have reopened {rival.name}'s failed inspection, and the thread they are pulling leads, slowly, towards your cot. {rival.first} has worked it out already, and stops you on the stair. “I know,” {rival.he} says, very quietly. “They don't, yet. I want to see what you do when they do.” The inquiry sits on the first day of next week.",
       "replies": {
-        "brazen_it_out": {"by": "rival", "mood": "stern", "says": "“They've no proof,” the proctor says. “None at all,” says {rival.first}. {rival.He} holds the door for you as you both go out. “I only wanted to see if you'd do it. Now I know what I'm looking at.”"},
+        "brazen_it_out": {"by": "rival", "mood": "stern", "says": "“They've no proof,” the instructor says. “None at all,” says {rival.first}. {rival.He} holds the door for you as you both go out. “I only wanted to see if you'd do it. Now I know what I'm looking at.”"},
         "confess_it": {"by": "rival", "mood": "warm", "says": "{rival.first} is waiting outside. “You could've got away with that,” {rival.he} says. “I'd worked it out. They never would have found the key.” {rival.He} walks beside you all the way to the mess, not saying anything."}
       },
       "choices": {
-        "brazen_it_out": "Deny everything to the proctors, and let {rival.first} hate you in the open.",
-        "confess_it": "Go to the proctors yourself, take the marks, and clear {rival.first}'s name.",
+        "brazen_it_out": "Deny everything to the instructors, and let {rival.first} hate you in the open.",
+        "confess_it": "Go to the instructors yourself, take the marks, and clear {rival.first}'s name.",
         "bury_it_deeper": "Have the witness moved and the record corrected, whatever that takes."
       }
     }

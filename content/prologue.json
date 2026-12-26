@@ -527,15 +527,15 @@
           "text": "They have taken you to the palace, to be looked at. {who.name} is older than he is on the coins. He is eating an orange, and offers you half of it, and waits until you have taken it.\n“I knew your father a little,” he says. “He once told me that I was wrong. I was, as it happens, but it was very brave of him, there were people there.” He wipes his fingers. “I'm sending you to the Lyceum. It is a year. They'll put you out in the cold and see what you do.” He looks at you a moment longer. “I was in charge of it once. I still like to know.”"
         },
         {
-          "title": "A Year of War Between the Standards",
+          "title": "A Year at the Ships",
           "scene": "dispatch",
-          "text": "The clerk writes your name on the rolls of the Lyceum and blots it. “A year of war between the Standards,” the clerk says, “and then the court.” It is starting to snow. Out in the yard two hundred others are pretending not to be cold.\nYour steward has carried your bag as far as the gate, which is as far as he is allowed. He has served three of your family, and he is not a tall man. He holds on to the handle a little longer than he needs to. “Is there anything you want me to tell them,” he says, “at home?”",
+          "text": "The clerk writes your name on the rolls of the Lyceum and blots it. “A year at the ships,” the clerk says, “and then the court.” It is starting to snow. Out in the yard two hundred others are pretending not to be cold.\nYour steward has carried your bag as far as the gate, which is as far as he is allowed. He has served three of your family, and he is not a tall man. He holds on to the handle a little longer than he needs to. “Is there anything you want me to tell them,” he says, “at home?”",
           "choices": [
             {
               "id": "tell_them_ill_win",
               "label": "“Tell them that I shall win it.”",
               "mood": "proud",
-              "says": "“I'll tell them,” he says. “They'll have it all over the valley by dark.” He gives you the bag. “I'd have told them that anyway.”",
+              "says": "“I'll tell them,” he says. “They'll have it all over Lesser Marrow by dark.” He gives you the bag. “I'd have told them that anyway.”",
               "came": "At the Lyceum's gate you sent word home that you would win it.",
               "effects": [
                 {

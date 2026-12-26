@@ -80,7 +80,7 @@ else if (_l is { } l && G.World is { } w)
     }
     private void Fought(GroundBattle b) { _ground = null; G.Settle(new FoughtLandingCommand(G.World!.ProtagonistId, _l!.Id, b, G.Turn!.Fleets)); Sfx.Mood(Soundscape.War); }
 
-    private static string Does(string kind) => kind switch { "assault" => "Storm troops: quick, and deadly close to.", "guns" => "Guns: they reach a long way, and cannot fire on the move.", _ => "Line: they shoot far and straight when they stand still." };
+    private static string Does(string kind) => kind switch { "assault" => "Assault companies: quick, and deadly close to.", "guns" => "Guns: they reach a long way, and cannot fire on the move.", _ => "Line: they shoot far and straight when they stand still." };
     private static string FaceOf(World w, Landing l, int side) => l.Leads[side].Length > 0 ? l.Leads[side] : $"captain:{l.HoldingId}:{side}";
     private RenderFragment Lead(World w, Landing l, int side, bool mine) => __builder =>
     {

@@ -920,7 +920,7 @@
             },
             {
               "type": "log",
-              "text": "A junior cadet, {junior.name}, asked to serve under {self.name}'s banner, and said {junior.he} had watched {self.first} stand the first formation and wanted nothing else since. A small loyalty. A small obligation. The way every house begins."
+              "text": "A junior cadet, {junior.name}, asked to serve in {self.name}'s file, and said {junior.he} had watched {self.first} stand the first formation and wanted nothing else since. A small loyalty. A small obligation. The way every house begins."
             }
           ]
         },
@@ -955,7 +955,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent {junior.name} back, kindly, to find {junior.his} own feet. A banner one is carried to is not one's own."
+              "text": "{self.name} sent {junior.name} back, kindly, to find {junior.his} own feet. A place one is carried to is not one's own."
             }
           ]
         }
@@ -1154,7 +1154,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} traced the ruined kit and the missing orders back to {rival.name} of {rival.house}, and laid the proof before the proctors. {rival.first} kept rank but lost face, and learned that {self.first} fights with patience as well as pride."
+              "text": "{self.name} traced the ruined kit and the missing orders back to {rival.name} of {rival.house}, and laid the proof before the instructors. {rival.first} kept rank but lost face, and learned that {self.first} fights with patience as well as pride."
             }
           ]
         },
@@ -1232,7 +1232,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} repaired the damage in silence, passed the inspection anyway, and named no one. The proctors saw a cadet who did not whine. {rival.name} saw something more frightening: a rival who could not be made to stumble."
+              "text": "{self.name} repaired the damage in silence, passed the inspection anyway, and named no one. The instructors saw a cadet who did not whine. {rival.name} saw something more frightening: a rival who could not be made to stumble."
             }
           ]
         },
@@ -1568,7 +1568,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} paid {proctor.name} of {proctor.house} what the rank was quietly worth, and the marks came back exactly as needed. A rung climbed in the dark is still a rung, and the proctor who sold it remembers the price, and that {self.first} was willing to pay it."
+              "text": "{self.name} paid {proctor.name} of {proctor.house} what the rank was quietly worth, and the marks came back exactly as needed. A rung climbed in the dark is still a rung, and the instructor who sold it remembers the price, and that {self.first} was willing to pay it."
             }
           ]
         },
@@ -1588,7 +1588,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} thanked {proctor.name} for the consideration and declined to buy what should be earned. The proctor's face cooled. A door closed, but {self.first} owns every rung climbed after, free and clear."
+              "text": "{self.name} thanked {proctor.name} for the consideration and declined to buy what should be earned. The instructor's face cooled. A door closed, but {self.first} owns every rung climbed after, free and clear."
             }
           ]
         },
@@ -1616,7 +1616,7 @@
             },
             {
               "type": "log",
-              "text": "The corruption was taken to those above {proctor.name}, and the academy watched a powerful proctor fall. It is cleaner for an hour. But a ruined proctor has friends, and a long memory, and now a name to teach them: {self.name}."
+              "text": "The corruption was taken to those above {proctor.name}, and the academy watched a powerful instructor fall. It is cleaner for an hour. But a ruined instructor has friends, and a long memory, and now a name to teach them: {self.name}."
             }
           ]
         }
@@ -1935,7 +1935,7 @@
             },
             {
               "type": "log",
-              "text": "The proctors could prove nothing, and {self.name} gave them nothing. {rival.name} of {rival.house} knew anyway. So, now, did the cohort, and a thing everyone knows but no one can prove is the most expensive kind of secret to keep."
+              "text": "The instructors could prove nothing, and {self.name} gave them nothing. {rival.name} of {rival.house} knew anyway. So, now, did the cohort, and a thing everyone knows but no one can prove is the most expensive kind of secret to keep."
             }
           ]
         },
@@ -1971,7 +1971,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} walked into the proctors' office and said it plainly. The marks came down hard. {rival.name} was cleared, and looked at {self.him} afterwards with something that was not forgiveness yet, but was no longer hatred either."
+              "text": "{self.name} walked into the instructors' office and said it plainly. The marks came down hard. {rival.name} was cleared, and looked at {self.him} afterwards with something that was not forgiveness yet, but was no longer hatred either."
             }
           ]
         },
@@ -2028,5 +2028,5 @@
       ]
     }
   ],
-  "//": "THE INSTITUTE, the Imperium's register (docs/ACADEMY.md). The old Academy Crucible: feuds, duels, sabotage, the marked man. Under the Imperium the Academy is a war in miniature and cadets are hurt in it. Every event carries an `academy` condition (register imperium); cadet roles (rival, comrade, junior, best, enemy) bind from the cohort, mentors and proctors from outside it. Flags coined: feud, humiliated, wounded, marked_for_death, reconciled, framed, sabotaged, covered_for, owes_you; world flag oath_sworn_academy; counter standing."
+  "//": "THE INSTITUTE, the Imperium's register (docs/ACADEMY.md). The old Academy Crucible: feuds, duels, sabotage, the marked man. Under the Imperium the Academy is a war in miniature and cadets are hurt in it. Every event carries an `academy` condition (register imperium); cadet roles (rival, comrade, junior, best, enemy) bind from the cohort, mentors and instructors from outside it. Flags coined: feud, humiliated, wounded, marked_for_death, reconciled, framed, sabotaged, covered_for, owes_you; world flag oath_sworn_academy; counter standing."
 }

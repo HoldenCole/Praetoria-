@@ -188,7 +188,7 @@
     }
   },
   "tips": {
-    "banner": "A lost banner costs you 2 standing. After the second and third terms the weakest Standard loses its banner, so choose answers that win your Standard strength.",
+    "banner": "A ship laid up costs you 2 standing. After the second and third terms the ship furthest behind is laid up, so choose answers that bring yours on.",
     "marks": "Read what you already know. A subject gives 3 marks, 1 more for each point you have in its skill up to 3 more, and 1 more again if you are Brilliant: {subject} would give you {marks}.",
     "standing": "Standing counts twice in the order of merit: each point of it is worth 2 marks on your score. Bold answers before the instructors raise it; careless ones lower it.",
     "first": "You lead the year. The other cadets gained {low} to {high} marks each this term, so a lead shrinks unless your standing keeps rising.",
