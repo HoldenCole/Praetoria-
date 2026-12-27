@@ -23,7 +23,7 @@ public static class SkyDuel
         var a = new Duellist { Id = myId, Name = me.Captain, Sex = me.Sex == "female" ? "female" : "male", Age = me.Age, Colour = me.Colour, Skill = me.Hand, Blood = me.Blood, Breath = 60 + me.Blood * .4 };
         var f = chief ? new Duellist { Id = theirId, Name = they.Captain, Sex = they.Sex == "female" ? "female" : "male", Age = they.Age, Colour = they.Colour, Skill = they.Hand, Nature = they.Bold ? "hot" : "" }
             : new Duellist { Name = (mine ? "The captain of " : "The boarders' leader, from ") + at, Sex = h % 2 == 0 ? "female" : "male", Age = 28 + (int)(h / 2 % 22), Colour = they.Colour, Skill = 5 + (int)(h / 3 % 5) + (ship.Class == "battleship" ? 1 : 0), Nature = h / 5 % 3 == 0 ? "hot" : h / 5 % 3 == 1 ? "cold" : "" };
-        return DuelSystem.Draw($"{b.Id}:{s.Id}:{t.Id}:{(int)b.Time}", "deck", at, "yield", chief ? "flag" : "ship", a, f);
+        return DuelSystem.Draw($"{b.Id}:{s.Id}:{t.Id}:{(int)b.Time}", "deck", at, "yield", chief ? "flag" : "ship", a, f, DuelKind.Battle);
     }
 
     /// <summary>The ship goes to whoever won, and the commanders bear what they took.</summary>

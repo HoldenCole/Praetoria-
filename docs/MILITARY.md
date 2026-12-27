@@ -1891,10 +1891,26 @@ A duel is fought blow by blow, by the player, with their own character (`State/D
 | Where | Against | What hangs on it |
 |---|---|---|
 | A quarrel (`Systems/DuelCalls.cs`) | one who slighted you, whom you call out; one who thinks ill of you and calls you out, from year 3; the other house in a blood feud | Standing, regard, wounds, and a life |
-| The yard | one of your own house, once a year | Nothing but practice: they think better of you, you carry less strain, and every second bout makes a better hand, to three points |
+| The drill hall | one of your own house, once a year | Nothing but practice: they think better of you, you carry less strain, and every second bout makes a better hand, to three points |
 | The decks (`Systems/SkyDuel.cs`) | when a ship of yours grapples an enemy, or your flagship is grappled: her captain, or the other commander if she is their flagship | The ship. A commander beaten there is hurt, taken or killed, as their side's will shows. Blood lost is not got back that day: under 40, the marines go alone |
 | Between the lines (`Systems/GroundDuel.cs`) | in a ground battle, once: the other captain, if they will come. One who is losing will | Whoever falls takes 24 of their army's will with them. One who will not come loses 6, because everybody saw it |
 
 `FeudSystem.Prowess` is a person's hand with a blade. In Conquest and the written battles a commander's comes from their tactics.
 
-Tests: `DuelFightTests`, `DuelCallsTests`, `LedInPersonTests`. In the browser: `duel.js`, and `skyfight.js` and `ground.js` each fight one on the way.
+### Kinds of duel (2026-12-27)
+
+There are five, and which one it is stands over the title (`DuelKind`, `Systems/DuelCalls.Kinds.cs`). Each has its own place, its own terms and its own consequences.
+
+| Kind | Where | Terms | What it decides |
+|---|---|---|---|
+| Training | The drill hall, with one of the house or a friend (regard 20 or more), once a year | Blunted blades, three touches | Practice and goodwill. A friend is easier to read, and says afterwards what you did wrong (`DuelProse.Lesson`, from the beats) |
+| Honour | The yard, before guests: a slight, a call, a blood feud | A deep wound, or until one yields | Standing and regard. To kill the head of a house with ships brings that house to war, and the choice says so |
+| Battle | The field, or a ship's deck | Until one yields | The other army's will, or the ship |
+| Dispute | A circle of chalk on the floor of the court, offered in place of a hearing from the suit's card or the courts window | Over the line, or a deep wound. Three steps behind each; a hard blow or a rush that goes home drives a step | The whole stake of the suit, whatever the law says. No appeal |
+| War | Open ground between two ships, against the head of another house | Until one yields | See below |
+
+A war duel comes three ways: another head calls the player out with a fleet behind it (year 4 on, at most every seven years: meet it, send a champion, pay, or have the war); the player calls out a head who thinks ill of them; or the player offers to end a war already begun. Win and spare them, and there is peace: the war ends, or their house swears to ten years without one (`OathUntil`, kept by `DeclareWarCommand` and the war effect). Win and kill them, and it is war, or the war goes on. Lose, and the player's house pays (`Price`). Story wars and wars for the throne are not ended this way.
+
+Now and then two other heads who hate each other meet without the player (`Others`). A death there starts a war between their houses, told as news.
+
+Tests: `DuelKindsTests`, `DuelFightTests`, `DuelCallsTests`, `LedInPersonTests`. In the browser: `duel.js` (its third word is the kind), and `skyfight.js` and `ground.js` each fight one on the way.

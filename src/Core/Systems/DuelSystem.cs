@@ -30,13 +30,18 @@ public static class DuelSystem
     public const int DeepAt = 64;
     /// <summary>How many touches win a bout with blunted blades.</summary>
     public const int Touches = 3;
-    public static DuelFight Draw(string id, string scene, string place, string terms, string cause, Duellist me, Duellist foe)
+    /// <summary>In a dispute the circle is small: steps to the line behind each of them; a blow this hard, or a rush that goes home, drives whoever takes it back one.</summary>
+    public const int LineSteps = 3, DrivenBy = 17;
+    /// <summary>How much more surely a friend is read: they are not trying to hide it.</summary>
+    public const double FriendShows = .3;
+    public static DuelFight Draw(string id, string scene, string place, string terms, string cause, Duellist me, Duellist foe, string kind = "")
     {
-        var d = new DuelFight { Id = id, Scene = scene, Place = place, Terms = terms, Cause = cause, Sides = new[] { me, foe }, Seed = SeedOf(id) }; for (int i = 0; i < 6; i++) Next(d); Read(d); return d;
+        if (terms == "line") me.Ground = foe.Ground = LineSteps;
+        var d = new DuelFight { Kind = kind, Id = id, Scene = scene, Place = place, Terms = terms, Cause = cause, Sides = new[] { me, foe }, Seed = SeedOf(id) }; for (int i = 0; i < 6; i++) Next(d); Read(d); return d;
     }
 
     /// <summary>Why a blow cannot be chosen now, or null.</summary>
-    public static string? Cannot(DuelFight d, int side, string move) => move == Blow.Back && d.Sides[side].Ground <= 0 ? "There is no more ground behind you to give." : move != Blow.Guard && move != Blow.Back && d.Sides[side].Breath < 8 ? "You have no breath left for it." : null;
+    public static string? Cannot(DuelFight d, int side, string move) => move == Blow.Back && d.Sides[side].Ground <= 0 ? d.Terms == "line" ? "Your heel is on the line. One step back and you have lost." : "There is no more ground behind you to give." : move != Blow.Guard && move != Blow.Back && d.Sides[side].Breath < 8 ? "You have no breath left for it." : null;
 
     private static bool Strikes(string m) => m is Blow.Cut or Blow.Thrust or Blow.Close;
     /// <summary>The chance that <paramref name="a"/>, doing one thing, touches <paramref name="b"/>, doing another.</summary>
@@ -78,7 +83,7 @@ public static class DuelSystem
     {
         // they weigh what the player is likely to do, and the better they are the more of it they see
         var mine = Leaning(d, 0); double all = mine.Sum(x => x.P), wit = 1.6 + d.Foe.Skill * .16;
-        var L = Leaning(d, 1).Select(x => (x.M, P: x.P * Math.Exp(wit * mine.Sum(y => y.P / all * (Touch(d.Foe, d.Me, x.M, y.M) - Touch(d.Me, d.Foe, y.M, x.M)))))).ToList(); d.Tell = Pick(d, L); d.Doubt = ""; d.Sure = 1; d.Will = d.Tell; double sure = Math.Clamp(.16 + (d.Me.Skill - d.Foe.Skill) * .035 + Math.Max(0, 50 - d.Foe.Breath) * .008 - d.Me.Face * .1, .06, .8);
+        var L = Leaning(d, 1).Select(x => (x.M, P: x.P * Math.Exp(wit * mine.Sum(y => y.P / all * (Touch(d.Foe, d.Me, x.M, y.M) - Touch(d.Me, d.Foe, y.M, x.M)))))).ToList(); d.Tell = Pick(d, L); d.Doubt = ""; d.Sure = 1; d.Will = d.Tell; double sure = Math.Clamp(.16 + (d.Me.Skill - d.Foe.Skill) * .035 + Math.Max(0, 50 - d.Foe.Breath) * .008 - d.Me.Face * .1 + (d.Kind == DuelKind.Training ? FriendShows : 0), .06, .8);
         if (Next(d) < sure) return; var rest = L.Where(x => x.M != d.Tell).ToList(); if (rest.Count == 0) return; d.Doubt = Pick(d, rest); d.Sure = .5 + .05 * (int)(Next(d) * 4); if (Next(d) > d.Sure) d.Will = d.Doubt;
     }
 
@@ -90,19 +95,22 @@ public static class DuelSystem
     {
         var a = d.Me; var b = d.Foe; string his = Cannot(d, 1, d.Will) == null ? d.Will : Blow.Guard; if (Cannot(d, 0, move) != null) move = Blow.Guard;
         double pa = Touch(a, b, move, his), pb = Touch(b, a, his, move); bool ta = Next(d) < pa, tb = Next(d) < pb;
+        int most = d.Terms == "line" ? LineSteps * 2 : 3, drive = d.Terms == "line" ? DrivenBy : 24; int over = -1;
         // of two blows that both land, the one that was there first takes most out of the other
         int hb = ta ? Harm(d, move, b.Open) : 0, ha = tb ? Harm(d, his, a.Open) : 0; if (ha > 0 && hb > 0) { if (pa >= pb) ha = ha * 3 / 5; else hb = hb * 3 / 5; }
         string wa = Strike(d, a, ha, his), wb = Strike(d, b, hb, move); int oa = Opens(move, his), ob = Opens(his, move);
         void After(Duellist x, Duellist y, string did, string met, int open, bool struck)
         {
             x.Breath = Math.Clamp(x.Breath - Costs[did] + 4 - x.Body * 1.5 + (did == Blow.Guard && !Strikes(met) ? 15 : 0) - (did == Blow.Guard && met == Blow.Close ? 9 : 0) - (struck ? 4 : 0) + (did == Blow.Back && !Strikes(met) ? 9 : 0), 0, 100 - x.Body * 12);
-            x.Open = Math.Clamp(open > 0 ? open + (struck ? 1 : 0) : x.Open - 1 + (struck ? 1 : 0), 0, 2); if (did == Blow.Back) { x.Ground--; if (y.Ground < 3) y.Ground++; }
+            x.Open = Math.Clamp(open > 0 ? open + (struck ? 1 : 0) : x.Open - 1 + (struck ? 1 : 0), 0, 2); if (did == Blow.Back) { x.Ground--; if (y.Ground < most) y.Ground++; }
             x.Did.Add(did); if (did == Blow.Guard && Strikes(met) && !struck) x.Turned++;
         }
         After(a, b, move, his, oa, ha > 0); After(b, a, his, move, ob, hb > 0); if (hb > 0) a.Hits++; if (ha > 0) b.Hits++;
         // somebody who is hit hard is driven back a step
-        if (hb >= 24 && b.Ground > 0) { b.Ground--; if (a.Ground < 3) a.Ground++; } if (ha >= 24 && a.Ground > 0) { a.Ground--; if (b.Ground < 3) b.Ground++; }
-        var beat = new DuelBeat(d.Beats.Count + 1, move, his, ha, hb, wa, wb, oa, ob, ""); d.Beats.Add(beat); Judge(d); if (d.Winner < 0) Read(d); return beat;
+        void Drive(Duellist x, Duellist y, int side) { if (x.Ground > 0) { x.Ground--; if (y.Ground < most) y.Ground++; } else if (d.Terms == "line") over = side; }
+        bool line = d.Terms == "line", shoveB = line && move == Blow.Close && (hb > 0 || his == Blow.Guard), shoveA = line && his == Blow.Close && (ha > 0 || move == Blow.Guard);
+        if ((hb >= drive || shoveB) && !(shoveA && ha > hb)) Drive(b, a, 1); if ((ha >= drive || shoveA) && !(shoveB && hb >= ha)) Drive(a, b, 0);
+        var beat = new DuelBeat(d.Beats.Count + 1, move, his, ha, hb, wa, wb, oa, ob, ""); d.Beats.Add(beat); if (over >= 0) { d.Winner = 1 - over; d.End = "out"; } else Judge(d); if (d.Winner < 0) Read(d); return beat;
     }
     private static int Harm(DuelFight d, string by, int open) => (int)((by == Blow.Cut ? 17 : by == Blow.Thrust ? 21 : by == Blow.Feint ? 9 : 11) + Next(d) * 15 + open * 5);
     private static string Strike(DuelFight d, Duellist x, int harm, string by)
@@ -116,7 +124,7 @@ public static class DuelSystem
         var a = d.Me; var b = d.Foe; var last = d.Beats[^1];
         if (d.Terms == "touch") { if (a.Hits >= Touches || b.Hits >= Touches || d.Beats.Count >= MaxBeats) { d.Winner = a.Hits > b.Hits || a.Hits == b.Hits && last.HurtB >= last.HurtA ? 0 : 1; d.End = "touches"; } return; }
         if (a.Down || b.Down) { d.Winner = b.Down && (!a.Down || b.Blood < a.Blood) ? 0 : 1; if (d.Sides[d.Winner].Down) d.Sides[d.Winner].Blood = 4; Ended(d, "down"); return; }
-        if (d.Terms == "blood" && (a.Blood <= DeepAt || b.Blood <= DeepAt)) { d.Winner = b.Blood <= a.Blood ? 0 : 1; d.End = "blood"; return; }
+        if (d.Terms is "blood" or "line" && (a.Blood <= DeepAt || b.Blood <= DeepAt)) { d.Winner = b.Blood <= a.Blood ? 0 : 1; d.End = "blood"; return; }
         if (d.Beats.Count >= MaxBeats) { d.Winner = b.Blood <= a.Blood ? 0 : 1; d.End = "parted"; return; }
         if (d.Terms != "death" && last.HurtB > 0 && b.Blood < 40 && b.Blood < a.Blood && d.Asks < 0 && b.Nature != "hot" && Next(d) < .6) { d.Asks = 1; d.Winner = 0; Ended(d, "yield"); }
     }

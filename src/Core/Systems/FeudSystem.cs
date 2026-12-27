@@ -130,7 +130,7 @@ public static class FeudSystem
     {
         f.Ended = how; f.EndedTurn = w.Turn; if (w.Char(f.AskerId) is { } asker) asker.Flags.Remove(AsksChar + f.Asked); f.Asked = ""; f.AskerId = "";
         if (w.Char(f.BlamedId) is { } b && !w.Feuds.Any(o => o.Open && o.BlamedId == b.Id)) b.Flags.Remove(BlamedChar);
-        Standing(w); DuelCalls.Tick(w);
+        Standing(w);
     }
 
     /// <summary>Keep the two standing flags true to what the player's house is owed and owes.</summary>
@@ -266,7 +266,7 @@ public static class FeudSystem
             if (Hash($"{f.Id}:{w.Turn}:act") / 7 % ActOneIn == 0) Act(w, f);
             if (f.Open && f.Unanswered >= LetLieYears) LetLie(w, f, chosen: false);
         }
-        Standing(w);
+        Standing(w); DuelCalls.Tick(w);   // every year, and not only when a feud ends: it stood in End, and nobody was called out in most games
     }
 
     /// <summary>The player's own dead: two years' grace, then a point of standing a year (four at most) and the near kin's regard, and after

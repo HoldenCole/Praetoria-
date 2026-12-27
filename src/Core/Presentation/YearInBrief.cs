@@ -362,7 +362,7 @@ public static partial class YearInBrief
             // a verdict on a charge is in the year's news already, with the fine: said once (the persona loop, round 3, a fine shown twice)
             if (j.Kind == "charge" && !j.How.Contains("fled the Reach", StringComparison.Ordinal)) continue;
             // terms are said as terms, and what was paid as what was paid, with why when it fell short (persona playtest E1)
-            string other = Nm(won ? j.LoserId : j.WinnerId), who = !LadderSystem.OnTerms(j) ? $"{j.Judge}, praetor, ruled {(won ? "for you against " : "against you for ")}{other}"
+            string other = Nm(won ? j.LoserId : j.WinnerId), who = LadderSystem.ByBlade(j) ? $"You settled a suit with {other} in the circle, and {(won ? "won" : "lost")}" : !LadderSystem.OnTerms(j) ? $"{j.Judge}, praetor, ruled {(won ? "for you against " : "against you for ")}{other}"
                 : (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}") + LadderSystem.TermsHalf(j);   // half of the stake after a counter-suit (H-15)
             string paid = j.Owed <= 0 ? "" : won ? $". {other} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : $". The house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}";
             lines.Add(new BriefLine(Courts, won ? "good" : "warn", $"{who}{(j.Matter.Length > 0 ? ": " + j.Matter : "")}{paid}.", "senate:ladder", Grave: won ? 0 : GraveRuling));

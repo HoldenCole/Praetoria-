@@ -380,6 +380,7 @@ public static class Questions
             2 => $"At dinner {by.Name} waits until the plates have gone. Then {he} stands, and says it across the table, in a voice you could hear from the kitchens: {he} will meet you, with a blade, whenever you can find the time. Somebody laughs, and stops. Your host studies the salt.",
             _ => $"Two friends of {by.Name} are in your hall, in their best coats, being very correct. They have been sent to ask whether you will meet {him}, and where. One of them has brought a list of places. The other looks at the pictures, and will not sit down."
         };
+        if (DuelCalls.CallIsWar(w)) { AWarCall(w, ctx, me, house, by, bh, root, list); return; }
         var meet = new AnswerCallCommand(me.Id, AnswerCallCommand.Meet); var send = new AnswerCallCommand(me.Id, AnswerCallCommand.Champion); var mend = new AnswerCallCommand(me.Id, AnswerCallCommand.Amends); var no = new AnswerCallCommand(me.Id, AnswerCallCommand.No);
         var ch = DuelCalls.Champion(w); int odds = FeudSystem.DuelOdds(me, by); bool hard = DuelCalls.As(w, by).Nature == "hot";
         var answers = new List<QuestionAnswer> { new("meet", Voiced("“First light. I'll be the one who isn't yawning.”", $"Meet {him} yourself, one against one.", $"Meet {him} yourself."), meet, meet.Refusal(ctx), new[] { new StakeItem("duel", "crossed-sabres", odds, "win " + SchemeSystem.In100(odds), $"About how often a hand like yours beats one like {his}", true), Legitimacy(house, DuelCalls.WonStanding) },
@@ -389,6 +390,28 @@ public static class Questions
         answers.Add(new("no", Voiced("“I have a province to run. Good morning.”", "Say no, and let them talk."), no, no.Refusal(ctx), new[] { Legitimacy(house, -DuelCalls.RefusedStanding) }, $"The house loses {DuelCalls.RefusedStanding} legitimacy, and {first} gets to tell the story."));
         list.Add(new Question { Key = CalledOut + ":" + by.Id, Kind = CalledOut, Scene = h % 4 == 2 ? "hall-ring" : h % 4 == 0 ? "treaty-room" : "intrigue", Due = w.Turn, Title = by.Name + " Calls You Out", Body = scene + " " + root,
             Facts = $"{by.Name} of {bh.Name} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. {He} is {by.Age}, and {(FeudSystem.Prowess(by) - FeudSystem.Prowess(me) >= 3 ? "better with a blade than you are" : FeudSystem.Prowess(me) - FeudSystem.Prowess(by) >= 3 ? "not so good with a blade as you are" : "about as good with a blade as you are")}.", Lapse = $"Left unanswered, it is a refusal: the house loses {DuelCalls.RefusedStanding} legitimacy.",
+            Cast = Roles(("rival", by.Id)), Go = "person:" + by.Id, GoSays = "See " + by.Name, Answers = answers.ToArray() });
+    }
+
+    /// <summary>The same with a fleet behind it: the head of another house will have it out between the two of them, or have a war (DuelCalls.CallIsWar).</summary>
+    private static void AWarCall(World w, CommandContext ctx, Character me, House house, Character by, House bh, string root, List<Question> list)
+    {
+        string first = First(by), him = Pronoun.Him(by), he = Pronoun.He(by), his = Pronoun.His(by); uint h = FaceCast.Hash(by.Id + ":" + w.Turn + ":war"); int hulls = FleetSystem.StrengthOf(w, bh.Id), ours = FleetSystem.StrengthOf(w, house.Id), price = DuelCalls.Price(w, bh.Id, house.Id), odds = FeudSystem.DuelOdds(me, by); string ships = Counted.Hulls(hulls);
+        string scene = (h % 3) switch
+        {
+            0 => $"The herald is about nineteen, and has learned it by heart. “{by.Name} has {ships} fuelled and waiting. {Cap(he)} would rather not use them. {Cap(he)} will meet you on open ground, one against one, and whoever loses will give way, and nobody else need die of it.” The herald swallows. “If you do not come, {he} will use them.”",
+            1 => $"{by.Name} asks for the floor of the Senate, and does not use it to make a speech. “I have {ships},” {he} says, looking at you. “I also have a sword. I should like the honourable member to tell me by the end of the year which of them to bring.” Nobody coughs. An old senator in the third row begins, very quietly, to put away {(h % 2 == 0 ? "his" : "her")} papers.",
+            _ => $"A glove comes in a box, by courier, with a list folded inside it. The glove belongs to {by.Name}. The list is of ships: {ships}, by name, with their captains, and the day each of them was fuelled. At the bottom {he} has written, by hand: “Or you could come yourself.”"
+        };
+        AnswerCallCommand Do(string how) => new(me.Id, how); var meet = Do(AnswerCallCommand.Meet); var send = Do(AnswerCallCommand.Champion); var pay = Do(AnswerCallCommand.Amends); var no = Do(AnswerCallCommand.No); var ch = DuelCalls.Champion(w);
+        StakeItem Win(int n, string who) => new("duel", "crossed-sabres", n, "win " + SchemeSystem.In100(n), who, true);
+        var answers = new List<QuestionAnswer> { new("meet", Voiced("“Tell them I will bring the sword as well.”", $"Meet {him} yourself, between the ships.", $"Meet {him} yourself."), meet, meet.Refusal(ctx), new[] { Win(odds, $"About how often a hand like yours beats one like {his}") },
+            $"You fight it yourself, blow by blow. Win, and let {him} live, and {bh.Name} swears to {DuelCalls.OathYears} years of peace. Kill {him}, and it is war. {DuelCalls.WarLose(w, by)}") };
+        if (ch != null) answers.Add(new("champion", Voiced($"“{First(ch)} will stand for the house.”", $"Send {ch.Name} to the field in your place.", $"Send {First(ch)} instead."), send, send.Refusal(ctx), new[] { Win(FeudSystem.DuelOdds(ch, by), $"That {ch.Name} wins") }, $"If {First(ch)} wins, {bh.Name} swears to {DuelCalls.OathYears} years of peace. If not, you pay {Money.Credits(price)}. Whoever loses is wounded, and lives."));
+        answers.Add(new("amends", Voiced("“What would it cost to keep them on the ground?”", $"Pay {bh.Name} what it asks, and let it end there.", "Pay what they ask."), pay, pay.Refusal(ctx), new[] { Credits(house, -price), Legitimacy(house, -DuelCalls.RefusedStanding), Regard(w, by, me, DuelCalls.AmendsRegard) }, "There is no war and no meeting, and everybody knows why."));
+        answers.Add(new("no", Voiced("“Then let them come.”", "Say no, and call up the fleet.", "Say no, and have the war."), no, no.Refusal(ctx), new[] { Legitimacy(house, -DuelCalls.RefusedStanding), new StakeItem("war", "crossed-sabres", 0, "war", $"{bh.Name} goes to war with you", false) }, $"{bh.Name} goes to war with you, with {ships} to your {Counted.Hulls(ours)}."));
+        list.Add(new Question { Key = CalledOut + ":" + by.Id, Kind = CalledOut, Scene = h % 3 == 1 ? "senate" : "broken-peace", Due = w.Turn, Title = "A Glove, or a Fleet", Body = scene + " " + root,
+            Facts = $"{by.Name} is the head of {bh.Name}, and thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. It has {ships} to your {Counted.Hulls(ours)}. {Cap(he)} is {by.Age}, and {(FeudSystem.Prowess(by) - FeudSystem.Prowess(me) >= 3 ? "better with a blade than you are" : FeudSystem.Prowess(me) - FeudSystem.Prowess(by) >= 3 ? "not so good with a blade as you are" : "about as good with a blade as you are")}.", Lapse = $"Left unanswered, it is a refusal, and {bh.Name} goes to war.",
             Cast = Roles(("rival", by.Id)), Go = "person:" + by.Id, GoSays = "See " + by.Name, Answers = answers.ToArray() });
     }
 
@@ -776,6 +799,10 @@ public static class Questions
                     answers.Add(new QuestionAnswer("counter", "“If they want a court, they can have one.” Counter-sue.", counter, no, new[] { Credits(house, -LadderSystem.FeeOf(stake)), Clout(house, -LadderSystem.CounterClout) },
                         $"Your own claim on the same matter. What turns on it doubles to {Money.Credits(stake * 2)}: if you win, {otherName} pays you that, and if you lose you pay it."));
                 }
+                // the old way: two people in a circle of chalk, in place of the hearing (DuelCalls)
+                var blade = new SuitCommand(me.Id, SuitCommand.Blade, b.Id); string? noBlade = blade.Refusal(ctx); var across = DuelCalls.SuitFoe(w, b); int bladeOdds = across != null ? FeudSystem.DuelOdds(me, across) : 0;
+                answers.Add(new QuestionAnswer("blade", Voiced("“There is an older way to settle it. Ask them if they remember it.”", "Offer them the circle, blade to blade."), blade, noBlade, noBlade != null || across == null ? Array.Empty<StakeItem>() : new[] { new StakeItem("duel", "crossed-sabres", bladeOdds, "win " + SchemeSystem.In100(bladeOdds), $"About how often a hand like yours beats one like {across.Name}'s", true) },
+                    across == null ? "" : $"No praetor, and no appeal. You fight {across.Name} yourself, in a circle chalked on the floor of the court. Whoever is driven over the line or cut deeply has lost, and pays the whole {Money.Credits(stake)}, whatever the law says."));
                 var plaintiff = other != null ? Economy.HeadOf(w, other) : null;
                 list.Add(new Question
                 {

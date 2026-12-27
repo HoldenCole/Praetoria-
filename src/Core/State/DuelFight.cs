@@ -7,6 +7,13 @@ public static class Blow
     public static readonly string[] All = { Cut, Thrust, Feint, Guard, Back, Close };
 }
 
+/// <summary>The kinds of duel there are, each with its own place, its own end and its own stake.</summary>
+public static class DuelKind
+{
+    public const string Training = "training", Honour = "honour", Battle = "battle", Dispute = "dispute", War = "war";
+    public static string Name(string kind) => kind switch { Training => "Training", Honour => "A matter of honour", Battle => "On the field of battle", Dispute => "A dispute, settled by the blade", War => "A war hangs on it", _ => "" };
+}
+
 /// <summary>One of the two in a duel: who they are, and what they have left.</summary>
 public sealed class Duellist
 {
@@ -33,6 +40,8 @@ public sealed record DuelBeat(int N, string A, string B, int HurtA, int HurtB, s
 public sealed class DuelFight
 {
     public string Id = "", Place = "", Cause = "";
+    /// <summary>What sort of duel it is, for whoever draws it and tells it (docs/MILITARY.md, "Kinds of duel"): one of <see cref="DuelKind"/>.</summary>
+    public string Kind = "";
     /// <summary>For a meeting between two armies, the kind of world it is on ("city", "farm", "forge", "ice"): the picture is of that ground.</summary>
     public string Ground = "";
     /// <summary>Where: "deck", "gate" or "yard"; and to what: "blood" (the first wound that counts), "yield" or "death".</summary>
@@ -43,7 +52,7 @@ public sealed class DuelFight
     /// <summary>What they will do in truth: one of the two the player is shown.</summary>
     public string Will = Blow.Guard;
     public List<DuelBeat> Beats = new();
-    /// <summary>-1 while it is fought; and how it ended: "blood", "yield", "down", "killed", "spared", "parted".</summary>
+    /// <summary>-1 while it is fought; and how it ended: "blood", "yield", "down", "killed", "spared", "parted", "out" (driven over the line).</summary>
     public int Winner = -1; public string End = "";
     /// <summary>The loser is down or has yielded, and the winner has yet to say what becomes of them.</summary>
     public bool Mercy;

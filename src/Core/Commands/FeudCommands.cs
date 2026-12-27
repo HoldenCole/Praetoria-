@@ -43,6 +43,19 @@ public sealed class AnswerCallCommand : ICommand
     public void Execute(CommandContext ctx) => DuelCalls.Answer(ctx.World, _how);
 }
 
+/// <summary>The head calls another house's head out with a war hanging on it (DuelCalls.Throw): to end a war, or to have one out before it begins.</summary>
+public sealed class GloveCommand : ICommand
+{
+    private readonly string _foeId;
+    public GloveCommand(string actorId, string foeId) { ActorId = actorId; _foeId = foeId; }
+    public string ActorId { get; }
+    public string Describe() => "throw down a glove to " + _foeId;
+    public string Said(World w) => $"call {w.Char(_foeId)?.Name} out, with a war on it";
+    public string? Refusal(CommandContext ctx) => ctx.World.ProtagonistId != ActorId ? "only the head of a house can" : DuelCalls.GloveRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Char(_foeId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => DuelCalls.Throw(ctx.World, ctx.World.Char(ActorId)!, ctx.World.Char(_foeId)!);
+}
+
 /// <summary>A duel the head has fought with their own hand (DuelCalls.Settle). Final: nobody takes back a blow.</summary>
 public sealed class FoughtDuelCommand : ICommand
 {

@@ -8,7 +8,7 @@
    What the end of it means is for whoever opened the window. *@
 <div class="du" data-duel="@(_d.Over ? "over" : _d.Mercy ? "mercy" : _on ? "fight" : "brief")" data-beat="@_d.Beats.Count" data-tell="@_d.Tell" data-busy="@_busy" data-keeps-keys="1" tabindex="-1" @ref="_root" @onkeydown="Key" style="--us:@_d.Me.Colour;--them:@_d.Foe.Colour">
     <div class="du-stage" @ref="_stage"></div>
-    <header class="du-head">@Side(0)<div class="du-title"><h1>@Title</h1><p>@(_d.Terms == "touch" ? "Blunted blades, first to three touches" : _d.Terms == "blood" ? "To the first deep wound" : _d.Terms == "death" ? "To the death" : "Until one of you yields")</p></div>@Side(1)</header>
+    <header class="du-head">@Side(0)<div class="du-title" data-duel-kind="@_d.Kind">@if (DuelKind.Name(_d.Kind) is { Length: > 0 } sort) { <span class="du-kind">@sort</span> }<h1>@Title</h1><p>@DuelProse.Terms(_d)</p></div>@Side(1)</header>
     <div class="du-foot">
         @if (!_on)
         {
@@ -17,11 +17,11 @@
         }
         else if (_d.Over)
         {
-            <div class="du-say" data-duel-end="@_d.End" data-duel-won="@(_d.Winner == 0 ? 1 : 0)"><h2>@(_d.Winner == 0 ? "You have won" : _d.End == "killed" ? "You are killed" : "You have lost")</h2><p>@_last @DuelProse.Ending(_d)</p></div><div class="du-acts"><button class="plate-btn" data-duel-done="1" @onclick="() => OnDone.InvokeAsync(_d)">Go on</button></div>
+            <div class="du-say" data-duel-end="@_d.End" data-duel-won="@(_d.Winner == 0 ? 1 : 0)"><h2>@(_d.Winner == 0 ? "You have won" : _d.End == "killed" ? "You are killed" : "You have lost")</h2><p>@_last @DuelProse.Ending(_d)</p>@if (DuelProse.Lesson(_d) is { Length: > 0 } lesson) { <p class="du-lesson" data-duel-lesson="1">@lesson</p> }</div><div class="du-acts"><button class="plate-btn" data-duel-done="1" @onclick="() => OnDone.InvokeAsync(_d)">Go on</button></div>
         }
         else if (_d.Mercy)
         {
-            <div class="du-say" data-duel-mercy="1"><p>@_last @DuelProse.Ending(_d)</p></div>
+            <div class="du-say" data-duel-mercy="1"><p>@_last @DuelProse.Ending(_d)</p><p class="du-fate"><b>Let @Him live.</b> @SpareSays</p><p class="du-fate"><b>Finish it.</b> @KillSays</p></div>
             <div class="du-acts"><button class="plate-btn" data-duel-spare="1" title="@SpareSays" @onclick="() => Decide(false)">Let @Him live</button><button class="gd-btn" data-duel-kill="1" title="@KillSays" @onclick="() => Decide(true)">Finish it</button></div>
         }
         else
@@ -90,7 +90,7 @@
             <div><b>@x.Name</b>
                 <span class="du-bar blood" title="Blood. At nothing, they are down."><i style="width:@((int)Math.Max(0, x.Blood))%"></i></span>
                 <span class="du-bar breath" title="Breath. Every blow costs some. Out of breath, a hand is slow and easy to read."><i style="width:@((int)x.Breath)%"></i></span>
-                <small>@(_d.Terms == "touch" ? $"{x.Hits} of {DS.Touches} touches" : DuelProse.State(x))</small></div>
+                <small>@(_d.Terms == "touch" ? $"{x.Hits} of {DS.Touches} touches" : _d.Terms == "line" ? DuelProse.OnLine(x) : DuelProse.State(x))</small></div>
         </div>
     };
     public void Dispose() { _gone = true; _ = Js.InvokeVoidAsync("praetoriaDuel.close"); _self?.Dispose(); }

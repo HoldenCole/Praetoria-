@@ -52,7 +52,7 @@ public static class DuelProse
         if (d.Terms == "touch" && (b.HurtA > 0 || b.HurtB > 0))
         {
             string score = $"That is {Counted.Word(d.Me.Hits)} to you and {(d.Foe.Hits == 0 ? "none" : Counted.Word(d.Foe.Hits))} to {{him}}.";
-            return Fill((b.HurtA > 0 && b.HurtB > 0 ? S("tb", "A touch each, in the same breath, and you both claim it.", "You ring on {him} and {he} rings on you.") : b.HurtB > 0 ? S("ta", $"A touch, on {Where(b.WhereB)}. {{He}} says a word you did not know {{he}} knew.", $"Clean, on {Where(b.WhereB)}. Somebody on the steps claps.", $"You rap {{him}} on {Where(b.WhereB)}, and {{he}} lifts a hand to own it.") : S("tf", $"{{He}} has you on {Where(b.WhereA)}. It will be blue by supper.", $"A touch to {{him}}, on {Where(b.WhereA)}. {{He}} is kind enough not to smile.", $"You feel that one, on {Where(b.WhereA)}.")) + " " + score, d.Foe);
+            return Fill((b.HurtA > 0 && b.HurtB > 0 ? S("tb", "A touch each, in the same breath, and you both claim it.", "You ring on {him} and {he} rings on you.") : b.HurtB > 0 ? S("ta", $"A touch, on {Where(b.WhereB)}. {{He}} says a word you did not know {{he}} knew.", $"Clean, on {Where(b.WhereB)}. {{He}} nods.", $"You rap {{him}} on {Where(b.WhereB)}, and {{he}} lifts a hand to own it.") : S("tf", $"{{He}} has you on {Where(b.WhereA)}. It will be blue by supper.", $"A touch to {{him}}, on {Where(b.WhereA)}. {{He}} is kind enough not to smile.", $"You feel that one, on {Where(b.WhereA)}.")) + " " + score, d.Foe);
         }
         if (b.HurtB > 0 && b.HurtA > 0) L.Add(S("both", $"You both go through at once. You have {{him}} in {Where(b.WhereB)}, and {{he}} has you in {Where(b.WhereA)}.", $"Neither of you gives way, and both blades come back red. The {(b.HurtB >= b.HurtA ? "worse" : "lesser")} wound is {(d.Foe.Sex == "female" ? "hers" : "his")}."));
         else if (b.HurtB > 0) L.Add(b.A switch
@@ -85,8 +85,29 @@ public static class DuelProse
             (Blow.Close, _) => S("push", "You are breast to breast, and shoving. Neither of you can use a blade. You break apart.", "The two of you meet like carts in a lane. There is a good deal of grunting, and then there is space again.", "Visor to visor. You can hear what {he} thinks of you. Then you shove, and you are apart."),
             _ => S("clash", "The blades meet in the middle, and both of you feel it in the teeth.", "Both of you miss, and both of you know how near it was.", "Steel, sparks, and nothing to show for it.")
         });
+        if (d.Terms == "line" && d.Winner < 0) { if (d.Me.Ground <= 0) L.Add(S("myline", "Your heel is on the chalk.", "There is no floor left behind you, only the line.", "One step more, and you are out.")); else if (d.Foe.Ground <= 0) L.Add(S("theirline", "{His} heel is on the chalk. Push.", "{He} is on the line, and knows it.", "One more step back, and {he} is out.")); }
         return string.Join(" ", L);
     }
+    /// <summary>What a friend tells the player after a bout: the thing they did most that went wrong, or right. It is true, and it is how the game is learned.</summary>
+    public static string Lesson(DuelFight d)
+    {
+        if (d.Kind != DuelKind.Training || d.Beats.Count == 0) return ""; var B = d.Beats; int N(Func<DuelBeat, bool> f) => B.Count(f);
+        var L = new List<(int N, string Says)>
+        {
+            (N(b => b.A is Blow.Cut or Blow.Thrust && b.B == Blow.Guard && b.HurtB == 0) * 3, "“You keep hitting my guard,” {he} says. “When I am waiting for you, feint, or walk through me. A guard is only good against a real blow.”"),
+            (N(b => b.A == Blow.Guard && b.B is Blow.Feint or Blow.Close && b.A == Blow.Guard) * 3, "“You sit behind that guard as if it were a wall,” {he} says. “I only have to feint, or lean on it. Step back from a rush, and cut into a feint.”"),
+            (N(b => b.A == Blow.Close && b.B == Blow.Thrust) * 5, "“Never run at a point,” {he} says, and prods the place. “If my hand goes back to my hip, stay where you are.”"),
+            (N(b => b.A == Blow.Feint && b.B is Blow.Cut or Blow.Thrust && b.A == Blow.Feint) * 3, "“A feint is a question,” {he} says. “Do not ask it when I am already answering. If a blow is coming, turn it.”"),
+            (N(b => b.A == Blow.Back) >= 3 ? 7 : 0, "“You give ground very politely,” {he} says. “There are only so many steps behind you. Turn a blow now and then instead, and then I am the one who is off balance.”"),
+            (N(b => b.A == Blow.Guard && b.B is Blow.Cut or Blow.Thrust && b.A == Blow.Guard && b.HurtA == 0) * 2, "“That is the way,” {he} says. “Turn it first, and hit me after, when I am all elbows. You did that well.”"),
+        };
+        var best = L.Where(x => x.N >= 3).OrderByDescending(x => x.N).FirstOrDefault(); return Fill(best.Says ?? "“You watch the blade,” {he} says. “Watch the feet. The feet do not know how to lie.”", d.Foe);
+    }
+    /// <summary>How near each of them is to the line, in a dispute: "two steps from the line", "on the line".</summary>
+    public static string OnLine(Duellist d) => (State(d) is var s && s == "No ground left" ? "" : s.Replace(", no ground left", "") + ", ") + Steps(d) is var t ? char.ToUpperInvariant(t[0]) + t[1..] : "";
+    private static string Steps(Duellist d) => d.Ground <= 0 ? "on the line" : $"{Counted.Word(d.Ground)} {(d.Ground == 1 ? "step" : "steps")} from the line";
+    /// <summary>How the fight is won, for under its title.</summary>
+    public static string Terms(DuelFight d) => d.Terms switch { "touch" => "Blunted blades, first to three touches", "blood" => "To the first deep wound", "line" => "Over the line, or the first deep wound", "death" => "To the death", _ => "Until one of you yields" };
     private static string Cap(string s) => char.ToUpperInvariant(s[0]) + s[1..];
 
     /// <summary>How somebody is, in a few words, for beside their name.</summary>
@@ -106,6 +127,8 @@ public static class DuelProse
     {
         var f = d.Foe; if (d.Winner < 0) return ""; bool won = d.Winner == 0; string S(params string[] x) => Fill(x[(int)(DuelSystem.SeedOf(d.Id + ":end") % (ulong)x.Length)], f);
         if (d.Mercy) return d.End == "yield" ? S(Quarter) : S("{He} is down, and trying to reach a blade that is no longer there.", "{He} falls to {his} knees, and cannot get up from them. {He} is looking at you, and breathing.", "{His} leg goes, and then the rest of {him}. The blade skids away across the ground, and you both watch it go.", "{He} tries to stand, twice. Then {he} stays where {he} is, and waits to see what you are.", "It is a while before either of you understands that {he} is not going to get up.");
+        if (d.End == "out") return won ? S("{His} heel comes down on the far side of the chalk. {He} looks at it. So does everybody else. “Over,” says the clerk, and writes it down.", "{He} goes back one step too many, and there is a white mark across {his} boot. “Over the line,” says the clerk. The gallery lets its breath go.", "You give {him} your shoulder, and {he} is out, and sitting on the marble. The oldest of the three judges is seen to smile.")
+            : S("You feel the chalk under your heel before you see it. “Over,” says the clerk, and writes it down.", "You give one step more than you have. There is chalk on your boot, and the whole court can see it.", "{He} gives you {his} shoulder, and the line goes by under you. “Over,” says the clerk, not looking up.");
         if (d.End == "touches") return won ? S("“Again tomorrow,” {he} says, out of breath. “I had the sun in my eyes.” There is no sun.", "{He} bows, and holds the bow a little too long, because {he} has no breath to get up again.") : S("“You drop your shoulder,” {he} says, not unkindly. “Everybody can see it from the street.”", "{He} salutes. “Better,” {he} says. “Last time you never got near me.”");
         if (d.Scene == "deck") return (won, d.End) switch
         {
@@ -114,6 +137,21 @@ public static class DuelProse
             (true, _) => S("{He} holds the blade out to you by the wrong end, and says a word over {his} shoulder. All down the passage, people stop.", "“Enough. Enough!” {he} shouts, and it is not you {he} is shouting at. The fighting stops, deck by deck."),
             (false, "killed") => "The deck is cold against your back, and the ship is very loud, and then it is not.",
             _ => S("Somebody has you by the collar, and is dragging you back through the hole. It is your own sergeant. “Next time, sir, let us go first.”".Replace(", sir", ""), "You are pulled out of it by the straps, with your boots trailing. The lock shuts on the noise.")
+        };
+        if (d.Scene == "circle") return (won, d.End) switch
+        {
+            (_, "blood") => won ? S("That one went deep. The clerk puts up a hand, and it is over. {He} stands looking at the red on the marble as if somebody ought to clean it.", "The clerk has seen enough, and says so. One of the judges is already writing.") : S("That one went deep, and it is yours. The clerk puts up a hand. Somebody in the gallery says a sum of money, quietly.", "The clerk has seen enough of your blood on that floor. The suit is lost."),
+            (_, "parted") => won ? "You can neither of you lift an arm. The three judges put their heads together, and find for you." : "You can neither of you lift an arm. The three judges put their heads together, and do not find for you.",
+            (true, "killed") => "Nobody had thought it would come to that, over money. The gallery empties very quietly.", (false, "killed") => "You are looking up at the ceiling of the court. It has stars painted on it. You had never noticed.",
+            (true, _) => S("{He} drops {his} blade inside the circle. “Have it,” {he} says. “Have all of it.”", "You step back, and {he} walks out over the chalk without looking at anybody."), _ => S("You let the blade go. It is a great deal of money. It is not so much as all that.", "{He} waits until you have said it loudly enough for the clerk.")
+        };
+        if (d.Scene == "stake") return (won, d.End) switch
+        {
+            (true, "killed") => S("{He} goes down on the painted line, halfway between the ships. On the far ramp somebody screams a name. Then the engines change their note.", "It is very quick. You look up, and all along the other ramp they are putting their helmets back on."),
+            (true, "parted") => "Neither of you can lift an arm. It is {his} own people who call it, and they call it for you.".Replace("{his}", Pronoun.His(f.Sex)),
+            (true, _) => S("You put out a hand. {He} looks at it, and at the ships, and at it again. Then {he} takes it, and on both ramps people sit down where they are.", "You step back. {He} gets up by stages. “Well,” {he} says, “that is a good many people who will be home for dinner.”"),
+            (false, "killed") => "The sky is going pink. Somebody is running. You hope that they will all have the sense to go home.",
+            _ => S("{His} point is at your throat, and behind it you can see your own ship, with every face in it. Then the point goes away. “Go and tell them,” {he} says.", "{He} lets you up. It is a long walk back to your own ramp, and nobody on it says a word until you are inside.")
         };
         if (d.Scene == "gate") return (won, d.End) switch
         {

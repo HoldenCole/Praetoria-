@@ -1,6 +1,6 @@
 """The places people fight in js/duel.js: a boarding deck, a house's yard at night, and open ground between two armies on each kind of world. Nobody stands in the middle: the game puts them there, and lays the picture back over
 the floor (y from -4 to 6, z 0) and the far wall (y 6) as this camera saw it, so the camera here must be the one in js/duel.js (REF).
-   PYTHONHASHSEED=0 PORTRAIT_KIT=... python arenas.py RAW [deck yard field-city field-farm field-forge field-ice guests] [--quick], then finish.py RAW ../../../src/Web/wwwroot/img/duel"""
+   PYTHONHASHSEED=0 PORTRAIT_KIT=... python arenas.py RAW [deck yard drill circle stake field-city field-farm field-forge field-ice guests] [--quick], then finish.py RAW ../../../src/Web/wwwroot/img/duel"""
 import scenes
 import fields
 from scenes import *
@@ -87,6 +87,55 @@ def field_farm():
 def field_ice():
     def near(r): mud((.60, .66, .73), stone((.66, .75, .84), .3, .1, .1), 300)
     return open_('field_ice', -14, -70, -4, near)
+# where the other kinds of duel are fought (docs/MILITARY.md, "Kinds of duel"): a drill hall in the morning, the floor of a court with a chalk circle on it, and the ground between two landed ships
+@arena
+def drill():
+    eye(); sky((.62, .78, 1.0), (1.0, .95, .84), 2.4, clouds=.4, glow_=.5, az=30, seed=4); wd = wood((.23, .125, .060), .62); dk = wood((.10, .050, .024)); pl = stone((.46, .41, .34), .8, 0, .5)
+    [box((x, 1, -.05), (.30, 14, .10), wood((.20 + .035 * (i % 3), .110 + .018 * (i % 3), .052), .58), bevel=.004) for i, x in enumerate(np.arange(-15.2, 15.3, .304))]
+    # a wall of tall windows, and the sun coming through them in bars
+    box((0, 7.3, .75), (34, .3, 1.5), dk, bevel=.02); box((0, 7.3, 6.9), (34, .3, 1.8), pl, bevel=0)
+    for x in np.arange(-15, 15.1, 3.0): box((x, 7.2, 3.6), (.75, .5, 7.2), pl, bevel=.03); box((x, 6.92, 1.0), (.95, .16, 2.0), dk, bevel=.02)
+    for x in np.arange(-13.5, 13.6, 3.0): [box((x + d, 7.3, 3.7), (.05, .08, 4.6), dk, bevel=0) for d in (-.56, 0, .56)]; [box((x, 7.3, z), (2.2, .08, .05), dk, bevel=0) for z in (2.4, 3.4, 4.4, 5.4)]
+    [box((x, y, 6.4), (.26, 14, .40), dk) for x in (-7.5, -2.5, 2.5, 7.5) for y in (1,)]; [rod((x, 5.6, 6.2), (x, 5.6, 5.3), .012, dk, 6) for x in (-5, 0, 5)]
+    # practice blades in a rack, straw men on posts, mats, a bench with a towel and a jug
+    [box((x, 6.3, .7), (.10, .36, 1.4), dk) for x in (-3.0, -.9)]; [box((-1.95, 6.3, z), (2.2, .09, .09), dk) for z in (.45, 1.22)]; [rod((-2.75 + i * .23, 6.18, .1), (-2.75 + i * .23, 6.26, 1.55), .017, wood((.38, .24, .12)), 8) for i in range(8)]
+    st = cloth((.42, .30, .14), .95); lt = cloth((.16, .075, .035), .7)
+    for x, y, t in ((-7.0, 5.3, 12), (6.2, 5.6, -14), (8.2, 5.0, -24)): rod((x, y, 0), (x, y, 1.9), .055, dk, 10); lathe((x, y, .78), [(0, 0), (.20, .02), (.25, .25), (.27, .55), (.20, .72), (0, .76)], st, 24); [lathe((x, y, .78 + z), [(.262, 0), (.272, .02), (.272, .07), (.262, .09)], lt, 24) for z in (.12, .42)]; ball((x, y, 1.76), .15, st, 18, (1, 1, 1.2)); rod((x - .52 * math.cos(math.radians(t)), y - .52 * math.sin(math.radians(t)), 1.38), (x + .52 * math.cos(math.radians(t)), y + .52 * math.sin(math.radians(t)), 1.38), .06, st, 10)
+    box((2.6, 6.3, .44), (2.2, .42, .07), wd); [box((2.6 + d, 6.3, .2), (.08, .36, .42), dk) for d in (-.9, .9)]; sheet((2.0, 6.08, .50), .5, .40, cloth((.62, .58, .50), .95), 4, .04, 4, seed=5); lathe((3.2, 6.3, .48), [(0, 0), (.08, 0), (.11, .10), (.07, .22), (.05, .26), (.065, .30)], stone((.30, .15, .08), .4), 24)
+    [box((x, y, .035), (1.9, 1.1, .07), cloth(c, .95), t, .03) for x, y, t, c in ((-8.6, 3.6, 8, (.10, .14, .18)), (-8.4, 3.7, 3, (.10, .14, .18)), (8.9, 3.4, -12, (.22, .06, .05)))]
+    sunlight((-.42, -.80, -.62), 5.2, (1, .86, .64), .6); area((0, -7, 6), (0, 3, .8), 520, 7, (.86, .88, 1)); return dict(haze=(.016, (.80, .70, .54)))
+@arena
+def circle():
+    eye(); st = stone((.17, .165, .17), .32, .20, 1.2); fl = stone((.070, .070, .080), .24, .10, 1.0, (1.5, 1.5)); wd = wood((.095, .042, .020)); floor(36, 16, fl, (0, 1, 0))
+    # the circle: chalk, drawn that morning by somebody on their knees, and the two marks to stand on
+    ch = plain('chalk', (.80, .79, .74), .95); r = np.random.default_rng(3); R = 2.75; L = []
+    for a in np.linspace(0, math.tau, 900, endpoint=False):
+        if r.random() < .90: q = R + r.normal(0, .014); L.append(((q * math.cos(a), q * math.sin(a) * .86 + .1, .0045), (.022 + r.uniform(0, .02), r.uniform(.03, .065), .001)))
+    boxes(L, ch); [box((sx * 1.25, .1, .004), (.05, .50, .002), ch, r.uniform(-3, 3), 0) for sx in (-1, 1)]
+    # the bench at the end, three chairs and one judge up; the public in tiers to either side
+    box((0, 7.4, .9), (8.4, 2.6, 1.8), st, bevel=.03); box((0, 6.05, 1.30), (7.6, .26, 2.6), wd, bevel=.03); [box(((i - 3) * 1.06, 5.90, 1.28), (.90, .05, 2.0), wd, bevel=.02) for i in range(7)]; box((0, 5.90, 2.64), (7.9, .55, .10), wd, bevel=.02)
+    for i, x in enumerate((-2.2, 0, 2.2)): chair((x, 7.0, 1.9), high=2.0 + .5 * (i == 1), w=.8, m=wd, seat=RED); seat((x, 6.65, 2.40), pose=(SIT, LEAN, SIT)[i], sex=('female', 'male', 'female')[i], age=(48, 69, 57)[i], race=('african', 'caucasian', 'light')[i], wear='cloak', col=(.03, .03, .035), trim=(.38, .30, .16), under=(.35, .34, .32), hcol=GREY, seed=70 + i); desklamp((x + .85, 5.95, 2.69)); paper((x, 5.85, 2.69), 180)
+    co = cast_(12, 90, (SIT, LEAN, SIT), ('cloak', 'gown', 'coat'), ((.17, .16, .14), (.05, .07, .12), (.13, .03, .03), (.09, .09, .10), (.10, .12, .08), (.20, .17, .12)), (20, 74)); k = 0
+    for sx in (-1, 1):
+        for i in range(4):
+            y = 4.9 + i * 1.0; z = .42 * (i + 1); box((sx * 9.6, y, z / 2), (10.2, 1.0, z), st, bevel=.02); box((sx * 9.6, y + .25, z + .2), (10.0, .45, .40), wd, bevel=.02)
+            for x in np.arange(5.0, 14, .78):
+                if r.random() < .82: again(co[k % 12], (sx * (x + r.uniform(-.1, .1)), y + .12, z - .02), -sx * 14 + r.normal(0, 10)); k += 1
+        rod((sx * 4.7, 4.2, .95), (sx * 14, 4.2, .95), .035, BRASS(), 12); [rod((sx * x, 4.2, 0), (sx * x, 4.2, .95), .025, BRASS(), 8) for x in np.arange(4.7, 14, 1.4)]; person((sx * 4.0, 4.5, 0), 180 - sx * 28, BEHIND, 'male', 34, wear='suit', col=(.03, .035, .05), seed=81 + sx)
+    box((0, 12.6, 5), (40, .4, 10), stone((.13, .125, .125), .55, 0, .7, (1.8, .9)), bevel=0); [fin((x, 11.9, 0), 9, st) for x in (-12, -8, -4.6, 4.6, 8, 12)]; banner((0, 12.2, 8.8), 2.6, 4.6, (.05, .055, .07), trim=(.5, .40, .2), seed=1)
+    area((0, .5, 9.5), (0, .3, 0), 1500, 2.4, (1, .93, .80), spread=70); area((-7, -5, 7), (0, 4, 1), 520, 5, (.62, .74, 1)); [area((sx * 9, 2, 7.5), (sx * 9, 7, 1), 520, 3, (1, .84, .62)) for sx in (-1, 1)]; area((0, 3.4, 6.5), (0, 7, 2.5), 260, 2, (1, .86, .66)); return dict(haze=(.012, (.34, .30, .26)))
+@arena
+def stake():
+    # the ground between two landed ships, before the sun is up: each has its ramp down and its lights on, and neither has shut its engines off
+    eye(); sky((.13, .17, .34), (1.0, .50, .24), .9, clouds=.75, glow_=1.7, az=90, glowcol=(1, .56, .26), stars=.3, seed=23); sunlight((.15, -1, -.16), 1.9, (1, .62, .36), 2); fl = stone((.13, .125, .125), .62, 0, 1.0, (2.6, 2.6)); floor(300, 300, fl, (0, 120, 0)); wt = plain('paint', (.62, .60, .54), .7); hz = plain('mark', (.62, .34, .06), .7)
+    box((0, 5.0, .003), (30, .16, .002), wt, bevel=0); [box((x, 5.4, .003), (.55, .14, .002), hz, 35, 0) for x in np.arange(-12, 12.1, 1.1)]
+    dk = steel((.20, .21, .23), .42, (4, 2))
+    for sx, ac, lt, sd in ((-1, (.10, .095, .09), (1, .72, .42), 7), (1, (.42, .40, .36), (.62, .82, 1), 9)):
+        a = ship(120, sd, (.27, .28, .30), accent=ac, kind='heavy'); fly(a, (sx * 33, 104, 15), (sx * 17, -20, 13)); [box((sx * (24 + i * 7), 58 + i * 16, 4), (1.6, 2.4, 9), dk, 0, .1) for i in range(3)]
+        # the ramp, and who has come down it
+        A = Vector((sx * 9, 22, 0)); B = Vector((sx * 20, 44, 7)); d = B - A; [box(tuple(A + d * ((i + .5) / 14) - Vector((0, 0, .2))), (4.6, d.length / 14 * 1.05, .3), dk, -math.degrees(math.atan2(d.x, d.y)), 0) for i in range(14)]; box((sx * 20.4, 45, 9.0), (5.2, .5, 3.6), glow(lt, 3), bevel=0); lamp((sx * 18, 40, 9), 4200, lt, 1.5); halo((sx * 20, 43.8, 9.0), 11, lt, .4)
+        [(rod((sx * x, y, 0), (sx * x, y, 4.6), .05, dk, 8), banner((sx * x, y - .05, 4.5), 1.15, 2.7, ac, trim=(.6, .55, .45), seed=int(x))) for x, y in ((5.6, 11.0), (8.2, 12.4), (11.0, 14.2))]; [lamp((sx * x, 7.5, 3.2), 150, lt, .3) for x in (6, 11)]
+    [smoke((x, y, z), q, (.30, .22, .20), i, .5, .5) for i, (x, y, z, q) in enumerate(((-34, 60, 5, 24), (36, 62, 5, 26), (0, 110, 7, 44)))]; land(6000, 2500, 240, 8, stone((.07, .07, .10), .95, 0, .01), (0, 2600, -30)); area((-7, -5, 6), (0, 2, .8), 420, 4, (1, .74, .48)); area((8, -4, 6), (0, 2, .8), 460, 4, (.56, .74, 1)); return dict(haze=(.007, (.44, .27, .22)))
 # those who came to watch a meeting in the yard: ten people in a row, cut out, for js/duel.js to stand about the arcade
 def guests():
     look((0, -9, 1.05), (0, 0, 1.05), 52); w = bpy.data.worlds.new('dark'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.12, .15, .22, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .5

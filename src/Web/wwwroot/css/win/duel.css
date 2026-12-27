@@ -14,3 +14,6 @@
 @media (max-width: 1180px) { .du-foot { flex-wrap: wrap; } .du-moves { flex-basis: 100%; } }
 .sf-lead { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: min(40rem, 88vw); padding: 1.3rem 1.6rem 1.2rem; background: rgba(12,17,23,.96); border-top: 4px solid #b5521f; z-index: 6; } .sf-lead h2 { margin: 0 0 .4rem; font-size: 1.5rem; } .sf-lead p { margin: 0 0 1rem; line-height: 1.5; font-size: 1.06rem; } .sf-lead .gd-acts { display: flex; gap: .7rem; }
 .sf-lead .plate-btn { padding: .65rem 1.5rem; border: 0; background: var(--bronze, #2c6f60); color: #fff; font: inherit; font-weight: 700; cursor: pointer; } .sf-lead .plate-btn:hover { filter: brightness(1.2); }
+.du-kind { display: inline-block; font-size: .95rem; opacity: .8; text-shadow: 0 1px 4px #000; }
+.du-lesson { font-style: normal; border-left: 3px solid currentColor; padding-left: .7rem; margin-top: .5rem; opacity: .92; }
+.du-fate { margin: .35rem 0 0; }

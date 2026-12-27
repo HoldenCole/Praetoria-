@@ -279,7 +279,7 @@ public static partial class YearMoments
             var otherHead = other != null ? Economy.HeadOf(w, other) : null;
             if (j.j.Kind == "suit")
             {
-                string title = LadderSystem.OnTerms(j.j) ? $"Terms with {otherName}" : won ? "The court finds for you" : "The court finds against you";
+                string title = LadderSystem.ByBlade(j.j) ? won ? "The suit is yours" : "The suit is lost" : LadderSystem.OnTerms(j.j) ? $"Terms with {otherName}" : won ? "The court finds for you" : "The court finds against you";
                 list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Ruled, "The verdict", title,
                     LadderSystem.RulingSays(w, j.j, house.Id) + (j.j.Matter.Length > 0 ? $". The suit was over {j.j.Matter}." : "."), won ? "Raise a glass" : "Bear it", "scales",
                     Lead(otherHead, "head of " + otherName), new[] { new MomentFace(head.Id, "you") }, other?.Id ?? "",

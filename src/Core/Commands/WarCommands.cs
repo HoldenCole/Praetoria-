@@ -72,6 +72,7 @@ public sealed class DeclareWarCommand : ICommand
         // The player may break one, and is told the price first (FleetSystem.TruceCostSays).
         if (actor.HouseId != w.Protagonist?.HouseId && Systems.FleetSystem.TruceBinds(w, actor.HouseId, _targetHouseId)) return $"a truce binds the two houses until year {Systems.FleetSystem.Truce(w, actor.HouseId, _targetHouseId)!.TruceUntil}";
         if (actor.Id != w.ProtagonistId && _targetHouseId == w.Protagonist?.HouseId && Systems.HousePacts.MarriageBar(w, actor.HouseId) is { } bound) return Systems.HousePacts.BarSays(w, bound);   // a marriage that binds (E-11)
+        if (_targetHouseId == w.Protagonist?.HouseId && Systems.DuelCalls.OathUntil(w, actor.HouseId) is > 0 and var oath) return $"its head swore an oath, blade in hand, to keep the peace until year {oath}";   // a war that was settled between two people (DuelCalls)
         if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) is { } why) return why;
         int cost = Cost(_rules, _goalSystemId.Length > 0);
         if (!ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = cost })) return $"it costs {cost} influence, and you have {ctx.PoolsOf(ActorId).Get(Pool.Influence)} left this year";

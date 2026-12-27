@@ -37,9 +37,9 @@ public static class PersonActs
         var evening = new AskEveningCommand(pid, them.Id);
         if (evening.Refusal(ctx) is not "" and var spent)
             list.Insert(0, new PersonAct("evening", "Spend an evening together", "kind", $"An evening with {them.Name}, as a scene: {Pronoun.He(them)} has something to say, you choose what to say back, and {Pronoun.He(them)} will bring it up again. One a year, and it costs nothing.", spent, evening, "", Go: "evening"));
-        // a bout in the yard, with one of the house or a friend (DuelCalls)
+        // a bout in the drill hall, with one of the house or a friend (DuelCalls)
         if (grown && (ours || regard >= 20) && DuelCalls.BoutRefusal(w, me, them) is var boutNo)
-            list.Add(new PersonAct("bout", "Cross blades in the yard", "kind", $"Blunted blades, first to {Counted.Word(DuelSystem.Touches)} touches, and you fight it yourself. {them.Name} thinks {DuelCalls.BoutRegard} the better of you, and your strain falls by {DuelCalls.BoutStrain}, whoever wins. Every {Counted.Word(DuelCalls.BoutsAStep)} bouts make you a little better with a blade, up to {Counted.Word(DuelCalls.BoutSteps * DuelCalls.BoutsAStep)} of them. One a year.", boutNo, null, "", Go: "bout:" + them.Id));
+            list.Add(new PersonAct("bout", "Train together", "kind", $"A bout in the drill hall: blunted blades, first to {Counted.Word(DuelSystem.Touches)} touches, and you fight it yourself. {them.Name} thinks {DuelCalls.BoutRegard} the better of you, and your strain falls by {DuelCalls.BoutStrain}, whoever wins. Every {Counted.Word(DuelCalls.BoutsAStep)} bouts make you a little better with a blade, up to {Counted.Word(DuelCalls.BoutSteps * DuelCalls.BoutsAStep)} of them. One a year.", boutNo, null, "", Go: "bout:" + them.Id));
         if (ours)
         {
             var gift = new WealthCommand(pid, WealthCommand.Gift, them.Id, PurseSum.ToString());
@@ -96,6 +96,13 @@ public static class PersonActs
         string slightSays = $"{them.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you, and you {(slightCost > 0 ? $"{slightCost} the worse of {him}" : $"no worse of {him} than you do, having slighted {him} {Counted.Times(RegardDeeds.RecentNeedles(w, pid, them.Id))} lately")}. What you did is written under the reason on both sides, with its year.";
         list.Add(new PersonAct("slight", $"Slight {him}", "harsh", slightSays, slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
             Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: slightSays + " It costs 1 influence.", AskYes: $"Slight {him}"));
+        // a duel that a war hangs on (DuelCalls): offered to end one, or where one could come of it and there is no love between the two
+        if (!ours && grown && Economy.HeadOf(w, theirs)?.Id == them.Id && (w.AtWar(mine.Id, theirs.Id) || regard <= DuelCalls.GloveAt && DuelCalls.CanMarch(w, theirs)))
+        {
+            var glove = new GloveCommand(pid, them.Id); bool war = w.AtWar(mine.Id, theirs.Id); int odds = FeudSystem.DuelOdds(me, them);
+            string says = $"You fight it yourself, blow by blow, on open ground between your two ships. {DuelCalls.Spare(w, "war:" + them.Id).Replace("There is no war. ", "")} That is if you win, and let {him} live. Kill {him}, and {(war ? "the war goes on, and is fought harder" : $"{theirs.Name} goes to war with you")}. {DuelCalls.WarLose(w, them)} A hand like yours beats one like {Pronoun.His(them)} {SchemeSystem.In100(odds)}.";
+            list.Add(new PersonAct("glove", war ? "Offer to end the war, blade to blade" : $"Call {him} out before the Senate", "harsh", says, glove.Refusal(ctx), glove, "", Ask: "plain", AskTitle: war ? $"End the war with {them.Name}, one against one?" : $"Call {them.Name} out, with a war on it?", AskBody: says, AskYes: war ? "Send the herald" : "Throw down the glove"));
+        }
         if (ours && grown)
         {
             bool struck = DisownSystem.IsStruck(them);

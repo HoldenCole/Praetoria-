@@ -126,7 +126,7 @@ public static partial class LadderSystem
         var mine = w.Protagonist?.HouseId; if (mine == null || (winner != mine && loser != mine)) return;
         if (kind == "suit" && sum > 0)   // what moved, named in the year's book: a line of the turn besides of its own, not folded into "offices" (the Paradox player's E-01)
         {
-            string on = how == PraetorTermsHow ? $"On terms before {judge}, praetor" : judge.Length == 0 ? "On terms out of court" : "By order of the court";
+            string on = how == BladeHow ? "A suit settled in the circle" : how == PraetorTermsHow ? $"On terms before {judge}, praetor" : judge.Length == 0 ? "On terms out of court" : "By order of the court";
             Presentation.TurnStages.Note(w, w.House(winner), $"{on}, from {w.House(loser)?.Name ?? "another house"}", sum);
             Presentation.TurnStages.Note(w, w.House(loser), $"{on}, to {w.House(winner)?.Name ?? "another house"}", -sum);
         }
@@ -138,12 +138,15 @@ public static partial class LadderSystem
     /// 1,300 credits" (persona round 3, politics 19).</summary>
     public static string OverturnedSays(JudgmentRecord j, string houseId) => j.Overturned <= 0 ? ""
         : $"overturned on appeal in year {j.Overturned}: " + (j.Repaid <= 0 ? "nothing was paid back" : j.LoserId == houseId ? $"you were paid back {Money.Credits(j.Repaid)}" : $"you paid back {Money.Credits(j.Repaid)}");
+    public const string BladeHow = "settled in the circle, blade to blade";
+    /// <summary>Whether a suit was settled by a duel in place of a hearing (DuelCalls.SettleSuit): no terms, and no praetor's finding.</summary>
+    public static bool ByBlade(JudgmentRecord j) => j.How == BladeHow;
     public const string HousesTermsHow = "settled between the two houses before the hearing", PraetorTermsHow = "brought to terms by the praetor: half of what was asked";
     /// <summary>How a praetor found between two houses: on the law, where it was doubtful, or against its plain reading.</summary>
     public const string LawHow = "ruled on the law", DoubtfulHow = "ruled where the law was doubtful", BentHow = "ruled against the plain reading of the law";
     /// <summary>Whether a ruling was terms and not a finding: the two houses came to them, or a praetor brought them to them. Terms are
     /// never reported as the court finding against the house (persona playtest E1).</summary>
-    public static bool OnTerms(JudgmentRecord j) => j.Kind == "suit" && (j.Judge.Length == 0 || j.How == PraetorTermsHow);
+    public static bool OnTerms(JudgmentRecord j) => j.Kind == "suit" && !ByBlade(j) && (j.Judge.Length == 0 || j.How == PraetorTermsHow);
     /// <summary>How a ruling came, as the list of rulings and the case report say it after "{judge}, praetor": terms a praetor brought are
     /// half of what turned on the suit, or about half where the hundreds do not halve, and the praetor is not named twice (the sci-fi
     /// player's round 3: "Marcus Vega, praetor: brought to terms by the praetor: half of what was asked" on 200 of 500).</summary>
@@ -155,6 +158,7 @@ public static partial class LadderSystem
     {
         bool won = j.WinnerId == houseId; string other = w.House(won ? j.LoserId : j.WinnerId)?.Name ?? "another house";
         string paid = won ? $"{other} paid {PaidOf(j.Sum, j.Owed)}" : $"you paid {other} {PaidOf(j.Sum, j.Owed, "your")}";
+        if (ByBlade(j)) return (won ? "You won the suit in the circle: " : "You lost the suit in the circle: ") + paid;
         if (!OnTerms(j)) return (won ? "The court found for you: " : "The court found against you: ") + paid;
         return (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}") + TermsHalf(j) + ": " + paid;
     }
@@ -251,6 +255,13 @@ public static partial class LadderSystem
         // "over a prize a fleet took, which both claim before it is heard")
         w.Log($"{house.Name} and {other?.Name} came to terms before the suit was heard, over {MatterOf(b)}, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} paid {PaidOf(half, asked)}, and the suit was withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
+    }
+
+    /// <summary>A suit settled in the circle: whoever's side won has the whole of what turned on it, or what the other holds, whatever the law says. It is over, and nobody may appeal it.</summary>
+    public static void SettleByBlade(World w, OfficeBusiness b, string winnerId)
+    {
+        var right = w.House(winnerId); var wrong = w.House(OtherIn(b, winnerId)); if (right == null || wrong == null) return; int asked = StakeOf(b), paid = Payable(wrong, asked); wrong.Treasury.Credits -= paid; right.Treasury.Credits += paid; b.Choice = SettledOut; b.WinnerId = winnerId; b.Paid = paid;
+        w.Log($"{wrong.Name} paid {right.Name} {PaidOf(paid, asked)}, and the suit was struck from the list."); Judged(w, "", winnerId, wrong.Id, paid, b, BladeHow, set: asked);
     }
 
     public static string? PleadRefusal(World w, Character? head, OfficeBusiness? b, Character? advocate)
