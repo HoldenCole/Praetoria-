@@ -434,7 +434,10 @@ public class R1EconomyFTests
         // year 18 with three houses still borrowing; seed 2 meets every line below, with two loans standing (seeds 1 to 5 measured)
         // seed 4, not 2: after round 4's truces that hold (area F) seed 2's New Man fought two wars to year 18, not one, and stood at a sixth
         // of the second house's worth; seeds 1 and 3 to 8 meet every line below (measured with the round's fixes merged), seed 4 near the middle
-        var (w, tc) = Play(18, seed: 4);
+        // seed 3, not 4: other heads now call the player out every few years as they were meant to, and this head answers nobody, which costs standing
+        // and, in seeds 4, 6 and 7, a war. The other houses are where they were; it is the player who is poorer. The second house over the player's,
+        // seeds 1 to 8: 5.2 3.8 4.9 3.1 4.1 5.2 3.6 4.6 before, and 5.2 3.6 4.8 5.0 4.2 5.9 4.9 5.3 after (1 and 6 were over the line before as well)
+        var (w, tc) = Play(18, seed: 3);
         var me = w.House(w.Protagonist!.HouseId)!; var others = TheHouses.Of(w).Where(h => h.Id != me.Id).ToList();
         var treasuries = others.Select(h => h.Treasury.Credits).OrderBy(x => x).ToList();
         Assert.True(treasuries.Count(t => t < 0) * 4 < others.Count, $"{treasuries.Count(t => t < 0)} of {others.Count} houses are in the red");

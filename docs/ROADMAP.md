@@ -80,7 +80,7 @@ common one, with its own people and cause: kept, and never the line the game is 
 
 | | Wish | Adds | |
 |---|---|---|---|
-| 1 | Duels that look like these two people: faces, wounds that show, onlookers, the real place | $5 | Done, 2026-12-26, but for the faces: the owner chose to keep the helmets |
+| 1 | Duels that look like these two people: faces, wounds that show, onlookers, the real place | $5 | Done, 2026-12-26, but for the faces: the owner chose to keep the helmets. Since 2026-12-27 there are five kinds (docs/MILITARY.md, "Kinds of duel") |
 | 2 | A written story that ends: the name changed everywhere, the houses take sides, last scenes | $5 | Later |
 | 3 | A betrayal by somebody close, with signs that could have been read | $4 | "Nine keys", and since 2026-12-26 "Three people knew" (docs/EVENTS.md, "Great turns") |
 | 4 | Hard academy years that make friends and enemies for life | $4 | Later. The Lyceum does some of it, and they did not play it |
