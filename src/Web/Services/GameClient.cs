@@ -218,7 +218,15 @@ public sealed class GameClient
     public void OpenDuel(string key) { _duel = key; _duelPut = ""; Notify(); }
     /// <summary>The window closed with nothing fought: a meeting agreed to waits until the year's end.</summary>
     public void PutOffDuel() { _duelPut = DuelKey + ":" + (World?.Turn ?? 0); _duel = ""; Notify(); }
-    public void DuelFought(Praetoria.Core.State.DuelFight d) { string? key = DuelKey; _duel = ""; if (key != null && World != null) Settle(new FoughtDuelCommand(World.ProtagonistId, key, d)); }
+    public void DuelFought(Praetoria.Core.State.DuelFight d)
+    {
+        string? key = DuelKey; _duel = ""; if (key == null || World == null) return; var before = Changes.Take(World, Content);
+        if (!Settle(new FoughtDuelCommand(World.ProtagonistId, key, d))) return;
+        // the answer that agreed to it says what came of it: "nothing that can be counted" stood over a man cut twice (the fan's round)
+        if (_duelFrom != null && _answered.TryGetValue(_duelFrom, out var o)) _answered[_duelFrom] = o with { Items = o.Items.Concat(Changes.Since(World, Content, before)).ToList(), Lines = o.Lines.Concat(Changes.Written(World, before)).ToList(), Later = false };
+        _duelFrom = null; Notify();
+    }
+    private BriefingItem? _duelFrom;
     public Praetoria.Core.State.Ruse? RuseTold { get; private set; }
     private Func<Task>? _ruseThen;
     public void TellRuse(Praetoria.Core.State.Ruse? r, Func<Task>? then = null) { if (r == null) return; RuseTold = r; _ruseThen = then; Notify(); }
@@ -418,9 +426,10 @@ public sealed class GameClient
     /// <summary>The answer itself, between a picture of the house before and after: what came of it is what changed.</summary>
     private bool AnswerNow(BriefingItem item, string choiceId, string title, string chose)
     {
-        var before = Changes.Take(World!, Content);
+        var before = Changes.Take(World!, Content); string? owed = DuelKey;
         bool ok = item.Question != null ? Turn!.Answer(item, choiceId) : Turn!.Resolve(item, choiceId);
         if (ok) _answered[item] = new Outcome(title, chose, Changes.Since(World!, Content, before), Changes.Written(World!, before), Changes.Pending(World!, before));
+        if (ok && DuelKey is { } now && now != owed) _duelFrom = item;
         return ok;
     }
 

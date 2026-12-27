@@ -103,7 +103,7 @@ public sealed partial class FleetSystem
     /// <summary>One-turn flags of the military depth (docs/MILITARY.md), cleared at the top of <see cref="Tick"/>.</summary>
     /// <summary>A house has declared war on the player's: raised for the year it happens and the next, for the report of it.</summary>
     public const string DeclaredOnMeFlag = "war_declared_on_me";
-    public static readonly string[] DepthTurnFlags = { "battle_won", "battle_lost", "fought_at_the_front", "hulls_captured", "became_achilles", "fleet_deserts", "campaign_over" };
+    public static readonly string[] DepthTurnFlags = { "battle_won", "battle_lost", LedItFlag, "fought_at_the_front", "hulls_captured", "became_achilles", "fleet_deserts", "campaign_over" };
     public const string FrontFlag = "command:front", FlagFlag = "command:flag", AchillesFlag = "achilles";
     public static string ValourKey(string characterId) => "valour:" + characterId;
     public static string CampaignUntilKey(string houseId) => "campaign_until:" + houseId;

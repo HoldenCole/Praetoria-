@@ -264,8 +264,10 @@ public class R2BattleGTests
         Assert.Contains(sunk, HullBook.Taken(w, house)); Assert.Contains(sunk, HullBook.Taken(w, other));
         w.Turn += HullBook.RestYears + 1;
         Assert.Contains(sunk, HullBook.Taken(w, house)); Assert.DoesNotContain(sunk, HullBook.Taken(w, other));
-        // a whole list given out: the next comes round with a number, still unique
+        // a whole list given out: the next is joined to a second name, and only past all of those comes round with a number, still unique
         var words = Content.ShipClasses.Words; var taken = new HashSet<string>(words.HullNames["corvette"]);
+        Assert.Contains(HullBook.Fresh(house, "corvette", words, taken).Split(' ')[^1], taken);
+        foreach (var s in words.HullSeconds["corvette"]) foreach (var n in words.HullNames["corvette"]) taken.Add(s.Replace("{n}", n));
         Assert.EndsWith(" II", HullBook.Fresh(house, "corvette", words, taken));
     }
 

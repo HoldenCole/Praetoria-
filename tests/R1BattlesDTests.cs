@@ -192,7 +192,7 @@ public class R1BattlesDTests
     public void D07_HullsAreNamed_TheSameEveryTime_AndEachSidesLineIsNamedAndClassed()
     {
         // since round 2 (G-05) a hull's name is kept for life in its fleet's roll (HullBook), not drawn afresh by the fleet each battle, so the
-        // names are asked of the book: a house's new hulls take the next free names of the list, all distinct, and past it come round numbered
+        // names are asked of the book: a house's new hulls take the next free names of the list, all distinct, and past it joined to a second name
         var words = Content.ShipClasses.Words;
         Assert.NotEmpty(words.HullNames);
         string cls = words.HullNames.Keys.OrderBy(k => k, StringComparer.Ordinal).First(); int n = words.HullNames[cls].Count;
@@ -200,7 +200,7 @@ public class R1BattlesDTests
         var first = Enumerable.Range(0, n).Select(_ => { var x = HullBook.Fresh("house_x", cls, words, taken); taken.Add(x); return x; }).ToList();
         Assert.Equal(n, first.Distinct().Count()); Assert.All(first, x => Assert.False(string.IsNullOrEmpty(x)));
         Assert.Equal(first[0], HullBook.Fresh("house_x", cls, words, new HashSet<string>()));   // the same order each time it is asked
-        Assert.EndsWith(" II", HullBook.Fresh("house_x", cls, words, taken));   // past the list, the names come round with a number
+        var next = HullBook.Fresh("house_x", cls, words, taken); Assert.DoesNotContain(next, taken); Assert.Contains(first, n => next.Contains(n, StringComparison.Ordinal));   // past the list, a name is joined to a second one
         var (w, tc, mine, _, _, _) = JoinedAtSea(hand: true);
         var b = w.Joined.Single();
         foreach (var s in new[] { b.Attacker, b.Defender })

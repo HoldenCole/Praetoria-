@@ -46,6 +46,8 @@ public sealed class SkySide
     /// <summary>The ship the commander is aboard, "" for none; and what became of them: "killed", "hit" or "taken".</summary>
     public string Flag { get; set; } = "";
     public string Fate { get; set; } = "";
+    /// <summary>The flagship that went down with the commander getting off her unhurt, the last of them; "" for none.</summary>
+    public string Left { get; set; } = "";
     public double Will { get; set; } = 100;
     /// <summary>How good the commander is with a blade, and what is left of them: for the boardings they lead themselves (Systems.SkyDuel).</summary>
     public int Hand { get; set; } = 8;

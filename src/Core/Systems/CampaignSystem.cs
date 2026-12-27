@@ -22,15 +22,24 @@ public static class CampaignSystem
         cat.OfStart(w.Start) is { } c && w.Counter(NextKey) < c.Chapters.Count && w.Protagonist is { } p && p.Flags.Contains(LeadFlag) ? c : null;
 
     /// <summary>Whether what a chapter asks stands: a world flag, "!" before it for its want, alternatives split by "|", all of several
-    /// split by "+"; "" always.</summary>
+    /// split by "+"; "" always. "war:marrow" is a war with that house.</summary>
     public static bool Holds(World w, string when) =>
-        when.Length == 0 || when.Split('|').Any(any => any.Split('+').All(f => f.StartsWith('!') ? !w.HasFlag(f[1..]) : w.HasFlag(f)));
+        when.Length == 0 || when.Split('|').Any(any => any.Split('+').All(f => f.StartsWith('!') ? !Is(w, f[1..]) : Is(w, f)));
+    /// <summary>A flag of the world, or "war:marrow": the head's house is at war with that one.</summary>
+    private static bool Is(World w, string f) => f.StartsWith("war:", StringComparison.Ordinal) ? w.AtWar(w.Protagonist?.HouseId ?? "", f[4..]) : w.HasFlag(f);
 
     /// <summary>The year has opened: draws the chapter that is due, if one is. The engine draws it, so it is cast, remembered and written
     /// down as any report is.</summary>
     public static FiredEvent? Open(World w, CampaignCatalog cat, EventEngine engine, FleetSystem fleets, IReadOnlyCollection<string> already)
     {
         if (Running(w, cat) is not { } story || w.InAcademy || (w.WorldCounters.TryGetValue(LastKey, out int last) && last >= w.Turn)) return null;
+        // a scene that waits on a deed (the story's own yard taken: the fan's round, "not a word that I was born there") goes before the next chapter,
+        // which waits a year for it
+        foreach (var a in story.Asides.Where(a => !w.HasFlag(a.Flag) && Holds(w, a.If) && w.Holding(a.Holding)?.OwnerId == w.Protagonist!.HouseId))
+        {
+            w.WorldFlags.Add(a.Flag);
+            if (engine.DrawMoment(w, new HashSet<string>(StringComparer.Ordinal) { a.Flag }, already) is { } scene) { w.WorldCounters[LastKey] = w.Turn; return scene; }
+        }
         for (int i = w.Counter(NextKey); i < story.Chapters.Count; i++)
         {
             var ch = story.Chapters[i];

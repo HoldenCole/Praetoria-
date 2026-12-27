@@ -95,6 +95,13 @@ common one, with its own people and cause: kept, and never the line the game is 
 exchanged, and the house is told when they come home; "the last world" only when it is; a gate is not opened for a town that falls
 anyway; a slight remembers a duel; wrong pictures on two ruses; a captain who yields is not "caught alone".
 
+**Mended from the second play:** a war declared on you is not asked about as if you had begun it; the line breaking is told as yours when
+you led it, and in its own year; a commander of yours who is taken is a prisoner and off the ship at once; the head of a house can lead the
+defence of the world they are standing on, and is told why not when they cannot; forged orders do not fool a fleet with their master aboard;
+the flagship lost is not the admiral lost; the last world lost is spoken of at the table (`twenty_three_keys`); a friend whose house is at war
+with yours still comes to see you; taking Drydock Nine in The Borrowed Name is a homecoming (`the_curtain_on_deck_six`); ships are named
+"the Honest Hand" and "the Grey Kestrel" before any is "the Fourth"; twice the lines for those who ask for something; a wound on patrol is told.
+
 ## 1. Where the game is
 
 Praetoria is playable start to finish in the browser. The simulation is complete for a human-only game: you run a
@@ -103,8 +110,8 @@ deterministic and saves and loads.
 
 | | Now |
 |---|---|
-| Automated tests | 3,803 |
-| Events with text | 784 in 72 files |
+| Automated tests | 3,886 |
+| Events with text | 834 |
 | Open gaps (docs/GAPS.md) | 204: 60 small, 123 a cycle, 21 several cycles, as `./tools/gaps.sh` counts them. 122 closed so far |
 | Starts | 12 on the title screen, four of them written stories, and a character of your own; 3 hidden (a test fixture, two blank bases) |
 | Galaxy | 134 systems in 24 regions, 10 of the Reach and 14 beyond the rim, laid out afresh for each saga; 30 standing houses and 10 nations |

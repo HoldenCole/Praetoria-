@@ -636,7 +636,11 @@ public static partial class LadderSystem
                 {
                     EducationSystem.Gain(w, who, "gunnery", 2);
                     if (b.RegionId.Length > 0) { var rs = RegionSystem.StateOf(w, b.RegionId); rs.Lawlessness = Math.Clamp(rs.Lawlessness - 1, 0, 100); }
-                    if (Hash(b.Id + ":hurt") % 10 == 0) LifeSystem.Wound(w, who, "on patrol in the home lanes");
+                    if (Hash(b.Id + ":hurt") % 10 == 0) {
+                        LifeSystem.Wound(w, who, "on patrol in the home lanes");
+                        // said where it is seen: a wound in space, and the report had two numbers for it (the fan's round)
+                        if (ours) w.Log($"{who.Name} volunteered for the patrol, and in the ninth week a hauler that had not answered her lamp opened fire from two hundred yards. A plate came off the bulkhead behind the gunnery seat. {who.Name} finished the watch in the seat, and was carried out of it.");
+                    }
                 }
                 else
                 {

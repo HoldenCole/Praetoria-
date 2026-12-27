@@ -145,8 +145,61 @@
       "versions": [
         {
           "body": "{speaker.Who} has the morning's sheet folded open at the page about {foe_head.house}, and has read it, by the look of it, more than once. “It says the war is about honour,” {speaker.first} says. “They always say it is about honour. What is it about?”"
+        },
+        {
+          "title": "They Came to Us",
+          "body": "Dinner is late, and quiet. {foe_head.house} has declared war on this house, and the whole city had it before the soup came up. {speaker.Who} has put the declaration beside your plate, the right way round for reading. “It gives three reasons,” {speaker.first} says. “I've been through it twice, and we aren't in any of them. What do they want? And what are we going to do?”",
+          "choices": {
+            "tell_them_everything": "Tell {speaker.first} all of it: what {foe_head.house} wants, and how you mean to stop them.",
+            "not_for_the_table": "Tell {speaker.him} that the house will see to it, and ask for the salt."
+          },
+          "replies": {
+            "tell_them_everything": {"by": "speaker", "mood": "warm", "says": "{speaker.first} turns the declaration over, and has you draw it on the back: here, and here, and the gate. “Then I'll have the children sleep on this side of the house,” {speaker.he} says. {speaker.He} means it as a compliment to the drawing."},
+            "not_for_the_table": {"by": "speaker", "mood": "proud", "says": "{speaker.first} passes the salt. “It says ‘house’ on it,” {speaker.he} says. “The declaration. I live in it. I only mention it.”"},
+            "ask_what_they_would_do": {"by": "speaker", "mood": "warm", "says": "“Count the bread,” says {speaker.first}, at once. {speaker.He} has a pencil. “Then the doors. I'd leave the ships to you.” By the time the plates are cleared there is a list, and nine things on it that you had not thought of."}
+          }
+        },
+        {
+          "title": "They Came to Us",
+          "body": "The windows on the street side have been shuttered since noon. Somebody threw something; it was only an egg. {speaker.Who} has saved you the seat with its back to the wall, and does not say why. “I met a cousin of theirs on the stairs last week, and was asked how we all were,” {speaker.first} says. “They must have had the ships fuelled already. Did you know? When {foe_head.house} sent that thing this morning, did you know?”",
+          "choices": {
+            "tell_them_everything": "Tell {speaker.first} what you knew, and when, and what is being done about it now.",
+            "not_for_the_table": "Tell {speaker.him} that what you knew is not for the table."
+          },
+          "replies": {
+            "tell_them_everything": {"by": "speaker", "mood": "warm", "says": "It is not a comfortable story, and you do not come out of all of it well. “Thank you,” says {speaker.first}. “I would sooner be frightened of the right thing.” {speaker.He} takes the wall seat, and gives you the other one."},
+            "not_for_the_table": {"by": "speaker", "mood": "proud", "says": "“So you did,” says {speaker.first}. {speaker.He} goes to see about the egg."},
+            "ask_what_they_would_do": {"by": "speaker", "mood": "warm", "says": "“Ask that cousin to dinner,” {speaker.first} says. “I'd like to know what they think that we've got.” It is a better idea than any you have been given today by people in uniform."}
+          }
         }
       ]
+    },
+    {
+      "id": "twenty_three_keys",
+      "title": "Twenty-Three Keys",
+      "body": "You have taken rooms over a ship chandler's, and there are boxes all the way up the stairs. {speaker.Who} is sitting on the biggest of them with a ring of keys. “This is the pantry,” {speaker.first} says. “This is the gate. This is the one that nobody ever knew what it was for.” {speaker.He} holds it up to the lamp. “I locked up, when we left. I went round and did every door, as I always do. I was on the ramp before I thought about it. Who for?” There is somebody of {foe_head.house} asleep in your bed tonight. “There are twenty-three,” says {speaker.first}. “What do I do with them?”",
+      "choices": {
+        "keep_them_oiled": "“Keep them oiled. We are going back.”",
+        "send_them_back": "Send them to {foe_head.first}, with a civil note about the pantry door.",
+        "the_odd_key": "Sit down on the next box, and ask to see the odd one."
+      },
+      "replies": {
+        "keep_them_oiled": {
+          "by": "speaker",
+          "mood": "proud",
+          "says": "“That's what I hoped,” {speaker.first} says. {speaker.He} already has the oil. It was in the first box, on top, before the plates."
+        },
+        "send_them_back": {
+          "by": "speaker",
+          "mood": "calm",
+          "says": "{speaker.first} counts them into an envelope, one at a time. “Twenty-two,” {speaker.he} says at the end of it, and looks you in the eye. “I must have miscounted.”"
+        },
+        "the_odd_key": {
+          "by": "speaker",
+          "mood": "warm",
+          "says": "You try it in the chandler's door, and the coal hole, and the lid of the box. It fits nothing here either. By then you are both laughing too much to stand up, and the chandler is knocking on the ceiling with a broom."
+        }
+      }
     },
     {
       "id": "the_empty_chair",
@@ -200,13 +253,28 @@
       "//": "The Fallen House and Circling Heir playthroughs of 2026-12-18: the card came every third year, word for word.",
       "versions": [
         {
-          "body": "{speaker.Who} stops you in the long gallery, under the portraits of the house, and waits until the steward has gone by. “I do not say this often,” {speaker.first} says, “so I will say it once. Whatever the year brings, I am with you.” {speaker.He} puts it down to {speaker.gratitude}, and is gone down the gallery before you can answer."
+          "body": "{speaker.Who} stops you in the long gallery, under the portraits of the house, and waits until the steward has gone by. “I do not say this often,” {speaker.first} says, “so I will say it once. Whatever the year brings, I am with you.” {speaker.He} puts it down to {speaker.gratitude}, and is gone down the gallery before you can answer.",
+          "replies": {
+            "say_it_back": { "mood": "warm", "says": "You have to go after {speaker.him} to say it, the whole length of the gallery. “You ran,” says {speaker.first}. {speaker.He} is delighted. “In front of all of them. Look at your grandfather's face.”" },
+            "ask_them_to_carry_more": { "mood": "calm", "says": "“Which end of it is the heavy one?” {speaker.first} asks. {speaker.He} has already taken the steward's list out of your hand." },
+            "thank_them_formally": { "mood": "proud", "says": "The household claps. {speaker.first} goes pink to the ears, and bows to the wrong person." }
+          }
         },
         {
-          "body": "The house is asleep when {speaker.who} knocks at your study, with a lamp and no papers, which is how you know it is not business. “I wanted you to hear it from me,” {speaker.first} says, “and not have to guess at it. I am with you, whatever comes.” It comes down to {speaker.gratitude}, {speaker.he} says, and {speaker.he} leaves you the lamp."
+          "body": "The house is asleep when {speaker.who} knocks at your study, with a lamp and no papers, which is how you know it is not business. “I wanted you to hear it from me,” {speaker.first} says, “and not have to guess at it. I am with you, whatever comes.” It comes down to {speaker.gratitude}, {speaker.he} says, and {speaker.he} leaves you the lamp.",
+          "replies": {
+            "say_it_back": { "mood": "warm", "says": "“I know,” says {speaker.first}, from the dark of the passage. “I could see your light. I only wanted you to know that you could see mine.”" },
+            "ask_them_to_carry_more": { "mood": "calm", "says": "{speaker.first} comes back for the lamp, and then for half the papers, and then for a chair. It is nearly light when either of you looks up." },
+            "thank_them_formally": { "mood": "proud", "says": "“You had them all get up for that?” {speaker.first} says in your ear, when the old words have been said. “I came at midnight so that nobody would have to.”" }
+          }
         },
         {
-          "body": "{speaker.Who} comes back from the landing field in your car, and says nothing for most of the way. Then, at the gate: “If it ever comes to choosing sides in this house,” {speaker.first} says, “you need not count me. I am on yours.” {speaker.He} puts it down to {speaker.gratitude}, and gets out before you can answer."
+          "body": "{speaker.Who} comes back from the landing field in your car, and says nothing for most of the way. Then, at the gate: “If it ever comes to choosing sides in this house,” {speaker.first} says, “you need not count me. I am on yours.” {speaker.He} puts it down to {speaker.gratitude}, and gets out before you can answer.",
+          "replies": {
+            "say_it_back": { "mood": "warm", "says": "You say it out of the car window, rather loudly, with the porter looking on. “Good,” says {speaker.first}. “Now he knows as well. You can't take it back.”" },
+            "ask_them_to_carry_more": { "mood": "calm", "says": "“I hoped that you would,” {speaker.first} says. “I've been carrying some of it for a year. I didn't like to tell you that you'd dropped it.”" },
+            "thank_them_formally": { "mood": "proud", "says": "{speaker.first} hears it out with a straight back. “I should have said it indoors,” {speaker.he} tells you afterwards. “I had no idea that there was a form.”" }
+          }
         }
       ]
     },

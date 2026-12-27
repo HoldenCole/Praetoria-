@@ -923,6 +923,119 @@
       ]
     },
     {
+      "id": "twenty_three_keys",
+      "scene": "cold-hall",
+      "tier": "setpiece",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "foe_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "foe_head",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_home_lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_them_oiled",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the keys of the lost house hung on a nail by the door of a rented room, and oiled every month."
+            }
+          ]
+        },
+        {
+          "id": "send_them_back",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe_head",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent {foe_head.name} the keys of the house that had been taken, with a civil note about the pantry."
+            }
+          ]
+        },
+        {
+          "id": "the_odd_key",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {speaker.name} sat up in rented rooms, over a key that nobody had ever found the door for."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "the_empty_chair",
       "scene": "funeral-2",
       "tier": "situation",

@@ -66,7 +66,9 @@ public sealed partial class FleetSystem
     public const string BattleMarksHeldKey = "battle_marks_held";
     /// <summary>What the breakers pay the winner of a battle between houses for each wreck, and the most wrecks they buy.</summary>
     public const int SalvagePerHull = 1, SalvageMost = 12;
-    private static readonly string[] HeldFlags = { "battle_won", "battle_lost", "fought_at_the_front", "hulls_captured", "became_achilles" };
+    private static readonly string[] HeldFlags = { "battle_won", "battle_lost", LedItFlag, "fought_at_the_front", "hulls_captured", "became_achilles" };
+    /// <summary>The head commanded the house's line in the battle themself: a report of it does not talk as though they had been at home.</summary>
+    public const string LedItFlag = "led_our_battle";
     /// <summary>A commander who goes at things, by nature; and one who weighs them first. It moves what they pick in a battle, and what they say before one.</summary>
     public static bool Bold(Character? c) => c != null && BoldNature.Any(c.NatureTraits.Contains);
     public static bool Careful(Character? c) => c != null && !Bold(c) && (c.AptitudeTraits.Contains("Paranoid") || c.AptitudeTraits.Contains("Strategist"));
@@ -932,6 +934,8 @@ public sealed partial class FleetSystem
     private BattleReport Finish(World w, JoinedBattle b)
     {
         w.Joined.Remove(b);
+        // the marks of the battle before are not carried on by this one's: "The Line Breaks" told of a defeat two years old, a victory later
+        if (w.Counter(BattleMarksHeldKey) != w.Turn + 1) foreach (var f in HeldFlags) w.WorldFlags.Remove(f);
         var report = Conclude(w, b);
         PirateSystem.AfterBattles(w, new[] { report }); PirateSystem.WriteFlags(w);
         SiegesAfterBattle(w, b.SystemId);   // a siege's year that waited on the battle is counted now (round 2, H-09)
@@ -1005,6 +1009,7 @@ public sealed partial class FleetSystem
         if (ourBattle)
         {
             w.WorldFlags.Add(winner == player ? "battle_won" : drewOff ? WithdrawnFlag : "battle_lost");
+            if (b.Side(player!).CommanderId == w.ProtagonistId) w.WorldFlags.Add(LedItFlag);
             if (winnerAdmirals.Concat(loserAdmirals).Any(c => c.Id == w.ProtagonistId && c.Flags.Contains(FrontFlag))) w.WorldFlags.Add("fought_at_the_front");
         }
         var victorAdm = InCommand(w, W);   // who won it in command: the one the window, the record and the year's card name, once (the playtest of 2026-12, B6 and I33)
@@ -1212,6 +1217,12 @@ public sealed partial class FleetSystem
                 string killers = b.Other(s.HouseId).HouseId;
                 if (killers.Length > 0 && FeudSystem.BattleDeathBinds(w, c)) FeudSystem.Blood(w, c, killers, other.Where(x => x.Alive).OrderByDescending(a => a.CareerRank).ThenBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault()?.Id, "battle");
                 DynastySystem.Die(w, c.Id, "in battle");
+            }
+            else if (s.Captured)
+            {
+                foreach (var f in w.Fleets.Values) { if (f.AdmiralId == c.Id) f.AdmiralId = ""; if (f.CaptainId == c.Id) f.CaptainId = ""; }
+                c.Flags.Remove(AdmiralFlag); Hold(w, c, b.Other(s.HouseId).HouseId); c.Stress = Math.Min(100, c.Stress + 10); AmbitionSystem.Setback(w, c, "Lost a battle in command of a fleet.");
+                w.Log($"{c.Name} was taken aboard the flagship at {b.Place}, and was held by {w.House(b.Other(s.HouseId).HouseId)?.Name ?? "the enemy"}.");
             }
             else
             {

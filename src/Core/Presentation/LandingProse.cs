@@ -41,6 +41,18 @@ public static class LandingProse
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
+    /// <summary>Why the head is not among those who may lead it, in a line; null when they are (the fan's round: "I could not pick myself to lead,
+    /// and nothing said why").</summary>
+    public static string? WhyNotYou(World w, Landing l)
+    {
+        if (w.Protagonist is not { } me || FleetSystem.LandingLeaders(w, l, l.Mine).Any(c => c.Id == me.Id)) return null;
+        if (me.Flags.Contains(LifeSystem.WoundedChar)) return "You cannot lead it yourself: your wound has not closed.";
+        if (me.Flags.Contains(LifeSystem.IllChar)) return "You cannot lead it yourself: you are ill, and the physician has your boots.";
+        if (FleetSystem.Captive(me)) return "You cannot lead it yourself: you are held by the enemy.";
+        if (l.Mine == 1 && w.Fleets.Values.FirstOrDefault(f => f.OwnerId == me.HouseId && (f.AdmiralId == me.Id || f.CaptainId == me.Id)) is { } f) return $"You cannot lead it yourself: you are with {Counted.Mid(f.Name)}, and it is not here.";
+        return "You cannot lead it yourself.";
+    }
+
     /// <summary>Who will fight it if the player does not: "Corin Dace", or "the senior officer ashore".</summary>
     public static string LeaveTo(World w, Landing l) => w.Char(l.Leads[l.Mine]) is { } c && c.Id != w.ProtagonistId ? c.Name : l.Mine == 0 ? "the senior officer ashore" : "the commander of the garrison";
 

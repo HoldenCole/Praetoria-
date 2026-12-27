@@ -257,6 +257,9 @@ public sealed class AmbitionSystem
     {
         int at = arg.IndexOf(':'); return at > 0 && int.TryParse(arg[..at], out int rank) && arg.Length > at + 1 ? (rank, arg[(at + 1)..]) : null;
     }
+    /// <summary>The step a word was asked for has been won since: there is nothing left to ask (the fan's round: "asks you to speak for his
+    /// promotion to Lieutenant. He has been a Lieutenant for two years").</summary>
+    public static bool WonSince(Character c, Pursuit u) => u.Request == Word && WordTo(u.RequestArg) is { } step && c.CareerRank >= step.rank;
     public static string GrantCosts(World w, Character c) => c.Pursuit?.Request switch
     {
         // the one who commands it now thinks the worse of the head for it; with nobody in command, it costs nothing (docs/PERSONA_PLAYTEST.md, A2)
@@ -750,7 +753,7 @@ public sealed class AmbitionSystem
     /// <summary>The one a member who wants a great love has fallen for: of another house, free to be courted, within the years, and the one
     /// with the most spark between them (CourtshipSystem.Spark), so long as there is some; null when there is nobody.</summary>
     public static Character? Beloved(World w, Character c) => w.LivingCharacters()
-        .Where(t => t.HouseId != c.HouseId && t.HouseId.Length > 0 && !World.Outsider(t.HouseId) && t.Age >= Adult && CourtshipSystem.Bar(w, c, t) == null && CourtshipSystem.Spark(c.Id, t.Id) >= 10)
+        .Where(t => t.HouseId != c.HouseId && t.HouseId.Length > 0 && !World.Outsider(t.HouseId) && t.Age >= Adult && !w.Characters.Values.Any(o => o.Id != c.Id && o.Alive && o.HouseId == c.HouseId && o.Pursuit is { Request: Love } p && p.RequestArg == t.Id) && CourtshipSystem.Bar(w, c, t) == null && CourtshipSystem.Spark(c.Id, t.Id) >= 10)
         .OrderByDescending(t => CourtshipSystem.Spark(c.Id, t.Id)).ThenBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault();
 
     /// <summary>How long a thwarted want goes untold after it was last told: the event may come again, the chronicle line waits (docs/EVENTS.md, fewer repeats).</summary>
@@ -845,7 +848,7 @@ public sealed class AmbitionSystem
             }
             // an unanswered request lapses, and is taken as a no
             // a word asked for a step won since, by service or by another's word, is no longer asked: nothing is said of it
-            if (u.Request == Word && WordTo(u.RequestArg) is { } step && c.CareerRank >= step.rank) { u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); }
+            if (WonSince(c, u)) { u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); }
             if (u.Request.Length > 0 && w.Turn - u.RequestSince >= RequestYears) { u.Request = ""; u.RequestArg = ""; u.Refused++; c.Flags.Remove(AskingChar); Regard(w, c, p, -5); }
             bool mayAsk = u.Request.Length == 0 && w.Turn - u.LastAsked >= AskEvery && w.Turn > u.Since && HushedUntil(w, c) == 0; u.Note = "";   // a standing no keeps them from asking
             var career = _careers.ById(c.CareerTrack); bool canRise = career != null && c.CareerRank < career.MaxRank;

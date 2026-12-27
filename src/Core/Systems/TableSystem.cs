@@ -23,7 +23,7 @@ public static class TableSystem
     /// <summary>The world flags the scenes are drawn by, one to each.</summary>
     public const string WarOnTheirs = "table_war_on_their_house", PromiseBroken = "table_promise_broken", PromiseKept = "table_promise_kept",
         TheirsFell = "table_their_house_fell", WeTookTheirLast = "table_we_took_their_last_world", ParentDied = "table_parent_died",
-        SiblingWed = "table_sibling_wed", MatchNeverMade = "table_match_never_made", ChildDied = "table_child_died", WarBegun = "table_war_begun",
+        SiblingWed = "table_sibling_wed", MatchNeverMade = "table_match_never_made", ChildDied = "table_child_died", WarBegun = "table_war_begun", HomeLost = "table_home_lost",
         Cold = "table_cold", Warm = "table_warm", OurBlood = "table_our_blood";
     /// <summary>The regard of the head at or below which one of the household comes to have it out, and the years before they come again; and
     /// the regard at or above which one comes, once in a life, to say they stand by the head (docs/ALIVE_PLAN.md, item 1: "a relationship is
@@ -155,13 +155,19 @@ public static class TableSystem
             string foe = war.Other(ours.Id);
             var spouse = DynastySystem.Spouse(w, head);
             var speaker = spouse is { Alive: true } && HomeId(w, head, spouse) != foe ? spouse
-                : Children(w, head).Where(k => k.Age >= DynastySystem.AgeOfMajority && k.HouseId == head.HouseId).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault();
+                : Children(w, head).Where(k => k.Age >= DynastySystem.AgeOfMajority && k.HouseId == head.HouseId).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault()
+                ?? Household(w, head).Where(k => k.HouseId == head.HouseId && !FleetSystem.Captive(k)).OrderByDescending(k => Opinion.Of(w, k.Id, head.Id)).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault();   // a head with nobody at home was asked by nobody (the fan's round)
             if (speaker == null || speaker.Flags.Any(f => f.StartsWith($"table_warbegun:{foe}:", StringComparison.Ordinal) || f == $"table_war:{foe}:{war.Since}")) continue;
             string about = w.House(foe) is { } fh && Economy.HeadOf(w, fh) is { Alive: true } fhd && fhd.Id != speaker.Id ? fhd.Id : "";
             if (about.Length == 0) continue;
             list.Add(new Scene(WarBegun, speaker.Id, about, "", $"table_warbegun:{foe}:{war.Since}"));
             break;   // one war is enough to speak of in a year
         }
+
+        // the last world of the house taken in a war: whoever kept its keys
+        if (Presentation.Goals.WorldsHeld(w, ours.Id) == 0 && w.Wars.SelectMany(x => x.Years).Where(y => y.Turn >= w.Turn - 1).SelectMany(y => y.Changed).LastOrDefault(c => c.World && c.FromId == ours.Id) is { } gone
+            && w.House(gone.ToId) is { } winner && Economy.HeadOf(w, winner) is { Alive: true } now && Household(w, head).Where(k => k.Id != now.Id && !FleetSystem.Captive(k)).OrderByDescending(k => DynastySystem.Spouse(w, head)?.Id == k.Id).ThenByDescending(k => Opinion.Of(w, k.Id, head.Id)).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault() is { } keeper
+            && !keeper.Flags.Contains("table_home:" + gone.HoldingId)) list.Add(new Scene(HomeLost, keeper.Id, now.Id, "", "table_home:" + gone.HoldingId));
 
         // a grown child of the head, not married, whose younger brother or sister was married this year or as it turned
         var kids = Children(w, head);
@@ -184,21 +190,29 @@ public static class TableSystem
 
     /// <summary>The order the scenes are offered in, the most pressing first: a child's death before anything, then the promises come due,
     /// the wars, the falls and the deaths far away, and the weddings last.</summary>
-    private static readonly string[] Order = { ChildDied, OurBlood, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
+    private static readonly string[] Order = { ChildDied, HomeLost, OurBlood, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
 
     /// <summary>Raise the flags a scene is drawn by: the world flag, the speaker and the one it is about, the dead it speaks of.</summary>
     public static void Raise(World w, Scene s)
     {
         w.WorldFlags.Add(s.Flag);
+        // nobody asks the head why they chose a war that was declared on them (the fan's round): that one has words of its own
+        if (s.Flag == WarBegun && w.Protagonist is { } head && w.Wars.LastOrDefault(x => x.Ended == 0 && x.Between(head.HouseId, w.Char(s.AboutId)?.HouseId ?? "")) is { } war)
+            w.WorldCounters[Events.EventEngine.VersionKey(WarCard)] = (TheyDeclared(w, war, head.HouseId) ? WarTheirs : 0) + war.Since % 2;
         w.Char(s.SpeakerId)?.Flags.Add(SpeakerFlag);
         if (s.AboutId.Length > 0) w.Char(s.AboutId)?.Flags.Add(AboutFlag);
         if (s.DeadId.Length > 0) w.WorldFlags.Add(DeadMark + ":" + s.DeadId);
     }
 
+    /// <summary>The card of a war begun, and the first of its versions that is told of a war the other house declared.</summary>
+    public const string WarCard = "the_war_at_table"; public const int WarTheirs = 2;
+    /// <summary>Whether the other house declared the war: by who declared it, or, where that was not kept, by which house it is written under.</summary>
+    public static bool TheyDeclared(World w, War war, string ours) => w.Char(war.DeclaredBy)?.HouseId is { Length: > 0 } by && war.Involves(by) ? by != ours : war.HouseA != ours;
+
     /// <summary>Lower them again, drawn or not: the report keeps who it bound, and nothing else is drawn by them.</summary>
     public static void Lower(World w, Scene s)
     {
-        w.WorldFlags.Remove(s.Flag);
+        w.WorldFlags.Remove(s.Flag); if (s.Flag == WarBegun) w.WorldCounters.Remove(Events.EventEngine.VersionKey(WarCard));
         w.Char(s.SpeakerId)?.Flags.Remove(SpeakerFlag);
         if (s.AboutId.Length > 0) w.Char(s.AboutId)?.Flags.Remove(AboutFlag);
         if (s.DeadId.Length > 0) w.WorldFlags.Remove(DeadMark + ":" + s.DeadId);

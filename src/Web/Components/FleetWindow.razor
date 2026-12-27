@@ -29,7 +29,7 @@
         @if (!_begun)
         {
             <section class="gd-brief @(me == 0 ? "right" : "")" data-fleet-brief="1">
-                <p class="gd-open">@(us.Captain.Length > 0 ? $"{Count(me)} against {Count(1 - me)}. {(us.Captain == _you ? "You are" : us.Captain + " is")} aboard {SkyFightProse.The(b.Of(us.Flag))}." : $"{Count(me)} against {Count(1 - me)}, and nobody over your captains but you.") The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p>
+                <p class="gd-open">@(us.Captain.Length > 0 ? $"{Count(me)} against {Count(1 - me)}. {(us.Captain == _you ? "You are" : us.Captain + " is")} aboard {SkyFightProse.The(b.Of(us.Flag))}." : $"{Count(me)} against {Count(1 - me)}, and nobody over your captains but you.") The staff gives you @Given in 100.</p>
                 @if (SkyFightProse.Ground(b.Ground) is { Length: > 0 } g) { <p>@g</p> }
                 <p>A ship is worst hurt from behind, and least from ahead. Great ships have their guns along their sides, small ones in the bow. So turn a line's side to whoever comes at it, and get your quick ships behind their slow ones.</p>
                 <ul class="gd-how-to"><li><b>Drag</b> from a ship to draw her course. Or pick ships, then press open space to sail there, or an enemy to go for it.</li><li><b>Drag</b> over open space to pick several, and press one twice for all of her class. The wheel comes nearer. The right button, or W, A, S and D, looks about.</li><li><b>Space</b> stops time, and orders can be given while it is stopped.@(b.Sides[me].Book ? " Their signal book is open on your bridge: stop time to see where every ship of theirs has been told to go." : "")@(b.Sides[1 - me].Lured > 0 ? " Your feint has worked: for a while they will go at whatever is in front of them." : "")</li></ul>
@@ -42,7 +42,7 @@
                 bool won = b.Winner == me;
                 <div class="gd-end @(won ? "won" : "lost")" data-fleet-end="@(won ? "won" : "lost")"><h2>@(won ? "The field is yours" : "The field is lost")</h2><p class="gd-how">@SkyFightProse.Ending(b)</p>
                     <p>@SkyFightProse.After(b, me) @SkyFightProse.After(b, 1 - me) @SkyFightProse.Best(b)</p>
-                    <p class="gd-dim">The staff gave you @(me == 0 ? b.Chance : 100 - b.Chance) in 100 before the first shot. You lost @Gone(me) of @Whole(me), and they lost @Gone(1 - me) of @Whole(1 - me).</p></div>
+                    <p class="gd-dim">The staff gave you @Given in 100 before the first shot. You lost @Gone(me) of @Whole(me), and they lost @Gone(1 - me) of @Whole(1 - me).</p></div>
                 <div class="gd-acts"><button class="plate-btn" data-fleet-done="1" @onclick="GoOn">What it cost</button></div>
             }
             else
@@ -92,6 +92,9 @@
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<SkyFight> OnDone { get; set; }
     [Inject] private IJSRuntime Js { get; set; } = default!;
+    /// <summary>What the staff gave the player's side on the page the battle was joined from (their signal book open, or a line drawn on, tells); −1: as it was joined.</summary>
+    [Parameter] public int Staff { get; set; } = -1;
+    private int Given => Staff >= 0 ? Staff : _b.Player == 0 ? _b.Chance : 100 - _b.Chance;
     private SkyFight _b = default!; private List<SkyShip> _mine = new(); private ElementReference _root, _stage; private DotNetObjectReference<FleetWindow>? _self;
     private bool _run, _begun, _leaving, _open, _focus = true, _gone, _fault; private int _speed = 1, _told, _sent, _no, _lap; private double _wall, _voiceAt; private string _aim = ""; private HashSet<string> _picked = new(); private readonly HashSet<string> _said = new();
     private readonly List<(int No, string Text, bool Good, double At)> _log = new(); private (int Side, string Says)? _voice;
@@ -151,7 +154,7 @@
     private Task Done() { StateHasChanged(); return Send(); }
     [JSInvokable] public Task Sail(string[] ids, double[] way, bool add) { var L = new List<SkyPoint>(); for (int i = 0; i + 1 < way.Length; i += 2) L.Add(new(way[i], way[i + 1])); if (!_b.Over) SS.Sail(_b, Mine(ids), L, add); return Done(); }
     [JSInvokable] public Task Go(string[] ids, string foe) { if (!_b.Over) SS.Go(_b, Mine(ids), foe); return Done(); }
-    [JSInvokable] public Task Board(string[] ids, string foe) { _aim = ""; if (!_b.Over) Say(SS.BoardHer(_b, Mine(ids), foe) is { } s ? $"{SkyFightProse.The(s)} is going alongside {SkyFightProse.The(_b.Of(foe))}. The odds on her decks are {Odds(SS.Chance(_b, s, _b.Of(foe)!))}." : "None of those can board her.", true); return Done(); }
+    [JSInvokable] public Task Board(string[] ids, string foe) { _aim = ""; if (!_b.Over) Say(SS.BoardHer(_b, Mine(ids), foe) is { } s ? $"{SkyFightProse.The(s)} is going alongside {SkyFightProse.The(_b.Of(foe))}. The odds on her decks are {Odds(SS.Chance(_b, s, _b.Of(foe)!))}." : SS.BoardRefusal(_b, Mine(ids), foe) ?? "None of those can board her.", true); return Done(); }
     [JSInvokable] public Task Spread(string[] ids, string foe)
     {
         _aim = ""; if (_b.Over || _b.Of(foe) is not { } t) return Done(); var from = Mine(ids).Select(i => _b.Of(i)!).Where(s => s is { Fights: true, Held: null }).OrderBy(s => s.At.To(t.At)).FirstOrDefault(); if (from == null || !SS.Spread(_b, from.Id, foe)) Say($"{SkyFightProse.The(t)} is too far off for torpedoes. Close first.", false); return Done();

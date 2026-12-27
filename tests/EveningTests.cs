@@ -58,7 +58,7 @@ public class EveningTests
     public void Every_evening_with_your_own_is_whole()
     {
         var w = Begin("the_old_lion"); var me = w.Protagonist!; var one = w.LivingCharacters().First(c => c.Sex == "female" && c.Id != me.Id); var other = w.LivingCharacters().First(c => c.Sex == "male" && c.Id != me.Id);
-        Assert.Equal(30, Evenings.OwnScenes.Select(s => s.Id).Distinct().Count()); Assert.Empty(Evenings.OwnScenes.Select(s => s.Id).Intersect(Evenings.Scenes.Select(s => s.Id)));
+        Assert.Equal(33, Evenings.OwnScenes.Select(s => s.Id).Distinct().Count()); Assert.Empty(Evenings.OwnScenes.Select(s => s.Id).Intersect(Evenings.Scenes.Select(s => s.Id)));
         foreach (int kind in new[] { Evenings.Sibling, Evenings.Child, Evenings.Parent, Evenings.Friend, Evenings.Rival }) Assert.True(Evenings.OwnScenes.Count(s => s.When == kind) >= 5);
         var bad = new List<string>();
         foreach (var s in Evenings.OwnScenes)

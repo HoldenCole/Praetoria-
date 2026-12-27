@@ -111,11 +111,15 @@ public static class AimPayoff
     {
         Lower(w); var head = w.Protagonist!; var aim = w.Aim!;
         w.WorldFlags.Add(Flag); w.WorldFlags.Add(MetPrefix + aim.Untold);
+        // "every world passed with it" is not said to a house that has lost one since (the fan's round)
+        if (aim.Untold == "the_old_lion" && Thinned(w, head.HouseId)) w.WorldFlags.Add(MetPrefix + aim.Untold + ":thinned");
         // an enemy in the field sends no clerks and pays no calls (the price trend, 2026-12-24: "four secretaries", in the second year of a war)
         if (w.AtWar(foe.HouseId, head.HouseId)) { w.WorldFlags.Add(MetPrefix + aim.Untold + AtWar); w.WorldFlags.Add(MetPrefix + AtWar[1..]); }
         foreach (string id in Offers(w, content, head, w.House(head.HouseId)!, aim.Untold, aim.Done)) w.WorldFlags.Add(OfferPrefix + id);
         kin.Flags.Add(KinFlag); foe.Flags.Add(FoeFlag);
     }
+    /// <summary>Whether the house has lost a world in a war of this saga, and holds fewer than it lost it from, or has none left.</summary>
+    private static bool Thinned(World w, string house) => Goals.WorldsHeld(w, house) == 0 || w.Wars.SelectMany(x => x.Years).SelectMany(y => y.Changed).Any(c => c.World && c.FromId == house && w.Holding(c.HoldingId) is { } h && h.OwnerId != house);
     /// <summary>The scene is dealt: what drew it is taken down, and what is offered stands for the year.</summary>
     public static void Dealt(World w)
     {

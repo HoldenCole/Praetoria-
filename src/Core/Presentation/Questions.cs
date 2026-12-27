@@ -496,7 +496,7 @@ public static class Questions
         if (Evenings.Waiting(w) is not { } e) return;
         string first = First(e.With); int temper = Evenings.TemperOf(e.With);
         bool own = e.Suit == null && e.Match == null;
-        string Whose() => e.Scene.When switch { Evenings.Friend => "a friend of yours", Evenings.Rival => "no friend of yours", Evenings.Child => e.With.Sex == "female" ? "your daughter" : "your son", Evenings.Parent => e.With.Sex == "female" ? "your mother" : "your father", _ => e.With.Sex == "female" ? "your sister" : "your brother" };
+        string Whose() => e.Scene.When switch { Evenings.Friend => "a friend of yours", Evenings.Across => $"a friend of yours, and {(e.With.Sex == "female" ? "her" : "his")} house is at war with yours", Evenings.Rival => "no friend of yours", Evenings.Child => e.With.Sex == "female" ? "your daughter" : "your son", Evenings.Parent => e.With.Sex == "female" ? "your mother" : "your father", _ => e.With.Sex == "female" ? "your sister" : "your brother" };
         string like = (temper == Evenings.Warm ? new[] { "warm-hearted, and would rather be joined than admired", "easily pleased, and likes company better than praise", "kind, and happiest when somebody comes along" }
             : temper == Evenings.Sharp ? new[] { "proud and quick, and would rather be matched than soothed", "sharp, and thinks better of an answer than of an apology", "quick to take offence, and quicker to forgive a good reply" }
             : new[] { "quiet, and would rather be noticed than questioned", "slow to speak, and does not like to be asked twice", "private, and pleased when small things are seen" })[w.Turn % 3];   // the same words every evening (the price rounds)
@@ -507,7 +507,7 @@ public static class Questions
             Facts = e.Suit != null ? $"{first}'s favour stands at {e.Suit.Favour} of 100. {first} is {like}." : e.Match != null ? $"The marriage's warmth stands at {e.Match.Warmth} of 100. {first} is {like}."
                 : $"{e.With.Name} is {Whose()}. {first} is {like}.",
             Lapse = "Left unanswered, the evening passes, and nothing more is said of it.",
-            Cast = Roles((e.Match != null ? "spouse" : e.Suit != null ? "beloved" : e.Scene.When == Evenings.Friend ? "friend" : e.Scene.When == Evenings.Rival ? "rival" : "kin", e.With.Id)),
+            Cast = Roles((e.Match != null ? "spouse" : e.Suit != null ? "beloved" : e.Scene.When is Evenings.Friend or Evenings.Across ? "friend" : e.Scene.When == Evenings.Rival ? "rival" : "kin", e.With.Id)),
             Go = own ? "person:" + e.With.Id : "dynasty:marriages", GoSays = own ? $"See {first}'s page" : "See your marriages",
             Answers = new[] { Reply(0), Reply(1), Reply(2) },
         });
@@ -768,6 +768,7 @@ public static class Questions
     /// that, and anyone else for want of better (a buyer, 2026-12-24: "knows the law" said of someone with no law at all).</summary>
     private static string PleaderIs(House house, Character a) =>
         house.Duties.Any(d => d.HolderId == a.Id && d.Role == HouseholdSystem.Advocate) ? $"“This is what {First(a)} is Advocate for. Send {Him(a)}.”"
+        : a.CareerTrack == "law" && a.CareerRank > 0 ? $"“{First(a)} has made a living in those courts. Let {Him(a)} speak for the house.”"
         : a.Skill("law") >= 3 ? $"“{First(a)} knows the law. Let {Him(a)} speak for the house.”"
         : a.Skill("oratory") >= 3 ? $"“{First(a)} is no lawyer, but can hold a room. Send {Him(a)}.”"
         : $"“{First(a)} is no advocate, but nobody shouts {Him(a)} down. Send {Him(a)}.”";
@@ -1102,7 +1103,14 @@ public static class Questions
                 $"“I know all that is wrong with {Him(t)},” {f} says. “I could give you a list. I have it by heart.”",
                 $"“You are going to ask me what the house gets by it,” {f} says. “It gets me, in a good temper, for the rest of my life.”",
                 $"“I am happy,” {f} says, as though owning up to something. “I thought that you ought to be told.”",
-                $"“I would marry {Him(t)} in a shed,” {f} says. “I would only rather that you came.”")
+                $"“I would marry {Him(t)} in a shed,” {f} says. “I would only rather that you came.”",
+                $"“I tried to be sensible,” {f} says. “It lasted from a Tuesday to the Wednesday.”",
+                $"“{tf} remembered what I said about the stairs,” {f} says. “In the spring. I had forgotten it myself.”",
+                $"“You will say that there are others,” {f} says. “I have met the others. You had them all to dinner.”",
+                $"“I have been carrying this letter about for a week,” {f} says, and holds it out. “Read it. Then you will see why I cannot sit still.”",
+                $"“I do not need it to be a good match,” {f} says. “I need it to be this one.”",
+                $"“When something happens, {tf} is who I want to tell,” {f} says. “That is all. It turns out to be rather a lot.”",
+                $"“I practised this in the glass,” {f} says, “and it was much better. I love {Him(t)}. There. The rest was only decoration.”")
             : Told(w, "leave-like", kin.Id,
                 $"“It is a good house, and I like {Him(t)},” {f} says. “I think that will do to begin with.”",
                 $"“I would rather choose than be chosen for,” {f} says. “I have chosen.”",
@@ -1110,14 +1118,21 @@ public static class Questions
                 $"“We talked for an hour, and neither of us looked at the door,” {f} says. “I have been to a great many dinners. I know what that is worth.”",
                 $"“{tf} is kind to people who bring the plates,” {f} says. “I have been watching for that.”",
                 $"“I do not say that it is a great love,” {f} says. “I say that I would not mind who heard us quarrel.”",
-                $"“You will want to know if I am sure,” {f} says. “I am as sure as I have ever been of anything that was not arithmetic.”");
+                $"“You will want to know if I am sure,” {f} says. “I am as sure as I have ever been of anything that was not arithmetic.”",
+                $"“{tf} lost to me at cards, and asked to be shown how,” {f} says. “Most of them ask for another pack.”",
+                $"“I looked for what was wrong with {Him(t)},” {f} says. “I found a laugh like a gate. I can live with a gate.”",
+                $"“If it is going to be somebody,” {f} says, “and you have told me that it is, then I should like it to be somebody I can talk to.”",
+                $"“{tf} asked what I do all day,” {f} says, “and then listened to the answer, which is a long one.”",
+                $"“It would do the house no harm,” {f} says. “I have worked it out on paper. I left the part about liking {Him(t)} until the end.”",
+                $"“We do not agree about anything,” {f} says. “It was the best evening that I have had this year.”",
+                $"“I would sooner that you asked now,” {f} says, “while it is only a good idea, and I can still be calm about it.”");
     }
 
     // ---------------- what kin ask of you ----------------
     private static void Requests(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
         var sys = tc.Ambitions;
-        foreach (var c in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 }).OrderBy(x => x.Id, StringComparer.Ordinal))
+        foreach (var c in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 } p && !AmbitionSystem.WonSince(x, p)).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             var u = c.Pursuit!; int due = u.RequestSince + AmbitionSystem.RequestYears; bool heir = u.Request.Contains("heir");
             var grant = new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, sys); var later = new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, sys); var no = new AmbitionCommand(me.Id, AmbitionCommand.Refuse, c.Id, sys);
@@ -1317,6 +1332,11 @@ public static class Questions
             $"{f} takes the chair by your desk that nobody else is allowed, and moves your papers to do it.",
             $"{f} rides back from the landing field with you, and has the driver go round by the long road.",
             $"{f} is at the kitchen table when you come down for bread at midnight, and has cut enough for two.",
+            $"{f} has been mending the clock in your study for a week. It has been going since Monday. Tonight {he} puts the tools away.",
+            $"{f} sits through the whole of the steward's report with you, which nobody does for pleasure, and stays when he has gone.",
+            $"{f} meets you at the gate in the rain with the big umbrella, and then does not hurry.",
+            $"{f} wins the first game and loses the second, which is not like {Him(c)}, and does not set out the pieces for a third.",
+            $"{f} takes the dogs out when you do, and lets them get a long way ahead.",
         } : op >= 0 ? new[]
         {
             $"{f} asks your secretary for an hour, and comes to it with notes.",
@@ -1325,6 +1345,11 @@ public static class Questions
             $"{f} waits for the steward to finish with you, and is through the door before it has closed.",
             $"{f} falls in beside you on the way to the gate, and has forty paces to say it in.",
             $"{f} sends a note up first, so that you will have had time to think. The note says only that {he} would like to talk.",
+            $"{f} has the seat next to yours at the play, and says it in the interval, looking at the curtain.",
+            $"{f} brings you the post, which is the porter's work, and waits while you look through it.",
+            $"{f} asks after your health, and then after the harvest, and then runs out of things to ask after.",
+            $"{f} finds you alone at the long table with the accounts, and takes the chair opposite, as a banker would.",
+            $"{f} begins on the stairs, loses {His(c)} place when a maid goes by, and has to begin again at the top.",
         } : new[]
         {
             $"{f} asks to see you formally, through your secretary, and does not sit down.",
@@ -1333,6 +1358,11 @@ public static class Questions
             $"{f} has put it in writing, and stands there while you read it.",
             $"{f} comes when you have company, and says that it will only take a moment. The company looks at its cups.",
             $"{f} speaks to you for the first time in some weeks, and it is to ask for something.",
+            $"{f} has brought a cousin along to hear what you say. The cousin would clearly rather be anywhere else.",
+            $"{f} sends word by the steward that {he} will be in the library until four, if you should care to come.",
+            $"{f} waits until you have said good night, and then says that there is one more thing.",
+            $"{f} puts it to you across the whole length of the table, and the forks stop.",
+            $"{f} asks it with {His(c)} coat on, so that you will both know how long {he} expects this to take.",
         };
         // each year its own opening, so that two of the house who ask a year apart do not both come by the stair (the price trend, 2026-12-24)
         int asked = u.RequestSince >= 0 ? u.RequestSince : w.Turn;

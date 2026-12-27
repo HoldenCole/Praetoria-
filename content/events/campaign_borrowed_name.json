@@ -844,6 +844,106 @@
    ]
   },
   {
+    "id": "the_curtain_on_deck_six",
+    "scene": "shipyard",
+    "tier": "setpiece",
+    "weight": 80,
+    "repeatable": false,
+    "moment": true,
+    "roles": [
+      {
+        "name": "bess",
+        "when": [
+          {
+            "type": "charFlag",
+            "role": "bess",
+            "flag": "cast_bess",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "when": [
+      {
+        "type": "worldFlag",
+        "flag": "campaign:the_curtain_on_deck_six",
+        "value": true
+      }
+    ],
+    "choices": [
+      {
+        "id": "give_them_the_valves",
+        "effects": [
+          {
+            "type": "adjustStress",
+            "role": "self",
+            "delta": -6
+          },
+          {
+            "type": "adjustRelationship",
+            "from": "bess",
+            "to": "self",
+            "delta": 15
+          },
+          {
+            "type": "adjustResource",
+            "resource": "manpower",
+            "delta": 3
+          },
+          {
+            "type": "log",
+            "text": "{self.name} took Drydock Nine for {self.house}, and gave the keys of its valves to the people who slept under them."
+          }
+        ]
+      },
+      {
+        "id": "ask_to_sit_down",
+        "effects": [
+          {
+            "type": "adjustStress",
+            "role": "self",
+            "delta": -14
+          },
+          {
+            "type": "adjustRelationship",
+            "from": "bess",
+            "to": "self",
+            "delta": 10
+          },
+          {
+            "type": "log",
+            "text": "{self.name} of {self.house} was seen at Drydock Nine, sitting in a rigger's family berth with a twin on each knee. Nobody could say why."
+          }
+        ]
+      },
+      {
+        "id": "go_up_to_the_band",
+        "effects": [
+          {
+            "type": "adjustStress",
+            "role": "self",
+            "delta": 4
+          },
+          {
+            "type": "adjustLegitimacy",
+            "role": "self",
+            "delta": 4
+          },
+          {
+            "type": "adjustRelationship",
+            "from": "bess",
+            "to": "self",
+            "delta": -10
+          },
+          {
+            "type": "log",
+            "text": "{self.name} of {self.house} was received at Drydock Nine with a band, and made a short speech."
+          }
+        ]
+      }
+    ]
+  },
+  {
    "id": "the_examiner_at_the_door",
    "scene": "audience",
    "tier": "setpiece",
@@ -953,7 +1053,7 @@
   },
   {
    "id": "honoras_last_letter",
-   "scene": "family",
+   "scene": "rain-window",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,

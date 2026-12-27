@@ -129,6 +129,8 @@ public sealed class BattleSide
     /// <summary>Who commands the side now: the one who took over from the fallen, else the one who led it in ("" for none).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public string LeadsNowId => FallenId.Length > 0 ? NowId : CommanderId;
     public bool Killed { get; set; }
+    /// <summary>The one who fell was taken with the ship, and the field was lost: they are held, and not home with a wound.</summary>
+    public bool Captured { get; set; }
     /// <summary>Hulls taken by prize crews.</summary>
     public int Prizes { get; set; }
     /// <summary>The class of each hull, in the order they are lost (beside <see cref="Worth"/>): the battle window draws one mark a hull, sized by it.</summary>

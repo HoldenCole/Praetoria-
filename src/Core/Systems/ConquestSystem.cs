@@ -256,7 +256,7 @@ public sealed class ConquestSystem
         int l0 = r.Lost[win.Side].Count, l1 = r.Lost[beaten.Side].Count - prizes.Count; Say(c, "sky", $"{win.Name} beat {In(beaten.Name)} over {at}. It lost {Ships(l0)}, and sank {(l1 == 0 ? "none" : l1 == 1 && l0 != 1 ? "one" : l1 == 1 ? "another" : Words(l1))}{(prizes.Count > 0 ? $", and took {(prizes.Count == 1 ? In("The " + prizes[0].Name) : Words(prizes.Count))}" : "")}.", x.World, win.Side);
         foreach (var p in prizes) if (win.Ships.Count < MostShips) win.Ships.Add(p);
         Meet(c, win.Admiral, beaten.Admiral, "over " + at);
-        for (int s = 0; s < 2; s++) if (r.Fell[s].Length > 0) Fell(c, r.Fell[s], r.Killed[s] ? "killed" : "hit", "over " + at);
+        for (int s = 0; s < 2; s++) if (r.Fell[s].Length > 0) Fell(c, r.Fell[s], r.Killed[s] ? "killed" : r.Held[s] ? "taken" : "hit", "over " + at);
         FallBack(c, beaten, x.World, beaten == f ? f.Came : ""); if (win == f && c.World(x.World).Owner != f.Side) Over(c, f, c.World(x.World));
     }
     private static string Ships(int n) => n == 0 ? "no ship" : n == 1 ? "one ship" : Words(n) + " ships"; private static string Words(int n) => n switch { 1 => "one", 2 => "two", 3 => "three", 4 => "four", 5 => "five", 6 => "six", 7 => "seven", 8 => "eight", _ => n.ToString() };

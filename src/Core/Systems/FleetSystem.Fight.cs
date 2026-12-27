@@ -67,12 +67,12 @@ public sealed partial class FleetSystem
             s.Damage = left.FirstOrDefault() is { Away: false, Hull: < .22 } hurt && f.Winner != k && f.Ended != "off" ? s.Worth[lost[k]] * (1 - hurt.Hull) : 0;   // one that cannot get away is left behind, burning
             if (f.Sides[k].Fate.Length > 0 && s.CommanderId.Length > 0 && s.Style != "flag" && w.Char(s.CommanderId) is { Alive: true } c)
             {
-                s.FallenId = c.Id; s.Killed = f.Sides[k].Fate == "killed" && !CampaignSystem.SparedInBattle(w, c); var next = Lead(w, LineFleets(w, b, s), except: c.Id).C; if (next != null && (next.Id == c.Id || Captive(next))) next = null; s.NowId = next?.Id ?? ""; s.Unled = next == null;
+                s.FallenId = c.Id; s.Killed = f.Sides[k].Fate == "killed" && !CampaignSystem.SparedInBattle(w, c); s.Captured = f.Sides[k].Fate == "taken" && f.Winner != k && c.Id != w.ProtagonistId && !CampaignSystem.InCast(w, c) && b.Other(s.HouseId).HouseId.Length > 0; var next = Lead(w, LineFleets(w, b, s), except: c.Id).C; if (next != null && (next.Id == c.Id || Captive(next))) next = null; s.NowId = next?.Id ?? ""; s.Unled = next == null;
             }
             var had = w.House(s.HouseId)?.Treasury; if (had != null) { if (f.Events.Any(e => e.What == "grapple" && e.Side == k)) had.Manpower = Math.Max(0, had.Manpower - _rules.BoardingManpower); if (f.Events.Any(e => e.What == "spread" && e.Side == k) && had.Isotopes > 0) had.Isotopes--; }
         }
         b.Attacker.Prizes = taken[1]; b.Defender.Prizes = taken[0]; b.WonBy = f.Winner == 0 ? b.Attacker.HouseId : b.Defender.HouseId; if (f.Ended == "off") b.Withdrew = f.Winner == 0 ? "defender" : "attacker";
-        string Fell(BattleSide s) => s.FallenId.Length == 0 ? "" : $"{w.Char(s.FallenId)!.Name} is {(s.Killed ? "killed" : "wounded")}{(s.NowId.Length > 0 ? $", and {w.Char(s.NowId)?.Name} takes the command" : "")}.";
+        string Fell(BattleSide s) => s.FallenId.Length == 0 ? "" : $"{w.Char(s.FallenId)!.Name} is {(s.Killed ? "killed" : s.Captured ? "taken" : "wounded")}{(s.NowId.Length > 0 ? $", and {w.Char(s.NowId)?.Name} takes the command" : "")}.";
         b.Rounds.Add(new BattleRound
         {
             N = 1, AttackerLost = lost[0], DefenderLost = lost[1], AttackerLeft = b.Attacker.Left, DefenderLeft = b.Defender.Left, AttackerPrizes = taken[1], DefenderPrizes = taken[0], Prizes = taken[0] + taken[1], AttackerFell = b.Attacker.FallenId.Length > 0, DefenderFell = b.Defender.FallenId.Length > 0,

@@ -23,7 +23,7 @@ public sealed partial class FleetSystem
         if (r.Kind == Ruses.Lanterns) return Weakest(w, r.FoeId) == null ? "none of their fleets is standing anywhere it could be frightened from" : null;
         if (r.Kind == Ruses.Colours) return Ruses.Blamed(w, r.FoeId).Any(h => h.Id == r.BlameId) ? null : $"{w.House(r.BlameId)?.Name ?? "the house you meant to blame"} could not be blamed for it now";
         if (!w.Fleets.TryGetValue(r.TargetId, out var f)) return "the fleet is gone"; if (r.Kind == Ruses.Purse) return PursePrice(w, f) > w.House(w.Protagonist!.HouseId)!.Treasury.Credits ? $"the captain wants {Money.Credits(PursePrice(w, f))}, and the treasury holds {Money.Held(w.House(w.Protagonist.HouseId)!.Treasury)}" : null;
-        if (InBattle(w, f) is { } on) return $"it is in the line at {on.Place}: too late for that"; if (f.Moving) return "it is under way: wait until it lies somewhere"; if (r.Kind == Ruses.Orders && FarFrom(w, f) == null) return "there is nowhere of theirs to send it";
+        if (InBattle(w, f) is { } on) return $"it is in the line at {on.Place}: too late for that"; if (r.Kind == Ruses.Orders && Ruses.HeadAboard(w, f)) return $"{w.Char(w.House(f.OwnerId)?.HeadId ?? "")?.Name} is aboard it, and would know what orders {Pronoun.He(w.Char(w.House(f.OwnerId)?.HeadId ?? "")!)} had given"; if (f.Moving) return "it is under way: wait until it lies somewhere"; if (r.Kind == Ruses.Orders && FarFrom(w, f) == null) return "there is nowhere of theirs to send it";
         return r.Kind == Ruses.Lamp && Ruses.Commander(w, f) == null ? "nobody commands it who could be asked" : null;
     }
 
@@ -104,8 +104,9 @@ public sealed partial class FleetSystem
         if (!Ruses.InBattle(r.Kind) && r.Kind is not (Ruses.Lamp or Ruses.Lanterns))
         {
             if (Ruses.RollTraced(w, r)) { r.Known = true; Ruses.Blame(w, r); if (RuseTexts.Def(r.Kind) is { } t) did.Add(Presentation.RuseProse.Fill(w, r, t.Traced)); did.Add($"It is known whose work it was: {(r.BlameId.Length > 0 ? $"{w.House(r.BlameId)?.Name} thinks {2 * Ruses.TracedRegard} worse of you, " : "")}{foe.Name} thinks {Ruses.TracedRegard} worse, and your legitimacy is {Ruses.TracedLegitimacy} the less."); }
-            else did.Add("Nobody can put your name to it.");
-            if (!works && r.Kind != Ruses.Purse && w.Char(r.LeadId) is { } lead) did.Add(Ruses.Caught(w, r) ? $"{lead.Name} did not come home. {foe.Name} holds {Pronoun.Him(lead)} until the war ends, or until prisoners are exchanged." : $"{lead.Name} came home by the long way round, and has not wanted to talk about it.");
+            bool taken = !works && r.Kind != Ruses.Purse && Ruses.Caught(w, r);   // they hold one of yours by name: nobody says that it is not known whose work it was
+            if (!r.Known) did.Add(taken ? "They cannot prove whose idea it was. They have a very good guess, and it is sitting in a cell." : "Nobody can put your name to it.");
+            if (!works && r.Kind != Ruses.Purse && w.Char(r.LeadId) is { } lead) did.Add(taken ? $"{lead.Name} did not come home. {foe.Name} holds {Pronoun.Him(lead)} until the war ends, or until prisoners are exchanged." : $"{lead.Name} came home by the long way round, and has not wanted to talk about it.");
         }
         r.Told = new List<string> { scene }; r.Told.AddRange(did); w.WorldCounters["ruses_sprung"] = w.Counter("ruses_sprung") + 1; if (works) w.WorldCounters["ruses_worked"] = w.Counter("ruses_worked") + 1; UpdateIntel(w);
     }

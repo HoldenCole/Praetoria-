@@ -177,9 +177,48 @@
       },
       "versions": [
         {
+          "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat; your old guard's mother, who knows every ladder in the yard, told her which way to come. She lays an order on your desk for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours.",
+          "choices": {
+            "stand_ships_over_the_yard": "The war is on already. Stand your ships over the yard, and dare him."
+          }
+        },
+        {
           "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat; your old guard's mother, who knows every ladder in the yard, told her which way to come. She lays an order on your desk for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours."
+        },
+        {
+          "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat and lays a paper on your desk. It is an order for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours.",
+          "choices": {
+            "stand_ships_over_the_yard": "The war is on already. Stand your ships over the yard, and dare him."
+          }
         }
       ]
+    },
+    {
+      "id": "the_curtain_on_deck_six",
+      "title": "The Curtain on Deck Six",
+      "body": "Drydock Nine is yours, and nobody there knows what to do with you. They have found a carpet for the loading dock. It stops short of the stairs, because nobody important goes down the stairs. You go down the stairs. There are two hundred and eleven of them to deck six, and your feet do the count. {bess.name} is waiting at the bottom, beside a family berth with a curtain across it. “It's let,” {bess.first} says. “A rigger's in it, with twins.” On the bulkhead, no higher than your belt, is a row of rivets set by a child of eight, and not quite straight. A long way up, a band has begun to play. “Well,” says {bess.first}. “You're home. You own it. Now what?”",
+      "choices": {
+        "give_them_the_valves": "“The valves go to whoever sleeps under them. Tonight. You have the keys.”",
+        "ask_to_sit_down": "Knock beside the curtain, and ask whether you might sit down for a minute.",
+        "go_up_to_the_band": "Go back up to the band, before anybody asks where you went."
+      },
+      "replies": {
+        "give_them_the_valves": {
+          "by": "bess",
+          "mood": "warm",
+          "says": "{bess.first} holds the keys as though they were hot. “We asked for this for thirty years,” {bess.he} says. “We asked nicely. We asked with a strike.” {bess.He} looks along the row of rivets. “We should have asked you to set them straighter, while we were about it.”"
+        },
+        "ask_to_sit_down": {
+          "by": "none",
+          "mood": "warm",
+          "says": "The rigger has no idea who you are, and gives you the good stool. One of the twins shows you a rivet. You show the twin how to hold it. “You've done that before,” says the rigger. You say that you had an uncle."
+        },
+        "go_up_to_the_band": {
+          "by": "bess",
+          "mood": "proud",
+          "says": "“Mind the ninth step,” {bess.first} says behind you. “It's loose.” You had already stepped over it. Neither of you says anything about that."
+        }
+      }
     },
     {
       "id": "the_examiner_at_the_door",
@@ -294,6 +333,9 @@
         }
       },
       "versions": [
+        {
+          "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The praetors asked for papers, and there were none; there was some ash in a grate. The house stands all the same, on a cousin's word, and forty votes that nobody cared to count again. “She could have signed something,” the examiner said to you, on the steps. You said that you had been holding her hand at the time. Half the Reach will not dine with you. {bess.name} is at the end of the long table, telling the physician how filters work. “So which is it to be?” says the smith. “I can fit two, if they are short.”"
+        },
         {
           "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The praetors have let the house stand: a dead woman's letter, a cousin's oath, and forty votes that nobody cared to count again. Half the Reach will not dine with you. The other half has never dined anywhere so well, since you asked deck six. {bess.name} is at the end of the long table, telling the physician how filters work. “So which is it to be?” says the smith. “I can fit two, if they are short.”"
         },

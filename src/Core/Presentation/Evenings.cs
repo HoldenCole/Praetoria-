@@ -12,10 +12,10 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static partial class Evenings
 {
-    public const int Courting = 0, Married = 1, Sibling = 2, Child = 3, Parent = 4, Friend = 5, Rival = 6, Warm = 0, Sharp = 1, Quiet = 2, Any = -1;
+    public const int Courting = 0, Married = 1, Sibling = 2, Child = 3, Parent = 4, Friend = 5, Rival = 6, Across = 7, Warm = 0, Sharp = 1, Quiet = 2, Any = -1;
     /// <summary>What a true friend thinks of you at the least, and what a rival does at the most; and how many years may pass without an evening
     /// with your own before one of them comes to you.</summary>
-    public const int FriendAt = 30, RivalAt = -20, OwnUnaskedAfter = 2, OwnRegardEach = 3;
+    public const int FriendAt = 30, RivalAt = -20, OwnUnaskedAfter = 2, OwnRegardEach = 3, WarWeighs = 25;
     /// <summary>What a reply is worth to them, and what it does to the favour or the warmth, and to what they think of you.</summary>
     public const int FavourEach = 3, RegardEach = 2, Grown = 18, UnaskedEvery = 3;
     public sealed record Reply(string Says, int Worth, string Back, string Later);
@@ -66,8 +66,10 @@ public static partial class Evenings
         if (Same(me.MotherId, c.MotherId) || Same(me.FatherId, c.FatherId)) return Sibling;
         if (me.Age < Grown) return Any;
         // nobody walks home across the bridges with the one whose army is outside the gate (the Nine Days playthrough, 2026-12-24)
-        if (c.HouseId != me.HouseId && w.Wars.Any(x => x.Involves(me.HouseId) && x.Involves(c.HouseId))) return Any;
+        // (a friend from before the war is another matter: they have evenings of their own, and are not silent when their ships go down)
+        if (c.HouseId == me.HouseId && c.JoinedTurn == w.Turn && w.Turn > 0) return Any;   // nobody darns a sock in your room the year they came (the fan's round)
         int thinks = Opinion.Of(w, c.Id, me.Id);
+        if (c.HouseId != me.HouseId && w.AtWar(me.HouseId, c.HouseId)) return !CampaignSystem.StoryWar(w, me.HouseId, c.HouseId) && !FleetSystem.Captive(c) && (w.Relationship(c.Id, me.Id)?.Bond == BondType.Sworn || thinks >= FriendAt - WarWeighs) ? Across : Any;
         return thinks >= FriendAt || w.Relationship(c.Id, me.Id)?.Bond == BondType.Sworn ? Friend : thinks <= RivalAt && c.HouseId != me.HouseId ? Rival : Any;
         static bool Same(string? a, string? b) => !string.IsNullOrEmpty(a) && a == b;
     }
@@ -75,16 +77,20 @@ public static partial class Evenings
     /// <summary>The next scene of the kind; nobody hears the same one twice, whoever it was with.</summary>
     private static Scene? NextOwn(World w, Character me, Character c) => KindOf(w, me, c) is var kind && kind < 0 ? null
         : Own.Where(s => s.When == kind && (s.Id != "the_rival_friend" || !w.IsImperium && c.HouseId != me.HouseId) && !w.WorldFlags.Any(f => f.StartsWith(Flag, StringComparison.Ordinal) && f.Contains(":" + s.Id + ":", StringComparison.Ordinal)))
+            .Where(s => s.Id != "the_names" || TheirDead(w, me.HouseId, c.HouseId))   // the list of the lost, when there is one
             .Where(s => s.Id != "same_story" || c.HouseId != me.HouseId)   // "how you two met" is not asked of one of the house
             .OrderBy(s => Hash(c.Id + s.Id)).FirstOrDefault();
+
+    /// <summary>Whether a house has lost ships in the war it is fighting with another.</summary>
+    private static bool TheirDead(World w, string ours, string theirs) => w.Wars.Where(x => x.Ended == 0 && x.Between(ours, theirs)).SelectMany(x => x.Years.Select(y => x.HouseA == theirs ? y.LostA : y.LostB)).Sum() > 0;
 
     /// <summary>Who comes to the head unasked this year: one of their own or a friend, the least lately seen, when there has been no such evening
     /// for <see cref="OwnUnaskedAfter"/> years.</summary>
     private static Character? Unasked(World w, Character me)
     {
         if (w.Turn < 3 || w.Turn - Math.Max(1, w.Counter(AskedKey)) < OwnUnaskedAfter) return null;
-        return w.Characters.Values.Where(c => c.Alive && KindOf(w, me, c) is Sibling or Child or Parent or Friend && NextOwn(w, me, c) != null && With(w, c.Id) != null)
-            .OrderBy(c => w.Counter(TurnKey + c.Id)).ThenBy(c => Hash(c.Id + w.Turn)).FirstOrDefault();
+        return w.Characters.Values.Where(c => c.Alive && KindOf(w, me, c) is Sibling or Child or Parent or Friend or Across && NextOwn(w, me, c) != null && With(w, c.Id) != null)
+            .OrderBy(c => KindOf(w, me, c) == Across ? 0 : 1).ThenBy(c => w.Counter(TurnKey + c.Id)).ThenBy(c => Hash(c.Id + w.Turn)).FirstOrDefault();
     }
 
     /// <summary>Why the head cannot spend an evening with somebody this year, or null when they can; "" when there is nothing to offer.</summary>
@@ -125,7 +131,7 @@ public static partial class Evenings
         if (e.Suit != null) e.Suit.Favour = Math.Clamp(e.Suit.Favour + by, 0, 100);
         if (e.Match != null) e.Match.Warmth = Math.Clamp(e.Match.Warmth + by, 0, 100);
         bool own = e.Suit == null && e.Match == null; if (own) w.WorldCounters[AskedKey] = w.Turn;
-        if (r.Worth != 0) RegardBook.Move(w, e.With.Id, me.Id, r.Worth * (own ? OwnRegardEach : RegardEach), own ? e.Scene.When is Friend ? RegardBook.OldFriend : e.Scene.When is Rival ? RegardBook.Visit : RegardBook.Family : e.Suit != null ? RegardBook.Courtship : RegardBook.Marriage, me.Id, $"An evening with you in year {w.Turn}: {Title(e.Scene, e.With)}.");
+        if (r.Worth != 0) RegardBook.Move(w, e.With.Id, me.Id, r.Worth * (own ? OwnRegardEach : RegardEach), own ? e.Scene.When is Friend or Across ? RegardBook.OldFriend : e.Scene.When is Rival ? RegardBook.Visit : RegardBook.Family : e.Suit != null ? RegardBook.Courtship : RegardBook.Marriage, me.Id, $"An evening with you in year {w.Turn}: {Title(e.Scene, e.With)}.");
         w.WorldFlags.Add($"{Flag}{e.With.Id}:{e.Scene.Id}:{reply}:{w.Turn}"); w.WorldCounters[TurnKey + e.With.Id] = w.Turn;
         w.Log(Told(r.Back, e.With, me));
     }

@@ -40,6 +40,10 @@
       },
       "versions": [
         {
+          "if": "aim_met:the_old_lion:thinned",
+          "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed to you. Not every world did. There is a pale square on the map in the hall, where somebody has taken a pin out and not known what to do with it. {foe.name} has sent no word about that. “We kept the chair,” says {kin.first}. “We kept each other. I tell people so, when they ask.” {kin.He} looks at the map, and then at you. “The old Lion would have gone to fetch it back. What will you do?”"
+        },
+        {
           "if": "aim_met:the_old_lion:at_war",
           "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed, and every world passed with it, in the middle of a war. {foe.name} had told {foe.his} captains that the house would come apart by itself, and to wait. They waited. “I was waiting too,” says {kin.first}. “I never said so.” The fighting is a long way off tonight, and the house is quiet from the gate to the roof. {kin.first} looks at the chair, and then at you. “It was kept for you. What will you do with it?”"
         },

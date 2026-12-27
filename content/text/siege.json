@@ -3,7 +3,7 @@
     {
       "id": "an_hour_for_the_dead",
       "title": "An Hour for the Dead",
-      "body": "There is a white lamp on the north wall of {fact:siege_world|the besieged world}, and under it a very old officer with a very young drummer. They would like an hour. There are forty of theirs lying outside the gate, and nineteen of yours, and it has been warm.\nYour captain is against it. “They'll use the hour to mend the gate,” the captain says. “I would.” The drummer has been told to stand still and is doing it so hard that the drum is shaking. You can hear it from where you are.",
+      "body": "There is a white lamp on the north wall of {fact:siege_world|the besieged world}, and under it a very old officer with a very young drummer. They would like an hour. A party came out of the gate in the night to get at your guns, and did not get there. Forty of theirs are lying in the road, and nineteen of yours, and it has been warm.\nYour captain is against it. “They'll use the hour to mend the gate,” the captain says. “I would.” The drummer has been told to stand still and is doing it so hard that the drum is shaking. You can hear it from where you are.",
       "choices": {
         "grant_the_hour": "Grant the hour, and send your own people out to help.",
         "use_the_hour": "Grant it, and move the guns up while they dig.",

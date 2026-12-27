@@ -128,7 +128,7 @@ public static class ContentValidator
                 if (text.Versions.Any(v => v.If.Length > 0) && text.Versions.Any(v => v.If.Length == 0))
                     issues.Add(new("error", e.Id, "some versions name a flag (\"if\") and some do not: those without are never read."));
                 foreach (var flag in text.Versions.Where(v => v.If.Length > 0).Select(v => v.If))
-                    if (!(flag.StartsWith(Events.EventEngine.Landless, StringComparison.Ordinal) && e.Roles.Any(r => r.Name == flag[Events.EventEngine.Landless.Length..])) && !flag.StartsWith(Presentation.AimPayoff.MetPrefix, StringComparison.Ordinal) && !Systems.Upheaval.Truths.Contains(flag) && !FlagsSetByChoices(db).Contains(flag)) issues.Add(new("error", e.Id, $"a version is for the flag '{flag}', which no choice sets."));
+                    if (!(flag.StartsWith(Events.EventEngine.Landless, StringComparison.Ordinal) && e.Roles.Any(r => r.Name == flag[Events.EventEngine.Landless.Length..])) && !flag.StartsWith(Presentation.AimPayoff.MetPrefix, StringComparison.Ordinal) && !Systems.Upheaval.Truths.Contains(flag) && flag != Systems.FleetSystem.LedItFlag && !FlagsSetByChoices(db).Contains(flag)) issues.Add(new("error", e.Id, $"a version is for the flag '{flag}', which no choice sets."));
                 for (int v = 0; v < text.Versions.Count; v++)
                 {
                     var ver = text.Versions[v]; string at = $"{e.Id}.version{v + 2}";
@@ -173,6 +173,8 @@ public static class ContentValidator
         foreach (var c in db.Campaigns.All)
         {
             string at = $"campaigns/{c.Id}"; int year = 0;
+            foreach (var a in c.Asides)
+                if (db.Event(a.Event) is not { Moment: true, Repeatable: false } s || !s.Conditions.OfType<WorldFlagCondition>().Any(x => x.Value && x.Flag == a.Flag)) yield return new("error", at, $"'{a.Event}' must be a moment, told once, drawn by the world flag {a.Flag}.");
             if (c.Name.Length == 0 || c.Line.Length == 0 || c.Pitch.Length == 0) yield return new("error", at, "a campaign needs a name, a line and a pitch.");
             foreach (var ch in c.Chapters)
             {

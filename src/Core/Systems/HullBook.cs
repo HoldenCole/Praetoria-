@@ -97,19 +97,23 @@ public static class HullBook
         }
     }
 
-    /// <summary>The next free name of a class's list for a house, in an order of the house's own (past the list, the names come round with a
-    /// number: "Kestrel II"); "" where the list is empty.</summary>
+    /// <summary>The next free name of a class's list for a house, in an order of the house's own (past the list, a name is joined to a
+    /// second, "Grey Kestrel", and past those comes round with a number, "Kestrel II"); "" where the list is empty.</summary>
     public static string Fresh(string houseId, string cls, BattleWords words, HashSet<string> taken)
     {
         var list = words.HullNames.TryGetValue(cls, out var l) && l.Count > 0 ? l : words.HullNames.TryGetValue("hull", out var g) ? g : new List<string>();
         if (list.Count == 0) return "";
         var order = list.OrderBy(n => Hash($"{houseId}|{cls}|{n}")).ThenBy(n => n, StringComparer.Ordinal).ToList();
-        for (int lap = 1; lap <= 12; lap++)
-            foreach (var n in order)
-            {
-                string name = lap == 1 ? n : n + " " + SystemWorks.Roman(lap);
-                if (!taken.Contains(name)) return name;
-            }
+        foreach (var n in order) if (!taken.Contains(n)) return n;
+        // the names joined to a second one: each time round the list the house's order of the seconds has moved on, so no two running are alike
+        if ((words.HullSeconds.TryGetValue(cls, out var s) && s.Count > 0) || words.HullSeconds.TryGetValue("hull", out s) && s.Count > 0)
+        {
+            var seconds = s.OrderBy(x => Hash($"{houseId}|{cls}|{x}")).ThenBy(x => x, StringComparer.Ordinal).ToList();
+            for (int lap = 0; lap < seconds.Count; lap++)
+                for (int i = 0; i < order.Count; i++) { string name = seconds[(lap + i) % seconds.Count].Replace("{n}", order[i]); if (!taken.Contains(name)) return name; }
+        }
+        for (int lap = 2; lap <= 12; lap++)
+            foreach (var n in order) { string name = n + " " + SystemWorks.Roman(lap); if (!taken.Contains(name)) return name; }
         return "";
     }
 

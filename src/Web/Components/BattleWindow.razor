@@ -37,7 +37,7 @@
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = b.Rounds is [{ Live: true }]; if (b.Rounds.Count > 0 && !_skip) Playing(); }
     bool winged = FleetSystem.InWings(b);
     var signs = live != null && winged ? fs.SignsOf(w, b, mine) : new();
-    @if (_fight != null) { <FleetWindow Fight="_fight" Faces="@(new[] { b.Attacker.LeadsNowId, b.Defender.LeadsNowId })" Blood="@(Stage == null ? null : Stage.Blood)" Saga="@(Stage == null)" OnClose="() => { _fight = null; }" OnDone="Fought" /> return; }
+    @if (_fight != null) { <FleetWindow Fight="_fight" Faces="@(new[] { b.Attacker.LeadsNowId, b.Defender.LeadsNowId })" Blood="@(Stage == null ? null : Stage.Blood)" Staff="_fightStaff" Saga="@(Stage == null)" OnClose="() => { _fight = null; }" OnDone="Fought" /> return; }
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(112rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
             @if (live != null) { if (Stage == null) { <CoachHint In="battle" /> } }
@@ -544,9 +544,11 @@
         _show = true;
         if (Stage != null ? Stage.Play(tactic, _aim, _send, _orders.ToArray(), _flag) : G.PlayTactic(BattleId, tactic, _aim, _send, _orders.ToArray(), _flag) != null) { _aim = ""; _send = false; _flag = -1; Array.Fill(_orders, ""); _asked.Clear(); Heard(); }
     }
+    /// <summary>What the staff's page said before the battle was led by hand, kept while it is fought.</summary>
+    private int _fightStaff = -1;
     /// <summary>The battle fought ship by ship (FleetWindow), while it is.</summary>
     private SkyFight? _fight;
-    private void TakeHand() { if (_b != null) { _fight = Fs.DrawFight(W, _b, W.Protagonist?.HouseId ?? ""); StateHasChanged(); } }
+    private void TakeHand() { if (_b != null) { _fightStaff = Stage == null && W.Protagonist?.HouseId is { } mine ? Fs.SpanOf(W, _b, mine).About : -1; _fight = Fs.DrawFight(W, _b, W.Protagonist?.HouseId ?? ""); StateHasChanged(); } }
     private void Fought(SkyFight f) { _fight = null; _show = true; if (Stage != null) Stage.Fleets.EndFight(Stage.World, Stage.Battle, f); else G.Settle(new FoughtBattleCommand(G.World!.ProtagonistId, f, G.Turn!.Fleets)); StateHasChanged(); }
     private void DrawUp(string k) { if (Stage != null) { Stage.DrawUp(k == "hold"); StateHasChanged(); } else G.DrawUp(BattleId, k == "hold"); }
     private void Leave() { _show = true; if (Stage != null) { Stage.Leave(); Heard(); StateHasChanged(); } else if (G.LeaveToAdmiral(BattleId)) Heard(); }

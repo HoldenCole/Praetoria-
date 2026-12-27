@@ -26,6 +26,8 @@ public static class SkyFightProse
             "rake" => mine ? One(b, e, $"{who} is being raked from astern.", $"Somebody is behind {The(s)}. She cannot turn in time.") : by2 && o!.Side == b.Player ? One(b, e, $"{Cap(by)} is behind {The(s)}, and pouring it in.", $"{Cap(by)} has got across the stern of {The(s)}.") : "",
             "fire" => mine ? One(b, e, $"{who} is on fire.", $"There is fire on the gun decks of {The(s)}.", $"{who} is burning, and still shooting.") : One(b, e, $"{who} has taken fire.", $"{who} is alight from end to end.", $"Something is burning in {The(s)}."),
             "flag" => side.Fate switch { "killed" => $"{side.Captain} was killed aboard {The(s)}.", "taken" => $"{side.Captain} was taken with {The(s)}.", _ => $"{side.Captain} was hit aboard {The(s)}, and carried below." },
+            "left" => mine ? One(b, e, $"You went out of {The(s)} by the gun deck, with your coat on fire, and a boat had you.{(o != null ? $" Your flag is in {The(o)} now." : "")}", $"Four of your people carried you to the boats without asking. {who} went a minute after.{(o != null ? $" You have {The(o)}." : "")}", $"You were the last but two into the boat.{(o != null ? $" {Cap(The(o))} has hung a net over the side for you." : "")}")
+                : $"{side.Captain} got off {The(s)} in a boat{(o != null ? $", and has gone aboard {The(o)}" : "")}.",
             "gone" => s is { Friend: true } ? $"{who} has drawn out of it." : mine ? $"{who} is clear, and on her way home." : $"{who} has left the battle.",
             "off" => mine ? "You have broken off. Every ship is making for home." : $"{side.Name} is breaking off.",
             "spread" => mine ? $"{who} has let go a spread at {The(o)}." : $"Torpedoes running: {The(s)} has let go a spread at {The(o)}. Turn towards them, or away.",
@@ -40,12 +42,12 @@ public static class SkyFightProse
         string Say(SkyEvent e, string what) { string t = Now(e); return t.Length > 0 ? t + what + "." : Cap(what) + "."; } string Of(SkyShip? s) => s == null ? "a ship" : $"{The(s)}"; string House(int s) => Counted.Mid(b.Sides[s].Name);
         int said = 0; foreach (var e in b.Events)
         {
-            if (said >= 12 && e.What is not ("flag" or "off" or "taken" or "led")) continue; var s = b.Of(e.Ship); var o = b.Of(e.By); if (s is { Friend: true }) continue; string x = e.What switch
+            if (said >= 12 && e.What is not ("flag" or "left" or "off" or "taken" or "led")) continue; var s = b.Of(e.Ship); var o = b.Of(e.By); if (s is { Friend: true }) continue; string x = e.What switch
             {
                 "sunk" => Say(e, o != null && o.Side != e.Side ? One(b, e, $"{Of(o)} sank {Of(s)} of {House(e.Side)}", $"{Of(s)} of {House(e.Side)} went down under the guns of {Of(o)}", $"{House(e.Side)} lost {Of(s)} to {Of(o)}") : $"{Of(s)} of {House(e.Side)} burned out and was lost"),
                 "taken" => Say(e, $"{Of(o)} carried {Of(s)} of {House(e.Side)} by boarding"), "repelled" => Say(e, $"boarders from {Of(s)} were thrown back by the crew of {Of(o)}"),
                 "led" => Say(e, e.Count > 0 ? $"{b.Sides[e.Side].Captain} led the fight on the decks of {Of(o)} in person, blade in hand, and won it" : $"{b.Sides[e.Side].Captain} led the fight on the decks of {Of(o)} in person, and was beaten there"),
-                "flag" => Say(e, $"{b.Sides[e.Side].Captain} was {(b.Sides[e.Side].Fate switch { "killed" => "killed", "taken" => "taken", _ => "struck down" })} aboard {Of(s)}"), "off" => Say(e, $"{House(e.Side)} broke off, and made for home"), "gone" => said < 7 ? Say(e, $"{Of(s)} was sent home, badly hurt") : "", _ => ""
+                "flag" => Say(e, $"{b.Sides[e.Side].Captain} was {(b.Sides[e.Side].Fate switch { "killed" => "killed", "taken" => "taken", _ => "struck down" })} aboard {Of(s)}"), "left" => Say(e, $"{b.Sides[e.Side].Captain} got off {Of(s)} in a boat before she went{(o != null ? $", and fought on from {Of(o)}" : "")}"), "off" => Say(e, $"{House(e.Side)} broke off, and made for home"), "gone" => said < 7 ? Say(e, $"{Of(s)} was sent home, badly hurt") : "", _ => ""
             };
             if (x.Length > 0) { L.Add(x); said++; }
         }
@@ -98,7 +100,7 @@ public static class SkyFightProse
         return e.What == "grapple" ? Try(e.Side == b.Player ? b.Player : e.Side, "board") ?? Try(1 - e.Side, "boarded") : null;
     }
     /// <summary>What became of a commander, for the end of it; "" where nothing did.</summary>
-    public static string After(SkyFight b, int side) => b.Sides[side] is { Captain.Length: > 0, Fate.Length: > 0 } x ? x.Fate switch { "killed" => $"{x.Captain} was killed.", "taken" => $"{x.Captain} was taken with the ship.", _ => $"{x.Captain} was carried below, hurt, and heard the end of it from there." } : "";
+    public static string After(SkyFight b, int side) => b.Sides[side] is { Captain.Length: > 0, Fate.Length: > 0 } x ? x.Fate switch { "killed" => $"{x.Captain} was killed.", "taken" => $"{x.Captain} was taken with the ship.", _ => $"{x.Captain} was carried below, hurt, and heard the end of it from there." } : b.Sides[side] is { Captain.Length: > 0, Left.Length: > 0 } y && b.Of(y.Left) is { } lost ? $"{y.Captain} lost {The(lost)}, and got off her in a boat." : "";
     /// <summary>The ship that did most.</summary>
     public static string Best(SkyFight b) => b.Ships.Count(s => s.Side == b.Player && !s.Friend) < 2 ? "" : b.Ships.Where(s => s.Side == b.Player && !s.Friend && s.Harm > 0).OrderByDescending(s => s.Kills * 3 + s.Harm).FirstOrDefault() is { } s ? $"{Cap(The(s))} did the most of it{(s.Kills > 0 ? $", with {Counted.Of(s.Kills, "ship")} to her name" : "")}{(s.Sunk ? ", and did not come home" : "")}." : "";
 }

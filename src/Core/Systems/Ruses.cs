@@ -70,12 +70,14 @@ public static class Ruses
         return kind switch
         {
             Gate => w.Holdings.Values.Where(h => h.OwnerId == foe && h.IsPlanet).OrderByDescending(h => w.Sieges.TryGetValue(h.Id, out var s) && s.BesiegerId == w.Protagonist?.HouseId).ThenBy(h => h.Name, StringComparer.Ordinal).Select(h => (h.Id, h.Name)).ToList(),
-            Yard or Orders => fleets.Where(f => f.Company.Length == 0).Select(f => (f.Id, At(f))).ToList(),
+            Yard or Orders => fleets.Where(f => f.Company.Length == 0 && !(kind == Orders && HeadAboard(w, f))).Select(f => (f.Id, At(f))).ToList(),
             Lamp => fleets.Where(f => Commander(w, f) != null).Select(f => (f.Id, $"{Commander(w, f)!.Name}, who has {f.Name}")).ToList(),
             Purse => fleets.Where(f => f.Company.Length > 0 && w.FreeCompanies.ContainsKey(f.Company)).Select(f => (f.Id, At(f))).ToList(),
             _ => fleets.Count > 0 || kind is Colours or Lanterns ? new() { ("", w.House(foe)?.Name ?? foe) } : none
         };
     }
+    /// <summary>Whether the head of its house has the fleet in person: a letter in their hand would be read by the one who did not write it.</summary>
+    public static bool HeadAboard(World w, Fleet f) => w.House(f.OwnerId)?.HeadId is { Length: > 0 } head && (f.AdmiralId == head || f.CaptainId == head) && w.Char(head) is { Alive: true };
     /// <summary>Who commands a fleet of the enemy's and could be asked to a parley: never the head of the house, whom nobody would let go.</summary>
     public static Character? Commander(World w, Fleet f) => new[] { f.AdmiralId, f.CaptainId }.Select(w.Char).FirstOrDefault(c => c is { Alive: true } && c.HouseId == f.OwnerId && !FleetSystem.Captive(c) && w.House(f.OwnerId)?.HeadId != c.Id);
     /// <summary>The houses that might be blamed: of the Reach, at peace with the enemy, and not your own.</summary>

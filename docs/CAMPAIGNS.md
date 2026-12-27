@@ -24,6 +24,11 @@ their words in `content/text`. A chapter:
 
     { "event": "...", "year": 4, "if": "flag|other+!third", "war": {...}, "tellings": [ { "if": "..." } ] }
 
+A story may also have `"asides": [ { "event", "holding", "if" } ]`: scenes that wait on a deed and not on a year. The first year the head's
+house holds that world or station, the aside is told in place of a chapter, once; the chapter follows the year after.
+
+`if` can also ask `war:<house>`: the head's house is at war with that one.
+
 `if` reads world flags: `+` is and, `|` is or, `!` is not. A chapter whose `if` fails is passed over. `tellings` choose between the
 report's versions.
 

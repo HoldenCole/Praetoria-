@@ -48,7 +48,13 @@
         "court_martial": "Convene a court-martial, and let it find a captain to break.",
         "own_it": "Take the defeat as your own, in front of the fleet.",
         "rebuild_quietly": "Say nothing, and put the steel into the yards (4 materials)."
-      }
+      },
+      "versions": [
+        {
+          "if": "led_our_battle",
+          "body": "You came home with what was left of the line, on reduced drive, and nobody on the bridge said more than the work needed. The lists of the dead are still being added up. You gave the orders, and everyone at this table heard you give them. In the wardroom the captains stand when you come in, a little late. “The Reach will want to know whose fault it was,” the flag captain says, and looks at the tablecloth. “There was the signal at the turn that Third Division was slow to read. It could be that. Nobody here would say otherwise.”"
+        }
+      ]
     },
     {
       "id": "the_achilles_name",

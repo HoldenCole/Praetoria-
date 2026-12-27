@@ -21,6 +21,16 @@
   //   her weight), "yours_hit" (to three in five) and "yours_hit_hard" (past it), and the same of theirs. Past tense, so a
   //   line reads the same for one hull or several. Picked by a hash of the battle and the round: a reloaded game tells the same battle.
   //   No hull is named like a house, a squadron, a nation or an office (round 2).
+  // The second names: when a class's list has all been given out, a house joins a name of it to one of these ("{n} Hand": "the Honest Hand"),
+  //   and only when those are gone too do the names come round with a number (the fan's round: half the fleet was "the Something IV").
+  "hullSeconds": {
+    "corvette":    ["Grey {n}", "Night {n}", "Little {n}", "Winter {n}", "Early {n}", "Quick {n}", "White {n}", "River {n}", "Lone {n}", "High {n}"],
+    "frigate":     ["{n} Hand", "{n} Heart", "{n} Word", "{n} Witness", "{n} Answer", "{n} Company", "{n} Neighbour", "{n} Voice", "{n} Servant", "{n} Friend"],
+    "cruiser":     ["Far {n}", "Old {n}", "Cold {n}", "Bright {n}", "Winter {n}", "{n} Rising", "{n} Low", "{n} by Night", "Lonely {n}", "Red {n}"],
+    "carrier":     ["Long {n}", "Winter {n}", "Last {n}", "High {n}", "Far {n}", "Old {n}", "Quiet {n}", "Stone {n}", "Grey {n}", "Good {n}"],
+    "battleship":  ["First {n}", "Great {n}", "Iron {n}", "Old {n}", "New {n}", "High {n}", "Stern {n}", "Last {n}"],
+    "hull":        ["Old {n}", "Good {n}", "Iron {n}", "Long {n}", "Grey {n}", "Little {n}", "Second {n}", "Plain {n}"]
+  },
   "hullNames": {
     "corvette":    ["Swift", "Dart", "Wagtail", "Kestrel", "Spark", "Lark", "Petrel", "Peregrine", "Needle", "Flicker", "Shrike", "Linnet", "Whinchat", "Sparrow", "Tern", "Whisper", "Glint", "Hobby", "Skylark", "Pipit", "Snipe", "Firefly", "Martin", "Finch", "Siskin", "Redstart", "Wheatear", "Stonechat", "Dunlin", "Plover", "Curlew", "Sanderling", "Kittiwake", "Dipper", "Nuthatch", "Goldcrest", "Firecrest", "Swallow", "Starling", "Warbler", "Bunting", "Fieldfare", "Redwing", "Waxwing", "Kingfisher", "Lapwing", "Merganser", "Avocet"],
     "frigate":     ["Fervent", "Vigilant", "Constant", "Resolute", "Unbending", "Diligent", "Audacious", "Tenacious", "Intrepid", "Valiant", "Unyielding", "Wakeful", "Relentless", "Fearless", "Undaunted", "Stalwart", "Implacable", "Indomitable", "Dauntless", "Bold", "Loyal", "Patient", "Sentinel", "Keen", "Prudent", "Temperate", "Honest", "Earnest", "Sober", "Frugal", "Candid", "Gallant", "Spirited", "Hardy", "Sturdy", "Stout", "Undismayed", "Daring", "Unbowed", "Unflinching", "Tireless", "Unwearied", "Vigorous", "Ready", "Alert", "Wary", "Shrewd", "Clement", "Just", "Modest", "Forthright", "Unswerving"],

@@ -37,6 +37,7 @@ else if (_l is { } l && G.World is { } w)
                                 </button>
                             }
                         </div>
+                        @if (LP.WhyNotYou(w, l) is { } away) { <p class="land-edge" data-landing-away="1">@away</p> }
                         @foreach (var e in l.Edges) { <p class="land-edge">@LP.Edge(e)</p> }
                     </section>
                 </div>

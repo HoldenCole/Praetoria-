@@ -5,6 +5,13 @@
  "pitch": "Two people of sixteen drifted in a lifeboat for nineteen days. The heir of a small house died; the plater's child who had listened to them took their name. Six years later you are head of House Corvane, and the shipyards you came from want to know whose side you are on. Eleven chapters over thirteen years, and three endings.",
  "start": "the_borrowed_name",
  "scene": "court",
+ "asides": [
+  {
+   "event": "the_curtain_on_deck_six",
+   "holding": "marrow_yards",
+   "if": "!end_rising"
+  }
+ ],
  "chapters": [
   {
    "event": "the_two_in_the_lifeboat",
@@ -35,7 +42,13 @@
    "year": 8,
    "tellings": [
     {
+     "if": "joss_saved+war:marrow"
+    },
+    {
      "if": "joss_saved"
+    },
+    {
+     "if": "war:marrow"
     }
    ]
   },
@@ -68,6 +81,9 @@
    "event": "the_long_table",
    "year": 13,
    "tellings": [
+    {
+     "if": "end_true_name+!honora_signed+!honora_signed_both"
+    },
     {
      "if": "end_true_name"
     },

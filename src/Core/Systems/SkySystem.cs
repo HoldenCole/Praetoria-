@@ -70,6 +70,10 @@ public static class SkySystem
     }
     public static void Go(SkyFight b, IReadOnlyList<string> ids, string target) { if (b.Of(target) is not { Fights: true } t) return; foreach (var s in Free(b, ids)) if (s.Side != t.Side) { s.Target = t.Id; s.Board = s.Home = false; s.Path.Clear(); s.Wide = 0; } }
     /// <summary>Send one ship alongside another to take her. The nearest of those named goes that has the crew for it.</summary>
+    /// <summary>Why none of those named can be sent alongside her, or null.</summary>
+    public static string? BoardRefusal(SkyFight b, IReadOnlyList<string> ids, string target) =>
+        b.Of(target) is not { Fights: true } t ? "She is out of the fight already." : t.Friend ? "She belongs to a friend of theirs, and is not here to be taken." : t.Held != null ? "She has a ship alongside already."
+        : b.Sides[b.Player].Parties == 0 ? "You have no boarding party left." : Free(b, ids).Where(x => x.Side != t.Side).ToList() is not { Count: > 0 } L ? "None of those can be given orders." : L.All(x => x.Held != null) ? "Every ship you picked is alongside somebody already." : null;
     public static SkyShip? BoardHer(SkyFight b, IReadOnlyList<string> ids, string target)
     {
         if (b.Of(target) is not { Fights: true, Friend: false } t) return null; var s = Free(b, ids).Where(x => x.Side != t.Side && x.Held == null && b.Sides[x.Side].Parties > 0).OrderByDescending(x => Math.Min(1.2, Chance(b, x, t)) - x.At.To(t.At) / 220).FirstOrDefault(); if (s == null) return null;
@@ -219,7 +223,7 @@ public static class SkySystem
     private static void Sink(SkyFight b, SkyShip s, string by, List<SkyShip> on, IRng rng)
     {
         s.Sunk = true; if (s.Held != null) Part(b, s); var side = b.Sides[s.Side]; side.Will -= WillShip * s.Worth / side.Weight; if (b.Of(by) is { } k && k.Side != s.Side) k.Kills++; b.Events.Add(new(b.Time, "sunk", s.Side, s.Id, by, s.X, s.Y));
-        if (side.Flag == s.Id) { side.Will -= WillFlag; if (side.Fate.Length == 0 && rng.NextDouble() < .55) Struck(b, s.Side, rng.NextDouble() < .35 ? "killed" : "hit", s); Shift(b, s.Side); }
+        if (side.Flag == s.Id) { side.Will -= WillFlag; if (side.Fate.Length == 0 && rng.NextDouble() < .55) Struck(b, s.Side, rng.NextDouble() < .35 ? "killed" : "hit", s); Shift(b, s.Side); if (side.Fate.Length == 0 && side.Captain.Length > 0) { side.Left = s.Id; b.Events.Add(new(b.Time, "left", s.Side, s.Id, side.Flag, s.X, s.Y)); } }
         foreach (var o in on) if (o != s && o.Fights && o.At.To(s.At) < 17) o.Hull = Math.Max(.03, o.Hull - .22 * s.Worth / Math.Max(s.Worth, o.Worth * 2) * (1 - o.At.To(s.At) / 20));   // they go up, and whoever is close feels it
     }
     public static void Struck(SkyFight b, int side, string fate, SkyShip s) { var x = b.Sides[side]; if (x.Fate.Length > 0 || x.Captain.Length == 0) return; x.Fate = fate; x.Will -= 7; x.Tactics = Math.Max(0, x.Tactics - 3); b.Events.Add(new(b.Time, "flag", side, s.Id, "", s.X, s.Y)); }

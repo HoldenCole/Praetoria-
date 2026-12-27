@@ -35,6 +35,8 @@ public sealed class ShipClassDef
 public sealed class BattleWords
 {
     public Dictionary<string, List<string>> HullNames { get; init; } = new();
+    /// <summary>What a class's names are joined to when the list has all been given out: "{n} Hand", "Grey {n}".</summary>
+    public Dictionary<string, List<string>> HullSeconds { get; init; } = new();
     public Dictionary<string, List<string>> Fields { get; init; } = new();
     public Dictionary<string, List<string>> Rounds { get; init; } = new();
     /// <summary>What crews say of their ships, and what is said of one lost (docs/MILITARY.md, "The lives of ships").</summary>

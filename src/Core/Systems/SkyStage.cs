@@ -78,9 +78,13 @@ public sealed class SkyStage
     {
         var rec = World.Battles[^1]; int won = rec.WinnerId == House(0) ? 0 : 1; var lost = new List<string>[2]; var fell = new string[2]; var killed = new bool[2];
         for (int s = 0; s < 2; s++) { var x = Battle.Side(House(s)); lost[s] = x.Names.Take(x.Lost).ToList(); fell[s] = x.FallenId; killed[s] = x.Killed; }
-        return new(won, lost, fell, killed, Battle.Side(House(1 - won)).Prizes, Battle.Withdrew.Length > 0, rec.TakenNames(House(1 - won)));
+        return new(won, lost, fell, killed, Battle.Side(House(1 - won)).Prizes, Battle.Withdrew.Length > 0, rec.TakenNames(House(1 - won))) { Held = new[] { Battle.Side(House(0)).Captured, Battle.Side(House(1)).Captured } };
     }
 }
 
 /// <summary>What came of a battle in the sky: who held the field, the ships each lost by name, who fell and whether it killed them, and which of the beaten side's ships the winner took and did not sink.</summary>
-public sealed record SkyResult(int Winner, List<string>[] Lost, string[] Fell, bool[] Killed, int PrizesOfBeaten, bool Withdrew, List<string> Taken);
+public sealed record SkyResult(int Winner, List<string>[] Lost, string[] Fell, bool[] Killed, int PrizesOfBeaten, bool Withdrew, List<string> Taken)
+{
+    /// <summary>For each side, whether its commander was taken with the ship, and the field was lost with them.</summary>
+    public bool[] Held { get; init; } = { false, false };
+}

@@ -200,7 +200,7 @@ public static class ChoiceStakes
                 case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: parts.Add(re.Drop ? "the ruse is given up" : RuseSays(re)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
-                case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
+                case KillEffect kill when kill.By != "age" && ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
                 case LeaveHouseEffect lh when ctx.Actor(lh.Role) is { } off: parts.Add(off.Name + " leaves the house"); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
@@ -327,7 +327,8 @@ public static class ChoiceStakes
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
                     other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;
-                case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
+                // a death of age is nobody's doing, and no chip: at a deathbed all three answers read "Dies" (the fan's round)
+                case KillEffect kill when kill.By != "age" && ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
                 // the warmth of your own marriage, on your spouse's face (M-13: "Go away together" bought a warmth no chip showed)
                 case MarriageEffect me when me.Warmth != 0 && Me(me.Role) && ctx.World.MarriageOf(player.Id) is { } wed && ctx.World.Char(wed.Other(player.Id)) is { } spouse:

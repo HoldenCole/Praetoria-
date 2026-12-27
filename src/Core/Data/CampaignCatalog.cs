@@ -14,9 +14,15 @@ public sealed record CampaignChapter(string Event, int Year, string If, IReadOnl
     public string Flag => "campaign:" + Event;
 }
 
+/// <summary>A scene of a story that waits on a deed and not on a year: told the first year the head's house holds <see cref="Holding"/>.</summary>
+public sealed record CampaignAside(string Event, string Holding, string If) { public string Flag => "campaign:" + Event; }
+
 /// <summary>A written story, chosen on the title before a game begins (docs/CAMPAIGNS.md): its start (a scenario marked with the campaign's
 /// id, not offered among the open starts), the words on its plate, and its chapters in order.</summary>
-public sealed record Campaign(string Id, string Name, string Line, string Pitch, string Start, string Scene, IReadOnlyList<CampaignChapter> Chapters, IReadOnlyList<string> Keep);
+public sealed record Campaign(string Id, string Name, string Line, string Pitch, string Start, string Scene, IReadOnlyList<CampaignChapter> Chapters, IReadOnlyList<string> Keep)
+{
+    public IReadOnlyList<CampaignAside> Asides { get; init; } = Array.Empty<CampaignAside>();
+}
 
 /// <summary>The campaigns (content/campaigns/*.json).</summary>
 public sealed class CampaignCatalog
@@ -45,7 +51,8 @@ public sealed class CampaignCatalog
                     Items(c, "tellings").Select(t => new CampaignTelling(ConditionParser.OptStr(t, "if", ""))).ToList(),
                     Items(c, "war").Select(x => x.GetString() ?? "").ToList()));
             all.Add(new Campaign(ConditionParser.Str(root, "id"), ConditionParser.Str(root, "name"), ConditionParser.OptStr(root, "line", ""), ConditionParser.OptStr(root, "pitch", ""),
-                ConditionParser.Str(root, "start"), ConditionParser.OptStr(root, "scene", "title"), chapters, Items(root, "keep").Select(x => x.GetString() ?? "").ToList()));
+                ConditionParser.Str(root, "start"), ConditionParser.OptStr(root, "scene", "title"), chapters, Items(root, "keep").Select(x => x.GetString() ?? "").ToList())
+            { Asides = Items(root, "asides").Select(a => new CampaignAside(ConditionParser.Str(a, "event"), ConditionParser.Str(a, "holding"), ConditionParser.OptStr(a, "if", ""))).ToList() });
         }
         return new CampaignCatalog { All = all };
     }

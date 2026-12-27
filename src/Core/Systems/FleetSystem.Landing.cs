@@ -89,7 +89,7 @@ public sealed partial class FleetSystem
     /// <summary>Those of the player's house who may lead its side: grown, free and on their feet, the best captain first.</summary>
     public static List<Character> LandingLeaders(World w, Landing l, int side)
     {
-        string house = l.House(side); var away = side == 1 ? w.Fleets.Values.Where(f => f.OwnerId == house).SelectMany(f => new[] { f.AdmiralId, f.CaptainId }).ToHashSet() : new HashSet<string>();
+        string house = l.House(side), here = w.Holding(l.HoldingId)?.SystemId ?? ""; var away = side == 1 ? w.Fleets.Values.Where(f => f.OwnerId == house && f.Strength > 0 && (f.Moving || f.SystemId != here)).SelectMany(f => new[] { f.AdmiralId, f.CaptainId }).ToHashSet() : new HashSet<string>();
         return w.LivingCharacters().Where(c => c.HouseId == house && c.Age is >= HouseholdSystem.Adult and < 70 && !Captive(c) && !c.Flags.Contains(ParoleChar) && !c.Flags.Contains(LifeSystem.WoundedChar) && !c.Flags.Contains(LifeSystem.IllChar) && !c.Flags.Contains(DynastySystem.HiddenFlag) && !away.Contains(c.Id))
             .OrderByDescending(c => c.Skill("tactics")).ThenByDescending(c => c.Skill("leadership")).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
     }
