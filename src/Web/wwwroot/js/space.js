@@ -980,7 +980,7 @@ export class Galaxy {
   focus(x, y) { this.distance = Math.min(this.distance, 1200); const t = this.clampTarget(x, -y, this.distance, 0.32); this.target.set(t.x, t.y, 0); this.updateCamera(); }
   /** The Regions mode of the console (3.8): the middle distance, each region tinted in its own colour with its name and its edge lit. */
   /** The Great Road's window is open: the Road stands out, and everything else on the map draws back (docs/GREAT_ROAD.md). */
-  setRoad(on) { this.roadOn = !!on; for (const m of [this.laneMat, this.starMat]) if (m) m.uniforms.uRoad.value = on ? 1 : 0; this.dirty = true; }
+  setRoad(on) { this.roadOn = !!on; for (const m of [this.laneMat, this.starMat]) if (m) m.uniforms.uRoad.value = on ? 1 : 0; if (on) setTimeout(() => { if (this.roadOn && !this.sys) this.fit(); }, 180); this.dirty = true; }   // drawn back to where the whole of it shows
   setRegions(on) {
     on = !!on; if (on === !!this.regionsOn) return; this.regionsOn = on;
     if (this.terrMesh) this.terrMesh.material.uniforms.uRegions.value = on ? 1 : 0;

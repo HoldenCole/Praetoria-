@@ -103,14 +103,35 @@ public static class GalaxyLayout
         var on = new List<int>[n]; for (int i = 0; i < n; i++) on[i] = new List<int>(); foreach (var (a, b) in kept) { on[a].Add(b); on[b].Add(a); }
 
         // ---- the Great Road: through the court, from one end of the galaxy to the other
-        var road = new HashSet<(int, int)>(); int heart = plan.At[g.Capital]; var fromCourt = Way(on, x, y, heart, null);
-        int one = Enumerable.Range(0, n).OrderByDescending(i => fromCourt.cost[i]).ThenBy(i => i).First(); var arm = Trail(fromCourt.prev, one); foreach (var (a, b) in arm.Zip(arm.Skip(1))) road.Add((Math.Min(a, b), Math.Max(a, b)));
-        var rest = Way(on, x, y, heart, arm.Skip(1).ToHashSet()); var far = Enumerable.Range(0, n).Where(i => !double.IsInfinity(rest.cost[i]) && i != heart).OrderByDescending(i => rest.cost[i] + 0.35 * Dist(x[i], y[i], x[one], y[one])).ThenBy(i => i).ToList();
-        if (far.Count > 0) { var t = Trail(rest.prev, far[0]); foreach (var (a, b) in t.Zip(t.Skip(1))) road.Add((Math.Min(a, b), Math.Max(a, b))); }
+        int heart = plan.At[g.Capital]; (List<int> line, int inside) Lay(int by)   // by: the lane it leaves the court by, or -1 for the one to the furthest star
+        {
+            var fromCourt = Way(on, x, y, heart, null); var ends = Enumerable.Range(0, n).Where(i => i != heart && !double.IsInfinity(fromCourt.cost[i]) && Trail(fromCourt.prev, i) is var trail && (by < 0 || trail[1] == by) && (on[heart].Count < 2 || on[heart].Any(q => !trail.Contains(q)))).OrderByDescending(i => fromCourt.cost[i]).ThenBy(i => i).ToList();
+            if (ends.Count == 0) return (new List<int>(), 0); int one = ends[0]; var line = Trail(fromCourt.prev, one); line.Reverse();
+            var rest = Way(on, x, y, heart, line.Take(line.Count - 1).ToHashSet()); var far = Enumerable.Range(0, n).Where(i => !double.IsInfinity(rest.cost[i]) && i != heart).OrderByDescending(i => rest.cost[i] + 0.35 * Dist(x[i], y[i], x[one], y[one])).ThenBy(i => i).ToList();
+            if (far.Count > 0) line.AddRange(Trail(rest.prev, far[0]).Skip(1)); return (line, line[^1] == heart ? 0 : line.Count(i => realm[i] == 0));
+        }
+        var way = Lay(-1);
+        // where it would stop at the court, or pass the Reach by, it leaves the court another way, or by a lane made for it: the Road is the Reach's before it is anyone's
+        if (way.inside < RoadInReach)
+        {
+            foreach (int by in on[heart].OrderBy(i => i).ToList()) if (Lay(by) is var w && w.inside > way.inside) way = w;
+            if (way.inside < RoadInReach)
+            {
+                (int, int)? made = null;
+                foreach (var e in sorted.Where(e => (e.a == heart || e.b == heart) && Level(e.a, e.b) < 2 && !kept.Contains((e.a, e.b))))
+                {
+                    int o = e.a == heart ? e.b : e.a; on[heart].Add(o); on[o].Add(heart);
+                    foreach (int by in on[heart].OrderBy(i => i).ToList()) if (Lay(by) is var w && w.inside > way.inside) { way = w; made = (e.a, e.b); }
+                    on[heart].Remove(o); on[o].Remove(heart);
+                }
+                if (made is { } m) { kept.Add(m); on[m.Item1].Add(m.Item2); on[m.Item2].Add(m.Item1); }
+            }
+        }
+        var road = way.line.Zip(way.line.Skip(1)).Select(s => (Math.Min(s.First, s.Second), Math.Max(s.First, s.Second))).ToHashSet();
         plan.Lanes = kept.OrderBy(k => name[k.Item1], StringComparer.Ordinal).ThenBy(k => name[k.Item2], StringComparer.Ordinal).Select(k => new Hyperlane { A = name[k.Item1], B = name[k.Item2], Road = road.Contains((Math.Min(k.Item1, k.Item2), Math.Max(k.Item1, k.Item2))) }).ToList();
 
         // ---- how good it is: the warlike near, no neighbourless Reach, rings that read as rings, realms that are not strings
-        var steps = StepsFrom(on, mine); double score = bestRing * 1.5;
+        var steps = StepsFrom(on, mine); double score = bestRing * 1.5 + (way.inside == 0 ? 30 : way.inside < RoadInReach ? 6 : 0);   // and no Road that stops at the court, or passes the Reach by
         foreach (var d in content.Nations.Defs.Where(d => d.Worlds.Count > 0)) { int door = Enumerable.Range(0, n).Where(i => d.Worlds.Any(z => z.System == name[i])).Select(i => steps[i]).DefaultIfEmpty(9).Min(); score += Math.Max(0, door - (d.Temper == "aggressive" ? 3 : 9)) * (d.Temper == "aggressive" ? 4 : 1); }
         int doors = kept.Count(k => (realm[k.Item1] == 0) != (realm[k.Item2] == 0)); score += Math.Max(0, 3 - doors) * 5 + Math.Max(0, doors - 7) * 2;
         for (int k = 0; k < caps.Count; k++) { var pts = Enumerable.Range(0, n).Where(i => realm[i] == k).ToList(); double mx = pts.Average(i => x[i]), my = pts.Average(i => y[i]), r = Math.Sqrt(pts.Average(i => Math.Pow(Dist(x[i], y[i], mx, my), 2))), fair = Spacing * 0.42 * Math.Sqrt(pts.Count); score += Math.Max(0, r / fair - 1.5) * 3; }
@@ -119,6 +140,9 @@ public static class GalaxyLayout
 
     /// <summary>The systems beyond the rim that are written as a way in: the first world a fleet of the Reach comes to.</summary>
     private static readonly HashSet<string> Gates = new(StringComparer.Ordinal) { "the_long_grass", "port_meront", "ardent_gate", "the_long_dark", "chalke", "veyra_gate", "karsk_approach", "tallow_gate", "orrins_door", "selk_landing" };
+
+    /// <summary>The fewest stations of the Great Road that lie in the Reach, where the lanes allow it (docs/GREAT_ROAD.md).</summary>
+    public const int RoadInReach = 8;
 
     private static int Rank(Galaxy g, string region) => g.Region(region)!.Ring switch { Ring.Core => 0, Ring.Middle => 1, _ => 2 };
 

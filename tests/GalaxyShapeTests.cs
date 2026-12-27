@@ -43,6 +43,17 @@ public class GalaxyShapeTests
         var keys = g.Chokepoints(); Assert.InRange(keys.Count, 8, 134 / 8); Assert.DoesNotContain(keys, k => g.Neighbors(k).Any(keys.Contains)); Assert.Contains(keys, g.OnRoad);
     }
 
+    /// <summary>The Road is the Reach's own (docs/GREAT_ROAD.md): it goes on past the capital both ways, and through the Reach's land.</summary>
+    [Theory, MemberData(nameof(Shapes))]
+    public void The_road_never_stops_at_the_capital_nor_passes_the_reach_by(string shape)
+    {
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var g = Laid(shape, seed).Galaxy!; var line = g.RoadLine(); Assert.NotEqual(g.Capital, line[0]); Assert.NotEqual(g.Capital, line[^1]);
+            Assert.True(line.Count(s => g.RingOf(s) != Ring.Beyond) >= GalaxyLayout.RoadInReach, $"{shape} {seed}");
+        }
+    }
+
     [Theory, MemberData(nameof(Shapes))]
     public void One_road_runs_through_the_court_with_two_ends(string shape)
     {

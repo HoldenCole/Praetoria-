@@ -36,7 +36,8 @@ It takes under a second and a half, once, and draws nothing from the world's dic
 
 ## Routes worth holding
 
-- **The Great Road** (`Hyperlane.Road`) runs from one end of the galaxy to the other, through the court. A fleet makes its best pace along it in any
+- **The Great Road** (`Hyperlane.Road`) runs from one end of the galaxy to the other, through the court.  It never stops at the capital, and at least 8 of its stations
+  are the Reach's (`GalaxyLayout.RoadInReach`). A fleet makes its best pace along it in any
   space not held or lawless against it, and a course bends to join it (`Galaxy.Path`). It is drawn broad and pale. What it
   earns, what shuts it and who rules it: docs/GREAT_ROAD.md.
 - **Keys of the lanes** (`Galaxy.Chokepoints`). On a laid-out map there are at most one in eight systems, no two side by side: those most ways run
