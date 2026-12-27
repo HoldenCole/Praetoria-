@@ -1562,7 +1562,7 @@ export class Galaxy {
     setTimeout(() => requestAnimationFrame(this.loop), 50);
     if (document.hidden) return;
     if (this.lost) { if (performance.now() - this.lostAt > 2500 && this.onGiveUp) { const again = this.onGiveUp; this.onGiveUp = null; again(); } return; }
-    const t = this.clock.getElapsedTime(); this.time.value = motionReduced() ? 40 : 40 + t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
+    const t = motionReduced() ? 0 : this.clock.getElapsedTime(); this.time.value = 40 + t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
     const now = performance.now(), dt = Math.min(0.3, (now - (this.lastT || now)) / 1000); this.lastT = now; this.applyCamera(1 - Math.exp(-dt / 0.11));
     const pr = this.renderer.getPixelRatio();
     if (this.play) { if (this.sys) this.endPlay(); else this.stepPlay(now); }   // the year played back (docs/GALAXY.md)
@@ -1576,7 +1576,7 @@ export class Galaxy {
     if (this.laneMat) { this.laneMat.uniforms.uSlot.value = 40 * 2 ** Math.max(0, Math.round(Math.log2(d / 560))); this.laneMat.uniforms.uShips.value = motionReduced() ? 0 : .95 - .4 * far; }   // (as many ships to a hand's breadth of the screen whatever the zoom)
     const tier = d > FAR_D ? 'far' : d < NEAR_D ? 'near' : 'mid'; if (tier !== this.tier) { this.tier = tier; const lr = this.labelRenderer.domElement; lr.classList.toggle('tier-far', tier === 'far'); lr.classList.toggle('tier-mid', tier === 'mid'); lr.classList.toggle('tier-near', tier === 'near'); this.relabel = true; this.tierChanged = true; this.showHosts(); }
     const show = d < 800; if (show !== this.detailsOn) { this.detailsOn = show; for (const g of this.details) g.visible = show; }
-    if (show) { this.objects.traverse(o => { if (o.userData.spin) o.rotation.y = t * o.userData.spin; else if (o.userData.wheel) o.rotation.z = t * o.userData.wheel; }); this.dirty = true; }
+    if (show) { this.objects.traverse(o => { if (o.userData.spin) o.rotation.y = t * o.userData.spin; else if (o.userData.wheel) o.rotation.z = t * o.userData.wheel; }); if (t) this.dirty = true; }
     // a map that is still is drawn a few times a second (the nebula drifts slowly), not twenty: the rest of the page keeps the machine
     // the living map: drawn some twenty times a second while it can be, so the clouds drift and the ships go; a machine that cannot keep that
     // up (the frames come late) or a player who asked for stillness gets the few a second it always had

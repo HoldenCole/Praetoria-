@@ -68,6 +68,7 @@
 /* a fleet rides at its star, and one under way leaves a wake */
 @keyframes fl-ride { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.5px; } }
 .fleet-pin .fl-tok svg { animation: fl-ride 4.6s ease-in-out infinite; } .fleet-pin .fl-tok:nth-child(2n) svg { animation-delay: -1.9s; } .fleet-pin .fl-tok:nth-child(3n) svg { animation-delay: -3.1s; }
+html[data-motion="reduced"] .fleet-pin .fl-tok svg { animation: none; }
 /* the landmarks (docs/GALAXY.md, "The living map"): a great work or a great city as a framed picture of itself with its name; seats,
    forts, yards and markets as signs */
 .lm-pin { width: 0; height: 0; pointer-events: none; }
