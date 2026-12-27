@@ -5,7 +5,7 @@
       "id": "the_road_at_the_door",
       "scene": "market",
       "tier": "situation",
-      "weight": 34,
+      "weight": 1360,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -94,7 +94,7 @@
       "id": "a_hundred_and_four_ships",
       "scene": "dispatch",
       "tier": "situation",
-      "weight": 14,
+      "weight": 350,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -191,7 +191,7 @@
       "id": "what_the_ship_brought",
       "scene": "shipyard",
       "tier": "situation",
-      "weight": 60,
+      "weight": 1500,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -271,7 +271,7 @@
       "id": "two_tolls_a_day",
       "scene": "petition",
       "tier": "situation",
-      "weight": 16,
+      "weight": 352,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -350,7 +350,7 @@
       "id": "ships_that_cannot_pass",
       "scene": "dispatch",
       "tier": "situation",
-      "weight": 20,
+      "weight": 440,
       "repeatable": true,
       "cooldown": 7,
       "roles": [],
@@ -456,7 +456,7 @@
       "id": "closed_to_your_ships",
       "scene": "audience",
       "tier": "situation",
-      "weight": 30,
+      "weight": 660,
       "repeatable": true,
       "cooldown": 8,
       "roles": [
@@ -575,7 +575,7 @@
       "id": "a_host_at_the_gate",
       "scene": "bridge",
       "tier": "situation",
-      "weight": 26,
+      "weight": 572,
       "repeatable": true,
       "cooldown": 10,
       "roles": [
@@ -699,7 +699,7 @@
       "id": "the_walkers",
       "scene": "world",
       "tier": "situation",
-      "weight": 15,
+      "weight": 330,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -796,7 +796,7 @@
       "id": "the_keepers_book",
       "scene": "triumph",
       "tier": "setpiece",
-      "weight": 60,
+      "weight": 1500,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -893,7 +893,7 @@
       "id": "another_keeper",
       "scene": "feast",
       "tier": "situation",
-      "weight": 13,
+      "weight": 286,
       "repeatable": true,
       "cooldown": 12,
       "roles": [
@@ -992,7 +992,7 @@
       "id": "their_bread_comes_by_it",
       "scene": "bridge",
       "tier": "situation",
-      "weight": 40,
+      "weight": 880,
       "repeatable": true,
       "cooldown": 9,
       "roles": [
@@ -1089,7 +1089,7 @@
       "id": "turnips_under_a_flag",
       "scene": "shipyard",
       "tier": "situation",
-      "weight": 30,
+      "weight": 660,
       "repeatable": true,
       "cooldown": 10,
       "roles": [
@@ -1201,7 +1201,7 @@
       "id": "the_capital_goes_short",
       "scene": "senate",
       "tier": "setpiece",
-      "weight": 40,
+      "weight": 360,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1303,7 +1303,7 @@
       "id": "a_share_for_the_lights",
       "scene": "intrigue",
       "tier": "situation",
-      "weight": 24,
+      "weight": 528,
       "repeatable": true,
       "cooldown": 9,
       "roles": [],
@@ -1415,7 +1415,7 @@
       "id": "the_end_of_the_road_race",
       "scene": "feast",
       "tier": "ambient",
-      "weight": 11,
+      "weight": 242,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1499,7 +1499,7 @@
       "id": "the_stone_at_the_station",
       "scene": "world",
       "tier": "ambient",
-      "weight": 11,
+      "weight": 242,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1586,13 +1586,13 @@
       "id": "the_lamp_at_the_end",
       "scene": "dispatch",
       "tier": "setpiece",
-      "weight": 22,
+      "weight": 176,
       "repeatable": false,
       "roles": [],
       "when": [
         {
           "type": "worldFlag",
-          "flag": "on_road",
+          "flag": "road_runs",
           "value": true
         },
         {
@@ -1603,7 +1603,7 @@
         {
           "type": "turn",
           "op": "gte",
-          "value": 5
+          "value": 4
         }
       ],
       "choices": [
@@ -1675,7 +1675,7 @@
       "id": "they_are_counting",
       "scene": "intrigue",
       "tier": "setpiece",
-      "weight": 80,
+      "weight": 2000,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1775,7 +1775,7 @@
       "id": "the_people_with_the_keys",
       "scene": "audience",
       "tier": "setpiece",
-      "weight": 90,
+      "weight": 2250,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1935,7 +1935,7 @@
       "id": "every_lamp_lit",
       "scene": "triumph",
       "tier": "setpiece",
-      "weight": 60,
+      "weight": 1500,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -2028,7 +2028,7 @@
       "id": "nobody_knew_how",
       "scene": "funeral",
       "tier": "setpiece",
-      "weight": 90,
+      "weight": 2250,
       "repeatable": false,
       "roles": [],
       "when": [

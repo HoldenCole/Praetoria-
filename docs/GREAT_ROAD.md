@@ -35,7 +35,7 @@ A region with the Road open to the capital is 5 the more loyal. One that lies on
 
 ## The reports
 Sixteen, and a story of the lamps told over some years (`the_lamp_at_the_end`, `they_are_counting`, `the_people_with_the_keys`, then `every_lamp_lit`
-or `nobody_knew_how`). `RoadSystem.WriteFlags` writes the flags they read each year: `on_road`, `road_open`, `road_cut`, `road_barred`, `road_key_ours`, `road_keeper_ours`,
+or `nobody_knew_how`). `RoadSystem.WriteFlags` writes the flags they read each year: `road_runs` (the map has a Road), `on_road`, `road_open`, `road_cut`, `road_barred`, `road_key_ours`, `road_keeper_ours`,
 `road_kept_by_other`, `road_war`, `road_capital_cut`, `road_wrecked`, `road_dark` and others; and marks who is who on the heads of houses
 (`bars_our_road`, `keeps_the_road`, `road_foe`, `road_host`, `road_host_foe`). The effect `road` (docs/CONTENT_GUIDE.md) acts on it. The words
 `{fact:road_cut|…}`, `road_key`, `road_world`, `road_end`, `road_barrer` and `road_keeper` name what is so.

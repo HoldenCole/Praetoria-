@@ -312,7 +312,7 @@ public static class RoadSystem
 
     // ---- for the reports ----
 
-    public static readonly string[] Flags = { "on_road", "road_key_ours", "road_open", "road_cut", "road_barred", "road_we_bar", "road_heavy_ours", "road_keeper_ours", "road_kept_by_other", "road_war", "road_capital_cut", "road_dark", "road_wrecked" };
+    public static readonly string[] Flags = { "road_runs", "on_road", "road_key_ours", "road_open", "road_cut", "road_barred", "road_we_bar", "road_heavy_ours", "road_keeper_ours", "road_kept_by_other", "road_war", "road_capital_cut", "road_dark", "road_wrecked" };
     /// <summary>And who is who on it, on the heads of the other houses: one that bars it to us, its Keeper, an enemy of ours who holds some of it, and two at war with each other whose way lies by it.</summary>
     public const string BarsChar = "bars_our_road", KeeperChar = "keeps_the_road", FoeChar = "road_foe", HostChar = "road_host", HostFoeChar = "road_host_foe";
     /// <summary>What the Road is to the player's house this year, for the reports (docs/GREAT_ROAD.md, "Reports").</summary>
@@ -322,7 +322,7 @@ public static class RoadSystem
         if (!Any(w) || w.Protagonist?.HouseId is not { } mine) return;
         void Put(string f, bool on) { if (on) w.WorldFlags.Add(f); }
         var cuts = Cuts(w); bool on = WorldsOn(w, mine).Count > 0, key = Line(w).Any(s => IsKey(w, s) && w.PlanetHolder(s) == mine), cut = on && WorldsOn(w, mine).Any(h => TradeAt(w, h, cuts).Stops.Any(s => cuts.TryGetValue(s.at, out var c) && c.Kind != "dark"));
-        Put("on_road", on); Put("road_key_ours", key); Put("road_cut", cut); Put("road_open", on && !cut && cuts.Count == 0); Put("road_barred", on && w.RoadBars.Keys.Any(k => k.EndsWith(">" + mine, StringComparison.Ordinal)));
+        Put("road_runs", true); Put("on_road", on); Put("road_key_ours", key); Put("road_cut", cut); Put("road_open", on && !cut); Put("road_barred", on && w.RoadBars.Keys.Any(k => k.EndsWith(">" + mine, StringComparison.Ordinal)));
         Put("road_we_bar", BarredBy(w, mine).Any()); Put("road_heavy_ours", key && Rate(w, mine) == Heavy); Put("road_keeper_ours", w.RoadKeeper == mine); Put("road_kept_by_other", w.RoadKeeper.Length > 0 && w.RoadKeeper != mine);
         Put("road_war", on && w.Wars.Any(x => x.Involves(mine) && Line(w).Any(s => w.PlanetHolder(s) == x.Other(mine)))); Put("road_dark", cuts.Values.Any(c => c.Kind == "dark"));
         void Mark(string? house, string flag) { if (house != null && house != mine && !World.Outsider(house) && w.House(house) is { } h && Economy.HeadOf(w, h) is { } c) c.Flags.Add(flag); }
