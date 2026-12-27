@@ -1626,7 +1626,7 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 
 /* ---- the map's keys, search and overlays (docs/QOL_PLAYTEST.md, items 5, 10, 21; docs/WEB_CLIENT.md, "The map's keys and search") ---- */
 /* the console has a second row of tools: the three overlays and the search; the minimap keeps its size under it */
-.gs-shell.game { --cs-h: 17.8667rem; }
+.gs-shell.game { --cs-h: 15.2rem; }
 .console .cs-tools.cs-row2 { left: 1.3333rem; top: 3.0667rem; justify-content: flex-start; }
 .console .mm { top: 5.6rem; }
 .console .cs-find { flex: 1 1 auto; min-width: 0; display: flex; }

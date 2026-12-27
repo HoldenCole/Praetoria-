@@ -169,6 +169,32 @@ The owner (2026-12-23): "The whole map needs to be expanded. The main republic/e
 - **What is tested** (`tests/WholeMapTests.cs`): the Reach's share, land beyond it on every side, no crossed lanes, every
   system reachable, the wilds unheld, and an older game brought forward.
 
+## The living map
+
+The owner, 27 December 2026, choosing between six looks (four judges put the same one first, unseen): "I like the squiggly
+lines and some areas being cloudy ... making the map look more fluid and alive is good. Especially being able to see where
+certain worlds, fleets, great works, and important locations are." (`js/space.js`, `css/win/map.css`,
+`Presentation/MapLandmarks.cs`.)
+
+- **The sky** is cold cloud with rose threads and black dust over it, drifting slowly. The noise is drawn once into a
+  texture that tiles (`bakeNoise`), so the sky and the land cost a few samples a pixel and can move all the time.
+- **A land is its holder's colour in the cloud over it**: more of it from far off and close to, less at the middle distance
+  where names are read. Its border wanders like a coast (the lookup is moved aside by the same noise), with two fine lines
+  engraved inside it. Yours is the heaviest, then a nation's, then a house's; a nation's ground is hatched. Light runs slowly
+  along your own border.
+- **Ships on the lanes** are points of light keeping to their own side, by how many people live at the two ends and most of
+  all on the Great Road. A fleet under way lights its whole course one way, in its owner's colour. As many show to a hand's
+  breadth of the screen at every zoom.
+- **Landmarks.** A great work or a great city is a small framed picture of itself with its name, grey while it is being
+  raised; a nation's seat, a fortress, a yard, a market and a house of research are signs. They stand beside their star, clear
+  of its name, of fleets and of other stars; from far off only the pictures and the seats are kept. The note on a star names
+  them. `MapLandmarks.For` reads them from the world; nothing is stored.
+- **Fleets** are ships seen from above, turned the way they are going, and are on the corner map too.
+- **Stillness.** The map is drawn some twenty times a second while the machine keeps up, and two to four times a second when it
+  does not. With Reduced motion on, nothing drifts, no ship is drawn on a lane, and it is drawn as seldom as before.
+- **Room.** It opens further out (2050), a new saga is on the large map unless another is chosen, the console is shorter, and
+  the aim's plate folds to a strip after the first year or while a window of the map's is open, until the player opens it.
+
 ## The chart at three distances
 
 What a system shows depends on how far off it is seen from (`js/space.js`; pictures in `tools/browser/shots`:
@@ -191,7 +217,7 @@ What a system shows depends on how far off it is seen from (`js/space.js`; pictu
 - **In the close map a fleet is a formation**: its flagship and a hull behind it for each of the rest, six at most, in
   echelon, with its name beside it on a dark plate.
 - **A fleet held by office is marked apart** (docs/GDD.md: office and house fleets visibly different; the map audit): the
-  Admiralty's squadron carries an ivory star over its chevron's point, and its note says it is the state's fleet, under the
+  Admiralty's squadron carries an ivory star over its ship's bow, and its note says it is the state's fleet, under the
   Admiralty, whichever house commands it.
 
 Two of the libraries found for this (docs/TOOLS.md: pmndrs/postprocessing, troika-three-text) turned out not to be

@@ -178,7 +178,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   const inWings = s.sides.every(x => x.of >= 3);
   { const v = await wings(); check(v.length === (inWings ? 3 : 0), `${v.length} wings, with ${s.sides.map(x => x.of).join(' and ')} hulls`);
     if (inWings) { check(v.every(x => x.orders.length === 3 && x.says.length > 10), `what each of theirs is about: ${v.map(x => x.says).join(' / ')}`); check(v.filter(x => x.flag).length <= 1, 'the flagship is in one wing at most'); }
-    const fold = await page.evaluate(() => { const c = [...document.querySelectorAll('.box-veil[data-battle] [data-tactic]')].pop().getBoundingClientRect(), f = document.querySelector('.box-veil[data-battle] [data-battle-leave]').getBoundingClientRect(); return Math.round(f.top - c.bottom); });
+    const fold = await page.evaluate(() => { const c = [...document.querySelectorAll('.box-veil[data-battle] [data-tactic]:not([data-tactic=withdraw])')].pop().getBoundingClientRect(), f = document.querySelector('.box-veil[data-battle] [data-battle-leave]').getBoundingClientRect(); return Math.round(f.top - c.bottom); });
     check(fold >= 0, `the cards are in view without scrolling (${fold}px to spare)`); }
 
   // ---- two rounds by hand, each with the card that beats the read ----

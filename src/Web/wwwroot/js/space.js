@@ -32,12 +32,15 @@ const ico = (name, toneName, cls = '') => `<svg class="icon ico ${toneName} ${cl
 // stars by class (7.3): B, F, G, K, M
 const STAR = [[169, 196, 255], [244, 240, 255], [255, 225, 160], [255, 185, 120], [255, 148, 120]].map(c => c.map(v => v / 255));
 const starClass = id => [0, 1, 1, 2, 2, 2, 3, 3, 4][hash(id) % 9];
+// a ship seen from above, its bow up: every fleet on the map, turned the way it is going
+const HULL = '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="b" d="M12 1 L14.6 7.5 L15.4 14 L22 19.4 L22 23.6 L15.6 21.8 L14.2 26.6 L9.8 26.6 L8.4 21.8 L2 23.6 L2 19.4 L8.6 14 L9.4 7.5 Z"/><path class="f" d="M12 1 L12 26.6 L9.8 26.6 L8.4 21.8 L2 23.6 L2 19.4 L8.6 14 L9.4 7.5 Z"/></svg>';
 const DEPOSIT = { helium3: ['helium3', 'steel'], rare_earths: ['rare_earths', 'ivory'], isotopes: ['isotopes', 'ember'] };
 // lit globes for the tooltip, the ramps of Components/Ui/Globe.razor
 const GLOBE = { forge: ['#ffd8a8', '#d86a33', '#8a2f1c', '#3d140d', 'rgba(255,120,70,.45)'], arid: ['#fbe3b4', '#d9a35c', '#8a5a26', '#3f2510', 'rgba(255,200,130,.35)'], barren: ['#fbe3b4', '#d9a35c', '#8a5a26', '#3f2510', 'rgba(255,200,130,.35)'],
   ocean: ['#d6ecff', '#4f8fd6', '#1d4f8f', '#0b2346', 'rgba(120,180,255,.45)'], frozen: ['#ffffff', '#cfe3f2', '#7fa2c0', '#2a3d52', 'rgba(200,230,255,.4)'], gas: ['#fff0cf', '#e2b87a', '#a0703a', '#3d2a14', 'rgba(255,220,160,.35)'],
   belt: ['#e6e0d4', '#a89f90', '#6a6256', '#26231f', 'rgba(220,210,190,.25)'], terran: ['#d6efcf', '#6aa36a', '#2f6b56', '#1d4a7a', 'rgba(110,190,255,.45)'] };
 const globe = (cls, px) => { const g = GLOBE[cls] || GLOBE.terran; return `<span class="ui-globe sm" style="width:${px / 15}rem;height:${px / 15}rem;--g0:${g[0]};--g1:${g[1]};--g2:${g[2]};--g3:${g[3]};--atm:${g[4]}"></span>`; };
+const SIGN = { seat: 'throne', fortress: 'castle', yard: 'ship', market: 'trade', study: 'spyglass' };
 const sentence = s => { s = String(s || ''); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
 
 // ---- textures drawn once (the close map of a system uses them) ----
@@ -69,48 +72,52 @@ function textures() {
 // ---- nebula shader ----
 // the sheet is wide enough to fill the view at the furthest zoom; the cloud is laid over its middle 6000 by 4000, as it always was, and
 // thins to a deep navy past that, never to a cut edge
-const NEBULA_VS = `varying vec2 vUv; void main(){ vUv = position.xy / vec2(6000.0, 4000.0) + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const NOISE = `
-vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;} vec2 mod289(vec2 x){return x-floor(x*(1.0/289.0))*289.0;} vec3 permute(vec3 x){return mod289(((x*34.0)+1.0)*x);}
-float snoise(vec2 v){ const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439); vec2 i=floor(v+dot(v,C.yy)); vec2 x0=v-i+dot(i,C.xx); vec2 i1=(x0.x>x0.y)?vec2(1.0,0.0):vec2(0.0,1.0); vec4 x12=x0.xyxy+C.xxzz; x12.xy-=i1; i=mod289(i); vec3 p=permute(permute(i.y+vec3(0.0,i1.y,1.0))+i.x+vec3(0.0,i1.x,1.0)); vec3 m=max(0.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.0); m=m*m; m=m*m; vec3 x=2.0*fract(p*C.www)-1.0; vec3 h=abs(x)-0.5; vec3 ox=floor(x+0.5); vec3 a0=x-ox; m*=1.79284291400159-0.85373472095314*(a0*a0+h*h); vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw; return 130.0*dot(m,g); }
-float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<6;i++){ v+=a*snoise(p); p=p*2.03+vec2(17.1,9.3); a*=0.5; } return v; }`;
-const NEBULA_FS = `precision highp float; varying vec2 vUv; uniform float uTime; uniform float uFar; uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform float uDesat; uniform float uDim; ${NOISE}
+const NEBULA_VS = `varying vec2 vUv; varying vec2 vP; void main(){ vUv = position.xy / vec2(6000.0, 4000.0) + 0.5; vP = (modelMatrix * vec4(position, 1.0)).xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+// The clouds' noise is drawn once into a texture that tiles (four fields of six octaves, eight units to the tile), so the whole sky and
+// all the land read it for a few samples a point instead of reckoning it afresh every frame: the map can move all the time and be cheap.
+const NOISE_PX = 1024, NOISE_FS = `precision highp float; varying vec2 vUv;
+vec2 gr(vec2 i, float per, float s){ i = mod(i, per); float a = 6.2831853 * fract(sin(dot(i, vec2(127.1, 311.7)) + s) * 43758.5453); return vec2(cos(a), sin(a)); }
+float pn(vec2 p, float per, float s){ vec2 i = floor(p), f = p - i, u = f*f*f*(f*(f*6.0 - 15.0) + 10.0);
+  return mix(mix(dot(gr(i, per, s), f), dot(gr(i + vec2(1.0, 0.0), per, s), f - vec2(1.0, 0.0)), u.x), mix(dot(gr(i + vec2(0.0, 1.0), per, s), f - vec2(0.0, 1.0)), dot(gr(i + 1.0, per, s), f - 1.0), u.x), u.y); }
+float fb(vec2 p, float s){ float v = 0.0, a = 0.5, per = 8.0; for (int i = 0; i < 6; i++) { v += a * pn(p, per, s + float(i) * 17.0); p *= 2.0; per *= 2.0; a *= 0.5; } return v * 1.55; }
+void main(){ vec2 p = vUv * 8.0; gl_FragColor = vec4(fb(p, 0.0), fb(p, 40.0), fb(p, 80.0), fb(p, 120.0)); }`;
+const NOISE = `uniform sampler2D uNoise; uniform float uTime; vec4 N(vec2 p){ return texture2D(uNoise, p * 0.125); }`;
+function bakeNoise(renderer) {
+  const rt = new THREE.WebGLRenderTarget(NOISE_PX, NOISE_PX, { type: THREE.HalfFloatType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
+  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: NOISE_FS }), geo = new THREE.PlaneGeometry(2, 2);
+  const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; scene.add(m); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); geo.dispose(); mat.dispose(); return rt;
+}
+// The open sky (docs/GALAXY.md, "The living map"): cold cloud in blue and teal, rose threads in it and black dust over it, all of it drifting
+// slowly; more of it, and finer, the nearer you come; drawn right out, the galaxy's own arms show faintly behind the lands.
+const NEBULA_FS = `precision highp float; varying vec2 vUv; varying vec2 vP; uniform float uFar; uniform float uNear; uniform float uDesat; uniform float uDim; ${NOISE}
 void main(){
-  vec2 p = vUv * 3.0;
-  float n1 = fbm(p + uTime*0.004);
-  float n2 = fbm(p*1.7 + vec2(5.2, 1.3) - uTime*0.003);
-  float n3 = fbm(p*0.6 + vec2(-3.0, 8.0));
-  float cloud = smoothstep(-0.45, 0.7, n1) * smoothstep(-0.55, 0.5, n3);
-  float wisps = pow(max(0.0, n2), 2.2) * 0.9;
-  vec3 col = uA * cloud * 0.95 + uB * wisps * 1.1 + uC * pow(cloud, 3.0) * 0.75;
-  float knots = pow(max(0.0, fbm(p*3.3 + 21.0)), 5.0) * cloud * 1.1; col += vec3(0.9, 0.75, 0.6) * knots;
-  float dust = smoothstep(0.25, 0.55, fbm(p*2.5 + 40.0)) * 0.25;
-  col *= (1.0 - dust);
-  float vign = mix(0.30, 1.0, smoothstep(1.5, 0.25, length(vUv - 0.5) * 1.6));
-  // the plate the mocks were drawn on (map-plate-open.png at brightness 1.6): blue cloud and violet wisps under the whole Reach, so
-  // the holders' cells carry the nebula and do not read as a diagram; a faint navy floor where the cloud is thin
-  col = col * 3.6; col = col / (1.0 + 0.9 * max(col.r, max(col.g, col.b)));   // the brightest cloud is held down, so no patch of it outshines a star
-  col += uA * (0.3 + 0.3 * smoothstep(-0.4, 0.4, n3));
-  // drawn out, the galaxy itself shows behind the lands: a warm heart and two arms winding out of it, broken up by the same cloud
+  vec2 q = vP / 1500.0 + uTime * vec2(0.0030, 0.0016); vec4 w0 = N(q + 3.1); vec2 wq = w0.xy;
+  float a = N(q * 0.8 + wq * 0.45).x, r1 = 1.0 - abs(N(q * 1.1 + wq * 0.4 + 5.0).z) * 1.5;
+  vec4 s = N(q * 1.9 - wq * 0.35 + 2.0 - uTime * 0.0022); float b = s.y, dk = smoothstep(0.05, 0.6, N(q * 1.8 + wq * 0.6 + 4.4).w);
+  float cl = smoothstep(-0.35, 0.75, a), fil = pow(clamp(r1, 0.0, 1.0), 3.0) * smoothstep(-0.2, 0.7, b) * 0.75;
+  vec3 col = vec3(0.012, 0.016, 0.033) + vec3(0.06, 0.12, 0.23) * cl * 1.15 + vec3(0.03, 0.19, 0.21) * cl * cl * smoothstep(0.0, 0.6, b) + vec3(0.42, 0.16, 0.24) * fil * 0.55 + vec3(0.9, 0.6, 0.42) * pow(cl, 6.0) * fil * 0.8;
+  col *= 1.0 - 0.75 * dk;
+  col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 1.0, 1.12), col, 0.72) * 0.9;
   vec2 g = (vUv - 0.5) * vec2(1.5, 1.22); float gr = length(g), ga = atan(g.y, g.x);
-  float arm = pow(0.5 + 0.5 * cos(2.0 * ga + 6.5 * log(gr + 0.06) + n1 * 0.7), 2.4) * smoothstep(0.02, 0.22, gr) * exp(-gr * 1.7);
-  col = mix(col, col * 0.62 + (vec3(0.34, 0.44, 0.78) * arm * (0.8 + 0.7 * n2) + vec3(0.62, 0.45, 0.32) * exp(-gr * gr * 20.0)) * (1.0 - dust), uFar);
-  col *= vign; col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uDesat) * uDim;
+  float arm = pow(0.5 + 0.5 * cos(2.0 * ga + 6.5 * log(gr + 0.06) + a * 1.1), 2.2) * smoothstep(0.02, 0.22, gr) * exp(-gr * 1.6);
+  col += uFar * (1.0 - 0.7 * dk) * (vec3(0.13, 0.18, 0.36) * arm * (0.5 + cl) + vec3(0.22, 0.13, 0.08) * exp(-gr * gr * 18.0));
+  vec2 m = vP / 420.0 + uTime * vec2(-0.004, 0.006); vec4 f = N(m + wq * 0.6);
+  col += (col * 1.5 + vec3(0.012, 0.018, 0.035)) * uNear * (pow(clamp(0.5 + 0.7 * f.x, 0.0, 1.0), 2.0) * 0.9 + 0.4 * smoothstep(-0.1, 0.8, f.y)); col *= 1.0 - 0.45 * uNear * smoothstep(0.1, 0.6, f.z);
+  col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uDesat) * uDim;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
 // ---- the territory (7.2) ----
 const TERR_VS = `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TERR_FS = `
+${NOISE}
 uniform sampler2D uField; uniform sampler2D uLab0; uniform sampler2D uLab1; uniform sampler2D uSites; uniform sampler2D uPal;
 uniform vec4 uBox; uniform vec2 uGrid; uniform float uCell; uniform float uDC; uniform vec3 uTier; uniform float uDpr; uniform float uSupply; uniform float uRegions; uniform float uOver;
 varying vec2 vW;
 const vec3 IVORY = vec3(0.890, 0.827, 0.643);   // the Reach's outer edge, #E3D3A4
 const vec3 OWN = vec3(0.914, 0.725, 0.286);     // your land, #E9B949
 const vec3 OWNLINE = vec3(0.941, 0.776, 0.380); // its border, #F0C661
-const vec3 WASH = vec3(0.93, 0.85, 0.66);
 const vec3 SLATE = vec3(0.62, 0.67, 0.78);
-const vec3 PLATE = vec3(0.040, 0.016, 0.026);   // the dark ground under the land
 vec2 tf, jx, jy;
 void over(inout vec4 d, vec3 c, float a){ a = clamp(a, 0.0, 1.0); d.rgb = c * a + d.rgb * (1.0 - a); d.a = a + d.a * (1.0 - a); }
 float band(float e, float a, float b){ return clamp(min(e - a, b - e) + 0.5, 0.0, 1.0); }
@@ -136,24 +143,10 @@ vec4 level(vec2 a, vec2 b, vec2 c, vec2 d){
 }
 // a distance in world units as CSS pixels on the screen, measured along its own gradient, so a line is 1 to 2px at every zoom
 float px(float e, vec2 g){ return e / max(1e-6, length(vec2(dot(g, jx), dot(g, jy)))); }
-// a realm's edge: the Reach's in ivory with a short glow inward (the only line that glows), a nation's or a state's in its own toned
-// colour, the edge of nobody's space beyond the rim a faint slate
-void realmEdge(inout vec4 d, bool reach, bool outer, vec3 lineCol, float er, bool inside){
-  if (!inside) return;
-  if (reach) { over(d, IVORY, fade(er, 5.0) * 0.10); over(d, vec3(0.0), clamp(1.0 - abs(er), 0.0, 1.0) * 0.5); over(d, IVORY, band(er, 0.6, 2.1) * 0.82); }
-  else if (outer) over(d, SLATE, band(er, 0.4, 1.4) * 0.22);
-  else { over(d, vec3(0.0), clamp(1.0 - abs(er), 0.0, 1.0) * 0.4); over(d, lineCol, band(er, 0.4, 1.9) * 0.7); }
-}
-// your own land: a 2px gold border (over the Reach's edge where the two meet) and an ivory hairline 4px inside it
-void ownEdge(inout vec4 d, bool mine, float pOwn, float er, bool inside, float k){
-  if (!mine || !inside) return;
-  if (er <= pOwn + 0.01) over(d, OWNLINE, band(er, 0.6, 2.6) * 0.92 * k);
-  over(d, vec3(1.0, 0.96, 0.86), band(min(pOwn, er), 4.2, 5.2) * 0.38 * k);
-}
-// a soft light round the shore of all the lands, so they stand up off the sky; it runs in under the edge, so the two meet with no gap
-vec4 shore(float e){ float lit = exp(min(e, 0.0) / 11.0) * (0.20 * uTier.x + 0.13 * uTier.y); return vec4(vec3(0.42, 0.56, 0.86) * lit, lit * 0.6); }
 void main(){
-  vec2 uv = (vW - uBox.xy) / uBox.zw;
+  // a border is a coast and not a ruled line: the land is read a little to one side of each point, by the same noise the clouds are made of
+  vec2 W = vW + N(vW * 0.0040).xy * 25.0 + N(vW * 0.0165 + 3.0).zw * 4.5;
+  vec2 uv = (W - uBox.xy) / uBox.zw;
   // world units per CSS pixel along x and y of the screen
   jx = dFdx(vW) * uDpr; jy = dFdy(vW) * uDpr;
   vec2 tc = uv * uGrid - 0.5; ivec2 q = ivec2(clamp(floor(tc), vec2(0.0), uGrid - 2.0)); tf = clamp(tc - vec2(q), 0.0, 1.0);
@@ -161,8 +154,7 @@ void main(){
   vec4 a00 = texelFetch(uLab0, q, 0), a10 = texelFetch(uLab0, qx, 0), a01 = texelFetch(uLab0, qy, 0), a11 = texelFetch(uLab0, qxy, 0);
   vec4 Rl = level(a00.xy, a10.xy, a01.xy, a11.xy);   // the realm
   if (Rl.x < -0.5) {   // off the land: only the light round its shore
-    vec4 off = texture(uField, uv); if (dot(off.gb, off.gb) < 1e-8) discard;
-    vec4 l = shore(px(off.r, normalize(off.gb))); if (l.a < 0.003) discard; gl_FragColor = l; return;
+    discard;
   }
   vec4 b00 = texelFetch(uLab1, q, 0), b10 = texelFetch(uLab1, qx, 0), b01 = texelFetch(uLab1, qy, 0), b11 = texelFetch(uLab1, qxy, 0);
   vec4 Ho = level(a00.zw, a10.zw, a01.zw, a11.zw), Sy = level(b00.xy, b10.xy, b01.xy, b11.xy), Rg = level(b00.zw, b10.zw, b01.zw, b11.zw);   // the holder, the system, the region
@@ -170,63 +162,44 @@ void main(){
   float pOut = px(fld.r, nf), pRl = px(Rl.y, Rl.zw), pOwn = px(Ho.y, Ho.zw), pAny = px(Sy.y, Sy.zw), pReg = px(Rg.y, Rg.zw);
   bool hasH = Ho.x > -0.5; int si = int(max(Sy.x, 0.0) + 0.5);
   vec4 hf = hasH ? texelFetch(uPal, ivec2(int(Ho.x + 0.5), 0), 0) : vec4(0.0), hl = hasH ? texelFetch(uPal, ivec2(int(Ho.x + 0.5), 1), 0) : vec4(0.0);
-  vec4 rl = texelFetch(uPal, ivec2(int(Rl.x + 0.5), 2), 0), rf = texelFetch(uPal, ivec2(int(Rl.x + 0.5), 3), 0);
+  vec4 rl = texelFetch(uPal, ivec2(int(Rl.x + 0.5), 2), 0);
   bool hasS = Sy.x > -0.5; vec4 a1 = hasS ? texelFetch(uSites, ivec2(si, 1), 0) : vec4(0.0);
   bool none = hf.a < 0.5, mine = abs(hf.a - 2.0) < 0.5, nation = abs(hf.a - 3.0) < 0.5;
-  bool reach = rl.a < 0.5, foreign = abs(rl.a - 1.0) < 0.5, outer = rl.a > 2.5;
+  bool reach = rl.a < 0.5, outer = rl.a > 2.5;
   float cover = clamp(pOut + 0.5, 0.0, 1.0); bool inside = pOut > -1.0;
   // how much of a point is inside its realm's, its holder's, its system's and its region's own edge: the ground where three meet
   // and each rounds its corner is left unfilled, the seam between them
-  float rIn = clamp(pRl + 0.5, 0.0, 1.0) * cover, hIn = clamp(pOwn + 0.5, 0.0, 1.0) * cover, sIn = clamp(pAny + 0.5, 0.0, 1.0) * cover, gIn = clamp(pReg + 0.5, 0.0, 1.0) * cover;
+  float hIn = clamp(pOwn + 0.5, 0.0, 1.0) * cover, sIn = clamp(pAny + 0.5, 0.0, 1.0) * cover, gIn = clamp(pReg + 0.5, 0.0, 1.0) * cover;
   float hatch = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), floor(9.0 * uDpr + 0.5)) < 3.0 * uDpr ? 1.0 : 0.0;
-  float ein = min(min(pOwn, pRl), pOut), bnd = fade(ein, 18.0), er = min(pRl, pOut);
-  bool seam = pOwn < pRl - 0.01 && pOwn < pOut - 0.01;
+  float e = min(min(pOwn, pRl), pOut), er = min(pRl, pOut);
   vec4 outc = vec4(0.0);
-  if (uTier.x > 0.001) {   // far: the realms only
-    vec4 d = vec4(0.0); float bandR = fade(er, 24.0);
-    over(d, PLATE, (outer ? 0.30 : 0.58) * cover);   // a dark ground under every land, so the cloud lies behind it and the names read
-    // inside the Reach its houses' lands show faintly, and the regions' edges, so the whole map is a country and not an outline
-    if (reach) { over(d, WASH, (0.03 + 0.08 * bandR) * rIn); if (!none && !mine) over(d, hf.rgb, (0.26 + 0.18 * fade(pOwn, 9.0)) * hIn);
-      if (inside) over(d, IVORY, clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.20); }
-    else if (!outer) over(d, rf.rgb, (0.26 + 0.34 * bandR + (foreign ? 0.10 * hatch : 0.0)) * rIn);
-    if (mine) over(d, OWN, (0.20 + 0.22 * fade(pOwn, 9.0)) * hIn);
-    if (pRl < pOut - 0.01) over(d, vec3(0.0), clamp(1.0 - abs(pRl), 0.0, 1.0) * 0.45);
-    realmEdge(d, reach, outer, rl.rgb, er, inside);
-    outc += d * uTier.x;
-  }
-  if (uTier.y > 0.001) {   // the middle distance: the houses
-    vec4 d = vec4(0.0);
-    over(d, PLATE, (outer ? 0.2 : 0.46) * cover);   // the dark ground: where three lands meet and round their corners it is a seam, not a hole into the cloud
-    if (reach) over(d, WASH, 0.025 * cover);
-    // the fills are light inside and brightest at the edge, so the stars and the cloud show through the middle of the land (G-28)
-    if (!none) over(d, hf.rgb, (nation ? 0.12 + 0.20 * bnd + 0.13 * hatch : mine ? 0.30 + 0.30 * bnd : 0.20 + 0.30 * bnd) * hIn);
-    // a region's edge inside the Reach, an ivory hairline, where it does not run beside a holder's edge
-    if (reach && inside) over(d, vec3(0.95, 0.9, 0.78), clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.13 * clamp((min(pOwn, pOut) - pReg - 2.0) / 3.0, 0.0, 1.0));
-    if (seam) { over(d, vec3(0.0), clamp(1.0 - abs(pOwn), 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 3.4 : 2.6) * (mine ? 0.95 : 0.75)); }
-    realmEdge(d, reach, outer, rl.rgb, er, inside);
-    ownEdge(d, mine, pOwn, er, inside, 1.0);
-    // the Regions mode (3.8): each region of the Reach tinted in its own colour, brightest inside its edge, its ivory hairline lit;
-    // your own land keeps its gold line so you know where you are
-    if (uRegions > 0.001) {
-      vec4 dr = vec4(0.0); vec4 gf = texelFetch(uPal, ivec2(int(max(Rg.x, 0.0) + 0.5), 4), 0);
-      float bndR = fade(min(pReg, pOut), 18.0);
-      if (reach && inside) over(dr, gf.rgb, (0.13 + 0.30 * bndR) * gIn); else if (!none) over(dr, hf.rgb, (0.04 + 0.08 * bnd) * hIn);
-      if (reach && inside && pReg < pOut - 0.01) { over(dr, vec3(0.0), clamp(1.0 - abs(pReg), 0.0, 1.0) * 0.45); over(dr, vec3(0.96, 0.92, 0.80), band(pReg, 0.5, 1.9) * 0.6); }
-      realmEdge(dr, reach, outer, rl.rgb, er, inside);
-      ownEdge(dr, mine, pOwn, er, inside, 0.75);
-      d = mix(d, dr, uRegions);
-    }
-    outc += d * uTier.y;
-  }
-  if (uTier.z > 0.001) {   // close to: the systems, a faint tint and a fine line round each system's own ground
-    vec4 d = vec4(0.0);
-    if (reach) over(d, WASH, 0.03 * cover);
-    if (!none) over(d, hf.rgb, (mine ? 0.20 + 0.20 * bnd : 0.12 + 0.16 * bnd) * hIn);
-    if (inside) { over(d, vec3(0.0), clamp(1.0 - abs(pAny), 0.0, 1.0) * 0.3); over(d, none ? SLATE : hl.rgb, band(pAny, 0.5, 1.5) * (none ? 0.2 : 0.4)); }
-    if (seam && !none) over(d, hl.rgb, band(pOwn, 0.5, mine ? 2.2 : 1.5) * (mine ? 0.8 : 0.5));
-    realmEdge(d, reach, outer, rl.rgb, er, inside);
-    ownEdge(d, mine, pOwn, er, inside, 0.9);
-    outc += d * uTier.z;
+  float F = uTier.x, M = uTier.y, Z = uTier.z, held = none ? 0.0 : 1.0, edge = clamp(e + 0.5, 0.0, 1.0);
+  // the owner's colour is in the cloud over their land: it drifts, the sky shows through where it is thin, and there is more of it the
+  // nearer you come, so a land is never a flat slab and never loses its colour either
+  vec4 c0 = N(vW * 0.0042 + uTime * vec2(0.010, -0.006)), c1 = N(vW * 0.0130 + 4.0 - uTime * vec2(0.012, 0.008)), c2 = N(vW * 0.0065 + 2.6 + uTime * vec2(-0.005, 0.009));
+  float dust = smoothstep(-0.75, 0.75, c0.x + 0.35 * c1.y), lift = smoothstep(-0.2, 0.9, c2.z);
+  vec3 hc = mine ? OWN : hf.rgb, lc = mine ? OWNLINE : hl.rgb, rc = reach ? IVORY : rl.rgb, lit = mix(hc, hc * 1.25 + 0.10, lift);
+  float rim = exp(-max(e, 0.0) / (mine ? 34.0 : 26.0)), wake = 0.82 + 0.36 * smoothstep(-0.3, 0.6, N(vW * 0.0030 + uTime * 0.035).w);   // light moving along a border
+  over(outc, vec3(0.0), edge * (outer ? 0.05 : 0.16 + 0.10 * F + 0.30 * Z));
+  over(outc, lit, held * edge * (mine ? 1.25 : 1.0) * (F * (0.16 + 0.16 * dust) + M * (0.07 + 0.15 * dust) + Z * (0.09 + 0.36 * dust * dust + 0.16 * lift * dust)));
+  over(outc, hc, held * edge * (mine ? 0.42 * wake : 0.30) * rim * (1.0 - 0.3 * Z));
+  // two fine lines engraved inside each border, as on an old chart; a nation's ground hatched, so it is told apart without its colour
+  over(outc, lc, held * edge * (band(e, 6.0, 7.0) * 0.30 + band(e, 12.0, 13.0) * 0.16) * (M + Z));
+  if (nation) { float hh = abs(fract((gl_FragCoord.x - gl_FragCoord.y) / (8.0 * uDpr)) - 0.5) * 8.0; over(outc, hc, edge * clamp(1.0 - hh, 0.0, 1.0) * 0.10 * (1.0 - Z)); }
+  // a region's edge inside the Reach, a hairline where it does not run beside a border
+  if (reach && inside) over(outc, IVORY, clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.12 * (1.0 - Z) * clamp((e - pReg - 2.0) / 3.0, 0.0, 1.0));
+  if (outer) over(outc, SLATE, band(er, 0.4, 1.4) * 0.16);
+  over(outc, lc, held * band(pOwn, 0.0, mine ? 3.0 : nation ? 1.9 : 1.3) * (mine ? wake : 0.75));
+  if (!outer && !mine && er <= pOwn + 0.6) over(outc, rc, band(er, 0.0, 1.8) * 0.75);
+  // the Regions mode (3.8): each region of the Reach in its own colour; your own land keeps its line, so you know where you are
+  if (uRegions > 0.001) {
+    vec4 dr = vec4(0.0); vec4 gf = texelFetch(uPal, ivec2(int(max(Rg.x, 0.0) + 0.5), 4), 0); float bndR = fade(min(pReg, pOut), 22.0);
+    over(dr, vec3(0.0), edge * 0.2);
+    if (reach && inside) over(dr, gf.rgb, (0.12 + 0.12 * dust + 0.30 * bndR) * gIn); else over(dr, hc, held * (0.05 + 0.10 * rim) * hIn);
+    if (reach && inside && pReg < pOut - 0.01) { over(dr, vec3(0.0), clamp(1.0 - abs(pReg), 0.0, 1.0) * 0.45); over(dr, vec3(0.96, 0.92, 0.80), band(pReg, 0.5, 1.9) * 0.6); }
+    if (!outer) over(dr, rc, band(er, 0.0, 1.8) * 0.75);
+    if (mine) over(dr, OWNLINE, band(pOwn, 0.0, 2.6) * 0.8);
+    outc = mix(outc, dr, uRegions);
   }
   // the Supply mode (3.8): where your fleets are fed is lit faintly; beyond your supply the land is darkened (the seams beside it too) and
   // a system's ground hatched in ember
@@ -242,15 +215,14 @@ void main(){
     over(outc, oc.rgb, oc.a * (0.75 + 0.25 * fade(pAny, 14.0)) * sIn * uOver);
     if (oc.a > 0.01) over(outc, oc.rgb, band(pAny, 0.5, 1.5) * 0.35 * uOver);
   }
-  if (cover < 1.0) outc += shore(pOut) * (1.0 - outc.a) * (1.0 - cover);
   gl_FragColor = outc;
 }`;
 
 // ---- the lanes (7.3): screen-space hairlines that stop short of each star ----
 const LANE_VS = `
-attribute vec3 pb; attribute vec2 corner; attribute vec4 col; attribute float wpx;
+attribute vec3 pb; attribute vec2 corner; attribute vec4 col; attribute float wpx; attribute vec3 flow;
 uniform vec2 uRes; uniform float uDpr;
-varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd;
+varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd; varying vec3 vFlow; varying float vWorld;
 void main(){
   vec4 ca = projectionMatrix * modelViewMatrix * vec4(position, 1.0), cb = projectionMatrix * modelViewMatrix * vec4(pb, 1.0);
   vec2 sa = (ca.xy / ca.w * 0.5 + 0.5) * uRes, sb = (cb.xy / cb.w * 0.5 + 0.5) * uRes;
@@ -258,18 +230,28 @@ void main(){
   float hw = (wpx * 0.5 + 4.0) * uDpr;   // room for the faint glow either side of the hairline (G-28)
   vec2 sp = mix(sa, sb, corner.x) + nrm * corner.y * hw; vec4 c = corner.x < 0.5 ? ca : cb;
   gl_Position = vec4((sp / uRes * 2.0 - 1.0) * c.w, c.z, c.w);
-  vCol = col; vSide = corner.y * hw; vAlong = corner.x * L; vLen = L; vWd = wpx * uDpr;
+  vCol = col; vSide = corner.y * hw; vAlong = corner.x * L; vLen = L; vWd = wpx * uDpr; vFlow = flow; vWorld = length(pb - position);
 }`;
 const LANE_FS = `
-uniform float uDpr; uniform float uGap; uniform float uFade;
-varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd;
+uniform float uDpr; uniform float uGap; uniform float uFade; uniform float uTime; uniform float uShips; uniform float uSlot;
+varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd; varying vec3 vFlow; varying float vWorld;
+// ships on the lane, points of light that keep to their own side of it: x of every slot is taken, by the trade at its two ends (flow.x);
+// flow.y a number of the lane's own; flow.z over nought, everything on it goes one way (a fleet under way, along its course)
+float ships(float side, float way){
+  float u = vLen / max(vWorld, 1.0), n = floor(vFlow.y * 997.0 + 0.5), slot = uSlot, s = (vAlong / u) * way - uTime * slot * 0.24 + n * 7.0, k = floor(s / slot);
+  float h = fract(sin(mod(k, 512.0) * 12.9898 + n * 0.78233 + side * 37.7) * 43758.5453); if (h > vFlow.x) return 0.0;
+  float dx = (s - (k + 0.5 + 0.35 * (h / max(vFlow.x, 0.01) - 0.5)) * slot) * u / uDpr, dy = vSide / uDpr - side * 1.6;
+  float tail = dx < 0.0 ? 5.0 : 1.2; return exp(-(dx * dx) / (tail * tail) - dy * dy / 1.5);
+}
 void main(){
   float gap = uGap * uDpr; float cap = clamp(min(vAlong - gap, vLen - gap - vAlong) / uDpr + 0.5, 0.0, 1.0);
   float a = clamp((max(vWd, uDpr) * 0.5 - abs(vSide)) / uDpr + 0.5, 0.0, 1.0) * min(1.0, vWd / uDpr);
   // a lane is a lit hairline with a faint glow round it (G-28), a few pixels wide at every zoom
   float o = max(0.0, abs(vSide) - vWd * 0.5) / uDpr, glow = exp(-o * o / 5.0) * 0.24;
-  float al = uFade * vCol.a * (a + glow * (1.0 - a)) * cap; if (al <= 0.003) discard;
-  gl_FragColor = vec4(vCol.rgb * al, al);
+  float al = uFade * vCol.a * (a + glow * (1.0 - a)) * cap;
+  float sh = uShips <= 0.0 || vFlow.x <= 0.0 ? 0.0 : uShips * cap * (vFlow.z > 0.0 ? ships(0.0, 1.0) : max(ships(1.0, 1.0), ships(-1.0, -1.0)));
+  if (al + sh <= 0.003) discard;
+  gl_FragColor = vec4(vCol.rgb * al, al) + vec4((vFlow.z > 0.0 ? mix(vCol.rgb, vec3(1.0), 0.35) : vec3(1.0, 0.93, 0.80)) * sh, sh * 0.6);
 }`;
 
 // ---- the stars (7.3): a core and a soft halo by class, constant in pixels; drawn into the glow pass ----
@@ -292,7 +274,9 @@ const COMPOSITE = {
   fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform float uGlow; varying vec2 vUv; void main(){ vec4 b = texture2D(tDiffuse, vUv); vec3 g = texture2D(tGlow, vUv).rgb * uGlow; gl_FragColor = vec4(b.rgb + g, 1.0); }`
 };
 const ss = (a, b, v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
-const HOME_D = 1650;   // the opening distance (7.1): 15 to 22 systems on a 1600 by 1000 screen
+const HOME_D = 2050;   // the opening distance (7.1): some 30 systems on a 1600 by 1000 screen (the owner, 27 December 2026: "all maps need to be bigger")
+const FAR_D = 2700;    // past this only the realms are named; the drawing passes over to them between FAR_A and FAR_B
+const FAR_A = 2300, FAR_B = 3100, NEAR_D = 760;
 const MAX_EMPTY = 0.2; // the empty space past the Reach's edge stays under a fifth of the free map (7.1)
 let lastCover = null;  // the interface's rectangles, as js/shell.js last told them
 
@@ -336,10 +320,10 @@ export class Galaxy {
   }
 
   buildBackdrop() {
-    textures();
+    textures(); this.noise = bakeNoise(this.renderer); this.time = { value: 0 }; const noise = { value: this.noise.texture }; this.noiseU = noise;
     const geo = new THREE.PlaneGeometry(18000, 14000);
     this.nebula = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: NEBULA_VS, fragmentShader: NEBULA_FS, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uFar: { value: 0 }, uA: { value: new THREE.Color(0x1d2c66) }, uB: { value: new THREE.Color(0x4a2f6e) }, uC: { value: new THREE.Color(0x1f6a7a) }, uDesat: { value: 0 }, uDim: { value: 1 } } }));
+      uniforms: { uNoise: noise, uTime: this.time, uFar: { value: 0 }, uNear: { value: 0 }, uDesat: { value: 0 }, uDim: { value: 1 } } }));
     this.nebula.position.set(600, -350, -900); this.scene.add(this.nebula);
     // stars in depth for parallax (G-28: deeper and denser, so the land reads as lying in space): a far field of faint dust, a middle
     // field, and a few bright near stars, banded a little along a galactic plane; seeded, so every load draws the same sky
@@ -381,6 +365,7 @@ export class Galaxy {
     this.buildLanes(model, byId);
     this.buildStars(model);
     this.buildPins(model, byId);
+    this.buildLandmarks(model, byId);
     this.buildFleets(model, byId);
     this.buildNames(model, byId);
     this.buildHosts(model, byId);
@@ -396,7 +381,7 @@ export class Galaxy {
       // the view opens on your own seat, at the opening distance, with the empty space past the Reach's edge kept small (7.1)
       const seat = byId[model.seat] || model.systems.find(s => s.isPlayer) || model.systems[0];
       this.seatAt = { x: seat.x, y: -seat.y }; let d = HOME_D;
-      try { const kept = parseFloat(localStorage.getItem('praetoria.map.zoom.' + (model.key || ''))); if (kept > 150 && kept < 7000) d = kept; } catch { /* no storage: the opening distance */ }
+      try { const kept = parseFloat(localStorage.getItem('praetoria.map.zoom.' + (model.key || ''))); if (kept > 150 && kept < 9000) d = kept; } catch { /* no storage: the opening distance */ }
       this.distance = Math.min(d, this.fitDistance()); this.vo = null;
       const t = this.clampTarget(this.seatAt.x, this.seatAt.y, this.distance); this.target.set(t.x, t.y, 0); this.homeSet = true; this.updateCamera(true);
       // the aim's plate is drawn a moment after the map: once it stands, the seat is brought out from under it, unless you have moved the map
@@ -626,7 +611,7 @@ export class Galaxy {
     const palTex = new THREE.DataTexture(pal, PW, 5, THREE.RGBAFormat, THREE.FloatType); palTex.minFilter = palTex.magFilter = THREE.NearestFilter; palTex.needsUpdate = true;
     if (this.terrMesh) { this.terrMesh.geometry.dispose(); for (const u of ['uLab0', 'uLab1', 'uField', 'uSites', 'uPal']) this.terrMesh.material.uniforms[u].value?.dispose?.(); this.terrMesh.material.dispose(); }
     const mat = new THREE.ShaderMaterial({ vertexShader: TERR_VS, fragmentShader: TERR_FS, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false,
-      uniforms: { uLab0: { value: lab0Tex }, uLab1: { value: lab1Tex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uGrid: { value: new THREE.Vector2(GW, GH) }, uCell: { value: cell }, uDC: { value: 2 * DC }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
+      uniforms: { uNoise: this.noiseU, uTime: this.time, uLab0: { value: lab0Tex }, uLab1: { value: lab1Tex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uGrid: { value: new THREE.Vector2(GW, GH) }, uCell: { value: cell }, uDC: { value: 2 * DC }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
     mat.__shared = true;
     this.terrMesh = new THREE.Mesh(new THREE.PlaneGeometry(GW * cell, GH * cell), mat); this.terrMesh.position.set(x0 + GW * cell / 2, y0 + GH * cell / 2, 0); this.terrMesh.renderOrder = 1; this.terrMesh.frustumCulled = false;
     this.objects.add(this.terrMesh);
@@ -663,7 +648,7 @@ export class Galaxy {
   siteAt(x, y) { return this.levelAt(2, x, y)[0]; }
 
   buildLanes(model, byId) {
-    const pa = [], pb = [], corner = [], col = [], wpx = [], idx = []; let v = 0;
+    const pa = [], pb = [], corner = [], col = [], wpx = [], idx = [], flow = []; let v = 0;
     for (const l of [...model.lanes].sort((p, q) => (p.road ? 1 : 0) - (q.road ? 1 : 0))) {   // the Great Road over the rest
       const a = byId[l.a], b = byId[l.b]; if (!a || !b) continue;
       // hairlines (7.3); a lane that touches your systems in gold, a front in ember, the lanes out of a picked fleet's system in brass
@@ -672,11 +657,17 @@ export class Galaxy {
       if (l.front) { c = [224 / 255, 85 / 255, 63 / 255, .72]; wd = l.road ? 3 : 1.5; } else if (l.reach) { c = [246 / 255, 226 / 255, 160 / 255, .62]; wd = 1.3; } else if (mine && !l.road) { c = [233 / 255, 185 / 255, 73 / 255, .6]; wd = 1.3; }
       for (const [cx, cy] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { pa.push(a.x, -a.y, 0); pb.push(b.x, -b.y, 0); corner.push(cx, cy); col.push(...c); wpx.push(wd); }
       idx.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); v += 4;
+      const trade = l.front ? .06 : Math.min(.62, .07 + ((a.pop || 0) + (b.pop || 0)) / 170 + (l.road ? .3 : 0)); for (let k = 0; k < 4; k++) flow.push(trade, (hash(l.a + l.b) % 997) / 997, 0);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pa, 3)); g.setAttribute('pb', new THREE.Float32BufferAttribute(pb, 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute(corner, 2)); g.setAttribute('col', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('wpx', new THREE.Float32BufferAttribute(wpx, 1)); g.setIndex(idx);
+    // a fleet under way: its course lit in its owner's colour, with ships going one way along it
+    for (const f of model.fleets) if (f.moving && byId[f.destId] && byId[f.systemId]) {
+      const way = (f.path || []).map(id => byId[id]).filter(Boolean), pts = way.length > 1 ? way : [byId[f.systemId], byId[f.destId]], c = f.isPlayer ? [.95, .76, .33] : f.side === 'foe' ? [.9, .36, .26] : tone(rgb01(f.accent), .8, .95);
+      for (let i = 0; i + 1 < pts.length; i++) { for (const [cx, cy] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { pa.push(pts[i].x, -pts[i].y, 0); pb.push(pts[i + 1].x, -pts[i + 1].y, 0); corner.push(cx, cy); col.push(...c, .55); wpx.push(1.6); flow.push(.95, (hash(f.id) % 997) / 997, 1); } idx.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); v += 4; }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pa, 3)); g.setAttribute('pb', new THREE.Float32BufferAttribute(pb, 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute(corner, 2)); g.setAttribute('col', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('wpx', new THREE.Float32BufferAttribute(wpx, 1)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 3)); g.setIndex(idx);
     const pr = this.renderer.getPixelRatio();
     this.laneMat = new THREE.ShaderMaterial({ vertexShader: LANE_VS, fragmentShader: LANE_FS, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
-      uniforms: { uRes: { value: new THREE.Vector2(this.vw * pr, this.vh * pr) }, uDpr: { value: pr }, uGap: { value: 8 }, uFade: { value: 1 } } });
+      uniforms: { uRes: { value: new THREE.Vector2(this.vw * pr, this.vh * pr) }, uDpr: { value: pr }, uGap: { value: 8 }, uFade: { value: 1 }, uTime: this.time, uShips: { value: 1 }, uSlot: { value: 40 } } });
     const m = new THREE.Mesh(g, this.laneMat); m.frustumCulled = false; m.renderOrder = 2; this.objects.add(m);
   }
 
@@ -731,7 +722,23 @@ export class Galaxy {
     }
   }
 
-  /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, its number "about 4". */
+  /** What a traveller would know a place by (docs/GALAXY.md, "The living map"): the great works and the great cities as small framed
+      pictures of the thing itself with its name, and the seats, forts, yards and markets as signs. They stand beside their star where
+      there is room (declutter); drawn right out only the pictures and the seats are kept. */
+  buildLandmarks(model, byId) {
+    this.lms = []; const seats = {}; for (const n of model.nations || []) if (n.seat) seats[n.seat] = n.name;
+    for (const s of model.systems) {
+      const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length) continue;
+      const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')], line = s.isPlayer ? '#e9b949' : hc && hc.kind ? css(hc.line) : '#a9b6d0';
+      const pics = list.filter(m => m.pic), signs = list.filter(m => !m.pic);
+      const pin = document.createElement('div'); pin.className = 'lm-pin'; const lab = new CSS2DObject(pin); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
+      const add = (html, cls, big) => { const el = document.createElement('div'); el.className = 'lm ' + cls; el.style.setProperty('--hc', line); el.innerHTML = html; el.style.visibility = 'hidden'; pin.appendChild(el); this.lms.push({ s, el, big, cap: el.querySelector('.lm-n') }); };
+      if (pics.length) { const m = pics[0], more = pics.length - 1; add(`<span class="lm-p"><img src="img/works/${esc(m.pic)}.webp" alt="" loading="lazy" decoding="async">${more ? `<b>+${more}</b>` : ''}</span><span class="lm-n">${esc(m.name)}</span>`, m.kind + (m.rising ? ' rising' : ''), true); }
+      if (signs.length) add(signs.slice(0, 3).map(m => `<span class="lm-s ${m.kind}">${ico(SIGN[m.kind] || 'station', 'ivory')}</span>`).join(''), 'signs' + (signs.some(m => m.kind === 'seat') ? ' has-seat' : ''), false);
+    }
+  }
+
+  /** Fleets (7.3): a ship in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, its number "about 4". */
   buildFleets(model, byId) {
     const at = {}; for (const f of model.fleets) (at[f.systemId] ||= []).push(f);
     // two columns over the star: the right one from 13px right of it, the left one with its right edge 2px left of it (10px at a
@@ -749,7 +756,8 @@ export class Galaxy {
         const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * hullsSaid(f).length), dx = left ? -gap - wide : spots[k][0];
         t.style.top = spots[k][1] + 'px'; if (left) { t.style.left = 'auto'; t.style.right = gap + 'px'; } else t.style.left = dx + 'px';
         t.style.setProperty('--fc', f.isPlayer ? '#e9b949' : pirate ? '#a3324a' : f.accent);
-        t.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${hullsSaid(f)}</b>`;
+        t.innerHTML = `${HULL}<b>${hullsSaid(f)}</b>`;
+        const to = f.moving && byId[(f.path || [])[1] || f.destId]; if (to && to !== s) t.firstChild.style.transform = `rotate(${(Math.atan2(to.x - s.x, -(to.y - s.y)) * 180 / Math.PI).toFixed(0)}deg)`;
         el.appendChild(t); this.tokens.push({ f, el: t, sx: s.x, sy: -s.y, dx, dy: spots[k][1] });
       });
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
@@ -811,16 +819,16 @@ export class Galaxy {
     for (const s of model.systems) {
       const g = new THREE.Group(); g.position.set(s.x, -s.y, 0); g.visible = false; const h = hash(s.id);
       const bodies = (s.bodies && s.bodies.length) ? s.bodies : [{ name: s.name, cls: s.planetClass, size: 3, primary: true }];
-      const orbitMat = new THREE.LineBasicMaterial({ color: 0xc9a24a, transparent: true, opacity: .1 });
-      let planet = null; const pr = 5.5 + Math.min(4, (s.pop || 0) / 15);
-      const at = {}; let lane = 0; bodies.forEach((b, bi) => { if (b.orbits == null || b.orbits < 0) { const orb = 16 + lane * 10.5, ang = b.ang != null ? b.ang : ((h >> (lane * 3)) % 628) / 100 + lane * 1.7; at[bi] = { orb, x: Math.cos(ang) * orb, y: Math.sin(ang) * orb * .78 }; lane++; } });
+      const orbitMat = new THREE.LineBasicMaterial({ color: 0xbfd0f0, transparent: true, opacity: .26 }); g.scale.set(1.28, 1.28, 1.28);   // (the worlds are drawn larger and their paths can be seen: the owner found the close view empty)
+      let planet = null; const pr = 7.4 + Math.min(5.4, (s.pop || 0) / 11);
+      const at = {}; let lane = 0; bodies.forEach((b, bi) => { if (b.orbits == null || b.orbits < 0) { const orb = 22 + lane * 10.5, ang = b.ang != null ? b.ang : ((h >> (lane * 3)) % 628) / 100 + lane * 1.7; at[bi] = { orb, x: Math.cos(ang) * orb, y: Math.sin(ang) * orb * .78 }; lane++; } });
       const moonsOf = {};
       const built = (x, y, z) => { const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd36a, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false })); lamp.scale.set(3.4, 3.4, 1); lamp.position.set(x, y, z); g.add(lamp); };
       bodies.forEach((b, bi) => {
         if (b.orbits != null && b.orbits >= 0 && at[b.orbits]) {
           const k = moonsOf[b.orbits] = (moonsOf[b.orbits] || 0) + 1, pa = at[b.orbits], ma = ((h >> (bi + 2)) % 628) / 100 + k * 2.3, mr = 5.2 + k * 2.4, mx = pa.x + Math.cos(ma) * mr, my = pa.y + Math.sin(ma) * mr * .78;
           const mtex = window.praetoriaFx ? new THREE.TextureLoader().load(window.praetoriaFx.planet('moon', s.id + b.name, 48)) : null; if (mtex) mtex.colorSpace = THREE.SRGBColorSpace;
-          const ms = new THREE.Sprite(new THREE.SpriteMaterial({ map: mtex, color: mtex ? 0xffffff : 0xb0b0ba, transparent: true, depthWrite: false })); ms.scale.set(2.4, 2.4, 1); ms.position.set(mx, my, 4.5); g.add(ms);
+          const ms = new THREE.Sprite(new THREE.SpriteMaterial({ map: mtex, color: mtex ? 0xffffff : 0xb0b0ba, transparent: true, depthWrite: false })); ms.scale.set(4.4, 4.4, 1); ms.position.set(mx, my, 4.5); g.add(ms);
           if (b.works) built(mx + 1.6, my + 1.6, 6); return;
         }
         const here = at[bi] || { orb: 16, x: 16, y: 0 }; const orb = here.orb, bx = here.x, by = here.y;
@@ -828,18 +836,19 @@ export class Galaxy {
         if (b.works) built(bx + (b.primary ? pr * .8 : 3), by + (b.primary ? pr * .8 : 3), 7);
         if (b.primary) {
           const ptex = window.praetoriaFx ? new THREE.TextureLoader().load(window.praetoriaFx.planet(b.cls, s.id, 128)) : null; if (ptex) ptex.colorSpace = THREE.SRGBColorSpace;
-          planet = new THREE.Mesh(new THREE.SphereGeometry(pr, 32, 24), new THREE.MeshStandardMaterial({ color: ptex ? 0xffffff : planetColor(b.cls), map: ptex, roughness: 0.8, metalness: 0.0, emissive: new THREE.Color(planetColor(b.cls)).multiplyScalar(0.12) }));
+          planet = new THREE.Mesh(new THREE.SphereGeometry(pr, 32, 24), new THREE.MeshStandardMaterial({ color: ptex ? 0xffffff : planetColor(b.cls), map: ptex, transparent: true, roughness: 0.8, metalness: 0.0, emissive: new THREE.Color(planetColor(b.cls)).multiplyScalar(0.12) }));
           planet.position.set(bx, by, 5); planet.rotation.x = 0.4; g.add(planet); planet.userData.spin = 0.15 + (h % 7) * 0.02;
         } else if (b.cls === 'belt') {
           const pts = []; let rs = h + bi; const rr = () => { rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; }; for (let q = 0; q < 70; q++) { const a = rr() * Math.PI * 2, r2 = orb + (rr() - .5) * 5; pts.push(Math.cos(a) * r2, Math.sin(a) * r2 * .78, 1 + rr()); }
           const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xc9bca8, size: 1.3, transparent: true, opacity: .85 })));
         } else {
           const tex = window.praetoriaFx ? new THREE.TextureLoader().load(window.praetoriaFx.planet(b.cls, s.id + b.name, 64)) : null; if (tex) tex.colorSpace = THREE.SRGBColorSpace;
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: tex ? 0xffffff : planetColor(b.cls), transparent: true, depthWrite: false })); const bs = b.cls === 'comet' ? 2.6 : b.size === 3 ? 7.5 : b.size === 2 ? 5 : 3.2; sp.scale.set(bs, bs, 1); sp.position.set(bx, by, 4); g.add(sp);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: tex ? 0xffffff : planetColor(b.cls), transparent: true, depthWrite: false })); const bs = b.cls === 'comet' ? 2.6 : b.size === 3 ? 7.5 : b.size === 2 ? 5 : 3.2; sp.scale.set(bs * 1.9, bs * 1.9, 1); sp.position.set(bx, by, 4); g.add(sp);
         }
       });
       if (planet && s.planetClass === 'gas') { const ring = new THREE.Mesh(new THREE.RingGeometry(pr * 1.35, pr * 1.9, 48), new THREE.MeshBasicMaterial({ color: 0xf0d0a0, transparent: true, opacity: 0.5, side: THREE.DoubleSide })); ring.position.copy(planet.position); ring.rotation.x = 1.2; g.add(ring); }
       if (planet) { const atm = new THREE.Mesh(new THREE.SphereGeometry(pr * 1.12, 24, 18), new THREE.MeshBasicMaterial({ color: planetGlow(s.planetClass), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false })); atm.position.copy(planet.position); g.add(atm); }
+      if (s.sunWorks) for (const [rad, tilt] of [[13, .5], [16, -.7]]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, .55, 6, 40, Math.PI * 1.7), new THREE.MeshBasicMaterial({ color: 0xf2c879, transparent: true, opacity: .85 })); ring.rotation.x = tilt; ring.userData.wheel = tilt > 0 ? .16 : -.11; g.add(ring); }   // the frame round a sun that is worked
       g.renderOrder = 4; this.objects.add(g); this.details.push(g);
     }
   }
@@ -903,9 +912,9 @@ export class Galaxy {
   clampTarget(x, y, d, limit = MAX_EMPTY) {
     const b = this.bounds; if (!b || !this.terr || this.sys) return { x, y };
     const inBounds = (px, py) => ({ x: Math.max(b.minX, Math.min(b.maxX, px)), y: Math.max(b.minY, Math.min(b.maxY, py)) });
-    if (d > 1750) {
+    if (d > FAR_A) {
       // the further out, the nearer the middle of the lands the view is held, until the whole map stands centred in the free part of the screen
-      const L = this.terr.box || b, k = 1 - Math.min(1, (d - 1750) / Math.max(1, this.fitDistance() - 1750)), cx = (L.minX + L.maxX) / 2, cy = this.midY(L), hw = (L.maxX - L.minX) / 2 * k, hh = (L.maxY - L.minY) / 2 * k;
+      const L = this.terr.box || b, k = 1 - Math.min(1, (d - FAR_A) / Math.max(1, this.fitDistance() - FAR_A)), cx = (L.minX + L.maxX) / 2, cy = this.midY(L), hw = (L.maxX - L.minX) / 2 * k, hh = (L.maxY - L.minY) / 2 * k;
       return { x: Math.max(cx - hw, Math.min(cx + hw, x)), y: Math.max(cy - hh, Math.min(cy + hh, y)) };
     }
     if (this.emptyAt(x, y, d) <= limit) return { x, y };
@@ -922,7 +931,7 @@ export class Galaxy {
   panTo(nx, ny, slack = 0) {
     if (this.sys || !this.terr) { this.target.x = nx; this.target.y = ny; this.updateCamera(true); return; }
     const d = this.distance, b = this.bounds;
-    if (d > 1750) { const t = this.clampTarget(nx, ny, d); this.target.x = t.x; this.target.y = t.y; this.updateCamera(true); return; }
+    if (d > FAR_A) { const t = this.clampTarget(nx, ny, d); this.target.x = t.x; this.target.y = t.y; this.updateCamera(true); return; }
     const limit = Math.max(MAX_EMPTY + slack, this.emptyAt(this.target.x, this.target.y, d)) + 0.003;
     for (const [px, py] of [[nx, ny], [nx, this.target.y], [this.target.x, ny]]) { if (px < b.minX - 400 || px > b.maxX + 400 || py < b.minY - 400 || py > b.maxY + 400) continue; if (this.emptyAt(px, py, d) <= limit) { this.target.x = px; this.target.y = py; break; } }
     this.updateCamera(true);
@@ -943,7 +952,7 @@ export class Galaxy {
     } else {
       // pushing in past the nearest the Reach is looked at from goes into the system in front of the eye
       if (f < 1 && this.distance <= 161 && this.model) { const near = this.model.systems.map(s => ({ s, d: Math.hypot(s.x - this.target.x, -s.y - this.target.y) })).sort((a, b) => a.d - b.d)[0]; if (near && near.d < 110) { this.dotnet?.invokeMethodAsync('OnPick', 'enter', near.s.id); return; } }
-      this.distance = Math.max(160, Math.min(Math.max(1900, this.fitDistance() * 1.03), this.distance * f)); this.updateCamera();
+      this.distance = Math.max(160, Math.min(Math.max(2300, this.fitDistance() * 1.03), this.distance * f)); this.updateCamera();
     }
     if (before) { const after = this.planePoint(px, py); if (after) { this.target.x += before.x - after.x; this.target.y += before.y - after.y; } }
     if (!this.sys) { const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.x = t.x; this.target.y = t.y; }
@@ -972,7 +981,7 @@ export class Galaxy {
     on = !!on; if (on === !!this.regionsOn) return; this.regionsOn = on;
     if (this.terrMesh) this.terrMesh.material.uniforms.uRegions.value = on ? 1 : 0;
     this.labelRenderer.domElement.classList.toggle('regions-on', on);
-    if (on && !this.sys && (this.distance > 1700 || this.distance < 700)) { this.distance = Math.min(HOME_D, Math.max(this.fitDistance() * 0.6, 900)); const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
+    if (on && !this.sys && (this.distance > FAR_A || this.distance < NEAR_D)) { this.distance = Math.min(HOME_D, Math.max(this.fitDistance() * 0.6, 900)); const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
     this.dirty = true; this.relabel = true; this.tierChanged = true;
   }
   /** A small picture of each region for the list of regions: the region's own cells in its colour, the rest of the land dim, its stars as points. */
@@ -1004,7 +1013,7 @@ export class Galaxy {
     this.overlay = mode || null; this.paintOverlay();
     if (this.terrMesh) this.terrMesh.material.uniforms.uOver.value = this.overlay ? 1 : 0;
     this.labelRenderer.domElement.dataset.overlay = this.overlay || ''; this.showHosts(); this.relabel = true; this.tierChanged = true;
-    if (this.overlay && !this.sys && this.distance > 2000) { this.distance = HOME_D; const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
+    if (this.overlay && !this.sys && this.distance > FAR_D) { this.distance = HOME_D; const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
     this.dirty = true;
   }
   /** Each system's colour under the overlay, written into the third row of the sites: [r, g, b, strength]. */
@@ -1075,6 +1084,7 @@ export class Galaxy {
     if (this.sys) { const rect = this.renderer.domElement.getBoundingClientRect(); this.mouse.set(((px - rect.left) / rect.width) * 2 - 1, -((py - rect.top) / rect.height) * 2 + 1); this.raycaster.setFromCamera(this.mouse, this.camera); const hits = this.raycaster.intersectObjects(this.sysHits, false); return hits.length ? hits[0].object.userData : null; }
     if (!this.model) return null; const far = this.tier === 'far', massed = this.massed();
     for (const t of this.tokens || []) { if (massed || (far && !t.f.isPlayer)) continue; const p = this.screenOf(t.sx, t.sy); const x = p.x + t.dx, y = p.y + t.dy; if (px >= x - 2 && px <= x + 40 && py >= y - 2 && py <= y + 24) return { kind: 'fleet', id: t.f.id, systemId: t.f.systemId }; }
+    for (const m of this.lms || []) if (m.at) { const p = this.screenOf(m.s.x, -m.s.y), x = p.x + m.at.x, y = p.y + m.at.y; if (px >= x && px <= x + m.at.b.w && py >= y && py <= y + m.at.b.h) return { kind: 'system', id: m.s.id }; }
     let best = null, bd = 18 * 18;
     for (const s of this.model.systems) { const p = this.screenOf(s.x, -s.y); const d = (p.x - px) ** 2 + (p.y - py) ** 2; if (d < bd) { bd = d; best = s; } }
     if (best) return { kind: 'system', id: best.id };
@@ -1089,7 +1099,7 @@ export class Galaxy {
     const r = el.getBoundingClientRect(), T = { x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 }, hidden = [];
     const cut = e => { if (!e || e.style.visibility === 'hidden') return; const b = e.getBoundingClientRect(); if (!b.width) return; if (b.left < T.x + T.w && T.x < b.right && b.top < T.y + T.h && T.y < b.bottom) { e.style.visibility = 'hidden'; hidden.push(e); } };
     for (const p of this.pins || []) { cut(p.name); for (const m of p.el.querySelectorAll('.cap, .stn, .jumps')) cut(m); }
-    for (const t of this.tokens || []) cut(t.el);
+    for (const t of this.tokens || []) cut(t.el); for (const m of this.lms || []) cut(m.el);
     for (const r2 of (this.regionPins || []).concat(this.realmPins || [])) cut(r2.inner);
     this.tipHidden = hidden;
   }
@@ -1116,6 +1126,7 @@ export class Galaxy {
         else if (s.greatCity) kv += row('crown', 'brass', 'Great city', esc(s.greatCity));
         const onRoad = (this.model.lanes || []).some(l => l.road && (l.a === s.id || l.b === s.id));
         if (s.chokepoint) kv += row('compass', 'brass', 'Key of the lanes', onRoad ? 'on the Great Road: double tolls, and it can bar the way to an enemy' : 'tolls, and it can bar the way to an enemy'); else if (onRoad) kv += row('compass', 'steel', 'On the Great Road', 'the quick way across the galaxy');
+        for (const m of (s.marks || []).filter(m => m.kind !== 'city').slice(0, 4)) kv += row(m.kind === 'work' ? 'columns' : SIGN[m.kind] || 'station', m.kind === 'work' ? 'brass' : 'steel', m.kind === 'work' ? (m.rising ? 'Being raised' : 'Great work') : 'Known for', esc(m.name));
         if (s.target) kv += row('fleet', 'brass', 'From your fleet', `${s.target} ${s.target === 1 ? 'jump' : 'jumps'}`);
         if (this.overlay === 'hostile' && s.dipSays && s.dip && s.dip !== 'mine') kv += row('heart-organ', ['war', 'hostile', 'cool'].includes(s.dip) ? 'ember' : ['friend', 'warm', 'client'].includes(s.dip) ? 'good' : 'ivory', 'Its holder', esc(s.dipSays));   // the Diplomacy mode, with a truce's year
         if (this.overlay === 'prosperity' && s.prosSays) kv += row('sprout', s.grown === 'lean' ? 'ember' : 'good', 'Prosperity', esc(s.prosSays));
@@ -1197,6 +1208,21 @@ export class Galaxy {
     const placed = [];
     // fleets first: they stand beside their stars (where each token really is, read back for the pointer)
     for (const t of this.tokens) { const b = rect(t.el); const show = b.w > 0 && inView(b) && !ui.some(u => hits(b, u, 4)); t.el.style.visibility = show ? '' : 'hidden'; if (show) { placed.push(b); const q = this.screenOf(t.sx, t.sy); t.dx = b.x - q.x; } }
+    // the landmarks: beside their star, the pictures first, clear of the fleets, the stars and each other; a picture with no room for its
+    // name under it is tried without it
+    const kept = []; for (const p of this.pins) if (p.s.marks && p.name.offsetWidth && p.at.z < 1) kept.push({ x: p.at.x - p.name.offsetWidth / 2 + 5, y: p.at.y + 15, w: p.name.offsetWidth - 10, h: p.name.offsetHeight - 3 });   // the room under the star is its own name's
+    for (const m of (this.lms || []).slice().sort((a, b) => (b.big ? 1 : 0) - (a.big ? 1 : 0) || (b.s.capital ? 1 : 0) - (a.s.capital ? 1 : 0) || (b.s.isPlayer ? 1 : 0) - (a.s.isPlayer ? 1 : 0))) {
+      if (m.cap) m.cap.style.display = ''; const q = this.screenOf(m.s.x, -m.s.y); let pick = null;
+      if (q.z < 1) for (const withCap of m.cap ? [true, false] : [true]) {
+        if (m.cap) m.cap.style.display = withCap ? '' : 'none'; const w = m.el.offsetWidth, h = m.el.offsetHeight; if (!w) break; const g = m.big ? 17 : 13, up = m.s.capital ? 30 : 16;
+        for (const [x, y] of [[-w - g, -h * .5], [g, -h * .5], [-w - g, -h - 4], [g, -h - 4], [-w / 2, -h - up], [-w - g, 6], [g, 6], [-w / 2, 34]]) {
+          const b = { x: q.x + x, y: q.y + y, w, h }; if (!inView(b) || ui.some(u => hits(b, u, 4)) || placed.some(r => hits(b, r, 2)) || kept.some(r => hits(b, r, 0)) || stars.some(st => st.s !== m.s && hits(b, st, 0))) continue;
+          pick = { x, y, b }; break;
+        }
+        if (pick) break;
+      }
+      m.at = pick; m.el.style.visibility = pick ? '' : 'hidden'; if (pick) { m.el.style.left = Math.round(pick.x) + 'px'; m.el.style.top = Math.round(pick.y) + 'px'; placed.push(pick.b); }
+    }
     // the small marks that stand at a star (a station's glyph, a fleet's reach): a name keeps off them as it keeps off a star
     for (const p of this.pins) for (const m of p.el.querySelectorAll('.stn, .jumps')) { const mb = rect(m); if (mb.w) stars.push({ x: mb.x - 2, y: mb.y - 2, w: mb.w + 4, h: mb.h + 4, s: p.s, mark: true }); }
     // The names of systems (G-01): yours first, the capital, then the most peopled. Each is tried round its star, under it first, then
@@ -1404,6 +1430,8 @@ export class Galaxy {
     const c = this.mini; if (!c || !this.model || !this.bounds) return; if (!this.miniBase) this.drawMiniBase(); const ctx = c.getContext('2d'), m = this.miniMap();
     ctx.clearRect(0, 0, c.width, c.height); if (this.miniBase) ctx.drawImage(this.miniBase, 0, 0);
     if (this.sys) return;
+    { const r = Math.max(1.6, c.width / 170), dot = (s, col, k) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(m.ox + (s.x - m.minX) * m.k, m.oy + (m.maxY + s.y) * m.k, r * k, 0, 7); ctx.fill(); };
+      for (const f of this.model.fleets) if (f.side === 'foe' && this.byId[f.systemId]) dot(this.byId[f.systemId], '#e0553f', 1); for (const f of this.model.fleets) if (f.isPlayer && this.byId[f.systemId]) dot(this.byId[f.systemId], '#fff3cf', 1.15); }
     // the viewport: the free map's four corners on the plane, in brass, with a dot at each corner
     const host = this.renderer.domElement.getBoundingClientRect(), f = this.freeRect(), P = (x, y) => [m.ox + (x - m.minX) * m.k, m.oy + (m.maxY - y) * m.k];
     const corners = [[f.x0, f.y0], [f.x1, f.y0], [f.x1, f.y1], [f.x0, f.y1]].map(([x, y]) => this.planePoint(host.left + x, host.top + y)).filter(Boolean).map(p => P(p.x, p.y));
@@ -1463,7 +1491,7 @@ export class Galaxy {
       ids.add(t.id);
       const el = document.createElement('div'); el.className = 'yp-ghost fl-tok' + (t.isPlayer ? ' mine' : '') + (t.raider ? ' raid' : '') + (t.side === 'foe' ? ' foe' : '');
       el.style.setProperty('--fc', t.isPlayer ? '#e9b949' : t.raider ? '#a3324a' : (t.accent || '#8fa3bd'));
-      el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${esc(t.strength)}</b>`;
+      el.innerHTML = `${HULL}<b>${esc(t.strength)}</b>`;
       el.title = `${t.name}, ${t.ownerName}`;
       const pin = document.createElement('div'); pin.className = 'yp-pin'; pin.appendChild(el);
       const lab = new CSS2DObject(pin); const a = byId[steps[0].s]; lab.position.set(a.x, -a.y, 0); this.objects.add(lab); this.labels.push(lab);
@@ -1534,25 +1562,30 @@ export class Galaxy {
     setTimeout(() => requestAnimationFrame(this.loop), 50);
     if (document.hidden) return;
     if (this.lost) { if (performance.now() - this.lostAt > 2500 && this.onGiveUp) { const again = this.onGiveUp; this.onGiveUp = null; again(); } return; }
-    const t = this.clock.getElapsedTime(); this.nebula.material.uniforms.uTime.value = t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
+    const t = this.clock.getElapsedTime(); this.time.value = motionReduced() ? 40 : 40 + t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
     const now = performance.now(), dt = Math.min(0.3, (now - (this.lastT || now)) / 1000); this.lastT = now; this.applyCamera(1 - Math.exp(-dt / 0.11));
     const pr = this.renderer.getPixelRatio();
     if (this.play) { if (this.sys) this.endPlay(); else this.stepPlay(now); }   // the year played back (docs/GALAXY.md)
     if (this.sys) { this.tickSystem(t); this.final.uniforms.uGlow.value = 0; this.composer.render(); this.labelRenderer.render(this.scene, this.camera); if (this.sysRelabel) { this.sysRelabel = false; this.declutterSystem(); } if ((this.miniTick = (this.miniTick || 0) + 1) % 6 === 0) { this.drawMinimap(); this.declutterSystem(); } return; }
     // which drawing of the territory shows (7.2), and what the names and the systems show: far, the realms; the middle, the houses; close, the systems
-    const d = this.cur ? this.cur.d : this.distance, far = ss(1750, 2300, d), near = 1 - ss(560, 780, d), mid = Math.max(0, 1 - far - near);
+    const d = this.cur ? this.cur.d : this.distance, far = ss(FAR_A, FAR_B, d), near = 1 - ss(600, 860, d), mid = Math.max(0, 1 - far - near);
     if (this.terrMesh) { this.terrMesh.material.uniforms.uTier.value.set(far, mid, near); this.terrMesh.material.uniforms.uDpr.value = pr; }
-    if (this.starMat) { this.starMat.uniforms.uDpr.value = pr; this.starMat.uniforms.uGrow.value = d < 700 ? 1.25 : d > 2600 ? 0.8 : 1; }
-    if (this.starMat) this.starMat.uniforms.uFar.value = far; this.nebula.material.uniforms.uFar.value = ss(1500, 2300, d);
+    if (this.starMat) { this.starMat.uniforms.uDpr.value = pr; this.starMat.uniforms.uGrow.value = (d > 3400 ? 0.8 : 1.1) * (1 + 1.2 * near); }
+    if (this.starMat) this.starMat.uniforms.uFar.value = far; this.nebula.material.uniforms.uFar.value = ss(2000, FAR_B, d); this.nebula.material.uniforms.uNear.value = near;
     if (this.laneMat) { this.laneMat.uniforms.uDpr.value = pr; this.laneMat.uniforms.uFade.value = 1 - .4 * far; }
-    const tier = d > 2000 ? 'far' : d < 680 ? 'near' : 'mid'; if (tier !== this.tier) { this.tier = tier; const lr = this.labelRenderer.domElement; lr.classList.toggle('tier-far', tier === 'far'); lr.classList.toggle('tier-mid', tier === 'mid'); lr.classList.toggle('tier-near', tier === 'near'); this.relabel = true; this.tierChanged = true; this.showHosts(); }
-    const show = d < 650; if (show !== this.detailsOn) { this.detailsOn = show; for (const g of this.details) g.visible = show; }
-    if (show) { this.objects.traverse(o => { if (o.userData.spin) o.rotation.y = t * o.userData.spin; }); this.dirty = true; }
+    if (this.laneMat) { this.laneMat.uniforms.uSlot.value = 40 * 2 ** Math.max(0, Math.round(Math.log2(d / 560))); this.laneMat.uniforms.uShips.value = motionReduced() ? 0 : .95 - .4 * far; }   // (as many ships to a hand's breadth of the screen whatever the zoom)
+    const tier = d > FAR_D ? 'far' : d < NEAR_D ? 'near' : 'mid'; if (tier !== this.tier) { this.tier = tier; const lr = this.labelRenderer.domElement; lr.classList.toggle('tier-far', tier === 'far'); lr.classList.toggle('tier-mid', tier === 'mid'); lr.classList.toggle('tier-near', tier === 'near'); this.relabel = true; this.tierChanged = true; this.showHosts(); }
+    const show = d < 800; if (show !== this.detailsOn) { this.detailsOn = show; for (const g of this.details) g.visible = show; }
+    if (show) { this.objects.traverse(o => { if (o.userData.spin) o.rotation.y = t * o.userData.spin; else if (o.userData.wheel) o.rotation.z = t * o.userData.wheel; }); this.dirty = true; }
     // a map that is still is drawn a few times a second (the nebula drifts slowly), not twenty: the rest of the page keeps the machine
-    if (!this.dirty && !this.relabel && !this.tierChanged && wasSettled && now - (this.lastRender || 0) < 250) return;
+    // the living map: drawn some twenty times a second while it can be, so the clouds drift and the ships go; a machine that cannot keep that
+    // up (the frames come late) or a player who asked for stillness gets the few a second it always had
+    const gap = this.lastTick ? now - this.lastTick : 60; this.lastTick = now; this.lag = (this.lag ?? 70) * .9 + Math.min(500, gap) * .1;
+    const idle = !this.dirty && !this.relabel && !this.tierChanged && wasSettled;
+    if (idle && now - (this.lastRender || 0) < (motionReduced() ? 250 : this.lag > 125 ? 500 : 0)) return;
     this.dirty = false; this.lastRender = now;
     this.glowComposer.render(); this.final.uniforms.tGlow.value = this.glowComposer.readBuffer.texture; this.final.uniforms.uGlow.value = 1;
-    this.composer.render(); this.labelRenderer.render(this.scene, this.camera);
+    this.composer.render(); if (!idle) this.labelRenderer.render(this.scene, this.camera);   // (names that have not moved are not placed again)
     // the names are placed when the camera stops, and again when the interface moves
     const settled = this.settled(); if (!settled) this.moving = true;
     if (settled && now - (this.lastFurn || 0) > 450) { this.lastFurn = now; const fk = this.furnitureKey(); if (fk !== this.furnKey) { if (this.furnKey != null) this.relabel = true; this.furnKey = fk; } }
@@ -1567,7 +1600,7 @@ export class Galaxy {
   applyMode() {
     const inside = !!this.sys; this.objects.visible = !inside; for (const l of this.labels) l.visible = !inside; if (inside) this.hideTip();
     if (this.sysGroup) this.sysGroup.visible = inside; this.bloom.enabled = inside;
-    const small = Math.max(0, Math.min(1, (1600 - (this.vw || 1600)) / 500)), nu = this.nebula.material.uniforms; nu.uDesat.value = inside ? .5 + .3 * small : 0; nu.uDim.value = inside ? .62 - .22 * small : 1;
+    const small = Math.max(0, Math.min(1, (1600 - (this.vw || 1600)) / 500)), nu = this.nebula.material.uniforms; nu.uDesat.value = inside ? .12 + .3 * small : 0; nu.uDim.value = inside ? .9 - .25 * small : 1; if (inside) { nu.uNear.value = .8; nu.uFar.value = 0; }
     this.labelRenderer.domElement.classList.toggle('in-system', inside); this.miniBase = null;
   }
   // how much of the map lies under the window at the left, the list at the right and the bar on top (the free map, as js/shell.js tells it)
@@ -1633,7 +1666,7 @@ export class Galaxy {
     if (chart.sun != null) hitAt(0, 0, sunR * 0.9, { kind: 'body', id: String(chart.sun), tip: `<b>${esc(chart.sunName || 'The sun')}</b><div>the sun of ${esc(chart.name)}${chart.sunWorks ? ' · built on' : ''}</div>`, at: [0, 0], up: sunR + 10 });
 
     // the edge of the system, and the gates where its lanes leave
-    const rim = circle(chart.edge, 0x8fa8d8, .16, true); g.add(rim);
+    const rim = circle(chart.edge, 0x8fa8d8, .3, true); g.add(rim);
     for (const e of chart.exits) {
       const col = new THREE.Color(e.accent || '#8fa8d8'); const ux = Math.cos(e.angle), uy = Math.sin(e.angle);
       const beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(e.x, e.y, 0), new THREE.Vector3(e.x + ux * chart.edge * 0.9, e.y + uy * chart.edge * 0.9, 0)]), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .85 }));
@@ -1667,14 +1700,14 @@ export class Galaxy {
       }
       const grp = new THREE.Group(); const r = radius(b); g.add(grp);
       // its path: a circle round the sun, a long loop for a comet; a moon's is small and goes with its world
-      if (b.parent < 0 && b.cls !== 'comet') g.add(circle(b.orbit, b.primary ? 0xe6c77a : 0xc9a24a, b.primary ? .3 : .13));
+      if (b.parent < 0 && b.cls !== 'comet') g.add(circle(b.orbit, b.primary ? 0xf0d28a : 0xbfd0f0, b.primary ? .55 : .3));
       else if (b.cls === 'comet') {
         const pts = [];   // the loop is drawn through where it is, about the same sun
         const here = Math.atan2(b.y, b.x), rNow = Math.hypot(b.x, b.y), p = b.orbit * (1 - b.ecc * b.ecc); let m = Math.acos(Math.max(-1, Math.min(1, (p / Math.max(1, rNow) - 1) / b.ecc))); const axis = here - m;
         for (let i = 0; i <= 160; i++) { const v = i / 160 * Math.PI * 2, rr2 = p / (1 + b.ecc * Math.cos(v)); pts.push(new THREE.Vector3(Math.cos(v + axis) * rr2, Math.sin(v + axis) * rr2, 0)); }
         const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x9fd8ff, transparent: true, opacity: .22, dashSize: 5, gapSize: 7 })); path.computeLineDistances(); g.add(path);
         const tail = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flare, color: 0xbfe6ff, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, rotation: here })); tail.scale.set(44, 5, 1); tail.position.set(Math.cos(here) * 20, Math.sin(here) * 20, 0); grp.add(tail);
-      } else { const ring = circle(b.orbit, 0xaeb7c9, .14); grp.userData.moonRing = ring; }
+      } else { const ring = circle(b.orbit, 0xbfd0f0, .26); grp.userData.moonRing = ring; }
       const looked = chart.focusBody === b.index;
       const tex = window.praetoriaFx ? new THREE.TextureLoader().load(window.praetoriaFx.planet(b.parent >= 0 ? 'moon' : b.cls, chart.id + (b.primary ? '' : b.name), looked ? 384 : b.primary || b.cls === 'gas' ? 192 : b.parent >= 0 ? 64 : 128)) : null; if (tex) tex.colorSpace = THREE.SRGBColorSpace;
       const disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: tex ? 0xffffff : planetColor(b.cls), transparent: true, depthWrite: false })); disc.scale.set(r * 2.1, r * 2.1, 1); disc.position.z = 3; grp.add(disc); grp.userData.disc = disc;

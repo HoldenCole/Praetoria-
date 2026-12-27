@@ -27,6 +27,7 @@
         <div class="aim-body">
             <div class="aim-kick"><span class="aim-k">@kickName</span>@if (kickWhen.Length > 0) { <span class="aim-when" data-aim-year>· @kickWhen</span> }@if (g.Steps.Count > 1) { <span class="aim-count" title="@($"{g.Done} of the {g.Steps.Count} steps done")">@g.Done of @g.Steps.Count done</span> }</div>
             <div class="aim-title" title="@g.Why">@g.Title</div>
+            @if (_folded && Ask is { Done: false, By: { } who }) { <div class="aim-asks" data-aim-asks title="Open the plate to read it">A request from @who.Name.Split(' ')[0]</div> }
             @if (!_folded)
             {
                 @if (g.Steps.Count > 1)
@@ -95,17 +96,22 @@
     /// <summary>The close: the player turns the guidance to a sandbox.</summary>
     [Parameter] public EventCallback OnPutAway { get; set; }
     private const string PutAwayTip = "[close] Put your aim away\nThe map is left to you: no aim and no steps. A warning still shows when the money will run out within three years. Guidance in Options brings the aim back.";
-    private bool _folded, _read;
+    /// <summary>The plate stands open in a saga's first year, and after it folds to its strip, so the map has the room (the owner,
+    /// 27 December 2026: "all maps need to be bigger"); once the player has opened or folded it, it stays as they left it.</summary>
+    private bool _folded, _read, _chosen;
+    protected override void OnParametersSet() { if (!_chosen) _folded = Year > 1 || Beside; }
+    /// <summary>A window is open beside the map: what is left of the map is small, so the plate is folded there.</summary>
+    [Parameter] public bool Beside { get; set; }
     private static string F(double d) => d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (_read || Goal == null) return;
         _read = true;
-        try { if (await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.aim.folded") == "1") { _folded = true; StateHasChanged(); } } catch { }
+        try { if (await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.aim.folded") is { } kept) { _chosen = true; _folded = kept == "1"; StateHasChanged(); } } catch { }
     }
     private async Task Toggle()
     {
-        _folded = !_folded;
+        _folded = !_folded; _chosen = true;
         try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.aim.folded", _folded ? "1" : "0"); } catch { }
     }
 }

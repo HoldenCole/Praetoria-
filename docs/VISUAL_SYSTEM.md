@@ -703,14 +703,17 @@ Worlds: rows of globes by region. Laws: the estates as diverging meters.
 ## 7. The map
 
 ### 7.1 Framing
-- Open at distance 1650 (`space.js`; today about 1050), which holds 15 to 22 systems on a 1600 by 1000 screen.
+- Open at distance 2050 (`HOME_D` in `space.js`; 1650 until 27 December 2026), some 30 systems on a 1600 by 1000 screen. The
+  realms take over from the houses between 2300 and 3100, and the worlds come in under 800.
 - `camera.setViewOffset` puts the seat in the middle of the free map: between the rail, or the open window, and the
   outliner; re-offset whenever a window opens or closes, and keep the last zoom per save.
 - Clamp panning so the empty space past the Reach's edge stays under a fifth of the free map. In `house.png` the seat
   is placed at (1080, 296): the strip of space above the Reach holds the alert badges.
 
 ### 7.2 Territory, by zoom (the CK3 method the owner asked for)
-Three drawings of the same land, cross-faded by camera distance:
+The land's fills, borders and the sky were remade on 27 December 2026 (docs/GALAXY.md, "The living map"), and that is what is
+drawn now; the shapes of the lands, below, are as they were. The first design, three drawings of the same land, cross-faded by
+camera distance:
 - **Far**: realms only. The Reach as one pale wash (5% rising to 12% over 24px inside its edge) with its ivory edge, each
   nation in its toned colour (7% rising to 24%) with a faint hatch, realm names.
 - **Middle (the opening zoom)**: houses. As in the mocks:
@@ -771,8 +774,8 @@ the client draws them from influence instead:
 - **Region names**: Cinzel 600 13 to 15px at .32em, `rgba(238,226,192,.5)`. Placed by a search near the region's centre
   that treats stars, lanes, fleets, other labels and every interface rectangle (window, outliner, console, alerts,
   toasts, tooltips) as obstacles, and drops a name that has no clear place. It runs when the camera stops.
-- **Fleets**: a 22px chevron in the owner's colour with a dark outline and a light facet, and a small number plate
-  (ivory for yours, steel for others). A fleet only reported is a hollow chevron with "?".
+- **Fleets**: a ship seen from above, 24 by 28px, its bow the way it is going, in the owner's colour with a dark outline and a light facet, and a small number plate
+  (ivory for yours, steel for others). A fleet only reported is a hollow ship, with "about" before its count.
 
 ### 7.4 The map at rest (`map.png`)
 No window: the outliner shows Reports, Fleets and Holdings; the alerts row and toasts sit in the strip of space above

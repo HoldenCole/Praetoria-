@@ -138,15 +138,19 @@
             <span title="Your own land is gold, with a gold border and a fine ivory line inside it. Gold on the map means yours."><i class="sw own"></i>Your land</span>
             <span title="The ivory line is the Reach's outer edge. A nation beyond it is drawn in its own toned colour, hatched."><i class="sw realm-own"></i>The Reach's edge</span>
             <span><i class="sw realm-other"></i>A nation beyond</span>
-            <span title="A chevron is a fleet, numbered by its hulls. Yours is gold."><i class="sw chev"></i>Your fleet</span>
-            <span title="A fleet only reported is a hollow chevron with a question mark: its strength is as last reported."><i class="sw chev hollow"></i>A fleet only reported</span>
+            <span title="A ship is a fleet, numbered by its hulls and turned the way it is going. Yours is gold."><i class="sw chev"></i>Your fleet</span>
+            <span title="A fleet only reported is a hollow ship: its strength is as last reported."><i class="sw chev hollow"></i>A fleet only reported</span>
             <span><i class="sw siege"></i>Siege clock</span><span><i class="sw front"></i>Front line</span><span title="A station in orbit: a dock, a yard or a fortress"><svg class="icon ico steel sw-stn" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-@Icons.Key("station")" /></svg>Station</span><span title="With Supply on (the console), a world your fleets are fed at is lit and one beyond your supply is hatched in ember"><i class="sw supply"></i>Out of supply</span><span><i class="sw raid"></i>Raiders</span>
             <span class="lg" title="A world of the Reach's that a nation has taken or been ceded, or a world of a nation's that a house of the Reach holds: a broken ring in the holder's colour. It can be taken back."><i class="sw conq"></i>Conquered</span>
             <span class="lg"><i class="sw ck"></i>Key of the lanes</span>
+            <span class="lg" title="A picture beside a star is what the place is known for: a great work, or one of the great cities, in the frame of its holder. One still being raised is grey."><Icon Name="columns" Tone="ivory" Size="13" /> Great works and cities</span>
+            <span class="lg" title="Where a nation beyond the Reach is ruled from"><Icon Name="throne" Tone="ivory" Size="13" /> A nation's seat</span>
+            <span class="lg" title="A world given over to one trade: a fortress, an orbital yard, a market or a research station"><Icon Name="castle" Tone="ivory" Size="13" /><Icon Name="ship" Tone="ivory" Size="13" /><Icon Name="trade" Tone="ivory" Size="13" /><Icon Name="spyglass" Tone="ivory" Size="13" /> Fortress, yard, market, research</span>
+            <span class="lg" title="The lights on the lanes are ships: more of them where more people live, and the most on the Great Road. A lane lit all one way is a fleet on its course."><Icon Name="spaceship" Tone="ivory" Size="13" /> Traffic</span>
             @if (G.World?.Galaxy?.Shape.Length > 0) { <span class="lg" title="The Great Road runs from one end of the galaxy to the other. A fleet makes its best pace along it, and whoever holds a key on it takes double tolls."><i class="sw road"></i>The Great Road</span> }
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
             @* the hint to send a fleet (G-08): in the first three years, until a fleet of yours has been sent once in this browser, or the hint is closed *@
-            @if (selectedFleet == null && !_hintDone && !G.InTutorial && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
+            @if (selectedFleet == null && !_hintDone && !G.InTutorial && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its ship), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
             @if (chart != null) { <span class="muted">Click a world to pick it, twice to go to it · click a gate to follow its lane · with a fleet picked, right-click anywhere to send it here · pull back with the wheel to leave</span> }
             else { <span class="muted">Drag or the arrows to pan · wheel to zoom · click a world or a fleet · twice on a system to go into it · F picks your fleets · Home your seat</span> }
         </div>
@@ -468,6 +472,9 @@
         + $"A world twice as high on the scale holds four times the people; a terran world holds far more than a frozen or barren one, and the core more than the rim.{(max > h.Population && max > 0 ? $" Full, it would hold {Census.Say(Census.At(w, h, max))}." : "")}" + (eco?.GrowthSays(w, h) is { Length: > 0 } grows ? " " + grows : "");
     /// <summary>Raised when a world or a fleet is picked on the map, so the shell can bring the map's own window forward.</summary>
     [Parameter] public EventCallback OnPicked { get; set; }
+    /// <summary>A window of the map's own (a system's, the regions') has opened beside it, or closed: the aim's plate folds while it stands.</summary>
+    [Parameter] public EventCallback<bool> OnBeside { get; set; }
+    private bool _wasBeside;
     /// <summary>Open another window from the map ("screen:tab"), as an alert does: the shell's own Go.</summary>
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private bool _regions, _regionsSent, _orders;
@@ -498,6 +505,7 @@
     private bool _coachFleet, _coachOdds;
     protected override async Task OnAfterRenderAsync(bool first)
     {
+        if ((_systemId != null || _regions) != _wasBeside) { _wasBeside = !_wasBeside; await OnBeside.InvokeAsync(_wasBeside); }
         if (G.InTutorial) { if (_coachFleet) G.Saw("fleet"); if (_coachOdds) G.Saw("odds"); }
         if (first)
         {
@@ -719,6 +727,7 @@
         // the Lawlessness mode (docs/ALIVE_PLAN.md, item 5): each region of the Reach once, its lawlessness and its note
         var lawOf = (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => (law: RegionSystem.StateOf(w, r.Id).Lawlessness, says: MapModes.LawSays(w, r.Id)), StringComparer.Ordinal);
         var supplied = G.Turn?.Fleets.Supplied(w, mine) ?? new HashSet<string>();
+        var marks = MapLandmarks.For(w, c.Holdings);   // what each place is known for: great works, great cities, forts, yards (docs/GALAXY.md, "The living map")
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -735,7 +744,7 @@
             string realm = polity.Length > 0 ? polity : n.Ring == Praetoria.Core.Galaxy.Ring.Beyond ? "" : !string.IsNullOrEmpty(reg?.StateName) ? "state:" + reg!.StateName : "reach";
             string realmColor = polity.Length > 0 ? polityColor : realm.StartsWith("state:") ? reg!.AccentColor : "#c3cde2";
             return new { id = n.SystemId, name = n.Name, x = n.X, y = n.Y, ownerId = n.OwnerHouseId, ownerName = n.OwnerHouseName, accent = n.AccentColor, polity, polityName, polityColor, realm, realmColor, isPlayer = n.IsPlayerTerritory, contested = n.Contested,
-                supply = supplied.Contains(n.SystemId),
+                supply = supplied.Contains(n.SystemId), marks = marks.TryGetValue(n.SystemId, out var lm) ? lm.Select(m => new { kind = m.Kind, name = m.Name, pic = m.Picture, rising = m.Rising }).ToList() : null,
                 planetClass = n.PlanetClass, great = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gh ? string.Join(" · ", gh.Provinces.Where(x => CitySystem.KindOf(c.Holdings, x)?.Great == true).Select(x => x.City + ", " + CitySystem.KindOf(c.Holdings, x)!.Name)) : "", pop = n.Population, citizens = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } ph ? Census.Say(Census.Citizens(w, ph)) : "", unrest = n.Unrest, stations = n.Stations, regionId = n.RegionId, governor = n.GovernorName, rebel = n.Rebellion > 0, capital = n.Capital, ring = n.Ring, chokepoint = n.Chokepoint, conquered = taken?.kind, deposits = n.Deposits == null ? "" : string.Join(" ", n.Deposits.Keys.Select(k => k == "helium3" ? "³He" : k == "rare_earths" ? "RE" : "Iso")),
                 bodies = Bodies(w, n),
                 // for the map's own note on a system (docs/VISUAL_SYSTEM.md 7.4) and the deposit marks after its name (7.3)

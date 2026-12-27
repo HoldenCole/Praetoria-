@@ -55,8 +55,8 @@
 @keyframes mk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 /* fleets (7.3): a 22px chevron in the owner's colour with a dark outline and a light facet, and a number plate, ivory for yours and
    steel for others; a fleet only reported is a hollow chevron with "?" */
-.fleet-pin .fl-tok { position: absolute; display: flex; align-items: center; gap: 2px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0,.9)); }
-.fl-tok svg { width: 22px; height: 22px; flex: none; } .fl-tok .b { fill: var(--fc); stroke: #14050c; stroke-width: 1.4; stroke-linejoin: round; } .fl-tok .f { fill: rgba(255, 255, 255,.3); }
+.fleet-pin .fl-tok { position: absolute; display: flex; align-items: center; gap: 2px; height: 28px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0,.9)); }
+.fl-tok svg { width: 24px; height: 28px; flex: none; } .fl-tok .b { fill: var(--fc); stroke: #14050c; stroke-width: 1.4; stroke-linejoin: round; } .fl-tok .f { fill: rgba(255, 255, 255,.3); }
 .fl-tok.reported .b { fill: rgba(20, 5, 12,.55); stroke: var(--fc); stroke-width: 1.7; } .fl-tok.reported .f { display: none; }
 .fl-tok b { min-width: 16px; height: 16px; padding: 0 3px; white-space: nowrap; font: 600 .8rem/16px var(--f-ui); text-align: center; color: #240f18; background: #6eb19c; box-shadow: 0 0 0 1px #000000, inset 0 1px 0 rgba(255, 255, 255,.35); }
 /* "about 4" on one line: wrapped in its 16px plate it read "about" with the count cut off (round 2, after the merge) */
@@ -65,14 +65,33 @@
 /* a fleet held by office (the Admiralty's squadron): an ivory star over its chevron's point, apart from a house's own fleets */
 .fl-tok.office::after { content: ""; position: absolute; left: 7px; top: -7px; width: 8px; height: 8px; background: #beeadb; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .fl-tok.moving::before { content: ""; position: absolute; left: -10px; top: 15px; width: 12px; height: 1px; background: linear-gradient(90deg, transparent, var(--fc)); }
+/* a fleet rides at its star, and one under way leaves a wake */
+@keyframes fl-ride { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.5px; } }
+.fleet-pin .fl-tok svg { animation: fl-ride 4.6s ease-in-out infinite; } .fleet-pin .fl-tok:nth-child(2n) svg { animation-delay: -1.9s; } .fleet-pin .fl-tok:nth-child(3n) svg { animation-delay: -3.1s; }
+/* the landmarks (docs/GALAXY.md, "The living map"): a great work or a great city as a framed picture of itself with its name; seats,
+   forts, yards and markets as signs */
+.lm-pin { width: 0; height: 0; pointer-events: none; }
+.lm { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; }
+.lm-p { position: relative; width: 54px; height: 38px; padding: 2px; background: var(--hc); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
+.lm-p img { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inherit; filter: saturate(1.1) contrast(1.05); }
+.lm.rising .lm-p { opacity: .8; } .lm.rising .lm-p img { filter: grayscale(.8) brightness(.8); }
+.lm-p b { position: absolute; right: 4px; bottom: 2px; font: 600 .8rem/1 var(--f-ui); color: #fff; text-shadow: 0 0 3px #000, 0 1px 1px #000; }
+.lm-n { font: italic 500 .8rem/1.1 var(--f-ui); color: #f0e6cf; max-width: 9rem; text-align: center; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 2px #000; }
+.lm.signs { flex-direction: row; gap: 3px; }
+.lm-s { width: 19px; height: 19px; display: grid; place-items: center; background: rgba(16, 8, 14,.86); box-shadow: 0 0 0 1px var(--hc), 0 1px 3px #000; border-radius: 3px; }
+.lm-s .icon { width: 13px; height: 13px; stroke-width: 28px; } .lm-s.seat { width: 23px; height: 23px; } .lm-s.seat .icon { width: 16px; height: 16px; }
+.gl-labels.tier-far .lm.signs:not(.has-seat), .gl-labels.tier-far .lm-s:not(.seat), .gl-labels.tier-far .lm-n, .gl-labels.in-system .lm-pin { display: none !important; }
+.gl-labels.tier-far .lm-p { width: 40px; height: 28px; } .gl-labels.tier-near .lm-p { width: 84px; height: 58px; }
+.gl-labels.tier-near .sys-label { margin-top: 20px; } .gl-labels.tier-near .sys-label .nm { font-size: 1.05rem; }
+.sys-pin.major .sys-label .nm { font-size: 1rem; } .sys-pin.capital .sys-label .nm { font-size: 1.1rem; }
 /* a region's name (7.3): Cinzel 600 at .32em, ivory at half strength, where the search below put it; a realm's name from far off */
 .region-pin .region-label, .realm-pin .realm-label { position: absolute; left: 0; top: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); white-space: nowrap; }
-.region-label { font: 600 .9333rem/1 var(--f-display); letter-spacing: .32em; padding-left: .32em; text-transform: uppercase; color: rgba(186, 229, 214,.5); text-shadow: 0 0 8px rgba(0, 0, 0,.85), 0 1px 2px #000000; }
-.region-label.beyond { color: rgba(187, 231, 216,.42); }
+.region-label { font: 600 .9333rem/1 var(--f-display); letter-spacing: .32em; padding-left: .32em; text-transform: uppercase; color: rgba(232, 228, 214,.8); text-shadow: 0 0 8px rgba(0, 0, 0,.85), 0 1px 2px #000000; }
+.region-label.beyond { color: rgba(226, 226, 218,.62); }
 .region-label .rs { display: block; margin-top: .3rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: none; color: rgba(136, 203, 181,.75); padding-left: 0; } .region-label.free { color: rgba(136, 203, 181,.55); }
 .realm-label { display: flex; flex-direction: column; align-items: center; gap: .3rem; text-shadow: 0 0 10px rgba(0, 0, 0,.95), 0 1px 2px #000000; }
-.realm-label .rn { font: 600 1rem/1 var(--f-display); letter-spacing: .13em; padding-left: .13em; text-transform: uppercase; color: var(--rc, rgba(186, 229, 214,.8)); }
-.realm-label.reach .rn { color: rgba(213, 234, 227,.62); font-size: 1.9rem; letter-spacing: .5em; padding-left: .5em; }
+.realm-label .rn { font: 600 1rem/1 var(--f-display); letter-spacing: .13em; padding-left: .13em; text-transform: uppercase; color: var(--rc, rgba(186, 229, 214,.8)); color: color-mix(in srgb, var(--rc, #bae5d6) 38%, #fff4de); text-shadow: 0 0 3px #000, 0 0 8px rgba(0, 0, 0,.95), 0 1px 2px #000; }
+.realm-label.reach .rn { color: rgba(248, 240, 220,.85); font-size: 1.9rem; letter-spacing: .5em; padding-left: .5em; }
 /* how a nation stands toward the Reach, under its name on the whole map (docs/GALAXY.md, "The whole map") */
 .realm-label.reach.close .rn { font-size: 1.35rem; letter-spacing: .22em; padding-left: .22em; }
 .realm-label.wild .rn { font: italic 500 .8667rem/1.1 var(--f-ui); letter-spacing: .06em; padding-left: 0; text-transform: none; color: rgba(171, 214, 199,.62); }
@@ -219,7 +238,7 @@
 .legend .sw.own { background: rgba(169,181,201,.45); box-shadow: inset 0 0 0 2px #f0c661; }
 .legend .sw.realm-own { background: none; height: 0; width: .9333rem; border-radius: 0; border-top: 2px solid #e3d3a4; box-shadow: 0 0 4px rgba(190,204,227,.5); }
 .legend .sw.realm-other { background: repeating-linear-gradient(135deg, rgba(126,156,106,.75) 0 1px, rgba(126,156,106,.2) 1px 5px); box-shadow: inset 0 0 0 1px #7e9c6a; }
-.legend .sw.chev { width: .8rem; height: .8rem; border-radius: 0; background: #e9b949; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); } .legend .sw.chev.hollow { background: #8fa3bd; opacity: .7; }
+.legend .sw.chev { width: .9rem; height: 1rem; border-radius: 0; background: #e9b949; clip-path: polygon(50% 3%, 61% 27%, 64% 50%, 92% 69%, 92% 84%, 65% 78%, 59% 95%, 41% 95%, 35% 78%, 8% 84%, 8% 69%, 36% 50%, 39% 27%); } .legend .sw.chev.hollow { background: #8fa3bd; opacity: .7; }
 .legend .sw.conq { background: none; border: 2px dashed var(--bad); border-radius: 50%; width: .6rem; height: .6rem; }
 .legend .sw.road { width: 1.2rem; height: 3px; border-radius: 2px; background: #cee2ff; box-shadow: 0 0 6px rgba(160,195,255,.6); }
 .legend .sw.ck { background: none; border: 1px solid var(--brass); transform: rotate(45deg); width: .5333rem; height: .5333rem; border-radius: 0; }

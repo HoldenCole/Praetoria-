@@ -8,7 +8,8 @@ different empires versus yours because right now it looks relatively similar."
 ## What it is
 
 A setting on the new-game screen, "The size of the map". The map as written (`content/galaxy/the_reach.json`) is the
-**small** one. The others are grown from it when the game begins.
+**small** one. The others are grown from it when the game begins. The start screen offers **large** unless another is chosen
+(27 December 2026, the owner: "all maps need to be bigger").
 
 | size | systems | houses in an Old Lion game | a turn, native (the browser is a few times slower) |
 |---|---|---|---|
