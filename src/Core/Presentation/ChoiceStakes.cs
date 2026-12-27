@@ -526,6 +526,7 @@ public static class ChoiceStakes
             case WarLeadCondition wl when want: return "only the side behind in the war is asked it";
             case CharFlagCondition { Flag: "office:consul_senior" } when want: return "yours is the junior chair: the consul with the more votes has the senior one";
             case WorldFlagCondition { Flag: "nobody_pins", Value: true } when want: return "you did not take the pins off the plan when you had the chance";
+            case WorldFlagCondition { Flag: "road_key_ours", Value: true } when want: return "you hold no key on the Great Road, so you have no bar to lower";
             case WorldFlagCondition { Flag: "no_seat", Value: false } when want: return "your house has no seat in the Senate to move it from";
             case WorldFlagCondition { Flag: "in_faction", Value: true } when want: return "you sit on no bench: join a faction first";
             case WorldFlagCondition { Flag: "is_client", Value: true } when want: return "your house is under nobody's protection";

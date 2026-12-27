@@ -18,7 +18,7 @@
         <WindowHeader Scene="world" Kicker="The map" Title="The Great Road" Glyph="trade" Figures="figs">
             <Facts>
                 <span title="@($"[crown] The Keeper of the Great Road\nThe house that holds the most stations inside the Reach, at least {RoadSystem.KeeperLeast}, and more than any other. It has 1 influence a year for it, and legitimacy when it is named.")"><Icon Name="crown" Tone="@(keeper?.Id == mine ? "brass" : "ivory")" Size="16" /> @(keeper == null ? "It has no Keeper" : keeper.Id == mine ? "You are its Keeper" : keeper.Name + " keeps it")</span>
-                <span><Icon Name="position-marker" Tone="ivory" Size="16" /> From @RoadSystem.NameOf(w, line[0]) to @RoadSystem.NameOf(w, line[^1])</span>
+                <span><Icon Name="position-marker" Tone="ivory" Size="16" /> From @Low(RoadSystem.NameOf(w, line[0])) to @Low(RoadSystem.NameOf(w, line[^1]))</span>
             </Facts>
         </WindowHeader>
     </Header>
@@ -67,7 +67,7 @@
                     if (leg.nation != null && !_open.Contains(leg.stations[0]))
                     {
                         int no = leg.stations.Count(shut.ContainsKey); string first = leg.stations[0];
-                        <li class="far @(no > 0 ? "shut" : "")"><button @onclick="() => _open.Add(first)" title="Show each station"><b>@Counted.Of(leg.stations.Count, "station")</b> <span>through @(leg.nation!.StartsWith("The ") ? "the " + leg.nation[4..] : leg.nation)@(no > 0 ? ", " + no + " shut to you" : "")</span></button></li>
+                        <li class="far @(no > 0 ? "shut" : "")"><button @onclick="() => _open.Add(first)" title="Show each station"><b>@Counted.Of(leg.stations.Count, "station")</b> <span>through @Low(leg.nation!)@(no > 0 ? ", " + no + " shut to you" : "")</span></button></li>
                         continue;
                     }
                     foreach (var s in leg.stations)
@@ -87,6 +87,7 @@
     [Parameter] public EventCallback<string> OnSystem { get; set; }
     private string _bar = ""; private readonly HashSet<string> _open = new();
     private static readonly IReadOnlyList<(string, string, string)> Rates = new[] { ("light", "Light", "A smaller toll. The houses that trade through think the better of you every year."), ("custom", "Customary", "The toll the Road has always taken."), ("heavy", "Heavy", "A bigger toll. The houses that trade through think the worse of you every year, and earn less.") };
+    private static string Low(string s) => s.StartsWith("The ") ? "the " + s[4..] : s;
     private static string Of(string k) => k == "custom" ? "" : k;
     private static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Lede(World w, string mine, int worlds, int shut, int held, string keeper, int most) =>

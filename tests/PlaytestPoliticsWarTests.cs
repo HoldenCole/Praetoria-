@@ -73,7 +73,7 @@ public class PlaytestPoliticsWarTests
         Assert.Equal(WarLedger.BattleMost, WarLedger.BattlePoints(false, 9));              // a navy destroyed
         Assert.True(WarLedger.BattlePoints(false, 6) > WarLedger.BattlePoints(false, 1));
         Assert.Equal(WarLedger.DrawnOff, WarLedger.BattlePoints(true, 0));
-        Assert.Equal("a battle won is 1, and 1 more for each hull the beaten side lost, to 4; drawn off from, 1; a world taken, 3", WarLedger.ScoreRule);
+        Assert.Equal("a battle won is 1, and 1 more for each hull the beaten side lost, to 4; drawn off from, 1; a world taken, 3, and 1 more if it is a key on the Great Road", WarLedger.ScoreRule);
         Assert.Equal((4, 1, 3), (WarLedger.BattleMost, WarLedger.DrawnOff, WarLedger.WorldTaken));
         foreach (var f in new[] { "WarPage.razor", "PeaceTerms.razor", "MilitaryScreen.razor" }) Assert.Contains("WarLedger.ScoreRule", Src(f));
         Assert.Contains("WarLedger.BattlePoints(drewOff", File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Core", "Systems", "FleetSystem.Rounds.cs")));

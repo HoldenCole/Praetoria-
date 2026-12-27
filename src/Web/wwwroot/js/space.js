@@ -300,7 +300,7 @@ export class Galaxy {
     this.tipEl = document.createElement('div'); this.tipEl.className = 'gtip map-gtip'; this.tipEl.style.display = 'none'; document.body.appendChild(this.tipEl);
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x02030a);
     this.glowScene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 1, 20000); this.probe = new THREE.PerspectiveCamera(42, w / h, 1, 20000);
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 1, 80000); this.probe = new THREE.PerspectiveCamera(42, w / h, 1, 20000);
     this.target = new THREE.Vector3(600, -350, 0); this.distance = HOME_D; this.tilt = 0.42; this.vo = null;
     // the main pass draws into a multisampled target, so the hairlines are smooth; the stars are drawn and bloomed on their own and
     // added over it, so no border, lane or name is ever caught in the bloom (7.2)
