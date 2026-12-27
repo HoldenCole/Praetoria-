@@ -600,7 +600,7 @@ public sealed partial class NpcAi
                         if (gate.c != null && !world.Fleets.Values.Any(f => f.OwnerId == house.Id && f.SystemId == gate.c)) target = gate.c;
                     }
                     target ??= world.HoldingsOf(enemy).Where(h => h.IsPlanet && h.SystemId.Length > 0 && !world.Fleets.Values.Any(f => f.OwnerId == enemy && !f.Moving && f.SystemId == h.SystemId))
-                        .OrderBy(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
+                        .OrderBy(h => h.Population - (RoadSystem.IsKey(world, h.SystemId) ? 12 : world.Galaxy!.OnRoad(h.SystemId) ? 4 : 0)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;   // the weakest, and a key on the Great Road before one no weaker (docs/GREAT_ROAD.md)
                     if (target != null && target != strike.SystemId && Sail(executor, ctx, head, strike, target, rules, $"to make war on {world.House(enemy)?.Name ?? enemy}")) continue;
                 }
             }

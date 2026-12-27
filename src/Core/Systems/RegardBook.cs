@@ -24,7 +24,7 @@ public static class RegardBook
         Word = "word", Ladder = "ladder", Patron = "patron", Duty = "duty", Emergency = "emergency", Edict = "edict", Orders = "orders", Chair = "chair", Feast = "feast";
     // between houses
     public const string Visit = "visit", Slight = "slight", Answered = "answered", Gift = "gift", Favour = "favour", Threat = "threat", Loan = "loan", Trade = "trade", War = "war", Peace = "peace",
-        Hire = "hire", Purse = "purse", Venture = "venture", Exchange = "exchange", Province = "province", Breakaway = "breakaway", Throne = "throne", General = "general", Ring = "ring";
+        Hire = "hire", Road = "road", Purse = "purse", Venture = "venture", Exchange = "exchange", Province = "province", Breakaway = "breakaway", Throne = "throne", General = "general", Ring = "ring";
     // the house and its people
     public const string Inherited = "inherited", PassedOver = "passed_over", Marriage = "marriage", Courtship = "courtship", Household = "household", Mentor = "mentor",
         Schooling = "schooling", Office = "office", Feud = "feud", Family = "family", Ambition = "ambition", Disowned = "disowned", Court = "court", Academy = "academy",
@@ -74,6 +74,7 @@ public static class RegardBook
         Threat => "Threats",
         Loan => "Loans",
         Trade => "Trade between your houses",
+        Road => "The Great Road",
         War => "War between your houses",
         Peace => "A peace made",
         Hire => "Fleets on hire",

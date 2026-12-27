@@ -221,19 +221,19 @@ void main(){
 // ---- the lanes (7.3): screen-space hairlines that stop short of each star ----
 const LANE_VS = `
 attribute vec3 pb; attribute vec2 corner; attribute vec4 col; attribute float wpx; attribute vec3 flow;
-uniform vec2 uRes; uniform float uDpr;
+uniform vec2 uRes; uniform float uDpr; uniform float uRoad;
 varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd; varying vec3 vFlow; varying float vWorld;
 void main(){
   vec4 ca = projectionMatrix * modelViewMatrix * vec4(position, 1.0), cb = projectionMatrix * modelViewMatrix * vec4(pb, 1.0);
   vec2 sa = (ca.xy / ca.w * 0.5 + 0.5) * uRes, sb = (cb.xy / cb.w * 0.5 + 0.5) * uRes;
   vec2 dv = sb - sa; float L = max(length(dv), 1e-3); vec2 dir = dv / L, nrm = vec2(-dir.y, dir.x);
-  float hw = (wpx * 0.5 + 4.0) * uDpr;   // room for the faint glow either side of the hairline (G-28)
+  float wide = wpx * (flow.z < -0.5 ? 1.0 + 0.9 * uRoad : 1.0), hw = (wide * 0.5 + 4.0) * uDpr;   // room for the faint glow either side of the hairline (G-28)
   vec2 sp = mix(sa, sb, corner.x) + nrm * corner.y * hw; vec4 c = corner.x < 0.5 ? ca : cb;
   gl_Position = vec4((sp / uRes * 2.0 - 1.0) * c.w, c.z, c.w);
-  vCol = col; vSide = corner.y * hw; vAlong = corner.x * L; vLen = L; vWd = wpx * uDpr; vFlow = flow; vWorld = length(pb - position);
+  vCol = col; vSide = corner.y * hw; vAlong = corner.x * L; vLen = L; vWd = wide * uDpr; vFlow = flow; vWorld = length(pb - position);
 }`;
 const LANE_FS = `
-uniform float uDpr; uniform float uGap; uniform float uFade; uniform float uTime; uniform float uShips; uniform float uSlot;
+uniform float uDpr; uniform float uGap; uniform float uFade; uniform float uTime; uniform float uShips; uniform float uSlot; uniform float uRoad;
 varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen; varying float vWd; varying vec3 vFlow; varying float vWorld;
 // ships on the lane, points of light that keep to their own side of it: x of every slot is taken, by the trade at its two ends (flow.x);
 // flow.y a number of the lane's own; flow.z over nought, everything on it goes one way (a fleet under way, along its course)
@@ -244,21 +244,21 @@ float ships(float side, float way){
   float tail = dx < 0.0 ? 5.0 : 1.2; return exp(-(dx * dx) / (tail * tail) - dy * dy / 1.5);
 }
 void main(){
-  float gap = uGap * uDpr; float cap = clamp(min(vAlong - gap, vLen - gap - vAlong) / uDpr + 0.5, 0.0, 1.0);
+  float gap = uGap * uDpr * (vFlow.z < -0.5 ? 1.0 - 0.8 * uRoad : 1.0); float cap = clamp(min(vAlong - gap, vLen - gap - vAlong) / uDpr + 0.5, 0.0, 1.0);
   float a = clamp((max(vWd, uDpr) * 0.5 - abs(vSide)) / uDpr + 0.5, 0.0, 1.0) * min(1.0, vWd / uDpr);
   // a lane is a lit hairline with a faint glow round it (G-28), a few pixels wide at every zoom
   float o = max(0.0, abs(vSide) - vWd * 0.5) / uDpr, glow = exp(-o * o / 5.0) * 0.24;
-  float al = uFade * vCol.a * (a + glow * (1.0 - a)) * cap;
-  float sh = uShips <= 0.0 || vFlow.x <= 0.0 ? 0.0 : uShips * cap * (vFlow.z > 0.0 ? ships(0.0, 1.0) : max(ships(1.0, 1.0), ships(-1.0, -1.0)));
+  float al = uFade * vCol.a * (a + glow * (1.0 - a)) * cap; bool road = vFlow.z < -0.5; al = road ? mix(al, min(1.0, al * 1.6), uRoad) : al * (vFlow.z > 0.0 ? 1.0 : 1.0 - 0.75 * uRoad); if (vFlow.x < 0.0) al *= mix(0.12, 1.0, smoothstep(0.42, 0.5, abs(fract(vAlong / uDpr / 11.0) - 0.5) + 0.22));
+  float sh = uShips <= 0.0 || vFlow.x <= 0.0 ? 0.0 : uShips * cap * (road ? 1.0 : 1.0 - 0.75 * uRoad) * (vFlow.z > 0.0 ? ships(0.0, 1.0) : max(ships(1.0, 1.0), ships(-1.0, -1.0)));
   if (al + sh <= 0.003) discard;
   gl_FragColor = vec4(vCol.rgb * al, al) + vec4((vFlow.z > 0.0 ? mix(vCol.rgb, vec3(1.0), 0.35) : vec3(1.0, 0.93, 0.80)) * sh, sh * 0.6);
 }`;
 
 // ---- the stars (7.3): a core and a soft halo by class, constant in pixels; drawn into the glow pass ----
 const STAR_VS = `
-attribute vec3 color; attribute vec3 sz; attribute float aDim; uniform float uDpr; uniform float uGrow; uniform float uFar;
+attribute vec3 color; attribute vec3 sz; attribute float aDim; attribute float aRoad; uniform float uRoad; uniform float uDpr; uniform float uGrow; uniform float uFar;
 varying vec3 vC; varying float vK; varying float vDim;
-void main(){ vC = color; vDim = aDim; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = sz.y * uGrow * mix(1.0, sz.z, uFar) * uDpr; vK = sz.x / sz.y; }`;
+void main(){ vC = color; vDim = aDim * (1.0 - uRoad * (aRoad > 0.5 ? 0.45 : 0.82)); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = sz.y * uGrow * mix(1.0, sz.z, uFar) * uDpr; vK = sz.x / sz.y; }`;
 const STAR_FS = `
 varying vec3 vC; varying float vK; varying float vDim;
 void main(){
@@ -654,10 +654,11 @@ export class Galaxy {
       // hairlines (7.3); a lane that touches your systems in gold, a front in ember, the lanes out of a picked fleet's system in brass
       const mine = a.isPlayer || b.isPlayer; let c = [168 / 255, 188 / 255, 222 / 255, .28], wd = 1;
       if (l.road) { c = [206 / 255, 226 / 255, 1, .82]; wd = 3; }   // the Great Road (docs/GALAXY_SHAPES.md): broad and pale, whoever's it runs through
-      if (l.front) { c = [224 / 255, 85 / 255, 63 / 255, .72]; wd = l.road ? 3 : 1.5; } else if (l.reach) { c = [246 / 255, 226 / 255, 160 / 255, .62]; wd = 1.3; } else if (mine && !l.road) { c = [233 / 255, 185 / 255, 73 / 255, .6]; wd = 1.3; }
+      if (l.shut) { c = [224 / 255, 85 / 255, 63 / 255, .85]; wd = 3; }   // shut to your ships (docs/GREAT_ROAD.md): red, broken, and nothing on it
+      else if (l.front) { c = [224 / 255, 85 / 255, 63 / 255, .72]; wd = l.road ? 3 : 1.5; } else if (l.reach) { c = [246 / 255, 226 / 255, 160 / 255, .62]; wd = 1.3; } else if (mine && !l.road) { c = [233 / 255, 185 / 255, 73 / 255, .6]; wd = 1.3; }
       for (const [cx, cy] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { pa.push(a.x, -a.y, 0); pb.push(b.x, -b.y, 0); corner.push(cx, cy); col.push(...c); wpx.push(wd); }
       idx.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); v += 4;
-      const trade = l.front ? .06 : Math.min(.62, .07 + ((a.pop || 0) + (b.pop || 0)) / 170 + (l.road ? .3 : 0)); for (let k = 0; k < 4; k++) flow.push(trade, (hash(l.a + l.b) % 997) / 997, 0);
+      const trade = l.shut ? -1 : l.front ? .06 : Math.min(.62, .07 + ((a.pop || 0) + (b.pop || 0)) / 170 + (l.road ? .3 : 0)); for (let k = 0; k < 4; k++) flow.push(trade, (hash(l.a + l.b) % 997) / 997, l.road ? -1 : 0);
     }
     // a fleet under way: its course lit in its owner's colour, with ships going one way along it
     for (const f of model.fleets) if (f.moving && byId[f.destId] && byId[f.systemId]) {
@@ -667,7 +668,7 @@ export class Galaxy {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pa, 3)); g.setAttribute('pb', new THREE.Float32BufferAttribute(pb, 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute(corner, 2)); g.setAttribute('col', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('wpx', new THREE.Float32BufferAttribute(wpx, 1)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 3)); g.setIndex(idx);
     const pr = this.renderer.getPixelRatio();
     this.laneMat = new THREE.ShaderMaterial({ vertexShader: LANE_VS, fragmentShader: LANE_FS, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
-      uniforms: { uRes: { value: new THREE.Vector2(this.vw * pr, this.vh * pr) }, uDpr: { value: pr }, uGap: { value: 8 }, uFade: { value: 1 }, uTime: this.time, uShips: { value: 1 }, uSlot: { value: 40 } } });
+      uniforms: { uRes: { value: new THREE.Vector2(this.vw * pr, this.vh * pr) }, uDpr: { value: pr }, uGap: { value: 8 }, uFade: { value: 1 }, uTime: this.time, uShips: { value: 1 }, uSlot: { value: 40 }, uRoad: { value: this.roadOn ? 1 : 0 } } });
     const m = new THREE.Mesh(g, this.laneMat); m.frustumCulled = false; m.renderOrder = 2; this.objects.add(m);
   }
 
@@ -686,7 +687,8 @@ export class Galaxy {
       sz.set([8 + (h >> 4) % 3 + big * 2 + (s.isPlayer ? 1 : 0), 24 + (h >> 7) % 9 + big * 6, this.major.has(s.id) ? 1.12 : s.isPlayer ? .95 : .52 + big * .3], i * 3);   // an 8 to 12px core, a 24 to 38px halo; and how much of it is kept drawn out, so the great worlds lead and the rest are a scatter
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 3)); g.setAttribute('aDim', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); this.starGeo = g;
-    this.starMat = new THREE.ShaderMaterial({ vertexShader: STAR_VS, fragmentShader: STAR_FS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uDpr: { value: this.renderer.getPixelRatio() }, uGrow: { value: 1 }, uFar: { value: 0 } } });
+    const onRoad = new Set((model.lanes || []).filter(l => l.road).flatMap(l => [l.a, l.b])); g.setAttribute('aRoad', new THREE.BufferAttribute(new Float32Array(model.systems.map(s => onRoad.has(s.id) ? 1 : 0)), 1));
+    this.starMat = new THREE.ShaderMaterial({ vertexShader: STAR_VS, fragmentShader: STAR_FS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uDpr: { value: this.renderer.getPixelRatio() }, uGrow: { value: 1 }, uFar: { value: 0 }, uRoad: { value: this.roadOn ? 1 : 0 } } });
     const pts = new THREE.Points(g, this.starMat); pts.frustumCulled = false; this.glowObjects.add(pts);
   }
 
@@ -977,6 +979,8 @@ export class Galaxy {
   fit() { if (this.sys) { this.focused = null; this.sysFitD = this.sysFit(); return; } const b = this.terr?.box || this.bounds; if (!b) return; this.target.set((b.minX + b.maxX) / 2, this.midY(b), 0); this.distance = this.fitDistance(); this.updateCamera(); }
   focus(x, y) { this.distance = Math.min(this.distance, 1200); const t = this.clampTarget(x, -y, this.distance, 0.32); this.target.set(t.x, t.y, 0); this.updateCamera(); }
   /** The Regions mode of the console (3.8): the middle distance, each region tinted in its own colour with its name and its edge lit. */
+  /** The Great Road's window is open: the Road stands out, and everything else on the map draws back (docs/GREAT_ROAD.md). */
+  setRoad(on) { this.roadOn = !!on; for (const m of [this.laneMat, this.starMat]) if (m) m.uniforms.uRoad.value = on ? 1 : 0; this.dirty = true; }
   setRegions(on) {
     on = !!on; if (on === !!this.regionsOn) return; this.regionsOn = on;
     if (this.terrMesh) this.terrMesh.material.uniforms.uRegions.value = on ? 1 : 0;
@@ -1840,7 +1844,7 @@ window.praetoriaSpace = {
   },
   setModel(id, json) { const g = this.galaxies.get(id); if (!g) return false; const m = JSON.parse(json); g.setSelection(m.selected); g.setModel(m); return true; },
   /** The Regions mode (the map's list of regions is open), and the small pictures of the regions in that list. */
-  regions(id, on) { this.galaxies.get(id)?.setRegions(on); }, thumbs(id) { try { this.galaxies.get(id)?.regionThumbs(); } catch { /* a list without pictures */ } },
+  road(id, on) { this.galaxies.get(id)?.setRoad(on); }, regions(id, on) { this.galaxies.get(id)?.setRegions(on); }, thumbs(id) { try { this.galaxies.get(id)?.regionThumbs(); } catch { /* a list without pictures */ } },
   // the close map of one system: a chart to go into it (or to draw it again as it now stands), null to come back out to the Reach
   setSystem(id, json) { const g = this.galaxies.get(id); if (!g) return false; g.setSystem(json ? JSON.parse(json) : null); return true; },
   overlay(id, mode) { this.galaxies.get(id)?.setOverlay(mode); },

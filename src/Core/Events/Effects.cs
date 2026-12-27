@@ -494,6 +494,30 @@ public sealed class SiegeClockEffect : IEffect
     public void Apply(EvalContext ctx) { if (Systems.SiegeScenes.Pressed(ctx.World) is { } s) s.Turns += Systems.SiegeScenes.Moves(ctx.World, Years); }
 }
 
+/// <summary>One act on the Great Road (<see cref="Systems.RoadSystem.Act"/>): its lamps put out or lit, the toll at the head's gates, a gate barred or opened. JSON:
+/// { "type": "road", "act": "dark", "n": 2 } ; { "type": "road", "act": "rate", "what": "light" } ; { "type": "road", "act": "bar", "role": "rival" }.</summary>
+public sealed class RoadEffect : IEffect
+{
+    public string Act { get; } public int N { get; } public string What { get; } public string Role { get; }
+    public RoadEffect(string act, int n, string what, string role) { Act = act; N = n; What = what; Role = role; }
+    public void Apply(EvalContext ctx) { if (ctx.World.Protagonist?.HouseId is { } mine) Systems.RoadSystem.Act(ctx.World, mine, Act, N, What, Role.Length > 0 ? ctx.Actor(Role)?.HouseId ?? "" : ""); }
+    /// <summary>What it does, for the choice's chips, or empty where it would do nothing.</summary>
+    public (string words, string chip, string icon, bool good) Says(EvalContext ctx)
+    {
+        var w = ctx.World; if (!Systems.RoadSystem.Any(w)) return ("", "", "", true); string who = Role.Length > 0 ? w.House(ctx.Actor(Role)?.HouseId ?? "")?.Name ?? "" : "";
+        return Act switch
+        {
+            "dark" => ($"the lamps go out at {Counted.Of(N, "station")} of the Great Road for three years", "Dark", "threat", false),
+            "lit" => ("every lamp on the Great Road is lit", "Lit", "sun", true),
+            "rate" => ($"your gates on the Great Road take the {(What.Length == 0 ? "customary" : What)} toll", (What.Length == 0 ? "Customary" : What == Systems.RoadSystem.Light ? "Light" : "Heavy") + " toll", "trade", true),
+            "bar" when who.Length > 0 => ($"your gates on the Great Road are barred to {who}", "Barred", "castle", false),
+            "open" when who.Length > 0 => ($"your gates on the Great Road are open to {who}", "Open", "castle", true),
+            "let" when who.Length > 0 => ($"{who} opens its gates on the Great Road to you", "Open", "castle", true),
+            _ => ("", "", "", true)
+        };
+    }
+}
+
 /// <summary>The readiness of every fleet of the role's house moved. JSON: { "type": "readiness", "role": "foe", "delta": -10 }.</summary>
 public sealed class ReadinessEffect : IEffect
 {

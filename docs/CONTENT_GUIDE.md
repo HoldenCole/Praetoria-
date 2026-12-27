@@ -256,6 +256,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `venture_wound_up`, `venture_rest` | the venture of the house wound up, by name ("The Vane Commodity Warehouse"); where the rest of its salvage went: the treasury, the purse that held it, or those the house owes | kept by VentureSystem |
 | `jilted` | whose hand the house lost to a rival suit, and who won it ("Lia Vane of House Vane is to marry Rook Dreyer of House Dreyer") | kept by CourtshipSystem |
 | `capital` | the capital of the Reach, by name | live |
+| `road_cut`, `road_key`, `road_world`, `road_end`, `road_barrer`, `road_keeper` | the Great Road: where it is shut to the house and why ("closed at Veyra, where raiders lie across it"), the house's key on it, its world that trades on it, the station whose lamp is out or would go out next, the house that has barred it, and its Keeper |
 | `great_war_side` | the great war's sides as it begins: who leads the one, what each brings, and where the house stands and what it brings, or that it is on neither side (two sentences, the last without its stop) | live (`GreatCrisisSystem.SideSays`) |
 | `court_consort`, `court_regard` | the monarch's consort, or the empty dais; the monarch's regard of you | kept by the court (`ImperialCourt`) |
 | `court_place`, `court_next` | the place at court a commission offers; the place after it and the regard it is given at | kept by the court |
@@ -436,6 +437,7 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `adjustSkill` | `role`, `skill`, `delta` | change a skill level |
 | `adjustStress` | `role`, `delta` | change stress (clamped 0..100) |
 | `capitalTerms` | `terms`: `give`, `hold` or `rule` | what the taker of the capital tells the Senate: the houses against them are eased, left as they are, or go to war at the year's end (`CapitalFall`) |
+| `road` | `act`, `n`, `what`, `role` | one act on the Great Road (docs/GREAT_ROAD.md): `dark` (lamps out at `n` stations, for three years), `lit` (every lamp lit and every wrecker gone), `rate` (the head's toll: `what` is `light`, `heavy` or nothing), `bar` and `open` (the head's gates, to the role's house), `let` (the role's house opens its gates to the head) |
 | `siegeClock` | `delta` | move the clock of the siege the house presses, on or back, in years; it never brings the world down by itself. Read `siege_pressed` first; `holds_out_against_you` marks the one who holds the world |
 | `ruse` | `works`, `traced`, `drop` | move the chance that the ruse just told of works, or is traced, in points; `drop: true` gives it up (docs/MILITARY.md, "Ruses of war"). Facts in text: `{fact:ruse_place\|…}`, `{fact:ruse_foe\|…}` |
 | `readiness` | `role`, `delta` | the readiness of every fleet of the role's house |

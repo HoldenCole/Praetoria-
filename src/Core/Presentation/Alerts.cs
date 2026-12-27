@@ -140,6 +140,7 @@ public static class Alerts
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (OwnAim.Choosing(w)) Add(Family, Decision, "Choose what you want next: your ambition is won", "you:life");   // no pop-up; the You window offers three (round 2, B-21)
         if (w.HasFlag("pirates_near")) Add(Fleet, Danger, "Raiders within a lane of your worlds", "military:near");
+        if (w.HasFlag("road_cut") && RoadSystem.FirstStop(w, house.Id) is { } shut) Add(Fleet, Danger, $"The Great Road is closed to you at {RoadSystem.NameOf(w, shut.at)}: {shut.why}", "galaxy:road");
         if (w.HasFlag("raided")) Add(Fleet, Danger, "Your shipping was plundered", "military:near");
         if (FleetSystem.DryTanks(w, house.Id)) Add(Fleet, Danger, "The tanks are dry: the fleet cannot sail until helium-3 is bought or skimmed" + (me.Purse > 0 && house.Treasury.Credits < 6 ? $" (your own purse holds {Praetoria.Core.Money.Show(me.Purse)})" : ""), Fuel);
         else if (FuelRunsOut(w, content, house, m) is { } fuelLow) Add(Fleet, Danger, fuelLow, Fuel);

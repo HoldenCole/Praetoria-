@@ -128,7 +128,8 @@
             {
                 <button class="btn sm" @onclick='() => JS.InvokeVoidAsync("praetoriaSpace.home", _id)' title="Back to your seat"><Icon Name="position-marker" Size="14" /></button>
                 <button class="btn sm" @onclick='() => JS.InvokeVoidAsync("praetoriaSpace.fit", _id)' title="Fit the whole Reach"><Icon Name="expand" Size="14" /></button>
-                <button class="btn sm" @onclick="() => { _regions = !_regions; _systemId = null; }" title="The regions of the Reach"><Icon Name="region" Size="14" /></button>
+                <button class="btn sm" @onclick="() => { _regions = !_regions; _road = false; _systemId = null; }" title="The regions of the Reach"><Icon Name="region" Size="14" /></button>
+                @if (RoadSystem.Any(w)) { <button class="btn sm" data-road-open @onclick="ToggleRoad" title="The Great Road"><Icon Name="trade" Size="14" /></button> }
             }
         </div>
         @* the legend: what the marks on the map mean, from the console's (i); it carries the picked fleet's hint *@
@@ -147,7 +148,7 @@
             <span class="lg" title="Where a nation beyond the Reach is ruled from"><Icon Name="throne" Tone="ivory" Size="13" /> A nation's seat</span>
             <span class="lg" title="A world given over to one trade: a fortress, an orbital yard, a market or a research station"><Icon Name="castle" Tone="ivory" Size="13" /><Icon Name="ship" Tone="ivory" Size="13" /><Icon Name="trade" Tone="ivory" Size="13" /><Icon Name="spyglass" Tone="ivory" Size="13" /> Fortress, yard, market, research</span>
             <span class="lg" title="The lights on the lanes are ships: more of them where more people live, and the most on the Great Road. A lane lit all one way is a fleet on its course."><Icon Name="spaceship" Tone="ivory" Size="13" /> Traffic</span>
-            @if (G.World?.Galaxy?.Shape.Length > 0) { <span class="lg" title="The Great Road runs from one end of the galaxy to the other. A fleet makes its best pace along it, and whoever holds a key on it takes double tolls."><i class="sw road"></i>The Great Road</span> }
+            @if (G.World?.Galaxy?.Shape.Length > 0) { <span class="lg" title="The Great Road runs from one end of the galaxy to the other. A fleet makes its best pace along it, and whoever holds a key on it takes double tolls. Worlds on it trade by it, and it feeds a fleet beside your own."><i class="sw road"></i>The Great Road</span><span class="lg" title="Where the Great Road is shut to your ships: raiders, wreckers, a siege, an enemy, a gate barred to you, or lamps that are out"><i class="sw road-cut"></i>The Road, shut to you</span> }
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
             @* the hint to send a fleet (G-08): in the first three years, until a fleet of yours has been sent once in this browser, or the hint is closed *@
             @if (selectedFleet == null && !_hintDone && !G.InTutorial && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its ship), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
@@ -326,11 +327,20 @@
                             </Row>
                         }
                         </div>
+                        @if (w.Galaxy!.OnRoad(sel.SystemId))
+                        {
+                            var roadCuts = RoadSystem.Cuts(w); var roadShut = RoadSystem.ClosedTo(w, sel.SystemId, playerHouse, roadCuts); var here = RoadSystem.Reach(w, sel.SystemId, sel.OwnerHouseId ?? playerHouse, roadCuts);
+                            <Row Name="On the Great Road" Wrap="true" OnClick="OpenRoad" Tip="Click to see the whole Road">
+                                <Picture><span class="mw-well"><Icon Name="trade" Tone="@(roadShut != null ? "ember" : "ivory")" Size="22" /></span></Picture>
+                                <Sub>@(roadShut != null ? "Shut to your ships: " + roadShut + "." : here.Stops.Count == 0 ? "Open from here to both ends." : "Shut " + string.Join(" and ", here.Stops.Select(s => "at " + RoadSystem.NameOf(w, s.at))) + ".")</Sub>
+                                <Cells>@if (here.Credits > 0) { <span class="ui-cell" title="Credits a year the Road is worth to a world here"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(here.Credits)</span> }</Cells>
+                            </Row>
+                        }
                         @if (sel.Chokepoint)
                         {
                             <Row Name="A key of the lanes" Class="mw-key" Wrap="true" Tip="[compass] A key system on the lanes">
                                 <Picture><span class="mw-well"><i class="mw-ck big"></i></span></Picture>
-                                <Sub>@(w.Galaxy!.OnRoad(sel.SystemId) ? "It stands on the Great Road, and its holder takes double tolls. An" : "Its holder takes tolls, and an") enemy fleet cannot pass through while a fleet of the holder's sits here.</Sub>
+                                <Sub>@(w.Galaxy!.OnRoad(sel.SystemId) ? "It stands on the Great Road: its holder takes double tolls, sets what they are, and says who may pass. An" : "Its holder takes tolls, and an") enemy fleet cannot pass through while a fleet of the holder's sits here.</Sub>
                                 <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollAt(w, sel.SystemId))} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollAt(w, sel.SystemId))<i class="fw">credits a year</i></span></Cells>
                             </Row>
                         }
@@ -380,6 +390,10 @@
                 }
             </ChildContent>
         </WindowFrame>
+    }
+    else if (_road && RoadSystem.Any(w))
+    {
+        <RoadWindow OnClose="CloseSide" OnSystem="s => Select(s)" />
     }
     else if (_regions)
     {
@@ -438,7 +452,10 @@
     private static string Sentence(string s) => Labels.Sentence(s);
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>The map's own window closes: no system picked, no list of regions.</summary>
-    private void CloseSide() { _systemId = null; _regions = false; _look = false; }
+    private void CloseSide() { _systemId = null; _regions = false; _road = false; _look = false; }
+    /// <summary>The Great Road's window (docs/GREAT_ROAD.md): opened from the console, an alert or the map's tools.</summary>
+    private void ToggleRoad() { _road = !_road; _regions = false; _systemId = null; }
+    public void OpenRoad() { if (_inSystem != null) Leave(); _road = true; _regions = false; _systemId = null; StateHasChanged(); }
     /// <summary>A fleet is picked and the map is the work: the picked world shows in the order bar and its window stays shut, since the
     /// window, the aim and the bar together covered the whole map (the price round of 23 December 2026). Not in the tutorial, whose steps
     /// stand beside the window, nor inside a system.</summary>
@@ -477,7 +494,7 @@
     private bool _wasBeside;
     /// <summary>Open another window from the map ("screen:tab"), as an alert does: the shell's own Go.</summary>
     [Parameter] public EventCallback<string> OnGo { get; set; }
-    private bool _regions, _regionsSent, _orders;
+    private bool _regions, _regionsSent, _roadSent, _road, _orders;
     private string _sideTab = "system";
     private string? _fleetId, _systemId; private ElementReference _host, _minimap; private readonly string _id = Guid.NewGuid().ToString("N");
     private DotNetObjectReference<GalaxyMap>? _self; private bool _created; private string _pendingModel = "";
@@ -487,9 +504,9 @@
     /// <summary>Whether the map is inside a system: Esc then comes back out a step before it does anything else.</summary>
     public bool Inside => _inSystem != null;
     /// <summary>Go into a system's close map.</summary>
-    public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _sideTab = "system"; StateHasChanged(); }
+    public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _road = false; _sideTab = "system"; StateHasChanged(); }
     /// <summary>Come back out a step: from a world to its system, from a system to the Reach. False when there was nowhere to come back from.</summary>
-    public bool Up() { if (_inSystem == null) { if (Aiming && !_regions) { PutDown(); StateHasChanged(); return true; } if (_systemId == null && !_regions) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
+    public bool Up() { if (_inSystem == null) { if (Aiming && !_regions && !_road) { PutDown(); StateHasChanged(); return true; } if (_systemId == null && !_regions && !_road) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
     private void Leave() { _inSystem = null; _body = -1; _world = false; }
     /// <summary>The back plate the breadcrumb shows when it is too narrow for every step: up one level.</summary>
     private void Back() { if (_world) _world = false; else Leave(); }
@@ -505,7 +522,7 @@
     private bool _coachFleet, _coachOdds;
     protected override async Task OnAfterRenderAsync(bool first)
     {
-        if ((_systemId != null || _regions) != _wasBeside) { _wasBeside = !_wasBeside; await OnBeside.InvokeAsync(_wasBeside); }
+        if ((_systemId != null || _regions || _road) != _wasBeside) { _wasBeside = !_wasBeside; await OnBeside.InvokeAsync(_wasBeside); }
         if (G.InTutorial) { if (_coachFleet) G.Saw("fleet"); if (_coachOdds) G.Saw("odds"); }
         if (first)
         {
@@ -518,6 +535,7 @@
         // the Regions mode: the map tints its regions while their list is open, and the list's rows get their small maps
         bool regionsOn = _regions && _systemId == null && _inSystem == null;
         if (_created && regionsOn != _regionsSent) { _regionsSent = regionsOn; try { await JS.InvokeVoidAsync("praetoriaSpace.regions", _id, regionsOn); } catch { } }
+        bool roadOn = _road && _systemId == null && _inSystem == null; if (_created && roadOn != _roadSent) { _roadSent = roadOn; try { await JS.InvokeVoidAsync("praetoriaSpace.road", _id, roadOn); } catch { } }
         if (_created && regionsOn) { try { await JS.InvokeVoidAsync("praetoriaSpace.thumbs", _id); } catch { } }
         try { await JS.InvokeVoidAsync("praetoriaFx.paint"); await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { }
     }
@@ -771,12 +789,13 @@
                 lawSays = w.Galaxy?.System(n.SystemId) is { } ls3 && lawOf.TryGetValue(ls3.RegionId, out var lw3) ? lw3.says : "" };
         }).ToList();
         var nodeOf = nodes.ToDictionary(n => n.SystemId);
+        var cuts = RoadSystem.Cuts(w); var shut = RoadSystem.Line(w).Where(s => RoadSystem.ClosedTo(w, s, w.Protagonist!.HouseId, cuts) != null).ToHashSet();
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
         {
             var a = nodeOf[l.A]; var b = nodeOf[l.B];
             bool front = a.OwnerHouseId != null && b.OwnerHouseId != null && w.AtWar(a.OwnerHouseId, b.OwnerHouseId);
             bool reach = selectedFleet != null && (selectedFleet.SystemId == l.A || selectedFleet.SystemId == l.B);
-            return new { a = l.A, b = l.B, front, reach, road = l.Road };
+            return new { a = l.A, b = l.B, front, reach, road = l.Road, shut = l.Road && (shut.Contains(l.A) || shut.Contains(l.B)) };
         }).ToList();
         var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, office = f.Office, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence,
             /* the Military mode at the Reach's scale (round 2, I-13): whose side it is on, and the world a host is bound for: yours as they

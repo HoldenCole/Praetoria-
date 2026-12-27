@@ -386,3 +386,19 @@ html[data-motion="reduced"] .fleet-pin .fl-tok svg { animation: none; }
 html[data-motion="reduced"] .yp-mark.flare .yp-burst { animation: none; }
 /* on the whole map the great worlds are named small, your own above them */
 .gl-labels.tier-far .sys-pin.major:not(.mine) .sys-label { font-size: .8667rem; opacity: .86; }
+/* the Great Road's window (docs/GREAT_ROAD.md): the Road itself as a line down the page, a station to a row */
+.road-win .road-none, .road-win .road-gates { margin: .5rem 1.4667rem .9rem 1.8667rem; color: var(--ink-dim); }
+.road-win .road-gates > p { margin: 0 0 .5rem; color: var(--ink); font-weight: 600; }
+.road-win .road-bar { display: flex; gap: .6rem; align-items: center; margin-top: .7rem; }
+.road-line { list-style: none; margin: .4rem 1.4667rem 0 1.8667rem; padding: 0; }
+.road-line li { position: relative; padding-left: 1.7rem; }
+.road-line li::before { content: ""; position: absolute; left: .42rem; top: 0; bottom: 0; width: 3px; background: #b9cdea; box-shadow: 0 0 6px rgba(160,195,255,.45); }
+.road-line li:first-child::before { top: 1rem; } .road-line li:last-child::before { bottom: calc(100% - 1rem); }
+.road-line li.far::before { background: repeating-linear-gradient(#8396b4 0 4px, transparent 4px 8px); box-shadow: none; }
+.road-line li:not(.far)::after { content: ""; position: absolute; left: .13rem; top: .62rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--hc); border: 2px solid #dfe9fa; box-sizing: border-box; }
+.road-line li.key::after { border-radius: 1px; transform: rotate(45deg); }
+.road-line li.shut::before { background: #c4513d; box-shadow: none; } .road-line li.shut:not(.far)::after { border-color: #e0553f; }
+.road-line button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: .34rem .5rem; cursor: pointer; color: var(--ink); line-height: 1.35; }
+.road-line button:hover { background: rgba(190,210,245,.09); } .road-line button:focus-visible { outline: 2px solid #cee2ff; outline-offset: -2px; }
+.road-line b { font-weight: 600; } .road-line span { color: var(--ink-dim); margin-left: .35rem; } .road-line .own b { color: var(--brass-ink); } .road-line em { display: block; font-style: normal; color: #ef8f78; font-size: .92em; }
+.legend .sw.road-cut { width: 1.2rem; height: 3px; background: repeating-linear-gradient(90deg, #e0553f 0 5px, transparent 5px 8px); }

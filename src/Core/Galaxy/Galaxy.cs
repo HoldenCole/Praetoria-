@@ -130,8 +130,17 @@ public sealed class Galaxy
     }
     /// <summary>Whether a system lies on the Great Road.</summary>
     public bool OnRoad(string systemId) { IsRoad(systemId, systemId); return _road!.ContainsKey(systemId); }
+    private List<string>? _line; private int _lineLanes = -1;
+    /// <summary>The stations of the Great Road in their order, from one end to the other; empty where there is none (Systems.RoadSystem).</summary>
+    public IReadOnlyList<string> RoadLine()
+    {
+        if (_line != null && _lineLanes == Lanes.Count) return _line;
+        IsRoad("", ""); var line = new List<string>(); string? at = _road!.Where(k => k.Value.Count == 1).Select(k => k.Key).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault(); var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (at != null && seen.Add(at)) { line.Add(at); at = _road![at].Where(n => !seen.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault(); }
+        _lineLanes = Lanes.Count; return _line = line;
+    }
     /// <summary>Forget what was worked out from the lanes: they have been laid afresh.</summary>
-    public void Redrawn() { _adjacent = null; _chokepoints = null; _road = null; }
+    public void Redrawn() { _adjacent = null; _chokepoints = null; _road = null; _line = null; }
 
     /// <summary>Id of the shared "minor houses" file merged into every scenario on this galaxy (empty = none).</summary>
     public string Baseline { get; set; } = "";

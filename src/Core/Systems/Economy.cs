@@ -244,7 +244,8 @@ public sealed class Economy
         // tolls: whoever holds a chokepoint's world taxes what passes (GDD §19 "a key system along a route")
         if (world.Galaxy != null)
             foreach (var h in world.HoldingsOf(houseId).Where(h => h.IsPlanet && !h.InRebellion && world.Galaxy.IsChokepoint(h.SystemId)).OrderBy(h => h.Id, StringComparer.Ordinal))
-                ledger.Add($"tolls at {world.Galaxy.System(h.SystemId)?.Name ?? h.SystemId}", "tolls", new Resources { Credits = Math.Max(0, TollAt(world, h.SystemId) + ReachLaw(world, "tolls_bonus", houseId)) });
+                ledger.Add($"tolls at {world.Galaxy.System(h.SystemId)?.Name ?? h.SystemId}", "tolls", new Resources { Credits = Math.Max(0, TollAt(world, h.SystemId) + ReachLaw(world, "tolls_bonus", houseId) + (world.Galaxy.OnRoad(h.SystemId) ? RoadSystem.RateMoves(RoadSystem.Rate(world, houseId)) : 0)) });
+        foreach (var (source, delta) in RoadSystem.Lines(world, houseId)) ledger.Add(source, RoadSystem.LedgerKind, delta);   // the trade of the Great Road (docs/GREAT_ROAD.md)
         // escort fees (GDD §17 "a fortress is marginal in most runs"): a fortress world earns a credit for every neighbouring system
         // another house holds and is at peace with — ships pass under its guns and pay for the privilege — up to the cap
         if (world.Galaxy != null)
@@ -637,6 +638,7 @@ public sealed class Economy
         if (world.Galaxy != null && holding.SystemId.Length > 0) Add($"where it lies (the {world.Galaxy.RingOf(holding.SystemId)})", world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)).Prosperity);
         if (holding.InRebellion) Add("in revolt", -20);
         if (world.Galaxy != null && holding.IsPlanet && world.Galaxy.Capital == holding.SystemId) Add("the capital draws trade", 5);   // (GDD §19)
+        { var (road, by) = RoadSystem.Prosperity(world, holding); Add(road, by); }   // the Great Road's traffic, or the want of it (docs/GREAT_ROAD.md)
         if (holding.IsPlanet) Add("the ventures in the system, by their levels", ProsperityPerVentureLevel * world.Businesses.Values.Where(b => b.SystemId == holding.SystemId).Sum(b => b.Level));
         if (holding.IsPlanet && SystemWorks.Any(world)) Add("the works of the system", SystemWorks.Prosperity(world, _catalog, holding.SystemId));   // a trade station, the garden estates (docs/SYSTEMS.md)
         if (holding.IsPlanet) foreach (var (city, pr, _) in CitySystem.OnWorld(_catalog, holding)) Add(city, pr);   // a resort, a market city (docs/CITIES.md)

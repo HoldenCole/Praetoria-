@@ -126,6 +126,11 @@ public sealed class World
 
     /// <summary>Standing wars between houses (GDD §6). Fleets of warring houses fight where they meet.</summary>
     public List<War> Wars { get; set; } = new();
+    /// <summary>The Great Road (Systems.RoadSystem, docs/GREAT_ROAD.md): what each house takes at its gates where it is not the custom, whom a house has barred them to ("holder>house", since when), and the house that keeps it.</summary>
+    public Dictionary<string, string> RoadRates { get; set; } = new();
+    public Dictionary<string, int> RoadBars { get; set; } = new();
+    public string RoadKeeper { get; set; } = "";
+    public int RoadKeptSince { get; set; }
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();

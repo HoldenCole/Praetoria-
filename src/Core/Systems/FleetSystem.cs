@@ -423,6 +423,7 @@ public sealed partial class FleetSystem
         }
         foreach (var h in w.HoldingsOf(houseId).Where(h => h.SystemId.Length > 0)) Walk(h.SystemId, SupplyReach(w, h));
         if (CampaignTarget(w, houseId) is { } target) Walk(target, _rules.CampaignRange);
+        fed.UnionWith(RoadSystem.FedAlong(w, houseId));   // and along the Great Road, while it is open (docs/GREAT_ROAD.md)
         return fed;
     }
     /// <summary>Is one system within the house's supply; for a whole map, ask <see cref="Supplied"/> once.</summary>
@@ -436,7 +437,7 @@ public sealed partial class FleetSystem
         }
         var target = CampaignTarget(w, houseId);
         if (target != null && (target == systemId || g.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange)) return true;
-        return false;
+        return RoadSystem.Feeds(w, houseId, systemId) != null;
     }
     /// <summary>How many lanes a holding of the house feeds beyond its own system: a supply depot's reach, a world's supply range, and a
     /// claim or station without a depot none (it feeds its own system only).</summary>
@@ -1112,6 +1113,7 @@ public sealed partial class FleetSystem
         var target = CampaignTarget(w, houseId);
         if (target != null && (target == systemId || g.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange))
             return $"the campaign's object, {g.System(target)?.Name ?? target}, is {(target == systemId ? "here" : Counted.Lanes(g.Hops(target, systemId)) + " off")}, and a campaign feeds the fleets within {_rules.CampaignRange}";
+        if (RoadSystem.Feeds(w, houseId, systemId) is { } by) return $"supply comes along the Great Road from {by.Name}, and will while the Road is open between";
         return null;
     }
 
@@ -2011,7 +2013,7 @@ public sealed partial class FleetSystem
         string oldGovernor = h.GovernorId; Vacancies.Taken(w, h, oldGovernor);   // the house it was taken from governs it no more (round 1, D-27)
         if (h.IsPlanet) { WealthSystem.Plunder(w, old, conqueror, h, Admirals(w, conqueror, h.SystemId)); VentureSystem.Sack(w, h.SystemId, conqueror); }   // some of the enemy's ventures there do not survive the storming (docs/ECONOMY_MARKET.md)
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);
-        WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: WarLedger.WorldTaken, way: way);   // written into the war's account, and the three it scores moved there
+        WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: WarLedger.WorldTaken + (h.IsPlanet && RoadSystem.IsKey(w, h.SystemId) ? RoadSystem.KeyScore : 0), way: way);   // written into the war's account, and the three it scores moved there
         NationSystem.WorldTaken(w, h, conqueror, old, null);
         MapMarks.Add(w, MapMarks.Taken, h.SystemId, 24, conqueror, old, $"{h.Name} is taken from {w.House(old)?.Name ?? old} by {w.House(conqueror)?.Name ?? conqueror}");   // for the map's playback of the year (docs/GALAXY.md)
         // a world taken or lost is news (docs/playthroughs/soldier.md 27: a world fell with no report)

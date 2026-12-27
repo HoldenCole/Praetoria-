@@ -35,6 +35,9 @@ public static class Said
         EnvoyCan = "envoy_can",
         // the great turns (Systems.Upheaval): the sign of what is behind one, the world it happens to, why somebody of the house did it
         UpSign = Systems.Upheaval.SignFact, UpWorld = Systems.Upheaval.WorldFact, UpWhy = Systems.Upheaval.WhyFact, UpSaved = Systems.Upheaval.SavedFact;
+    /// <summary>The Great Road (Systems.RoadSystem, docs/GREAT_ROAD.md): where it is closed to the house and why ("closed at Veyra, where raiders lie across it"), the house's key on it, its world on it, the
+    /// station whose lamp went out last or would go next, the house that has barred it, and the house that keeps it.</summary>
+    public const string RoadCut = "road_cut", RoadKey = "road_key", RoadWorld = "road_world", RoadEnd = "road_end", RoadBarrer = "road_barrer", RoadKeeper = "road_keeper";
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -52,7 +55,7 @@ public static class Said
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
-          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -72,8 +75,15 @@ public static class Said
         return pool[h % (uint)pool.Length];
     }
 
+    private static string Mine(EvalContext x) => x.World.Protagonist?.HouseId ?? "";
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
+        [RoadCut] = (x, _) => Systems.RoadSystem.FirstStop(x.World, Mine(x)) is { } s ? $"closed at {Systems.RoadSystem.NameOf(x.World, s.at)}, where {s.why}" : "",
+        [RoadKey] = (x, _) => Systems.RoadSystem.Line(x.World).FirstOrDefault(s => Systems.RoadSystem.IsKey(x.World, s) && x.World.PlanetHolder(s) == Mine(x)) is { } k ? Systems.RoadSystem.NameOf(x.World, k) : "",
+        [RoadWorld] = (x, _) => Systems.RoadSystem.WorldsOn(x.World, Mine(x)).FirstOrDefault()?.Name ?? "",
+        [RoadEnd] = (x, _) => Systems.RoadSystem.Line(x.World).Where(s => x.World.Counter(Systems.RoadSystem.DarkCounter + s) > x.World.Turn).DefaultIfEmpty(Systems.RoadSystem.Dimmed(x.World).FirstOrDefault() ?? "").First() is { Length: > 0 } e ? Systems.RoadSystem.NameOf(x.World, e) : "",
+        [RoadBarrer] = (x, _) => x.World.RoadBars.Keys.Where(k => k.EndsWith(">" + Mine(x), StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault() is { } b ? x.World.House(b.Split('>')[0])?.Name ?? "" : "",
+        [RoadKeeper] = (x, _) => x.World.House(x.World.RoadKeeper)?.Name ?? "",
         // what one of the household has kept of the accounts, and over how long: "1,200 credits in four years" (J-12)
         [Skimmed] = (ctx, c) => c != null && ctx.World.House(c.HouseId) is { } h && HouseholdSystem.SkimmedBy(h, c.Id) is > 0 and var sum
             ? $"{Money.Credits(sum)} in {Counted.Years(Math.Max(1, sum / HouseholdSystem.SkimEach))}" : "",

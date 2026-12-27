@@ -365,7 +365,7 @@ of the look and feel pass and the custom character: a line of history for every 
 4. *Veterans*: land for discharged crews, colonies founded by a general, and whose clients those colonists become.
 5. *Pacts*: a formal compact between two or three great houses to share the offices, and what happens when it breaks.
 6. ~~*Priesthoods and omens*~~: dropped. The game has no religion (the owner, 2026-12-05): no priesthood, faith, church or god, here or anywhere.
-7. *Trade routes*: prices by region, convoys, insurance, and piracy as a business.
+7. *Trade routes*: prices by region, convoys, insurance, and piracy as a business. The Great Road is the first of it, and is built (docs/GREAT_ROAD.md).
 8. *The saga as a book*: export a finished run as a readable chronicle.
 9. *Other galaxies*: an editor. (Each saga's map is laid out afresh already.)
 

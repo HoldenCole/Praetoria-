@@ -26,7 +26,7 @@
     };
   }
   /** The map's mode as its camera makes it: from far off the realms, the houses in the middle distance, the systems close to. */
-  function modeOf(g) { if (!g) return 'houses'; if (g.sys) return 'system'; if (g.overlay) return g.overlay; if (q('[data-map-window="reach"]')) return 'regions'; if (g.supply) return 'supply'; return g.distance > 1700 ? 'realms' : g.distance < 700 ? 'systems' : 'houses'; }
+  function modeOf(g) { if (!g) return 'houses'; if (g.sys) return 'system'; if (g.overlay) return g.overlay; if (q('[data-map-window="reach"]')) return 'regions'; if (q('[data-map-window="road"]')) return 'road'; if (g.supply) return 'supply'; return g.distance > 1700 ? 'realms' : g.distance < 700 ? 'systems' : 'houses'; }
   /** The floating plates over the top of the free map (docs/QOL_PLAYTEST.md, bug 13): the aim at the top left, the alerts after it, the
    *  picked fleet's order bar under both (only in the tutorial: outside it the bar stands at the foot of the map, measured below). Where there is no room for the alerts beside the aim (a narrow free map, a window open beside
    *  it) they go under the aim at the free map's full width, so no badge runs over the outliner; the order bar stands under whatever is
@@ -233,15 +233,16 @@
       if (what === 'home') g.home();
       else if (what === 'fit') g.fit();
       else if (what === 'replay') { if (typeof g.replayYear === 'function') g.replayYear(); return; }   // the year that ended, played back (docs/GALAXY.md)
-      const regionsOpen = !!q('[data-map-window="reach"]'), closeRegions = () => { if (regionsOpen) { const b = q('.map-tools button[title="The regions of the Reach"], .map-tools button[data-tip="The regions of the Reach"]'); if (b) b.click(); } };
-      if (['realms', 'houses', 'regions'].includes(what) && g.supply && typeof g.setSupply === 'function') g.setSupply(false);
+      const regionsOpen = !!q('[data-map-window="reach"]'), closeRegions = () => { if (q('[data-map-window="road"]')) { const r = q('.map-tools [data-road-open]'); if (r) r.click(); } if (regionsOpen) { const b = q('.map-tools button[title="The regions of the Reach"], .map-tools button[data-tip="The regions of the Reach"]'); if (b) b.click(); } };
+      if (['realms', 'houses', 'regions', 'road'].includes(what) && g.supply && typeof g.setSupply === 'function') g.setSupply(false);
       // the overlays (docs/QOL_PLAYTEST.md, item 21): one at a time, the same button again takes it off; any other mode takes it off too
       const overlays = ['hostile', 'deposits', 'unrest', 'prosperity', 'lawless', 'military'];
       if (overlays.includes(what)) { closeRegions(); if (g.supply && typeof g.setSupply === 'function') g.setSupply(false); if (typeof g.setOverlay === 'function') g.setOverlay(g.overlay === what ? null : what); }
-      else if (['realms', 'houses', 'regions', 'supply'].includes(what) && g.overlay && typeof g.setOverlay === 'function') g.setOverlay(null);
+      else if (['realms', 'houses', 'regions', 'road', 'supply'].includes(what) && g.overlay && typeof g.setOverlay === 'function') g.setOverlay(null);
       if (what === 'realms') { closeRegions(); if (!g.sys) { g.distance = Math.max(g.distance, 2300); g.updateCamera(); } }
       else if (what === 'houses') { closeRegions(); if (!g.sys) { if (g.distance > 1700 || g.distance < 700) g.distance = 1650; g.updateCamera(); } }   // the opening distance (7.1), inside the houses' tier
       else if (what === 'regions') { const b = q('.map-tools button[title="The regions of the Reach"], .map-tools button[data-tip="The regions of the Reach"]'); if (b) b.click(); }
+      else if (what === 'road') { const b = q('.map-tools [data-road-open]'); if (b) b.click(); }
       else if (what === 'supply') { closeRegions(); if (typeof g.setSupply === 'function') g.setSupply(!g.supply); }
       else if (what === 'in') zoom(0.8); else if (what === 'out') zoom(1.25);
       setTimeout(tick, 60);

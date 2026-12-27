@@ -37,7 +37,8 @@ It takes under a second and a half, once, and draws nothing from the world's dic
 ## Routes worth holding
 
 - **The Great Road** (`Hyperlane.Road`) runs from one end of the galaxy to the other, through the court. A fleet makes its best pace along it in any
-  space not held or lawless against it, and a course bends to join it (`Galaxy.Path`). It is drawn broad and pale.
+  space not held or lawless against it, and a course bends to join it (`Galaxy.Path`). It is drawn broad and pale. What it
+  earns, what shuts it and who rules it: docs/GREAT_ROAD.md.
 - **Keys of the lanes** (`Galaxy.Chokepoints`). On a laid-out map there are at most one in eight systems, no two side by side: those most ways run
   through, more so where losing one parts the galaxy or where it is the door between two regions. They show as diamonds at every distance.
 - **What a key is worth.** Tolls every year, double on the Road (`Economy.TollAt`); and no enemy fleet passes while one of its holder's lies there.

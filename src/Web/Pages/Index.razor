@@ -176,6 +176,10 @@ else
                     <button class="tool @(_mode == "realms" ? "on" : "")" data-mode="realms" title="@("[world] Realms\nThe map from far off: the Reach as one, each nation beyond it and each state that has left it in its own colour, and their names")" @onclick='() => MapDo("realms")'><Icon Name="world" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "houses" || _mode == "systems" ? "on" : "")" data-mode="houses" title="@("[flying-flag] Houses\nThe middle distance: every world in its holder's colour, your own land in gold")" @onclick='() => MapDo("houses")'><Icon Name="flying-flag" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "regions" ? "on" : "")" data-mode="regions" title="@("[region] Regions\nThe regions of the Reach, who rules each and what lies in it")" @onclick='() => MapDo("regions")'><Icon Name="region" Tone="ivory" Size="18" /></button>
+                    @if (G.World != null && RoadSystem.Any(G.World))
+                    {
+                    <button class="tool @(_mode == "road" ? "on" : "")" data-mode="road" title="@("[trade] The Great Road\nThe one lane from end to end of the galaxy: what it brings you, who holds its gates and where it is shut")" @onclick='() => MapDo("road")'><Icon Name="trade" Tone="ivory" Size="18" /></button>
+                    }
                     <button class="tool @(_mode == "supply" ? "on" : "")" data-mode="supply" title="@("[fuel-tank] Supply\nWhere your fleets are fed: a world of yours within reach, a depot or your campaign's target. Beyond it the map is hatched in ember, and a fleet there loses supply each year.")" @onclick='() => MapDo("supply")'><Icon Name="fuel-tank" Tone="ivory" Size="18" /></button>
                 </span>
                 <span class="gap"></span>
@@ -403,7 +407,7 @@ else
        heads, by M or the console's button; again, and the reports come back */
     private bool _clear;
     private void ToggleClear() { if (_clear && _screen == "galaxy") _clear = false; else { _clear = true; _screen = "galaxy"; } }
-    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "prosperity" => "Prosperity", "lawless" => "Lawlessness", "military" => "Military", _ => "Houses" };
+    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "road" => "The Great Road", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "prosperity" => "Prosperity", "lawless" => "Lawlessness", "military" => "Military", _ => "Houses" };
     /// <summary>The key of an overlay: each colour and what it means, in the order of the map's own colours (js/space.js, paintOverlay).</summary>
     private static IEnumerable<(string, string)> OverlayKey(string mode, World? w, string mine) => mode switch
     {
@@ -663,7 +667,7 @@ else
         if (screen == "person") { if (tab.Length > 0) G.ShowProfile(tab); return; }
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
         if (screen == "fleet") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.PickFleet(tab); return; }
-        if (screen == "galaxy") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.Select(tab); return; }
+        if (screen == "galaxy") { _screen = "galaxy"; if (tab == "road") _map?.OpenRoad(); else if (tab.Length > 0) _ = _map?.Select(tab); return; }
         // the shipyard (the persona playtest, wish 11) is a box over the window it was opened from: "shipyard:<system>" opens it on the yard there
         if (screen == "shipyard") { _yard = tab; return; }
         _screen = screen; _tab = tab; _tabStamp++;

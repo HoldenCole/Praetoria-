@@ -24,7 +24,7 @@ public static class WarLedger
     public const int BattleMost = 4, DrawnOff = 1, WorldTaken = 3;
     public static int BattlePoints(bool drewOff, int loserLost) => drewOff ? DrawnOff : Math.Clamp(1 + loserLost, 1, BattleMost);
     /// <summary>The rule in words, the same on every screen that says it.</summary>
-    public const string ScoreRule = "a battle won is 1, and 1 more for each hull the beaten side lost, to 4; drawn off from, 1; a world taken, 3";
+    public const string ScoreRule = "a battle won is 1, and 1 more for each hull the beaten side lost, to 4; drawn off from, 1; a world taken, 3, and 1 more if it is a key on the Great Road";
     public const string Target = "military:wars";
 
     /// <summary>The last year whose account is closed: a war's first account is the year after it was declared.</summary>

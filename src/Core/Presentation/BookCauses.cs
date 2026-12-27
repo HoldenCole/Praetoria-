@@ -97,6 +97,7 @@ public static class BookCauses
             "charter" => new[] { "charterpct" },
             "fleet" => new[] { "fleetpct" },
             "tolls" => new[] { "tolls" },
+            Systems.RoadSystem.LedgerKind => new[] { "road" },
             _ => Array.Empty<string>(),
         };
         foreach (var g in global)
@@ -132,6 +133,7 @@ public static class BookCauses
         "cpw" => $"the laws on what a world yields went from {Money.Signed(was)} to {Money.Signed(now)} a world",
         "charterpct" => $"the law on charters went from {Pct(was)} to {Pct(now)}",
         "fleetpct" => $"the laws on the fleets' keep went from {Pct(was)} to {Pct(now)}",
+        "road" => now > was ? "the Great Road was closed in more places than when it was foretold" : "the Great Road was opened again where it had been closed",
         "tolls" => $"the Senate's law on tolls went from {Money.Signed(was)} to {Money.Signed(now)} a chokepoint",
         _ => "",
     };
@@ -192,6 +194,7 @@ public static class BookCauses
         c[Sep + "wars"] = Math.Min(4, w.Wars.Count + (NationSystem.AtWar(w) != null ? 1 : 0));
         c[Sep + "spikes"] = w.WorldFlags.Count(f => f.StartsWith("price_spike:", StringComparison.Ordinal));
         c[Sep + "vyp"] = Law("venture_yield_pct"); c[Sep + "cpw"] = Law("credits_per_world"); c[Sep + "charterpct"] = Law("charter_pct"); c[Sep + "fleetpct"] = Law("fleet_upkeep_pct");
+        c[Sep + "road"] = Systems.RoadSystem.Cuts(w).Count + w.RoadBars.Count + w.RoadRates.Count(k => k.Value == Systems.RoadSystem.Heavy) + w.Wars.Count;
         c[Sep + "tolls"] = pol == null || pol.IsEmpty ? 0 : PolicySystem.ReachModifierFor(w, pol, "tolls_bonus", houseId);
         return c;
     }

@@ -1,0 +1,108 @@
+@* The Great Road's window beside the map (docs/GREAT_ROAD.md): what it brings the house, the house's own gates on it, and every station from
+   one end to the other, with who holds it and where it is shut. The nations' stretches are folded to a line each. *@
+@inject GameClient G
+@{
+    var w = G.World!; var me = w.Protagonist!; string mine = me.HouseId; var line = RoadSystem.Line(w); var cuts = RoadSystem.Cuts(w); var g = w.Galaxy!;
+    var worlds = RoadSystem.WorldsOn(w, mine); int trade = RoadSystem.TradeOf(w, mine); var keys = line.Where(s => RoadSystem.IsKey(w, s) && w.PlanetHolder(s) == mine).ToList();
+    var shut = line.Select(s => (s, why: RoadSystem.ClosedTo(w, s, mine, cuts))).Where(x => x.why != null).ToDictionary(x => x.s, x => x.why!); var keeper = w.House(w.RoadKeeper); var lead = RoadSystem.Leader(w); int held = line.Count(s => g.RingOf(s) != Ring.Beyond && w.PlanetHolder(s) == mine);
+    var figs = new List<WindowHeader.Figure>
+    {
+        new("ringed-planet", line.Count.ToString(), "Stations", Tip: "[ringed-planet] Stations\nEvery system the Great Road runs through, from one end of the galaxy to the other."),
+        new("credits", Money.Signed(trade), "Your trade", trade > 0 ? "sage" : "ivory", Tip: "[credits] Your trade\nWhat the Great Road brings your worlds in credits a year. It grows with how much of the Road their ships can come to."),
+        new("flying-flag", held.ToString(), "You hold", Tip: "[flying-flag] You hold\nThe stations inside the Reach that are yours."),
+        new("threat", shut.Count.ToString(), "Shut to you", shut.Count > 0 ? "ember" : "ivory", Tip: "[threat] Shut to you\nThe stations your ships cannot pass: raiders, wreckers, a siege, an enemy, a gate barred to you, or lamps that are out.")
+    };
+}
+<WindowFrame Docked="true" Class="map-side sys-win road-win" OnClose="OnClose" data-map-window="road">
+    <Header>
+        <WindowHeader Scene="world" Kicker="The map" Title="The Great Road" Glyph="trade" Figures="figs">
+            <Facts>
+                <span title="@($"[crown] The Keeper of the Great Road\nThe house that holds the most stations inside the Reach, at least {RoadSystem.KeeperLeast}, and more than any other. It has 1 influence a year for it, and legitimacy when it is named.")"><Icon Name="crown" Tone="@(keeper?.Id == mine ? "brass" : "ivory")" Size="16" /> @(keeper == null ? "It has no Keeper" : keeper.Id == mine ? "You are its Keeper" : keeper.Name + " keeps it")</span>
+                <span><Icon Name="position-marker" Tone="ivory" Size="16" /> From @RoadSystem.NameOf(w, line[0]) to @RoadSystem.NameOf(w, line[^1])</span>
+            </Facts>
+        </WindowHeader>
+    </Header>
+    <ChildContent>
+        <p class="ui-lede">@Lede(w, mine, worlds.Count, shut.Count, held, keeper?.Id ?? "", lead.held)</p>
+        @if (worlds.Count > 0)
+        {
+            <Section Title="Your worlds on it" Count="@worlds.Count.ToString()" Info="@($"A world on the Road, or up to {Counted.Of(RoadSystem.OffRoad, "lane")} off it, trades by it: up to {Money.Show(RoadSystem.TradeMost)} credits a year with all of it open, and {Money.Show(1)} less for each lane off it and for each heavy gate on the way.")">
+                @foreach (var h in worlds)
+                {
+                    var t = RoadSystem.TradeAt(w, h, cuts); var by = RoadSystem.StationOf(w, h.SystemId)!.Value;
+                    <Row Name="@h.Name" Wrap="true" OnClick="() => OnSystem.InvokeAsync(h.SystemId)" Tip="Click to open it on the map">
+                        <Sub>@(by.lanes == 0 ? "" : $"Trades from {RoadSystem.NameOf(w, by.station)}, {Counted.Of(by.lanes, "lane")} away. ")@(t.Stops.Count == 0 ? "Its ships can go to both ends." : string.Join(" ", t.Stops.Select(s => $"Shut at {RoadSystem.NameOf(w, s.at)}: {s.why}.")))</Sub>
+                        <Cells><span class="ui-cell @(t.Credits == 0 ? "bad" : "")" title="Credits a year from the Road"><Icon Name="credits" Tone="brass" Size="16" /><b>@Money.Signed(t.Credits)</b></span></Cells>
+                    </Row>
+                }
+            </Section>
+        }
+        <Section Title="Your gates" Count="@keys.Count.ToString()" Info="@($"A key on the Road takes double tolls, and its holder says what they are and who may pass. A heavy toll earns more and costs you the regard of every house that trades through; a light one the other way about. In war, a key on the Road taken is worth {RoadSystem.KeyScore} more to the war's score.")">
+            @if (keys.Count == 0)
+            {
+                <p class="road-none">You hold no key on the Road. Whoever does sets the toll there, and says who may pass.</p>
+            }
+            else
+            {
+                string rate = RoadSystem.Rate(w, mine);
+                <div class="road-gates">
+                    <p>@string.Join(", ", keys.Select(k => RoadSystem.NameOf(w, k)))</p>
+                    <Segmented Label="The toll" Value="@(rate.Length == 0 ? "custom" : rate)" Options="@Rates" Refusal="@(k => new RoadRateCommand(me.Id, Of(k)).Refusal(G.Ctx) is { } r && Of(k) != rate ? Sentence(r) : null)" OnChange="k => { if (Of(k) != rate) G.Execute(new RoadRateCommand(me.Id, Of(k))); }" />
+                    @{ var others = w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && !RoadSystem.Barred(w, mine, h.Id) && !w.AtWar(mine, h.Id) && RoadSystem.WorldsOn(w, h.Id).Count > 0).OrderBy(h => h.Name, StringComparer.Ordinal).ToList(); if (others.All(h => h.Id != _bar)) _bar = ""; var bar = _bar.Length > 0 ? new RoadBarCommand(me.Id, _bar, true).Refusal(G.Ctx) : "Choose a house"; }
+                    @if (others.Count > 0)
+                    {
+                        <div class="road-bar"><Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_bar" Placeholder="A house to shut out" OnChange="v => _bar = v" Tip="The houses that trade on the Road" /><Plate Label="Bar the gates" Icon="padlock" Small="true" Locked="@(bar != null)" ShowNeed="false" Need="@(bar != null ? Sentence(bar) : "")" CostIcon="influence_pool" CostText="1" Tip="@($"Its ships cannot pass your gates. It loses the trade beyond them, and thinks {-RoadSystem.BarRegard} the worse of you.")" OnClick="() => { G.Execute(new RoadBarCommand(me.Id, _bar, true)); }" data-road-bar="true" /></div>
+                    }
+                </div>
+                @foreach (var id in RoadSystem.BarredBy(w, mine).ToList())
+                {
+                    <Row Name="@(w.House(id)?.Name ?? id)" SubText="Your gates are barred to it"><Action><Plate Label="Open them" Small="true" Tip="Its ships may pass your gates again" OnClick="() => G.Execute(new RoadBarCommand(me.Id, id, false))" /></Action></Row>
+                }
+            }
+        </Section>
+        <Section Title="From end to end" Count="@line.Count.ToString()" Info="A diamond is a key. A red mark is a place your ships cannot pass.">
+            <ol class="road-line">
+                @foreach (var leg in Legs(w, line, mine))
+                {
+                    if (leg.nation != null && !_open.Contains(leg.stations[0]))
+                    {
+                        int no = leg.stations.Count(shut.ContainsKey); string first = leg.stations[0];
+                        <li class="far @(no > 0 ? "shut" : "")"><button @onclick="() => _open.Add(first)" title="Show each station"><b>@Counted.Of(leg.stations.Count, "station")</b> <span>through @(leg.nation!.StartsWith("The ") ? "the " + leg.nation[4..] : leg.nation)@(no > 0 ? ", " + no + " shut to you" : "")</span></button></li>
+                        continue;
+                    }
+                    foreach (var s in leg.stations)
+                    {
+                        string? why = shut.GetValueOrDefault(s); var owner = w.House(w.PlanetHolder(s) ?? ""); bool key = RoadSystem.IsKey(w, s); string kind = (owner?.Id == mine ? "own " : "") + (key ? "key " : "") + (why != null ? "shut" : ""), hue = owner?.AccentColor ?? "#5a6472";
+                        <li class="@kind" style="--hc:@hue">
+                            <button @onclick="() => OnSystem.InvokeAsync(s)" title="Click to open it on the map"><b>@RoadSystem.NameOf(w, s)</b> <span>@(s == g.Capital ? "the capital, " : "")@(owner?.Name ?? "nobody's")@(key && owner != null && RoadSystem.Rate(w, owner.Id) is { Length: > 0 } r ? ", " + r + " toll" : "")</span>@if (why != null) { <em>@Sentence(why)</em> }</button>
+                        </li>
+                    }
+                }
+            </ol>
+        </Section>
+    </ChildContent>
+</WindowFrame>
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnSystem { get; set; }
+    private string _bar = ""; private readonly HashSet<string> _open = new();
+    private static readonly IReadOnlyList<(string, string, string)> Rates = new[] { ("light", "Light", "A smaller toll. The houses that trade through think the better of you every year."), ("custom", "Customary", "The toll the Road has always taken."), ("heavy", "Heavy", "A bigger toll. The houses that trade through think the worse of you every year, and earn less.") };
+    private static string Of(string k) => k == "custom" ? "" : k;
+    private static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Lede(World w, string mine, int worlds, int shut, int held, string keeper, int most) =>
+        worlds == 0 ? $"None of your worlds trades on the Road. One within {Counted.Of(RoadSystem.OffRoad, "lane")} of it would."
+        : shut > 0 ? "Your ships cannot go the whole way. A fleet at a shut station clears raiders and wreckers; a siege has to be broken."
+        : keeper == mine ? "The Road is open from end to end, and you keep it."
+        : $"The Road is open to you from end to end. {(keeper.Length > 0 ? $"Its Keeper holds {Counted.Of(most, "station")} inside the Reach; you hold {held}." : $"Whoever holds the most stations inside the Reach, and at least {RoadSystem.KeeperLeast}, is its Keeper.")}";
+    /// <summary>The Road in stretches: each run through one nation's space as one, the Reach's own as another.</summary>
+    private static List<(string? nation, List<string> stations)> Legs(World w, IReadOnlyList<string> line, string mine)
+    {
+        var legs = new List<(string? nation, List<string> stations)>(); var g = w.Galaxy!;
+        foreach (var s in line)
+        {
+            string? n = g.RingOf(s) != Ring.Beyond || w.PlanetHolder(s) == mine ? null : g.Regions.FirstOrDefault(r => r.Id == g.System(s)?.RegionId)?.Name ?? "open space";
+            if (legs.Count == 0 || legs[^1].nation != n) legs.Add((n, new List<string>())); legs[^1].stations.Add(s);
+        }
+        return legs;
+    }
+}
