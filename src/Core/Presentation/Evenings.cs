@@ -103,7 +103,7 @@ public static partial class Evenings
     }
     public static void Ask(World w, Character c) => w.WorldCounters[WithKey + c.Id] = w.Turn;
 
-    private static Character? With(World w, string id) => w.Char(id) is { Alive: true } c && c.Age >= Grown && w.Counter(TurnKey + id) != w.Turn ? c : null;
+    private static Character? With(World w, string id) => w.Char(id) is { Alive: true } c && c.Age >= Grown && !FleetSystem.Captive(c) && w.Counter(TurnKey + id) != w.Turn ? c : null;
     /// <summary>The next scene of the kind not yet had with them; nobody has the same evening twice. The order is their own.</summary>
     private static Scene? Next(World w, Character c, int when)
     {

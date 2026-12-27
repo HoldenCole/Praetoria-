@@ -1132,7 +1132,7 @@ public static class Questions
     private static void Requests(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
         var sys = tc.Ambitions;
-        foreach (var c in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 } p && !AmbitionSystem.WonSince(x, p)).OrderBy(x => x.Id, StringComparer.Ordinal))
+        foreach (var c in AmbitionSystem.Members(w, house).Where(x => !FleetSystem.Captive(x) && x.Pursuit is { Request.Length: > 0 } p && !AmbitionSystem.WonSince(x, p)).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             var u = c.Pursuit!; int due = u.RequestSince + AmbitionSystem.RequestYears; bool heir = u.Request.Contains("heir");
             var grant = new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, sys); var later = new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, sys); var no = new AmbitionCommand(me.Id, AmbitionCommand.Refuse, c.Id, sys);

@@ -154,7 +154,10 @@ public sealed partial class FleetSystem
     /// <summary>Whose prisoner one of the player's house is, and since when ("held_by:HOUSE@YEAR"): held until that war ends, or until prisoners are exchanged after <see cref="HeldYears"/>.</summary>
     public const string HeldByChar = "held_by:"; public const int HeldYears = 2;
     /// <summary>One of the player's house is taken by an enemy.</summary>
-    public static void Hold(World w, Character c, string captor) { c.Flags.Add(PrisonerChar); c.Flags.Remove(ParoleChar); c.Flags.RemoveWhere(f => f.StartsWith(HeldByChar, StringComparison.Ordinal)); c.Flags.Add($"{HeldByChar}{captor}@{w.Turn}"); }
+    /// <summary>Taken in the year being played, by a hand-fought day or a ruse: a report still open that has them in it says so.</summary>
+    public static bool TakenSince(World w, Character c) => c.Flags.Contains(PrisonerChar) && w.Counter("taken_on:" + c.Id) == w.Turn && w.Turn > 0;
+    private static void Taken(World w, Character c) { if (!w.Turning) w.WorldCounters["taken_on:" + c.Id] = w.Turn; }
+    public static void Hold(World w, Character c, string captor) { Taken(w, c); c.Flags.Add(PrisonerChar); c.Flags.Remove(ParoleChar); c.Flags.RemoveWhere(f => f.StartsWith(HeldByChar, StringComparison.Ordinal)); c.Flags.Add($"{HeldByChar}{captor}@{w.Turn}"); }
     public const int PrisonerLosses = 2;
     /// <summary>An enemy fleet a year out from a system where a fleet of the player's lies, under way to it: its commander carries
     /// <see cref="BearsDownChar"/> and the world <see cref="BearsDownFlag"/> for the year (the parley before the battle).</summary>
@@ -366,7 +369,7 @@ public sealed partial class FleetSystem
         if (pick.who is not { } taken) return;
         foreach (var f in w.Fleets.Values.Where(f => f.CaptainId == taken.Id)) f.CaptainId = "";
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == taken.Id)) f.AdmiralId = "";   // (an admiral taken commands nothing from a cell)
-        taken.Flags.Add(PrisonerChar); taken.Flags.Remove(ParoleChar); taken.Flags.Remove(AdmiralFlag);
+        Taken(w, taken); taken.Flags.Add(PrisonerChar); taken.Flags.Remove(ParoleChar); taken.Flags.Remove(AdmiralFlag);
         w.Log($"{taken.Name} of {w.House(loser)?.Name ?? loser} was taken from the wrecks at {place} and held by {w.House(player)?.Name ?? player} until the house paid, or the war ended.");
     }
 

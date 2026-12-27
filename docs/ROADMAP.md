@@ -102,6 +102,9 @@ the flagship lost is not the admiral lost; the last world lost is spoken of at t
 with yours still comes to see you; taking Drydock Nine in The Borrowed Name is a homecoming (`the_curtain_on_deck_six`); ships are named
 "the Honest Hand" and "the Grey Kestrel" before any is "the Fourth"; twice the lines for those who ask for something; a wound on patrol is told.
 
+**Mended after it:** a war of two years or more ends in a treaty room, told as won, lost or level; a report written before one of yours was
+taken says so, and nobody in a cell sends a request; and nobody whose house is at war with yours asks why you never sent a card.
+
 ## 1. Where the game is
 
 Praetoria is playable start to finish in the browser. The simulation is complete for a human-only game: you run a

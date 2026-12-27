@@ -175,6 +175,41 @@
       ]
     },
     {
+      "id": "the_treaty_room",
+      "title": "The Treaty Room",
+      "body": "The war with {foe_head.house} ends in a rented room with a bad stove. There are two copies, two clerks, and a plate of biscuits that nobody has liked to start. {foe_head.name} is across the table. You have spent years working out what {foe_head.he} would do next, and you did not know that {foe_head.he} wore spectacles to read. “Neither of us got what we came for,” says {foe_head.first}, turning a page. “I looked for it. I thought that I might have missed it.” {speaker.Who} has come with you, and is holding both your gloves. The clerk pushes the ink an inch nearer.",
+      "choices": {
+        "read_the_names": "“Before anybody signs, I want the names read. Theirs as well.”",
+        "share_the_pen": "Offer {foe_head.first} your own pen, and the chair next to yours.",
+        "sign_and_go": "Sign it standing up, and take {speaker.first} home."
+      },
+      "replies": {
+        "read_the_names": {
+          "by": "foe_head",
+          "mood": "stern",
+          "says": "{foe_head.first} has brought a list as well, folded small. {foe_head.He} had not been going to mention it. You take turns. Somewhere in the second hour {foe_head.he} stops at a name, and you read the next few for {foe_head.him}."
+        },
+        "share_the_pen": {
+          "by": "foe_head",
+          "mood": "calm",
+          "says": "“This is a terrible pen,” says {foe_head.first}. You tell {foe_head.him} that you have signed every order of the war with it. {foe_head.He} looks at it for a while. “That would explain some of them,” {foe_head.he} says."
+        },
+        "sign_and_go": {
+          "by": "speaker",
+          "mood": "warm",
+          "says": "{speaker.first} does not say anything until the second bridge. “I kept thinking somebody would stop us,” {speaker.he} says then, “and say that there'd been a mistake.”"
+        }
+      },
+      "versions": [
+        {
+          "body": "The war with {foe_head.house} ends in a rented room with a bad stove. There are two copies, two clerks, and a plate of biscuits that nobody has liked to start. {foe_head.name} has to sign first, because {foe_head.he} lost. {foe_head.He} reads every page of it, and nobody hurries {foe_head.him}. “There's a mistake on the fourth,” {foe_head.he} says at last. “You have spelled the name of my ship wrong. She's gone, so I don't suppose that it matters.” {speaker.Who} has come with you, and stops smiling. The clerk looks at you, to see whether it matters."
+        },
+        {
+          "body": "The war with {foe_head.house} ends in a rented room with a bad stove. There are two copies, two clerks, and a plate of biscuits. {foe_head.name} has eaten four of them. The one who lost signs first, and that is you. Everybody has become very polite about it. “Do take your time,” says {foe_head.first}. {speaker.Who} has come with you, and has read it through twice already, looking for something to be angry with. “It's fair,” {speaker.first} tells you, very low. “I'd hoped that it wouldn't be.” The clerk pushes the ink an inch nearer."
+        }
+      ]
+    },
+    {
       "id": "twenty_three_keys",
       "title": "Twenty-Three Keys",
       "body": "You have taken rooms over a ship chandler's, and there are boxes all the way up the stairs. {speaker.Who} is sitting on the biggest of them with a ring of keys. “This is the pantry,” {speaker.first} says. “This is the gate. This is the one that nobody ever knew what it was for.” {speaker.He} holds it up to the lamp. “I locked up, when we left. I went round and did every door, as I always do. I was on the ramp before I thought about it. Who for?” There is somebody of {foe_head.house} asleep in your bed tonight. “There are twenty-three,” says {speaker.first}. “What do I do with them?”",

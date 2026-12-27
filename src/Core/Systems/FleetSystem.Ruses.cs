@@ -93,7 +93,7 @@ public sealed partial class FleetSystem
                 foreach (var h in w.Houses.Values.Where(h => h.Id != mine && w.OfTheReach(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal)) if (Economy.HeadOf(w, h) is { Alive: true } head) RegardBook.Move(w, head.Id, w.ProtagonistId, h.Id == r.FoeId ? -3 * Ruses.LampRegard : -Ruses.LampRegard, RegardBook.War, w.ProtagonistId, $"You took a commander who had come to you under a white lamp, in year {w.Turn}.");
                 if (works && Ruses.Commander(w, f) is { } held)
                 {
-                    foreach (var x in w.Fleets.Values) { if (x.AdmiralId == held.Id) x.AdmiralId = ""; if (x.CaptainId == held.Id) x.CaptainId = ""; } held.Flags.Add(PrisonerChar); held.Flags.Remove(ParoleChar); held.Flags.Remove(AdmiralFlag); war?.AddScore(mine, Ruses.LampScore); RefreshAdmiralFlags(w);
+                    foreach (var x in w.Fleets.Values) { if (x.AdmiralId == held.Id) x.AdmiralId = ""; if (x.CaptainId == held.Id) x.CaptainId = ""; } Taken(w, held); held.Flags.Add(PrisonerChar); held.Flags.Remove(ParoleChar); held.Flags.Remove(AdmiralFlag); war?.AddScore(mine, Ruses.LampScore); RefreshAdmiralFlags(w);
                     w.Log($"{held.Name} of {foe.Name} came to a white lamp of {me.Name}, and was taken under it."); did.Add($"{held.Name} is your prisoner, and {f.Name} has nobody to command it. The war's score is {Ruses.LampScore} the better for you.");
                 }
                 else did.Add($"{f.Name} still has its commander.");

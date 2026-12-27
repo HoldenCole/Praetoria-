@@ -23,7 +23,7 @@ public static class TableSystem
     /// <summary>The world flags the scenes are drawn by, one to each.</summary>
     public const string WarOnTheirs = "table_war_on_their_house", PromiseBroken = "table_promise_broken", PromiseKept = "table_promise_kept",
         TheirsFell = "table_their_house_fell", WeTookTheirLast = "table_we_took_their_last_world", ParentDied = "table_parent_died",
-        SiblingWed = "table_sibling_wed", MatchNeverMade = "table_match_never_made", ChildDied = "table_child_died", WarBegun = "table_war_begun", HomeLost = "table_home_lost",
+        SiblingWed = "table_sibling_wed", MatchNeverMade = "table_match_never_made", ChildDied = "table_child_died", WarBegun = "table_war_begun", HomeLost = "table_home_lost", PeaceMade = "table_peace_made",
         Cold = "table_cold", Warm = "table_warm", OurBlood = "table_our_blood";
     /// <summary>The regard of the head at or below which one of the household comes to have it out, and the years before they come again; and
     /// the regard at or above which one comes, once in a life, to say they stand by the head (docs/ALIVE_PLAN.md, item 1: "a relationship is
@@ -164,6 +164,12 @@ public static class TableSystem
             break;   // one war is enough to speak of in a year
         }
 
+        // a war of two years or more, over since the last year opened: the two heads sign it, in a room (the fan's round: "Peace: no scene, no table,
+        // no word from anybody, after four years of war")
+        if (OurPeace(w, ours.Id) is { } over && Economy.HeadOf(w, w.House(over.Other(ours.Id))!) is { Alive: true } signer && !FleetSystem.Captive(signer) && !w.WorldFlags.Contains(PeaceTold(over))
+            && Household(w, head).Where(k => k.Id != signer.Id).OrderByDescending(k => DynastySystem.Spouse(w, head)?.Id == k.Id).ThenByDescending(k => Opinion.Of(w, k.Id, head.Id)).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault() is { } second)
+            list.Add(new Scene(PeaceMade, second.Id, signer.Id, "", ""));
+
         // the last world of the house taken in a war: whoever kept its keys
         if (Presentation.Goals.WorldsHeld(w, ours.Id) == 0 && w.Wars.SelectMany(x => x.Years).Where(y => y.Turn >= w.Turn - 1).SelectMany(y => y.Changed).LastOrDefault(c => c.World && c.FromId == ours.Id) is { } gone
             && w.House(gone.ToId) is { } winner && Economy.HeadOf(w, winner) is { Alive: true } now && Household(w, head).Where(k => k.Id != now.Id && !FleetSystem.Captive(k)).OrderByDescending(k => DynastySystem.Spouse(w, head)?.Id == k.Id).ThenByDescending(k => Opinion.Of(w, k.Id, head.Id)).ThenBy(k => k.Id, StringComparer.Ordinal).FirstOrDefault() is { } keeper
@@ -190,7 +196,7 @@ public static class TableSystem
 
     /// <summary>The order the scenes are offered in, the most pressing first: a child's death before anything, then the promises come due,
     /// the wars, the falls and the deaths far away, and the weddings last.</summary>
-    private static readonly string[] Order = { ChildDied, HomeLost, OurBlood, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
+    private static readonly string[] Order = { ChildDied, HomeLost, PeaceMade, OurBlood, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
 
     /// <summary>Raise the flags a scene is drawn by: the world flag, the speaker and the one it is about, the dead it speaks of.</summary>
     public static void Raise(World w, Scene s)
@@ -199,6 +205,11 @@ public static class TableSystem
         // nobody asks the head why they chose a war that was declared on them (the fan's round): that one has words of its own
         if (s.Flag == WarBegun && w.Protagonist is { } head && w.Wars.LastOrDefault(x => x.Ended == 0 && x.Between(head.HouseId, w.Char(s.AboutId)?.HouseId ?? "")) is { } war)
             w.WorldCounters[Events.EventEngine.VersionKey(WarCard)] = (TheyDeclared(w, war, head.HouseId) ? WarTheirs : 0) + war.Since % 2;
+        if (s.Flag == PeaceMade && w.Protagonist is { } signs && OurPeace(w, signs.HouseId) is { } done)
+        {
+            w.WorldCounters[Events.EventEngine.VersionKey(PeaceCard)] = Math.Sign(WarLedger.Outcome(done, signs.HouseId)) switch { > 0 => 1, < 0 => 2, _ => 0 };
+            w.WorldFlags.Add(PeaceTold(done));
+        }
         w.Char(s.SpeakerId)?.Flags.Add(SpeakerFlag);
         if (s.AboutId.Length > 0) w.Char(s.AboutId)?.Flags.Add(AboutFlag);
         if (s.DeadId.Length > 0) w.WorldFlags.Add(DeadMark + ":" + s.DeadId);
@@ -209,10 +220,17 @@ public static class TableSystem
     /// <summary>Whether the other house declared the war: by who declared it, or, where that was not kept, by which house it is written under.</summary>
     public static bool TheyDeclared(World w, War war, string ours) => w.Char(war.DeclaredBy)?.HouseId is { Length: > 0 } by && war.Involves(by) ? by != ours : war.HouseA != ours;
 
+    /// <summary>The card of a peace: its own words for one that nobody won, then one won, then one lost.</summary>
+    public const string PeaceCard = "the_treaty_room"; public const int PeaceAfter = 2;
+    private static string PeaceTold(War war) => $"table_peace_told:{war.HouseA}:{war.HouseB}:{war.Since}";
+    /// <summary>The last war of the house with another of the Reach, if it lasted <see cref="PeaceAfter"/> years and ended since the year before opened.</summary>
+    private static War? OurPeace(World w, string ours) => w.PastWars.LastOrDefault(x => x.Involves(ours) && x.Ended >= w.Turn - 1 && x.Ended - x.Since >= PeaceAfter && w.House(x.Other(ours)) != null
+        && !World.Outsider(x.Other(ours)) && !w.AtWar(ours, x.Other(ours)) && Presentation.Goals.WorldsHeld(w, x.Other(ours)) > 0);
+
     /// <summary>Lower them again, drawn or not: the report keeps who it bound, and nothing else is drawn by them.</summary>
     public static void Lower(World w, Scene s)
     {
-        w.WorldFlags.Remove(s.Flag); if (s.Flag == WarBegun) w.WorldCounters.Remove(Events.EventEngine.VersionKey(WarCard));
+        w.WorldFlags.Remove(s.Flag); if (s.Flag == WarBegun) w.WorldCounters.Remove(Events.EventEngine.VersionKey(WarCard)); if (s.Flag == PeaceMade) w.WorldCounters.Remove(Events.EventEngine.VersionKey(PeaceCard));
         w.Char(s.SpeakerId)?.Flags.Remove(SpeakerFlag);
         if (s.AboutId.Length > 0) w.Char(s.AboutId)?.Flags.Remove(AboutFlag);
         if (s.DeadId.Length > 0) w.WorldFlags.Remove(DeadMark + ":" + s.DeadId);

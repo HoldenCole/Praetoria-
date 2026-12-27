@@ -923,6 +923,125 @@
       ]
     },
     {
+      "id": "the_treaty_room",
+      "scene": "treaty-room",
+      "tier": "setpiece",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "foe_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "foe_head",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_peace_made",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_the_names",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe_head",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not sign the peace with {foe_head.house} until the names of the dead of both houses had been read out. It took until dark."
+            }
+          ]
+        },
+        {
+          "id": "share_the_pen",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe_head",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {foe_head.name} signed the peace with one pen between them, and were still talking when the clerks went home."
+            }
+          ]
+        },
+        {
+          "id": "sign_and_go",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe_head",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} signed the peace with {foe_head.house} standing up, and was home before the ink was dry."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "twenty_three_keys",
       "scene": "cold-hall",
       "tier": "setpiece",

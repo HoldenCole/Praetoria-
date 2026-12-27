@@ -94,6 +94,14 @@
                 {
                     <p class="ev-prose @(i == 0 && dropCap ? "cap" : "") @(i == 0 && paras[i].Length > 1 && paras[i][1] == ' ' ? "word" : "")">@(i == 0 ? Prose(paras[i]) : paras[i])</p>
                 }
+                @* somebody in it was taken after it was written: it does not go on as if they were in the room (the fan's round) *@
+                @if (b.Item.Question == null)
+                {
+                    foreach (var gone in b.Item.Fired.Binding.All.Values.Distinct().Select(w.Char).Where(x => x != null && Praetoria.Core.Systems.FleetSystem.TakenSince(w, x)))
+                    {
+                        <p class="ev-prose" data-taken-since="@gone!.Id">This was written before @gone.Name was taken. It is out of date about @Praetoria.Core.Pronoun.Him(gone).</p>
+                    }
+                }
                 @* what they have not forgotten (docs/EVENTS.md, "They remember") *@
                 @if (b.Item.Question == null && lead.ch != null && Recollection.For(w, G.Content!, b.Item.Fired) is { } past && past.Who.Id == lead.ch.Id)
                 {

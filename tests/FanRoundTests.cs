@@ -90,4 +90,30 @@ public class FanRoundTests
         for (int i = 0; i < 300; i++) Assert.True(taken.Add(HullBook.Fresh("house_x", "frigate", words, taken)));
         Assert.DoesNotContain(taken, n => n.EndsWith(" II", StringComparison.Ordinal) || n.EndsWith(" IV", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData(0, 0)] [InlineData(9, 1)] [InlineData(-9, 2)]
+    public void ALongWarOver_IsSignedInARoom_Once(int lead, int version)
+    {
+        var tc = Start(); var w = tc.World; var me = w.Protagonist!; var foe = Other(w); tc.EndTurn();
+        w.Wars.RemoveAll(x => x.Involves(me.HouseId)); w.Turn = 6;
+        w.PastWars.Add(new War { HouseA = me.HouseId, HouseB = foe.Id, Since = 2, Ended = 6, ScoreA = Math.Max(0, lead), ScoreB = Math.Max(0, -lead) });
+        var card = Assert.Single(tc.BeginTurn(), b => b.Fired.Def.Id == TableSystem.PeaceCard);
+        Assert.Equal(version, card.Fired.Version); Assert.Equal(Economy.HeadOf(w, foe)!.Id, card.Fired.Binding.All["foe_head"]);
+        tc.EndTurn(); Assert.DoesNotContain(tc.BeginTurn(), b => b.Fired.Def.Id == TableSystem.PeaceCard);
+    }
+
+    [Fact]
+    public void AShortWar_HasNoTreatyRoom_AndTheTakenAskForNothing()
+    {
+        var tc = Start(); var w = tc.World; var me = w.Protagonist!; var foe = Other(w); w.Turn = 6;
+        w.PastWars.Add(new War { HouseA = me.HouseId, HouseB = foe.Id, Since = 5, Ended = 6 });
+        Assert.DoesNotContain(TableSystem.Scenes(w), s => s.Flag == TableSystem.PeaceMade);
+        var kin = w.LivingCharacters().First(c => c.HouseId == me.HouseId && c.Id != me.Id && c.Age >= 18);
+        Assert.False(FleetSystem.TakenSince(w, kin)); FleetSystem.Hold(w, kin, foe.Id); Assert.True(FleetSystem.TakenSince(w, kin));
+        w.Turn++; Assert.False(FleetSystem.TakenSince(w, kin));
+        // nobody whose house is at war with yours asks for a card
+        var them = w.LivingCharacters().First(c => c.HouseId == foe.Id); w.Wars.Add(new War { HouseA = me.HouseId, HouseB = foe.Id, Since = w.Turn });
+        SchemeEnds.Raise(w, SchemeEnds.FoundFriend, them); Assert.False(w.HasFlag(SchemeEnds.Flag));
+    }
 }
