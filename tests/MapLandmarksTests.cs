@@ -15,7 +15,7 @@ public class MapLandmarksTests
     private static (World w, HoldingCatalog cat) Start()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), 1);
-        CitySystem.Seed(w, Content.Holdings); return (w, Content.Holdings);
+        ProvinceSystem.Seed(w, Content.Holdings); return (w, Content.Holdings);
     }
 
     [Fact]
