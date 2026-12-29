@@ -1,0 +1,31 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* Who speaks for the joined worlds (docs/SPEAKER.md), in the Senate window: their face, what they ask, what they have been given, and how they think of the house. *@
+@{ var w = G.World!; var s = w.Speaker; var c = SpeakerSystem.Person(w); }
+@if (s != null && c != null)
+{
+    var worlds = SpeakerSystem.Worlds(w, s); string where = SpeakerSystem.RegionName(w, s);
+    <Section Title="@($"The voice of {where}")" Info="@($"Worlds that were not always of the Reach have put their names together, and sent one person to speak for them all. Whoever leads the Reach may give them what they ask. Told no {Counted.Word(SpeakerSystem.Patience)} times, they shut their doors. When they have a seat it votes with the house that gave it.")">
+        <Right><span>since year @s.Since</span></Right>
+        <ChildContent>
+        <div class="st-card" data-speaker="@(s.Shut ? "shut" : s.Ask.Length > 0 ? s.Ask : "quiet")">
+            <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="#5a6a72" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@c.Name</b>@($", for {Deeds.List(worlds.Take(4).Select(h => h.Name))}{(worlds.Count > 4 ? $" and {Counted.Word(worlds.Count - 4)} more" : "")}")</p>
+                <p class="st-ask">@(s.Ask.Length > 0 ? $"They ask for {SpeakerSystem.AskSays(s.Ask)}." : s.Shut ? "Their doors are shut to the Reach." : "They ask for nothing just now.")</p>
+                @if (s.Promised > 0) { <p class="st-sub">@($"You have promised it by the end of year {s.Promised}.")</p> }
+                @if (s.Ask.Length > 0 && s.Shut) { <p class="st-sub">Their doors are shut until they have something.</p> }
+                <Meter Label="Of your house" Value="@s.Regard" Max="100" Text="@s.Regard.ToString()" Tip="What the joined worlds think of your house" />
+                <div class="st-acts">@foreach (var a in SpeakerSystem.Acts) { <DeedPlate @key="a" Of="speaker" Act="@a" /> }</div>
+                @if (s.Got.Count > 0) { <div class="st-line"><span class="st-k">They have</span><span>@Deeds.List(s.Got.Select(SpeakerSystem.AskSays))@(s.Got.Contains("seat") && w.House(s.SeatWith) is { } with ? $". Their seat votes with {(with.Id == w.Protagonist!.HouseId ? "you" : with.Name)}" : "").</span></div> }
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

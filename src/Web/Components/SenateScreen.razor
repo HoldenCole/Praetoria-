@@ -245,6 +245,8 @@
             }
         }
 
+        <SpeakerPanel />
+        <VastPanel Card="true" OnGo="OnGo" />
         @* the motions before the chamber: each one an entry, its tally as a bar, the house's vote as joined plates, the roll call under it *@
         <Section Title="Before the chamber" Count="@(motions > 0 ? motions.ToString() : "")" Info="Motions are voted at the year's end, by weight of seats; a tie fails, unless the one presiding is for it. Click a motion to colour the seats by how they lean on it."
                  IsEmpty="@(sen.Docket.Count == 0)" EmptyIcon="scroll-quill" EmptyLine="@("Nothing is before the Senate this year." + (sen.MayPropose ? " What you could move is under Motions; one moved now is voted at the end of next year." : ""))" EmptyLink="@(sen.MayPropose ? "Move a motion" : "")" OnEmptyLink='() => Pick("move")'>

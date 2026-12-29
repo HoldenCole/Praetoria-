@@ -155,6 +155,13 @@ public sealed class World
     /// <summary>The station at the edge of the dark (docs/PICKET.md), and the head's place aboard somebody else's ship (docs/RANKS.md).</summary>
     public Picket? Picket { get; set; }
     public Berth? Berth { get; set; }
+    /// <summary>What has gone wrong on the worlds of uncommon kinds, leave to cross the nations' skies, the companies of honour, who speaks for the joined worlds, and the work that divides the Reach
+    /// (docs/WORLD_KINDS.md, PASSAGE.md, HALLS.md, SPEAKER.md, VAST_WORK.md).</summary>
+    public List<WorldTrouble> WorldTroubles { get; set; } = new();
+    public List<Passage> Passages { get; set; } = new();
+    public List<Hall> Halls { get; set; } = new();
+    public Speaker? Speaker { get; set; }
+    public VastWork? Vast { get; set; }
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();

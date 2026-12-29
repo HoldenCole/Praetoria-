@@ -1,0 +1,19 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The right to pass through a nation's sky (docs/PASSAGE.md): whether the house has leave, until when, how often it has given offence, and what may be done. On the nation's own page and on each of its systems. *@
+@{ var w = G.World!; var n = w.Nation(NationId); }
+@if (n is { OnMap: true, Fallen: false } && w.House(n.HouseId) != null)
+{
+    var leave = PassageSystem.Leave(w, n.Id); bool may = PassageSystem.May(w, n); int times = PassageSystem.Times(w, n); string name = PassageSystem.Name(w, n);
+    string says = leave != null ? $"Your ships may cross this sky until the end of year {leave.Until}, {(leave.Kind == "treaty" ? "by the treaty" : "by a paper that nobody mentions")}." : w.AtWar(w.Protagonist!.HouseId, n.HouseId) ? $"You are at war with {name}, and nobody is asking for leave."
+        : may ? "This sky is open to ships of the Reach." : $"This is the sky of {name}, and your ships have no leave to cross it. A fleet found here at the year's end gives offence.{(times > 0 ? $" Yours has done so {Counted.Often(times)}." : "")}";
+    <div class="mw-nar st-town st-place" data-passage="@n.Id"><h4><Icon Name="scroll-unfurled" Tone="ivory" Size="18" />The right to pass</h4><p>@says</p>
+        <div class="st-acts">@foreach (var a in new[] { "buy", "treaty", "apologise" }) { <DeedPlate @key="a" Of="pass" Act="@a" Target="@n.Id" /> }</div></div>
+}
+@code {
+    [Parameter] public string NationId { get; set; } = "";
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

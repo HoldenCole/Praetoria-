@@ -44,3 +44,10 @@
 .es2-l3 { grid-column: 2 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: .4rem; align-items: baseline; padding: .35rem 0 .3rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .es2-l3 .st-acts { grid-column: 1 / -1; } .es2-purse .ico, .es2-purse svg { align-self: center; } .es2-purse { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; } .es2-purse b { color: var(--ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .es2-l3 { grid-template-columns: 1fr; row-gap: .3rem; } .st-pair { grid-template-columns: 1fr; row-gap: .6rem; } }
+.st-place h4 { display: flex; align-items: center; gap: .5rem; }
+.st-hall + .st-hall { border-top: 1px solid rgba(255, 255, 255, .06); }
+.st-vast { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 1.3333rem; padding: .8rem 1.3333rem 1rem 2rem; align-items: start; }
+.st-vast-p { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid rgba(255, 255, 255, .12); } .st-vast-p.building { filter: saturate(.75) brightness(.9); } .st-vast-p.halted, .st-vast-p.ruin { filter: saturate(.25) brightness(.65); }
+.st-steps.st-five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .st-steps.st-five li { font-size: .8667rem; padding: .3rem .4rem; }
+.st-place .st-steps.st-five { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .st-vast { grid-template-columns: 1fr; } .st-steps.st-five { grid-template-columns: 1fr; } }

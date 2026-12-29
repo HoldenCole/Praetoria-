@@ -1,0 +1,2761 @@
+{
+  "//": "WORLDS OF MORE KINDS, THE RIGHT TO PASS, THE COMPANIES OF HONOUR, THE VOICE OF THE JOINED WORLDS, AND THE WORK THAT DIVIDES THE REACH (docs/WORLD_KINDS.md, PASSAGE.md, HALLS.md, SPEAKER.md, VAST_WORK.md). Each is drawn on a flag that begins stirs_ (src/Core/Systems/Deeds.cs); a choice offers the same deed as the windows do.",
+  "events": [
+    {
+      "id": "the_shade_of_the_bakery",
+      "scene": "petition",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:tidelocked",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_moon_through_the_roof",
+      "scene": "city-roof",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:ringed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_ladder_has_nine_rungs",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:drowned",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lift_comes_up_empty",
+      "scene": "dark-table",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:hollowed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_first_yellow_leaf",
+      "scene": "treaty-room",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:slow",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it_can_be_heard_for_three_days",
+      "scene": "dead-ground",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_world:glass",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "mend"
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "move"
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "use"
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "world",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody_had_asked",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_pass_insult",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sorry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "apologise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "apologise"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "stand"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "stand"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_chair_on_the_stone_floor",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_pass_again",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sorry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "apologise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "apologise"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "stand"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "stand"
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_paper_in_a_loaf",
+      "scene": "night-door",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_pass_offer",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_loaf",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "buy"
+            }
+          ]
+        },
+        {
+          "id": "in_the_open",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "treaty"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "treaty"
+            }
+          ]
+        },
+        {
+          "id": "only_bread",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three_loaves_on_one_step",
+      "scene": "dock-office",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_pass_usual",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_treaty",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "treaty"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "pass",
+              "act": "treaty"
+            }
+          ]
+        },
+        {
+          "id": "speak_first",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} told the Senate about the bread, and the Senate laughed, and then began to think about it."
+            }
+          ]
+        },
+        {
+          "id": "another_door",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} had a door made for the bakers, and took a little on each loaf."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nine_nights_and_a_bell",
+      "scene": "hall-ring",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "pupil",
+          "when": [
+            {
+              "type": "age",
+              "role": "pupil",
+              "op": "gte",
+              "value": 14
+            },
+            {
+              "type": "charFlag",
+              "role": "pupil",
+              "flag": "stir_hall_young",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_asks:bell",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_chair_that_nobody_sits_in",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "pupil",
+          "when": [
+            {
+              "type": "age",
+              "role": "pupil",
+              "op": "gte",
+              "value": 14
+            },
+            {
+              "type": "charFlag",
+              "role": "pupil",
+              "flag": "stir_hall_young",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_asks:table",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nine_hundred_steps",
+      "scene": "bed-row",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "pupil",
+          "when": [
+            {
+              "type": "age",
+              "role": "pupil",
+              "op": "gte",
+              "value": 14
+            },
+            {
+              "type": "charFlag",
+              "role": "pupil",
+              "flag": "stir_hall_young",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_asks:stair",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "send"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home_by_the_long_road",
+      "scene": "triumph",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "pupil",
+          "when": [
+            {
+              "type": "age",
+              "role": "pupil",
+              "op": "gte",
+              "value": 14
+            },
+            {
+              "type": "charFlag",
+              "role": "pupil",
+              "flag": "stir_hall_young",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_passed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_what_it_was",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "pupil",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{pupil.name} came home from the test, and talked until it was light."
+            }
+          ]
+        },
+        {
+          "id": "tell_everybody",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} let it be known, at every table, that {pupil.name} had passed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_hour_it_ended",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "pupil",
+          "when": [
+            {
+              "type": "age",
+              "role": "pupil",
+              "op": "gte",
+              "value": 14
+            },
+            {
+              "type": "charFlag",
+              "role": "pupil",
+              "flag": "stir_hall_young",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_failed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "be_interested",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "pupil",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "pupil",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{pupil.name} said at what hour it had ended. It was the last one."
+            }
+          ]
+        },
+        {
+          "id": "give_work",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "pupil",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{pupil.name} came out for the work, and was not asked about anything."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where_are_we_to_stand",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "master",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "master",
+              "flag": "stir_hall_master",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_hall_war",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "show_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "call"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "call"
+            }
+          ]
+        },
+        {
+          "id": "dry_the_coats",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "gift"
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "hall",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_letter_many_hands",
+      "scene": "petition",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_comes",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eleven_days_by_the_old_road",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_asks:road",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_trial_in_the_wrong_tongue",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_asks:judges",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_public_gallery",
+      "scene": "senate",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_asks:seat",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_same_as_a_rich_world",
+      "scene": "coin-piles",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_asks:dues",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "grant"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "speak"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "promise"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_street_with_your_name",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_given",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_for_a_plate",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ]
+        },
+        {
+          "id": "visit_the_street",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went to see a short street, and worked the pump, and people talked of it for years."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read_out_with_the_date",
+      "scene": "senate",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_broken",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_was",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ]
+        },
+        {
+          "id": "say_nothing",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} passed {speaker.name} on the stairs of the Senate, and had nothing to say."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_hinges_had_been_oiled",
+      "scene": "unrest",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "stir_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_speaker_shut",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit_down_with_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "speaker",
+              "act": "dine"
+            }
+          ]
+        },
+        {
+          "id": "say_you_hear",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} knocked at a shut door in the far worlds. After a while somebody asked, through it, what {self.he} wanted."
+            }
+          ]
+        },
+        {
+          "id": "wait_them_out",
+          "effects": [
+            {
+              "type": "log",
+              "text": "The doors stayed shut, and nobody in the Reach seemed to be in a hurry about it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twenty_years_from_tuesday",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_stage:1",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "inquiry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_spine_goes_up",
+      "scene": "quiet-yard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_stage:2",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "inquiry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_river_went_somewhere_else",
+      "scene": "ramp",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_stage:3",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "inquiry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_it_would_have_bought",
+      "scene": "treaty-room",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_stage:4",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "inquiry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_last_four_years",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_stage:5",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "inquiry",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "inquiry"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_box_of_keys",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_hands",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "take"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "take"
+            }
+          ]
+        },
+        {
+          "id": "against",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "against"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_cranes_left_standing",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_halted",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "pay"
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "take"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "take"
+            }
+          ]
+        },
+        {
+          "id": "argue",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "vast",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_can_see_it_from_four_worlds",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_ruin",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_third_chair",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat for an evening by what was left of it, with the two who had fought over it longest."
+            }
+          ]
+        },
+        {
+          "id": "use_the_stone",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took stone from the ruin, and built something small with it that was finished in a year."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it_was_smaller_in_the_drawing",
+      "scene": "triumph",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maker",
+              "flag": "stir_vast_master",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "against",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "against",
+              "flag": "stir_vast_against",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_vast_done",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_front",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was at the opening, at the front, and held an old hand."
+            }
+          ]
+        },
+        {
+          "id": "the_back",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "against",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was at the opening, at the back, and read four hundred and nine names."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

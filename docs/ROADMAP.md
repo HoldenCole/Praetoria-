@@ -11,7 +11,7 @@ The political and economic landscape has been looked at, and a plan in five step
 and wars for fuel (docs/BOOMS.md), prices by region and convoys (docs/REGIONS_TRADE.md), the parties and trade on the map, and the State of the Reach.
 **Six things that stir of themselves** (docs/STIRRINGS.md) are built: guests, habits that rub off, houses banded for an Act, a civil war
 in three stages, captains sent after you by name, and towns in the far country. **Four more, picked by the owner**, are built: the estates' own purses (docs/ESTATES.md),
-a council that helps or hinders itself (docs/CABINET.md), a start as a junior officer (docs/RANKS.md) and a cold posting at the edge of the dark (docs/PICKET.md).
+a council that helps or hinders itself (docs/CABINET.md), a start as a junior officer (docs/RANKS.md) and a cold posting at the edge of the dark (docs/PICKET.md). Then five more: a voice for the joined worlds (docs/SPEAKER.md), three companies of honour (docs/HALLS.md), leave to cross a nation's sky, private and rare until a law or a treaty makes it ordinary (docs/PASSAGE.md), six uncommon kinds of world (docs/WORLD_KINDS.md) and one vast work that divides the Reach (docs/VAST_WORK.md).
 Next, also picked by the owner from docs/IDEAS_FROM_OTHER_GAMES.md: member worlds with a voice, companies of honour, paying for the right to pass (a rare private
 bargain at first, made ordinary by law or treaty at a higher level), worlds of more kinds, and a great work that divides people.
 Waiting for the owner's word: parties that rise and fall, and where money meets power.

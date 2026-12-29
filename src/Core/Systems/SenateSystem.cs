@@ -69,6 +69,7 @@ public sealed partial class SenateSystem
         weight += OrderSystem.WeightOf(w, h);                                                         // a great general, a great banker, a house with clients (docs/REPUBLIC.md stage 3)
         weight += PolicySystem.Modifier(w, Policies, houseId, "senate_weight");                       // the franchise, the bench's platform, the old blood's regard
         weight += LateSinks.Weight(w, houseId);                                                       // an endowment of the Reach, for some years (L-07)
+        weight += SpeakerSystem.Seat(w, houseId);                                                     // the seat of the joined worlds, and whom it votes with (docs/SPEAKER.md)
         return Math.Max(1, weight);
     }
 

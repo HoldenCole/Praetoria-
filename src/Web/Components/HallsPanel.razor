@@ -1,0 +1,37 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The companies of honour (docs/HALLS.md), under the household in the House window: three of them, each with its master, its rule and its test, what it thinks of the house, whom of the house it has, and what may be done. *@
+@{ var w = G.World!; }
+@if (w.Halls.Count > 0)
+{
+    <Section Title="Companies of honour" Info="@($"Three bodies of fighters that everybody has heard of. They cannot be hired. Send one of your house, between {HallSystem.Youngest} and {HallSystem.Oldest}, and they are taught for {Counted.Word(HallSystem.Term)} years and tested. A company that thinks well enough of you may be asked to your war, unless its own rule forbids it.")">
+        <ChildContent>
+        @foreach (var h in w.Halls)
+        {
+            var o = HallSystem.OrderOf(h.Id)!; var m = w.Char(h.MasterId); var pupil = w.Char(h.PupilId);
+            <div class="st-card st-hall" data-hall="@h.Id" @key="h.Id">
+                <Portrait Id="@(m?.Id ?? "")" Name="@(m?.Name ?? "")" Sex="@(m?.Sex ?? "")" Age="@(m?.Age ?? 50)" Accent="#6a5f52" Size="84" Height="104" />
+                <div class="st-body">
+                    <p class="st-hd"><b>@o.Name</b>@(m == null ? "" : $", {m.Name}, {o.Master}")</p>
+                    <p class="st-sub">@($"{o.Says} {o.Rule}")</p>
+                    <p class="st-sub"><b>The test: </b>@o.Test</p>
+                    <Meter Label="Of your house" Value="@h.Regard" Max="100" Target="@HallSystem.Comes" Text="@h.Regard.ToString()" Tip="@($"How well they think of your house. At {HallSystem.Comes} they may be asked to your war")" />
+                    @if (HallSystem.With(w, h)) { <p><span class="st-on"><Icon Name="flag-objective" Tone="ivory" Size="15" />@($"With you in your war, until the end of year {h.With}")</span></p> }
+                    @if (pupil != null && h.PupilId.Length > 0) { <p class="st-sub">@($"{pupil.Name} is with them, and is tested in year {h.PupilSince + HallSystem.Term}.")</p> }
+                    @if (h.Members.Count > 0) { <p class="st-sub">@($"{Deeds.List(h.Members.Select(id => w.Char(id)?.Name ?? ""))} {(h.Members.Count == 1 ? "is" : "are")} of the company.")</p> }
+                    <div class="st-acts">
+                        @if (h.PupilId.Length == 0) { foreach (var c in HallSystem.CouldGo(w).Take(4)) { <DeedPlate @key="c.Id" Of="hall" Act="send" Target="@($"{h.Id}:{c.Id}")" HideShut="true" /> } }
+                        @foreach (var a in new[] { "home", "gift", "call" }) { <DeedPlate @key="a" Of="hall" Act="@a" Target="@h.Id" /> }
+                    </div>
+                </div>
+            </div>
+        }
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

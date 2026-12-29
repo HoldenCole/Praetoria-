@@ -11,7 +11,7 @@ public static class HunterSystem
 {
     public const string WhoChar = "stir_hunter", HiredFlag = "stirs_hunter_hired", StrikesFlag = "stirs_hunter_strikes", BeatenFlag = "stirs_hunter_beaten", BackFlag = "stirs_hunter_returns", LastKey = "hunter_last", DuelKey = "hunter";
     public static readonly string[] Acts = { "write", "outbid", "guard", "duel", "trap", "payoff", "nothing", "spare", "hire", "hand", "kill", "welcome", "away" };
-    public static readonly string[] Facts = { "hunter_ship", "hunter_look", "hunter_scar", "hunter_employer", "hunter_took", "hunter_record", "hunter_world" };
+    public static readonly string[] Facts = { "hunter_ship", "hunter_look", "hunter_seen", "hunter_scar", "hunter_employer", "hunter_took", "hunter_record", "hunter_world" };
     public const int First = 6, Every = 6, HatedAt = -25, StrikeEvery = 2, PayCredits = 6, HireCredits = 5, GuardCredits = 3, TrapHulls = 5, QuietYears = 3, MostTaken = 8, MostRaids = 4;
 
     private static readonly string[] Ships = { "Latecomer", "Second Opinion", "Hard Winter", "Nobody's Daughter", "Fair Warning", "The Long Memory", "Quiet Word", "Small Print", "Last Tenant", "Ready Money" };
@@ -99,5 +99,5 @@ public static class HunterSystem
         }
         return null;
     }
-    public static string? Fact(World w, string key) => w.Hunter is not { } h ? null : key switch { "hunter_ship" => Bare(h.Ship), "hunter_look" => h.Look, "hunter_scar" => h.Scar.Length > 0 ? h.Scar : null, "hunter_employer" => Employer(w)?.Name, "hunter_took" => Money.Credits(h.Took), "hunter_record" => h.Record.Count > 0 ? h.Record[0].TrimEnd('.').ToLowerInvariant()[..1] + h.Record[0].TrimEnd('.')[1..] : null, "hunter_world" => w.Galaxy?.System(h.SystemId)?.Name, _ => null };
+    public static string? Fact(World w, string key) => w.Hunter is not { } h ? null : key switch { "hunter_ship" => Bare(h.Ship), "hunter_look" => h.Look, "hunter_seen" => Counted.Cap(h.Look), "hunter_scar" => h.Scar.Length > 0 ? h.Scar : null, "hunter_employer" => Employer(w)?.Name, "hunter_took" => h.Took <= 0 ? "nothing at all" : Money.Credits(h.Took), "hunter_record" => h.Record.Count > 0 ? h.Record[0].TrimEnd('.').ToLowerInvariant()[..1] + h.Record[0].TrimEnd('.')[1..] : null, "hunter_world" => w.Galaxy?.System(h.SystemId)?.Name, _ => null };
 }

@@ -28,7 +28,7 @@
 <div class="sysp @(Infrastructure ? "infra" : "")" data-system="@sys.Id">
     @if (sys.Description.Length > 0 && !Infrastructure) { <p class="sysp-lede">@sys.Description</p> }
     @if (!Infrastructure && UnlitSystem.PlaceAt(w, sys.Id) is { } found) { <div class="mw-nar" data-wild-place="@found.Id"><h4>@found.Name</h4><p>@found.Says</p><p class="kp">Found by a ship of yours in year @found.Found.</p></div> }
-    @if (!Infrastructure) { <TownBlock SystemId="@sys.Id" /><PicketPanel SystemId="@sys.Id" /> }
+    @if (!Infrastructure) { <TownBlock SystemId="@sys.Id" /><PicketPanel SystemId="@sys.Id" /><PlaceBlocks SystemId="@sys.Id" /> }
     @if (planet == null)
     {
         var fc = new FoundColonyCommand(me.Id, sys.Id, cat); string? why = fc.Refusal(ctx);

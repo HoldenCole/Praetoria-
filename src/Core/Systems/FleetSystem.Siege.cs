@@ -108,9 +108,10 @@ public sealed partial class FleetSystem
     public static (int hulls, int readiness, double attack, int guard, int chance) StormOdds(World w, Holding h, string besieger, int walls)
     {
         var fleets = Stormers(w, h, besieger).ToList(); int hulls = fleets.Sum(f => f.Strength);
-        double attack = fleets.Sum(f => f.Strength * f.Readiness / 100.0); int guard = (int)Math.Round(StormWallWeight * Math.Max(1, walls) * (1 + GreatWorks.FortressPct(w, h.SystemId) / 100.0));   // a fortress's walls count more (GreatWorks)
+        double attack = fleets.Sum(f => f.Strength * f.Readiness / 100.0); int guard = (int)Math.Round(StormWallWeight * Math.Max(1, walls) * (1 + (GreatWorks.FortressPct(w, h.SystemId) + HallSystem.WallHelp(w, h.OwnerId)) / 100.0));   // a fortress's walls count more (GreatWorks), and so do walls that a company of honour stands on (docs/HALLS.md)
         int readiness = hulls == 0 ? 0 : (int)Math.Round(100 * attack / hulls);
         int chance = attack <= 0 ? 0 : Math.Clamp((int)Math.Round(100 * attack / (attack + guard)), StormMin, StormMax); if (attack > 0 && w.Sieges.TryGetValue(h.Id, out var gs) && gs.Gate && gs.BesiegerId == besieger) chance = Math.Min(StormMax, chance + Ruses.GateChance);   // somebody inside will open to them
+        if (attack > 0) chance = Math.Min(StormMax, chance + HallSystem.StormHelp(w, besieger));
         return (hulls, readiness, attack, guard, chance);
     }
     public static int StormManpower(int walls) => StormManpowerPerWall * Math.Max(1, walls);

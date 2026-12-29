@@ -437,7 +437,7 @@
     {
       "id": "eleven_empty_crates",
       "title": "Eleven Empty Crates",
-      "body": "The crates have come in on time, all of them, with the seals whole. There is nothing in them. In the last there is a chair, and on the chair a receipt, made out to you in full and signed {captain.name}, of the {fact:hunter_ship|ship}. It was done at {fact:hunter_world|the crossing}, between one watch and the next, while the crew ate their dinner on the other side of a door. That makes {fact:hunter_took|a good deal} so far. “{captain.He} came through here a week ago,” the dock officer says. “{fact:hunter_look|Nobody could forget that face}. {captain.He} held the gate for me.” Your steward turns the receipt over. On the back it says: “The chair is yours. I thought that you might want to sit down.”",
+      "body": "The crates have come in on time, all of them, with the seals whole. There is nothing in them. In the last there is a chair, and on the chair a receipt, made out to you in full and signed {captain.name}, of the {fact:hunter_ship|ship}. It was done at {fact:hunter_world|the crossing}, between one watch and the next, while the crew ate their dinner on the other side of a door. That makes {fact:hunter_took|a good deal} so far. “{captain.He} came through here a week ago,” the dock officer says. “{fact:hunter_seen|Nobody could forget that face}. {captain.He} held the gate for me.” Your steward turns the receipt over. On the back it says: “The chair is yours. I thought that you might want to sit down.”",
       "choices": {
         "return_the_chair": "Take {captain.him} back the chair yourself, and a blade with it.",
         "fill_the_crates": "Fill eleven crates with marines, and send them the same way.",

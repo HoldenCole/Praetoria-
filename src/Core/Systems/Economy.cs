@@ -282,6 +282,10 @@ public sealed class Economy
         foreach (var (source, delta) in Patronage.Lines(world, _catalog, houseId)) ledger.Add(source, "province", delta);   // a world held under the house that gave it, on a province's terms (L-10)
         foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 
+        foreach (var (source, delta) in WorldKinds.Lines(world, houseId)) ledger.Add(source, "world", delta);     // what a world of an uncommon kind makes well (docs/WORLD_KINDS.md)
+        foreach (var (source, delta) in PassageSystem.Lines(world, houseId)) ledger.Add(source, "tolls", delta);   // cargo sold under leave to pass (docs/PASSAGE.md)
+        foreach (var (source, delta) in VastSystem.Lines(world, houseId)) ledger.Add(source, "work", delta);       // the work that divides the Reach: its cost, and in time its yield (docs/VAST_WORK.md)
+
         if (fleets != null) foreach (var l in FleetLines(world, houseId, fleets, ahead ? _catalog : null)) ledger.Add(l.Source, l.Kind, l.Delta);
         // the men raised last year past what the worlds can muster were hired out to the free companies and the houses: what they fetch,
         // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the

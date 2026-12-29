@@ -1,0 +1,347 @@
+{
+  "texts": [
+    {
+      "id": "the_shade_of_the_bakery",
+      "title": "The Shade of the Bakery",
+      "body": "On {fact:world_name|one of your worlds} it is always evening, and nobody has ever needed a hat. The bakery stood in shadow for two hundred years. Since the spring there has been a stripe of sun on its step. It is as wide as a hand, and it was as wide as a finger. “We put the bread there to keep warm,” says the baker, who has come a long way to tell you this and has a very red nose. “Then the cat would not sit there. Then the bread was toast.” Behind the bakery there are nine streets. In front of it there is a plain where one can fry an egg on the ground, and it is coming up the hill.",
+      "choices": {
+        "mend": "Have the nine streets moved, a house at a time.",
+        "move": "Bring the people away until the evening settles again.",
+        "use": "Sell the hot ground to the smelters, bakery and all.",
+        "let_it_pass": "Send the baker a hat, and wait to see."
+      }
+    },
+    {
+      "id": "a_moon_through_the_roof",
+      "title": "A Moon Through the Roof",
+      "body": "It came through the roof of the school at two in the morning, when there was nobody in it but a caretaker. It is about the size of a loaf. The people of {fact:world_name|one of your worlds} have lived under their ring for as long as they have lived anywhere. They read by it, and are married under it. Nobody had thought of it as something that was up there. “It is quite heavy,” says the caretaker, who has carried it here in a hat box and has not let go of the string. “There have been four since. The last one was the size of a cow. They are all very pretty, on the inside.”",
+      "choices": {
+        "mend": "Set guns on the hills, and break them while they are small.",
+        "move": "Take the people underground until the worst has come down.",
+        "use": "Pay by the ton for whatever lands, and ask no questions.",
+        "let_it_pass": "Mend the roof of the school, and look up more."
+      }
+    },
+    {
+      "id": "the_ladder_has_nine_rungs",
+      "title": "The Ladder Has Nine Rungs",
+      "body": "There is a ladder on the leg of every house on {fact:world_name|one of your worlds}, so that people can come home. At low water it has thirty rungs. At high water it has nine. It has had nine for a month. “The tide came in,” says the harbour master, and turns a wet cap round and round. “That is all. It was on time. It was a very ordinary tide. We stood about with our baskets and waited for it to go away again.” Yesterday there were eight. The people there are not frightened of water, and never have been, and they have begun to carry their grandmothers up to the attic.",
+      "choices": {
+        "mend": "Lengthen the legs of the houses, every one of them.",
+        "move": "Take them off by boat until the water goes down.",
+        "use": "Farm the new water, since there is so much of it.",
+        "let_it_pass": "Count the rungs again in the summer."
+      }
+    },
+    {
+      "id": "the_lift_comes_up_empty",
+      "title": "The Lift Comes Up Empty",
+      "body": "They send it down each morning with bread, and each evening it comes back with a list. That is how it is done at the lowest levels of {fact:world_name|one of your worlds}, where forty people keep the pumps and do not much care for daylight. For a month now it has come up empty. The bread has been taken. There is no list. “I went down as far as I dared,” says the one who works the lift. “It was warm. There was a table laid, with forty places, and the chairs pushed in.” A pause. “There was music, I think. A good way further in. It stopped when I called out.”",
+      "choices": {
+        "mend": "Send a party down, with a long rope and good lamps.",
+        "move": "Bring everyone up, from every level, until it is understood.",
+        "use": "Seal the low levels, and sell what is above them.",
+        "let_it_pass": "Go on sending down the bread."
+      }
+    },
+    {
+      "id": "the_first_yellow_leaf",
+      "title": "The First Yellow Leaf",
+      "body": "It has come in a glass box, with a guard. Nobody on {fact:world_name|one of your worlds} had seen one, though there is a word for it in the old songs. The year there is as long as thirty of ours, and it has been summer since before the oldest of them was born. “We thought that the tree was ill,” says the woman with the box. She is about sixty and is wearing sandals. “Then it was all the trees. Then someone found a book.” She has the book as well. It says what comes next, and how long it lasts, and it has a drawing of a thing called a sledge. She would like to know what a sledge is for.",
+      "choices": {
+        "mend": "Fill the barns, cut the wood, and teach them to skate.",
+        "move": "Bring them somewhere warm, those who will come.",
+        "use": "Let the young ones go for soldiers, and be fed.",
+        "let_it_pass": "Tell her what a sledge is for, and wish her well."
+      }
+    },
+    {
+      "id": "it_can_be_heard_for_three_days",
+      "title": "It Can Be Heard for Three Days",
+      "body": "The whole of {fact:world_name|one of your worlds} is ringing. It is one note, quite low, and it makes the water shiver in the cups. The people there grind lenses out of the ground they walk on, and they know every sound that glass can make, and have gone very quiet. “It is a crack,” says the surveyor. “It started at the far end of the world, on a cold night. It is as wide as a street. One hears it for three days, and then one sees it.” There is a map on the table with a line on it, and a date beside each town that the line goes through. Somebody has sharpened the pencil twice.",
+      "choices": {
+        "mend": "Cut a trench across its path, as deep as it will go.",
+        "move": "Move everybody off the line before the dates come round.",
+        "use": "Sell the pieces, which are very fine and very large.",
+        "let_it_pass": "Look at the dates, and hope that it turns."
+      }
+    },
+    {
+      "id": "nobody_had_asked",
+      "title": "Nobody Had Asked",
+      "body": "The letter from {fact:pass_nation|beyond the Reach} is short, and somebody has taken trouble with it. “A fleet of yours is in our sky at {fact:pass_place|the border}. It has very good manners. It has not fired on anyone, nor taken anything. It has only not asked.” The one who carried it has been told to wait for an answer, and is standing beside the chair, not on the carpet but on the stone next to it. “I was told not to step on anything,” they say, “without leave.” Your own captain wrote last week. It was all about the weather, and what fine empty space it was.",
+      "choices": {
+        "sorry": "Say that the charts were old, and send a present.",
+        "proud": "Say that nobody can own a sky, and sign it.",
+        "ask": "Ask what leave would cost, since it is on the table.",
+        "nothing": "Give the messenger a chair, and no answer."
+      }
+    },
+    {
+      "id": "a_chair_on_the_stone_floor",
+      "title": "A Chair on the Stone Floor",
+      "body": "It is the same messenger, and by now they have their own chair. That makes {fact:pass_times|two} times that ships of yours have lain in the sky of {fact:pass_nation|a nation beyond the Reach} and nobody has asked. There is no letter with it now. “They said that I should just say it,” the messenger tells you. “They said that you do not read.” It is not said rudely. Everyone in the room looks at the floor, where the chair has worn two marks in the stone. “If it were my house,” the messenger says, “and somebody kept coming in, and was always very polite, I think that I should begin to lock the door.”",
+      "choices": {
+        "sorry": "Go down to the messenger, and say it aloud.",
+        "proud": "Say that the sky has room for everybody in it.",
+        "ask": "Ask what leave would cost, and who would take the money.",
+        "nothing": "Have a carpet put under that chair."
+      }
+    },
+    {
+      "id": "a_paper_in_a_loaf",
+      "title": "A Paper in a Loaf",
+      "body": "The knock was at the kitchen door, and it was the cook who let them in. They sell bread, they say. They are a clerk, from the look of the fingers. There is one loaf in the basket, and there is a paper in the loaf, with the seal of {fact:pass_nation|a nation beyond the Reach} on it and a space for a name. “It is leave to pass,” says the clerk. “For your ships. Four years. It is a real seal. I am the person who puts it on.” It is not a thing that is sold. Everybody knows that. The price is {fact:pass_price|a good deal}. “I have two daughters,” the clerk says, “and I was never here, and it really is quite good bread.”",
+      "choices": {
+        "buy_the_loaf": "Buy the loaf, and never speak of it.",
+        "in_the_open": "Send the clerk home with a proper offer, in the open.",
+        "only_bread": "Pay for the bread, and give back the paper."
+      }
+    },
+    {
+      "id": "three_loaves_on_one_step",
+      "title": "Three Loaves on One Step",
+      "body": "There were three of them at the kitchen door this morning, each with a basket, and each pretending not to know the others. Your cook has asked if there is to be a queue. “It is hardly a secret any longer,” says your steward. “The harbour has a name for it. They ask a captain if he has had his bread.” It began as one paper, signed at night, for the sky of {fact:pass_nation|a nation beyond the Reach}. By now every house with a ship wants to know who your baker is. “Somebody will stand up and ask for a law,” the steward says. “It may as well be a law that we like.”",
+      "choices": {
+        "a_treaty": "Make a treaty of it, for every house of the Reach.",
+        "speak_first": "Tell the Senate yourself, before anybody asks.",
+        "another_door": "Ask the bakers to use the side door."
+      }
+    },
+    {
+      "id": "nine_nights_and_a_bell",
+      "title": "Nine Nights and a Bell",
+      "body": "Everybody knows about the Ninth Bell. They board ships. There are never more than nine hundred of them, and when one does not come back the bell in their hall is rung once, and somebody new is sent for. It was rung in the spring. “I do not ask people,” says {master.name}, who is the keeper of the bell and has not taken off a very old coat. “I go and look at them, and then I tell them how it is done. Nine nights, awake, beside the bell. Alone. There is nothing to do.” The old eyes go past you, to where {pupil.name} is pretending to read. “Most of them,” says {master.first}, “find that they would rather have been shot at.”",
+      "choices": {
+        "send": "Let {pupil.first} go, and do not ask about the nights.",
+        "gift": "Send them good rope for the bell, and keep {pupil.first}.",
+        "keep": "Say that nobody of yours is ready to be rung for."
+      }
+    },
+    {
+      "id": "the_chair_that_nobody_sits_in",
+      "title": "The Chair That Nobody Sits In",
+      "body": "At the inn there is a table laid for two, and {master.name} is at it, with a scar for every course. The other chair is empty, and is going to stay so. They always keep one. It is for whoever has been wronged and has not come in yet. “We used to fight for money,” says {master.first}. “Then for each other. Then we found that there was a good deal else that wanted doing.” The Empty Chair will teach {pupil.name} for three years, and then there is a dinner. “It will be with somebody who has beaten {pupil.him}. Badly, and in public. {pupil.He} must raise a glass to them. We can always tell if it is meant.”",
+      "choices": {
+        "send": "Let {pupil.first} go, and learn how to lose at dinner.",
+        "gift": "Send a case of wine for the table, and keep {pupil.first}.",
+        "keep": "Finish the soup, and say that it is not for you."
+      }
+    },
+    {
+      "id": "nine_hundred_steps",
+      "title": "Nine Hundred Steps",
+      "body": "{master.name} has asked to see the infirmary first, and has gone down the whole row of beds and tucked in the ones that needed it. They are called the Unpaid. They walk on to other people's battlefields and carry off whoever is still breathing, from either side, and they have never taken a coin for it. “There is a stair,” says {master.first}. “Nine hundred steps. One goes up it with somebody on one's back. That is not the test.” {pupil.name} has been listening from the door. “At the top one puts them down,” {master.first} says, not turning round. “And then one goes back down for the next. We watch the faces, when they remember that there is a next.”",
+      "choices": {
+        "send": "Let {pupil.first} go, with good boots and no money.",
+        "gift": "Send them blankets for the winter, and keep {pupil.first}.",
+        "keep": "Thank them for the beds, and say no."
+      }
+    },
+    {
+      "id": "home_by_the_long_road",
+      "title": "Home by the Long Road",
+      "body": "{pupil.name} has come home on foot from the harbour, which is eleven miles, because it did not seem worth troubling anyone for a carriage. {pupil.He} is thinner. {pupil.He} has a way of standing now, with {pupil.his} weight on both feet, that makes other people put things down. “{pupil.first} passed,” says {master.name}, who walked behind the whole way and does not look tired either. “It was close. It is meant to be close.” {pupil.first} is of {fact:hall_name|the company} now, for life. The cook has made everything that {pupil.he} used to like. {pupil.He} has eaten it all, and washed the plate, and looked surprised when somebody tried to take it.",
+      "choices": {
+        "ask_what_it_was": "Ask {pupil.him} what happened, and listen until morning.",
+        "tell_everybody": "Have it told at every table in the Reach."
+      }
+    },
+    {
+      "id": "the_hour_it_ended",
+      "title": "The Hour It Ended",
+      "body": "{pupil.name} is home, and is in the room that was {pupil.his} as a child, with the door shut. The bag has not been unpacked. Three years, and it did not take. {master.name} has written, in a large plain hand. “It is no disgrace. Four in five of them go home. I went home myself, the first time.” That has been underlined. “{pupil.first} will tell you the hour at which it ended, or {pupil.he} will not. If {pupil.he} does, then do not be kind about it. Be interested.” There is a light under the door. It has been there since yesterday, and nobody has heard anything through it, not even the bed.",
+      "choices": {
+        "be_interested": "Go in, sit on the floor, and be interested.",
+        "give_work": "Slide a job under the door that wants doing today."
+      }
+    },
+    {
+      "id": "where_are_we_to_stand",
+      "title": "Where Are We to Stand",
+      "body": "There was no band. One of your sentries looked up in the rain and somebody was there, with a hood on and a lantern shut, and rather a lot of other people behind. “We heard that you had a war,” says {master.name}. {master.He} has been told about it, it seems, by a carter. {fact:hall_name|The company} does not hire itself to anyone. It has turned down kings, and sent the money back with the postage paid. But they have thought about you, over there at {fact:hall_at|their hall}, and there was a vote. “We should like to know only two things,” says {master.first}. “Is there anywhere to dry a coat? And where are we to stand?”",
+      "choices": {
+        "show_them": "Show {master.him} the worst place on the map.",
+        "dry_the_coats": "Dry the coats, feed them, and send them home warm.",
+        "not_yet": "Thank them, and say that it has not come to that."
+      }
+    },
+    {
+      "id": "one_letter_many_hands",
+      "title": "One Letter, Many Hands",
+      "body": "It is a long letter, because everyone had to sign it. There are names in four alphabets. One is a thumb, in blue ink. It is from {fact:speaker_worlds|worlds} that were not always of the Reach, and it says that they are tired of writing one at a time. “So they have sent me,” says {speaker.name}. “I am to talk for all of them. I have been told to be polite for a year, and then to see.” {speaker.He} has a room above a shoemaker's, and one good jacket. They want {fact:speaker_ask|something}, to begin with. “It is not much,” says {speaker.first}. “But I am to watch your face while I ask for it, and write home what it did.”",
+      "choices": {
+        "give": "Give it to them, and let {speaker.him} watch your face.",
+        "speak": "Offer to speak for them in the Senate yourself.",
+        "promise": "Promise it, and tell {speaker.him} the year.",
+        "no": "Tell {speaker.him} no, politely."
+      }
+    },
+    {
+      "id": "eleven_days_by_the_old_road",
+      "title": "Eleven Days by the Old Road",
+      "body": "{speaker.name} has brought you a pear. It was a good pear when it left home, eleven days ago. “That is the whole of my speech,” says {speaker.first}, and puts it on your desk, where it settles. “We grow the best fruit in the Reach. Nobody here has ever tasted it. They think that we are lying.” What {fact:speaker_region|the joined worlds} want is a road of their own to the capital: lamps, a few docks and somebody to keep them. It would be four days then. “My grandmother packed that one,” {speaker.first} says. “She wrapped it in her own scarf. She said that this time it would surely get there.”",
+      "choices": {
+        "give": "Build them the road, and send back the scarf.",
+        "speak": "Take the pear into the Senate, and speak over it.",
+        "promise": "Promise the road, and name the year.",
+        "no": "Say that there are fruit trees here as well."
+      }
+    },
+    {
+      "id": "a_trial_in_the_wrong_tongue",
+      "title": "A Trial in the Wrong Tongue",
+      "body": "The judge was quite fair. {speaker.name} wants that to be understood. He listened for two days, and wrote everything down, and gave a farmer from {fact:speaker_region|the joined worlds} nine years for something that the farmer had said about a goat. “In our speech it is a joke,” says {speaker.first}. “It is about somebody's brother. Everyone in the gallery knew. Someone laughed, and was put out.” There are eleven more like it on the list in {speaker.his} hand. They want judges of their own, who speak as they do. “He was so careful,” says {speaker.first}, folding up the list. “He asked the clerk twice how to spell the goat.”",
+      "choices": {
+        "give": "Give them judges of their own, and have the farmer sent home.",
+        "speak": "Tell the Senate about the goat, and keep a straight face.",
+        "promise": "Promise them judges, and write down when.",
+        "no": "Say that there is one law, and one tongue for it."
+      }
+    },
+    {
+      "id": "the_public_gallery",
+      "title": "The Public Gallery",
+      "body": "{speaker.name} has sat in the public gallery of the Senate for every sitting since {speaker.he} came. {speaker.He} has a cushion. The doorkeepers save {speaker.him} the place on the end. Yesterday they voted on the price of grain from {fact:speaker_region|the joined worlds}, and it took four minutes. “I know who carried it,” says {speaker.first}. “I know what he had for lunch. I could see his crumbs.” There are three hundred seats down there, and nobody in any of them has ever been there. “I should not talk much,” says {speaker.first}. “I should only like to be somebody that they have to look at while they do it.”",
+      "choices": {
+        "give": "Give them a seat, on the end, with the cushion.",
+        "speak": "Move it yourself, and point at the gallery.",
+        "promise": "Promise them a seat, and say by when.",
+        "no": "Say that the gallery has the better view."
+      }
+    },
+    {
+      "id": "the_same_as_a_rich_world",
+      "title": "The Same as a Rich World",
+      "body": "{speaker.name} has put two loaves on your table. They are the same loaf. One was bought here this morning, and the other came from {fact:speaker_region|the joined worlds}. “This one was a penny,” {speaker.first} says. “This was a penny too. But here a penny is what one finds in a coat, and there it is Tuesday.” They pay their dues like everyone else, to the coin, and they have paid them first every year because they thought that somebody would notice. They are asking for ten years of less. “We would have asked for five,” says {speaker.first}. “But my mother said that people always halve it.”",
+      "choices": {
+        "give": "Give them the ten years, and do not halve it.",
+        "speak": "Put both loaves in front of the Senate.",
+        "promise": "Promise it, and tell {speaker.him} from when.",
+        "no": "Say that dues are dues, wherever one eats."
+      }
+    },
+    {
+      "id": "a_street_with_your_name",
+      "title": "A Street With Your Name",
+      "body": "It is a short street, {speaker.name} says, and it goes uphill. But it is a real one, with a lamp and a pump, and since Thursday it has had the name of your house on the wall. They argued for a week over the spelling. Now they have {fact:speaker_got|what they asked for}, and there has been a dance in {fact:speaker_region|the joined worlds} that went on until people had to be carried. “I wrote home what your face did,” says {speaker.first}. “When I asked. I said that it did nothing at all for quite a long time, and then it did the right thing. They are very pleased with that. They have put it on a plate.”",
+      "choices": {
+        "ask_for_a_plate": "Ask for one of the plates, and have {speaker.him} to dinner.",
+        "visit_the_street": "Go and see the street, and work the pump."
+      }
+    },
+    {
+      "id": "read_out_with_the_date",
+      "title": "Read Out, With the Date",
+      "body": "{speaker.name} did not shout. That is what people are saying about it. {speaker.He} stood up in the public gallery, which is not allowed, and read out one sentence from a very small notebook, and it was yours. It had the date on it. {speaker.He} read it as one reads a thing that one has read many times, looking for the place where it could mean something else. Then {speaker.he} sat down again on {speaker.his} cushion. Nobody put {speaker.him} out. “I had understood that it was a promise,” {speaker.first} says to you afterwards, on the stairs. “It may be my accent.”",
+      "choices": {
+        "say_it_was": "Say that it was one, and ask {speaker.him} to supper.",
+        "say_nothing": "Say nothing, because there is nothing to say."
+      }
+    },
+    {
+      "id": "the_hinges_had_been_oiled",
+      "title": "The Hinges Had Been Oiled",
+      "body": "Every office of the Reach's in {fact:speaker_region|the joined worlds} was shut this morning, at the same minute, from the outside. Nobody was hurt. The clerks were handed their hats. At one of them somebody had made sandwiches for the journey. “They asked, and were told no,” says {speaker.name}, “and they asked, and were told no. You will want to know who is behind it. It is everyone.” The ships there are not leaving, and the dues are in a box, counted, with a string round it, until there is somebody whom they would care to give it to. “They oiled the hinges first,” {speaker.first} says. “So that it should not make a noise. They really are the most polite people.”",
+      "choices": {
+        "sit_down_with_them": "Ask {speaker.him} to sit down, and send for supper.",
+        "say_you_hear": "Go to the first shut door, and knock.",
+        "wait_them_out": "Leave the doors shut, and see who grows tired first."
+      }
+    },
+    {
+      "id": "twenty_years_from_tuesday",
+      "title": "Twenty Years From Tuesday",
+      "body": "The model takes up the whole of the floor, and people are walking round it in their socks. “It is {fact:vast_name|the work},” says {maker.name}. “It will be {fact:vast_says|very large}.” It would stand at {fact:vast_at|a far star}, and it would take twenty years, from Tuesday. {maker.first} will be past seventy by then, and says so, and does not seem to mind. The other voice is by the door. “There are nine thousand people living where you have put your foot,” says {against.name}. Everybody looks down. {maker.first} is standing on a small green patch, in socks, and it has some very small houses on it.",
+      "choices": {
+        "pay": "Put your name down for some of the stone.",
+        "against": "Go and stand by the door, with {against.first}.",
+        "inquiry": "Ask for somebody to count the small houses.",
+        "argue": "Admire the model, and find your shoes."
+      }
+    },
+    {
+      "id": "the_spine_goes_up",
+      "title": "The First of It Above Ground",
+      "body": "One can see it now. It is only one line against the sky, but it is a line that was not there, and people at {fact:vast_at|the works} have stopped giving directions by the hill. {maker.name} has a chart with eighty thousand small squares on it, and is colouring them in by hand. “They told us that it would be the young who built it,” says {against.name}, who has not come with a chart. {against.He} has a boot. There is a hole in it that one could put a fist through. “This one was sixteen. He is all right. He would like it back, when you have finished looking at it.”",
+      "choices": {
+        "pay": "Pay for the next stage, and for better boots.",
+        "against": "Take the boot into the Senate, with {against.first}.",
+        "inquiry": "Have the safety of it looked into, stage by stage.",
+        "argue": "Give back the boot, and say nothing."
+      }
+    },
+    {
+      "id": "the_river_went_somewhere_else",
+      "title": "The River Went Somewhere Else",
+      "body": "It is the third stage, and half of it is standing, and it has moved a river. Nobody meant to. {maker.name} can show you the drawing on which the river stays where it is. “It was a very good drawing,” says {maker.first}. There is a town at {fact:vast_at|the works} that used to have a bridge, and now has a bridge and no water, and children play cards under it. {against.name} has brought the town with {against.him}, or as much as would fit in the hall. They are not angry. They want to know if anyone has seen their river. {fact:vast_feeling|People are divided}, and {fact:vast_years|years} of it are still to come.",
+      "choices": {
+        "pay": "Pay to finish it, and to dig the river a new bed.",
+        "against": "Say in front of the town that it has gone far enough.",
+        "inquiry": "Have it found out who knew about the river.",
+        "argue": "Leave them to {maker.first} and the drawing."
+      }
+    },
+    {
+      "id": "what_it_would_have_bought",
+      "title": "What It Would Have Bought",
+      "body": "{against.name} has made a list, and has read it aloud in every market in the Reach. It is of what the money would have bought. There are four hundred schools on it. There is a doctor for each village, by name. It is a long list, and it ends with a pair of spectacles for {against.his} own father. “And it is true,” says {maker.name}, who has come to see you alone, which is unlike {maker.him}. “I have checked the sums. It would have bought all that. It would have been very good, and in a hundred years nobody would have known that we were here.” {maker.first} rubs {maker.his} eyes. “I keep thinking about the spectacles.”",
+      "choices": {
+        "pay": "Pay for the next stage, and for the spectacles.",
+        "against": "Read the list out yourself, in the Senate.",
+        "inquiry": "Have the sums done again, by somebody who sleeps.",
+        "argue": "Give {maker.first} a drink, and no opinion."
+      }
+    },
+    {
+      "id": "the_last_four_years",
+      "title": "The Last Four Years",
+      "body": "There are people working on {fact:vast_name|it} who were born after it was begun. One of them is the foreman. “My mother hated this thing,” she says. “She stood at the gate with a sign. I have her sign. It is holding up a shelf.” {maker.name} is carried round the works in a chair these days, and still points. And {against.name} still comes, every spring, and stands at the same gate in the same place, with fewer people. “I am not against finishing it any longer,” {against.first} tells you. “I am against its being forgotten what it cost. Somebody ought to be standing here. I had hoped that it might be somebody younger.”",
+      "choices": {
+        "pay": "Pay for the end of it, and a gate with names on.",
+        "against": "Stand with {against.first} at the gate, as the younger one.",
+        "inquiry": "Have it written down, all of it, before it opens.",
+        "argue": "Take off your hat to both of them, and go home."
+      }
+    },
+    {
+      "id": "a_box_of_keys",
+      "title": "A Box of Keys",
+      "body": "It has changed hands. It does, when the Reach does: {fact:vast_name|the work} belongs to {fact:vast_house|another house} now, along with the drawings, the debts and a large box of keys, not one of which has a label. “This is the fourth time that I have explained it from the start,” says {maker.name}. It is not the fourth, but one can see how it might feel so. {against.name} has explained it from the start as well, down the corridor, to the same people. It has {fact:vast_years|years} still to go. “They always nod in the same place,” {maker.first} says. “It is just before they ask me if it could be a little smaller.”",
+      "choices": {
+        "pay": "Pay something towards it, so that it goes on.",
+        "take": "Ask for the keys yourself.",
+        "against": "Tell the new owners that now is the time to stop.",
+        "argue": "Leave them to find out which key is which."
+      }
+    },
+    {
+      "id": "the_cranes_left_standing",
+      "title": "The Cranes Left Standing",
+      "body": "It stopped on a Wednesday, at about noon. There had been a vote, and then a strike, and then somebody put a chain on the gate, and it was not even a very good chain. The cranes at {fact:vast_at|the works} have been left as they were. One of them has a beam on its hook, forty tons of it, turning a little when there is wind. {maker.name} goes and looks at it through the fence. “We could still go on,” {maker.first} says. “This year, or next. After six there will be nothing to go on with.” {against.name} has won, and has not been seen to smile about it, and has written to {maker.him}. Nobody knows what the letter says.",
+      "choices": {
+        "pay": "Pay for new work, and have the chain cut off.",
+        "take": "Take the whole of it on yourself, cranes and debts.",
+        "argue": "Leave the chain where it is."
+      }
+    },
+    {
+      "id": "one_can_see_it_from_four_worlds",
+      "title": "One Can See It From Four Worlds",
+      "body": "The last of the cranes came down in the night. There was nobody under it. There has been nobody under it for years, except for the birds and, on some evenings, {maker.name}, with a folding chair. It was to have been {fact:vast_says|very large}. It is still very large. On a clear night one can see it from four worlds, and children there have been told that it was made by giants, who went away. “In a sense,” says {maker.first}. {against.name} has bought a chair as well. They have been seen out there together, not saying much, with a flask between them, like two people who once lost the same thing.",
+      "choices": {
+        "a_third_chair": "Take out a chair of your own, for an evening.",
+        "use_the_stone": "Have what is left of the stone put to some use."
+      }
+    },
+    {
+      "id": "it_was_smaller_in_the_drawing",
+      "title": "It Was Smaller in the Drawing",
+      "body": "{maker.name} has not said anything for some time. {maker.He} has been wheeled to the best place, at the front, with a rug, and {fact:vast_name|the work} is in front of {maker.him}, and it is finished. It took {fact:vast_years|twenty years}. There are people cheering who cannot remember a time before it, and at {fact:vast_at|the works} they have rung every bell that they had. “It was smaller,” {maker.first} says at last, “in the drawing.” {against.name} has come too, and is standing at the back, where the names are. There are four hundred and nine of them, cut in the first stone. {against.He} wanted them on the gate. {maker.first} said that they should be underneath, where the weight is.",
+      "choices": {
+        "the_front": "Stand at the front, and hold {maker.first}'s hand.",
+        "the_back": "Stand at the back, and read the names."
+      }
+    }
+  ]
+}

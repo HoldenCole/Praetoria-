@@ -173,6 +173,7 @@
                 : foreignPage ? $"{fh.Name}, a nation beyond the Reach{(natPage?.AtWar == true ? ", at war with the Reach" : "")}: not a house, with no seat in the Senate. It thinks {Signed(disp)} of the Reach."
                 : $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}{(atWar ? ", is at war with you" : "")}. {Regard.Line(rgPage!)} It {bench0} with {Counted.Seats(seats0)}.")</p>
             @if (natDef is { Description.Length: > 0 }) { <p class="ui-lede hu-lede" data-nation-description="@natDef.Id">@natDef.Description</p> }
+            @if (natPage != null) { <PassageBlock NationId="@natPage.Id" /> }
             @if (Praetoria.Core.Systems.ImperialCourt.ProscribedSays(w, fh.Id) is { } listed) { <p class="ui-lede hu-lede bad" data-proscribed="@fh.Id">@(listed).</p> }
             <div class="hu-id">
                 <Sigil HouseId="@fh.Id" Accent="@fh.AccentColor" Size="58" Mode="seal" />

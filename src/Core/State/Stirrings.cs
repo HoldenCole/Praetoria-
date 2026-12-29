@@ -166,3 +166,73 @@ public sealed class Berth
     /// <summary>"serving", "offered" (a ship of their own is on the table) or "ashore".</summary>
     public string State { get; set; } = "serving";
 }
+
+/// <summary>Something that has gone wrong on a world of an uncommon kind (docs/WORLD_KINDS.md): it waits on whoever holds the world.</summary>
+public sealed class WorldTrouble { public string HoldingId { get; set; } = ""; public string Kind { get; set; } = ""; public int Since { get; set; } }
+
+/// <summary>Leave for the house's ships to cross a nation's sky (docs/PASSAGE.md): "bought" by a private bargain, or "treaty" for every house of the Reach.</summary>
+public sealed class Passage { public string NationId { get; set; } = ""; public string Kind { get; set; } = "bought"; public int Until { get; set; } }
+
+/// <summary>A company of honour (docs/HALLS.md): how it thinks of the player's house, who leads it, whom it is training for the house, and whether it has come to its war.</summary>
+public sealed class Hall
+{
+    public string Id { get; set; } = "";
+    public string SystemId { get; set; } = "";
+    public string MasterId { get; set; } = "";
+    /// <summary>0 to 100.</summary>
+    public int Regard { get; set; } = 20;
+    /// <summary>One of the house under its roof, and since when; "" for nobody.</summary>
+    public string PupilId { get; set; } = "";
+    public int PupilSince { get; set; }
+    /// <summary>The last year it stands with the house in its war; 0 when it does not.</summary>
+    public int With { get; set; }
+    public int Acted { get; set; }
+    public List<string> Members { get; set; } = new();
+}
+
+/// <summary>The one the joined worlds have sent to speak for them all (docs/SPEAKER.md): what they ask for now, what they were given, and how they think of the player's house.</summary>
+public sealed class Speaker
+{
+    public string PersonId { get; set; } = "";
+    public string RegionId { get; set; } = "";
+    /// <summary>"seat", "road", "judges" or "dues"; "" while they ask for nothing.</summary>
+    public string Ask { get; set; } = "";
+    public int AskedIn { get; set; }
+    public int Since { get; set; }
+    /// <summary>0 to 100: what they think of the player's house.</summary>
+    public int Regard { get; set; } = 30;
+    public List<string> Got { get; set; } = new();
+    public int Refused { get; set; }
+    /// <summary>The year a promise of the player's falls due; 0 for none.</summary>
+    public int Promised { get; set; }
+    /// <summary>They have shut their doors to the Reach, until something is given.</summary>
+    public bool Shut { get; set; }
+    /// <summary>The house their seat in the Senate votes with; "" for none.</summary>
+    public string SeatWith { get; set; } = "";
+}
+
+/// <summary>A work so large that it divides the Reach (docs/VAST_WORK.md): twenty years in five stages, from hand to hand, with somebody at each who wants it stopped.</summary>
+public sealed class VastWork
+{
+    public string Id { get; set; } = "";
+    public string SystemId { get; set; } = "";
+    public string HouseId { get; set; } = "";
+    public string MasterId { get; set; } = "";
+    public string AgainstId { get; set; } = "";
+    public int Since { get; set; }
+    /// <summary>1 to 5.</summary>
+    public int Stage { get; set; } = 1;
+    /// <summary>Years of work done towards the next stage.</summary>
+    public int Done { get; set; }
+    /// <summary>What the Reach thinks of it, −100 (stop it) to 100 (finish it).</summary>
+    public int Feeling { get; set; } = 10;
+    /// <summary>"building", "halted", "done" or "ruin".</summary>
+    public string State { get; set; } = "building";
+    public int Halted { get; set; }
+    /// <summary>What the player's house has put in, in hundreds of credits, and the year it last did anything about it.</summary>
+    public int Given { get; set; }
+    public int Acted { get; set; }
+    public int Taken { get; set; }
+    public List<string> Hands { get; set; } = new();
+    public List<string> Log { get; set; } = new();
+}

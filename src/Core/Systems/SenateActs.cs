@@ -230,6 +230,7 @@ public static class SenateActs
     private static int UsuryTight(LawOptionDef o) => o.Effects.GetValueOrDefault(LoanRateCap) is var c && c <= 0 ? 0 : c <= 10 ? 2 : 1;
     private static int CornerTight(LawOptionDef o) => o.Effects.GetValueOrDefault(CornerForcedSale) > 0 ? 2 : o.Effects.GetValueOrDefault(CornerPremiumCap) > 0 ? 1 : 0;
     private static int CompanyTight(LawOptionDef o) => o.Effects.GetValueOrDefault(CompanyBan) > 0 ? 2 : o.Effects.GetValueOrDefault(CompanyLicence) > 0 ? 1 : 0;
+    private static int Skies(LawOptionDef o) => o.Effects.GetValueOrDefault(PassageSystem.OpenSkies) * 2 + o.Effects.GetValueOrDefault(PassageSystem.Sold) - o.Effects.GetValueOrDefault(PassageSystem.Forbidden);
     private static int TradeTight(LawOptionDef o) => o.Effects.GetValueOrDefault(TradeBan) > 0 ? 2 : o.Effects.GetValueOrDefault(TradeLevyPct) > 0 ? 1 : 0;
 
     /// <summary>Does the house lend: a bank of its own, or another house in its debt?</summary>
@@ -319,6 +320,8 @@ public static class SenateActs
             if (TradesWithHouses(w, h)) Add(-Math.Sign(t) * Math.Abs(t), "it buys and sells with other houses");
             if (chair && D(cur, next, TradeLevyPct) != 0) Add(2 * Math.Sign(D(cur, next, TradeLevyPct)), "the levy would be paid to it, as the chair");
         }
+        int sky = Skies(next) - Skies(cur);
+        if (sky != 0 && TradesWithHouses(w, h)) Add(Math.Sign(sky), "its holds would sell in the skies beyond the Reach");
         if (D(cur, next, "tolls_bonus") is var toll && toll != 0 && w.Galaxy is { } g0)
         {
             int lanes = w.HoldingsOf(h.Id).Count(x => x.IsPlanet && !x.InRebellion && g0.IsChokepoint(x.SystemId));
@@ -459,6 +462,10 @@ public static class SenateActs
             var mine = planets.Select(x => g3.System(x.SystemId)?.RegionId).Where(r => r != null).Distinct().OrderBy(r => r, StringComparer.Ordinal).Select(r => $"{g3.Region(r!)?.Name ?? r} at {RegionSystem.StateOf(w, r!).Allegiance}").ToList();
             parts.Add($"every region's allegiance would settle {Math.Abs(al)} {(al > 0 ? "higher" : "lower")}" + (mine.Count > 0 ? $"; your worlds lie in {string.Join(", ", mine)}, and a world rises when its region falls under {RegionSystem.RebellionAllegiance}" : ""));
         }
+        if (bound && next.Effects.GetValueOrDefault(PassageSystem.Forbidden) > 0) parts.Add("your house could buy no leave to cross a nation's sky, and no clerk would come to its back door");
+        else if (bound && next.Effects.GetValueOrDefault(PassageSystem.Sold) > 0) parts.Add($"your house could buy leave to cross a nation's sky whenever it liked, at three fifths of the old price, for {Counted.Of(PassageSystem.Years, "year")} at a time");
+        else if (bound && next.Effects.GetValueOrDefault(PassageSystem.OpenSkies) > 0) parts.Add("your ships could cross the sky of any nation that thinks no ill of the Reach, for nothing");
+        else if (bound && (D(cur, next, PassageSystem.Forbidden) != 0 || D(cur, next, PassageSystem.Sold) != 0 || D(cur, next, PassageSystem.OpenSkies) != 0)) parts.Add("leave to cross a nation's sky would be a private bargain again, and seldom offered");
         return parts;
     }
 

@@ -288,6 +288,15 @@
         { "id": "customary", "name": "The customary citizenship", "default": true },
         { "id": "whole_reach", "name": "Citizenship for the whole Reach", "effects": { "region_allegiance": 8 }, "opinions": { "frontier": 15, "old_blood": -15, "commons": -5 } }
       ] },
+    { "id": "law_of_passage", "name": "The Law of Passage", "category": "Trade", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house buys its leave at the back door, as everybody used to",
+      "description": "A nation's sky is its own, and a ship of the Reach that crosses it without leave gives offence. By custom leave is not for sale, or not so that anybody would admit it. The Senate may make an ordinary thing of it: a price on a board, at a counter, to any house that asks. It may have the nations open their skies to the whole Reach, where they think well of it. Or it may forbid a house to deal with a foreign clerk at all.",
+      "options": [
+        { "id": "forbidden", "name": "No house may buy leave", "effects": { "passage_forbidden": 1 }, "opinions": { "old_blood": 10, "officers": 5, "merchants": -15, "frontier": -5 } },
+        { "id": "customary", "name": "The customary silence", "default": true },
+        { "id": "sold", "name": "Leave sold over the counter", "effects": { "passage_sold": 1 }, "opinions": { "merchants": 12, "magistrates": 5, "old_blood": -10 } },
+        { "id": "open", "name": "Open skies", "effects": { "passage_open": 1 }, "opinions": { "merchants": 15, "frontier": 10, "officers": -12, "old_blood": -8 } }
+      ] },
 
     { "id": "authority", "name": "The Head's Word", "category": "Order", "scope": "house", "cost": 2, "cooldown": 8,
       "description": "How far the head's word goes without anyone asking why. A house ruled by its kin is slow and fond of itself; one ruled by a single voice is obeyed, and watched. It sets how firmly the house's other laws are kept when an estate hates one of them.",

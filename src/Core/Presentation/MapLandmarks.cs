@@ -12,7 +12,7 @@ public sealed record Landmark(string Kind, string Name, string Picture, bool Ris
 /// certain worlds, fleets, great works, and important locations are"). Read from the world as it stands; nothing is stored.</summary>
 public static class MapLandmarks
 {
-    public const string Work = "work", City = "city", Fortress = "fortress", Yard = "yard", Market = "market", Study = "study", Town = "town", FreeTown = "freetown", Picket = "picket", PicketDark = "picketdark";
+    public const string Work = "work", City = "city", Fortress = "fortress", Yard = "yard", Market = "market", Study = "study", Town = "town", FreeTown = "freetown", Picket = "picket", PicketDark = "picketdark", Hall = "hall", Vast = "vast", VastRuin = "vastruin", Kind = "kind";
 
     private static readonly Dictionary<string, string> Trades = new(StringComparer.Ordinal)
     { ["fortress"] = Fortress, ["orbital_yard"] = Yard, ["trade_hub"] = Market, ["research_station"] = Study };
@@ -33,6 +33,9 @@ public static class MapLandmarks
             if (Trades.TryGetValue(h.Specialization, out var kind)) Add(h.SystemId, new Landmark(kind, cat.Spec(h.Specialization)?.Name ?? h.Name, "", false));
         foreach (var t in w.Towns.Where(t => t.Stage >= 2 && TownSystem.Known(w, t)).OrderBy(t => t.Id, StringComparer.Ordinal)) Add(t.SystemId, new Landmark(t.Stage == 3 ? FreeTown : Town, t.Name, "", false));   // the far country (docs/STIRRINGS.md)
         if (w.Picket is { } pk) Add(pk.SystemId, new Landmark(pk.State == "standing" ? Picket : PicketDark, pk.Name, "", false));   // the posting nobody wants (docs/PICKET.md)
+        if (w.Vast is { } v && VastSystem.PlanOf(w) is { } vp) Add(v.SystemId, new Landmark(v.State == "ruin" ? VastRuin : Work, vp.Name, v.State == "ruin" ? "" : vp.Picture, v.State is "building" or "halted"));   // the work that divides the Reach (docs/VAST_WORK.md)
+        foreach (var h in w.Halls) if (HallSystem.OrderOf(h.Id) is { } o) Add(h.SystemId, new Landmark(Hall, "The hall of " + Counted.Mid(o.Name), "", false));   // the companies of honour (docs/HALLS.md)
+        if (w.Galaxy is { } g) foreach (var s in g.Systems.Keys.Where(s => w.PlanetHolder(s) != null).OrderBy(s => s, StringComparer.Ordinal)) if (WorldKinds.Of(w, s) is { } k) Add(s, new Landmark(Kind + "-" + k.Id, k.Name, "", false));   // worlds of more kinds (docs/WORLD_KINDS.md)
         return all;
     }
 }

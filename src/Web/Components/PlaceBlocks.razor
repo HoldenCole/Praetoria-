@@ -1,0 +1,31 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* What is out of the common at a system, in its panel on the map: what kind of world it is and what has gone wrong there (docs/WORLD_KINDS.md), whose sky it is and whether the house has leave (docs/PASSAGE.md),
+   the hall of a company of honour (docs/HALLS.md) and the work that divides the Reach (docs/VAST_WORK.md). *@
+@{ var w = G.World!; var kind = WorldKinds.Of(w, SystemId); var world = w.PlanetOf(SystemId); var trouble = world == null ? null : WorldKinds.Trouble(w, world.Id); var nation = PassageSystem.Over(w, SystemId); }
+@if (kind != null)
+{
+    <div class="mw-nar st-town st-place" data-kind="@kind.Id"><h4><Icon Name="@kind.Icon" Tone="ivory" Size="18" />@kind.Name</h4><p>@($"{kind.Says} {(world == null ? $"{kind.Makes}, for whoever settles it: {CourtProjection.Bundle(kind.Yield)} a year." : trouble != null ? $"{kind.Makes}, as a rule." : $"{kind.Makes}: {CourtProjection.Bundle(kind.Yield)} a year to whoever holds it.")}")</p>
+        @if (trouble != null)
+        {
+            <p class="st-ask">@kind.WrongSays</p>
+            <div class="st-acts">@foreach (var a in new[] { "mend", "move", "use" }) { <DeedPlate @key="a" Of="world" Act="@a" Target="@world!.Id" /> }</div>
+        }
+    </div>
+}
+@if (nation != null) { <PassageBlock NationId="@nation.Id" /> }
+@foreach (var h in w.Halls.Where(h => h.SystemId == SystemId))
+{
+    var o = HallSystem.OrderOf(h.Id)!;
+    <div class="mw-nar st-town st-place" data-hall="@h.Id"><h4><Icon Name="@o.Icon" Tone="ivory" Size="18" />@($"The hall of {Counted.Mid(o.Name)}")</h4><p>@($"{o.Says} {o.Rule}")</p>
+        <Meter Label="Of your house" Value="@h.Regard" Max="100" Target="@HallSystem.Comes" Text="@h.Regard.ToString()" Tip="@($"How well they think of your house. At {HallSystem.Comes} they may be asked to your war")" />
+        <div class="st-acts">@foreach (var a in new[] { "send", "gift", "call" }) { <DeedPlate @key="a" Of="hall" Act="@a" Target="@h.Id" /> }</div></div>
+}
+@if (w.Vast is { } v && v.SystemId == SystemId) { <VastPanel /> }
+@code {
+    [Parameter] public string SystemId { get; set; } = "";
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

@@ -1,0 +1,36 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The work that divides the Reach (docs/VAST_WORK.md): in the Senate window (Card) and in the panel of its system. The picture, the five stages, what the Reach thinks of it, who builds it, who wants it stopped. *@
+@{ var w = G.World!; var v = w.Vast; var plan = VastSystem.PlanOf(w); }
+@if (v != null && plan != null)
+{
+    if (Card)
+    {
+        <Section Title="@plan.Name" Info="@($"A work that takes twenty years, in five stages, and passes from one house to the next as the Reach does. Each stage makes it enemies. If the feeling of the Reach falls to {Counted.Signed(VastSystem.HaltsAt)} the work stops; stopped for {VastSystem.RuinAfter} years, it is never finished.")">
+            <Right><button class="ui-link" @onclick="@(() => OnGo.InvokeAsync("galaxy:" + v.SystemId))">@w.Galaxy?.System(v.SystemId)?.Name</button></Right>
+            <ChildContent><div class="st-vast" data-vast="@v.State"><img class="st-vast-p @v.State" src="img/works/@(plan.Picture).webp" alt="" /><div class="st-body">@Inside</div></div></ChildContent>
+        </Section>
+    }
+    else { <div class="mw-nar st-town st-place" data-vast="@v.State"><h4><Icon Name="columns" Tone="ivory" Size="18" />@plan.Name</h4><div class="st-body">@Inside</div></div> }
+}
+@code {
+    [Parameter] public bool Card { get; set; }
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private RenderFragment Inside => @<text>
+        @{ var w = G.World!; var v = w.Vast!; var plan = VastSystem.PlanOf(w)!; var maker = w.Char(v.MasterId); var against = w.Char(v.AgainstId); bool mine = v.HouseId == w.Protagonist!.HouseId; }
+        @if (v.State == "done") { <p class="st-sub">@($"Finished in {Counted.Of(Math.Max(1, v.Log.Count > 0 && int.TryParse(v.Log[^1].Split(' ')[1].TrimEnd(':'), out var y) ? y - v.Since : w.Turn - v.Since), "year")}, by {Deeds.List(v.Hands.Select(h => h == w.Protagonist.HouseId ? "your house" : w.House(h)?.Name ?? h))}. {Counted.Cap(plan.Does)}.")</p> }
+        else if (v.State == "ruin") { <p class="st-sub">It was never finished. One can see it from four worlds on a clear evening.</p> }
+        else
+        {
+            <p class="st-sub">@($"It is {plan.Says}. {(mine ? "It is yours to build" : (w.House(v.HouseId)?.Name ?? "Nobody") + " is building it")}, and {(v.State == "halted" ? "the work has stopped" : $"there are {Counted.Of(VastSystem.YearsLeft(v), "year")} to go")}. {maker?.Name} drew it. {against?.Name} wants it stopped.")</p>
+            <ol class="st-steps st-up st-five">@for (int i = 1; i <= 5; i++) { <li class="@(i < v.Stage ? "past" : i == v.Stage ? "now" : "")">@Counted.Cap(Counted.Bare(plan.Stages[i - 1]))</li> }</ol>
+            <Meter Label="The Reach" Kind="diverging" Value="@v.Feeling" Text="@Counted.Signed(v.Feeling)" Tip="@($"{Counted.Cap(VastSystem.FeelingSays(v.Feeling))}. At {Counted.Signed(VastSystem.HaltsAt)} the work stops; stopped, it goes on again above {Counted.Signed(VastSystem.GoesOnAt)}")" />
+            <div class="st-acts">@foreach (var a in VastSystem.Acts.Where(a => a != "leave")) { <DeedPlate @key="a" Of="vast" Act="@a" /> }</div>
+        }
+        @if (Card && v.Log.Count > 0) { <div class="st-line"><span class="st-k">So far</span><ul class="st-rec">@foreach (var r in v.Log.AsEnumerable().Reverse().Take(4)) { <li>@r</li> }</ul></div> }
+    </text>;
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}
