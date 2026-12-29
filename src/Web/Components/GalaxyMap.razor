@@ -46,8 +46,8 @@
             bool follow = quarry != null && (_follow ?? StaffEstimate.HuntsByRule(w, playerHouse, aimedAt)); string then = follow ? Praetoria.Core.Systems.FleetSystem.Hunt + quarry!.Id : "hold";
             var move = route.Count > 0 ? new MoveFleetCommand(pid, selectedFleet.Id, route[0], c.Fleets, route.Skip(1).ToList(), then) : null;
             string? no = move?.Refusal(ctx); int jumps = move != null && no == null ? StaffEstimate.Years(w, selectedFleet, route[0], route.Skip(1).ToList()) : 0;
-            string last = route.Count > 0 ? route[^1] : "", lastName = pos.TryGetValue(last, out var lnode) ? lnode.Name : last;
-            string by = route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(x => pos.TryGetValue(x, out var xn) ? xn.Name : x)) : "";
+            string last = route.Count > 0 ? route[^1] : "", lastName = UnlitSystem.Mid(w, last);
+            string by = route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(x => UnlitSystem.Mid(w, x))) : "";
             var odds = move != null && no == null ? G.Turn!.Fleets.OddsAt(w, playerHouse, StaffEstimate.Together(w, selectedFleet, last), last) : null;
             _coachOdds = odds != null;
             // the house's other fleets that could sail the same course in the same order, and the day with all of them (the price trend, 2026-12-24)
@@ -64,7 +64,7 @@
                 <span class="ob-chev" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /></svg></span>
                 <div class="ob-text"><div class="ob-name"><b>@selectedFleet.Name</b> is picked: @Counted.Hulls(selectedFleet.Strength) @(selectedFleet.Moving ? "under way" : "at " + here).</div>
                     <div class="ob-line">
-                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in @(Praetoria.Core.Systems.FleetSystem.ThereIn(w, selectedFleet, G.Content!.Fleets) is { Length: > 0 } tin ? tin : "year " + (w.Turn + Math.Max(1, selectedFleet.Eta) - 1)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : Praetoria.Core.Systems.FleetSystem.NoneThere(w, playerHouse!, bound))</span>
+                    @if (bound != null) { <span>It is bound for @UnlitSystem.Mid(w, bound), there in @(Praetoria.Core.Systems.FleetSystem.ThereIn(w, selectedFleet, G.Content!.Fleets) is { Length: > 0 } tin ? tin : "year " + (w.Turn + Math.Max(1, selectedFleet.Eta) - 1)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : Praetoria.Core.Systems.FleetSystem.NoneThere(w, playerHouse!, bound))@(selectedFleet.Then == FleetSystem.Explore ? " It " + FleetSystem.ThenSays(w, selectedFleet) + "." : "")</span>
                         <span class="@(fsys.Fed(w, selectedFleet, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
                     else if (selectedFleet.Moving) { <span>It is beyond the Reach.</span> }
                     else if (move == null || (no != null && stops.Count == 0 && sel?.SystemId == _barAt)) { <span class="muted">Right-click a world to send it there, or click one to see the way first@(inside != null ? "; inside a system, right-click anywhere in it" : "").</span> }
@@ -79,13 +79,16 @@
                         @if (others.Count > 0) { var ids = others.Select(x => x.Id).ToList(); <Plate Label="@($"Send all {Counted.Word(others.Count + 1)}" + (allOdds != null ? $" · {allOdds.Chance} in 100" : ""))" Icon="fleet" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"[fleet] Send {SenateSystem.AndList(others.Prepend(selectedFleet).Select(x => x.Name).ToList())} to {lastName}\nOne order and one treasury action for them all. Each sails at its own pace from where it lies, and those that come there fight together." + (allOdds != null ? " " + Praetoria.Core.Systems.FleetSystem.Say(allOdds) : ""))" OnClick="() => Send(selectedFleet.Id, sendRoute, jumps, ids)" data-send-all="1" /> }
                         @if (quarry != null) { bool on = follow; <button class="ui-btn sm @(on ? "on" : "")" data-follow="@quarry.Id" aria-pressed="@(on ? "true" : "false")" title="@(on ? $"If {quarry.Name} has gone when it comes there, it goes after it, from system to system, until they have fought. Press to have it hold {lastName} instead." : $"It holds {lastName} whether {quarry.Name} is there or not. Press to have it go after {quarry.Name} if it slips away.")" @onclick="() => _follow = !on"><Icon Name="@(on ? "check" : "target-arrows")" Tone="ivory" Size="13" />@(on ? "Hunts it if it runs" : "Hunt it if it runs")</button> }
                         @if (sel != null && last == sel.SystemId) { string stopId = sel.SystemId; <Plate Label="Stop there and go on" Small="true" Tip="@($"Make {sel.Name} a stop on the way: then pick or right-click the world it sails on to from there. The route is drawn on the map.")" OnClick="() => _stops.Add(stopId)" data-stop="1" /> } }
+                    @if (move != null && no == null && UnlitSystem.Of(w) != null && NationSystem.Wild(w, last)) { var onRoute = route.ToList(); <Plate Label="And on into the dark" Icon="spyglass" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"[spyglass] On into the dark\nSend {selectedFleet.Name} to {lastName}, and from there to one uncharted star after another, until its readiness is {FleetSystem.ExploreTurns} or there is nothing left. Then it comes home.")" OnClick="() => Send(selectedFleet.Id, onRoute, jumps, null, FleetSystem.Explore)" data-send-dark="1" /> }
+                    @if (GoDarkCommand.Fits(w, selectedFleet)) { var dim = new GoDarkCommand(pid, selectedFleet.Id, !selectedFleet.Dark, c.Fleets); var noDim = dim.Refusal(ctx);
+                        <Plate Label="@(selectedFleet.Dark ? "Light the fires" : "Go dark")" Icon="candle-light" Small="true" Locked="@(noDim != null)" Need="@(noDim ?? "")" ShowNeed="false" Tip="@(selectedFleet.Dark ? "[candle-light] Light the fires\nIt goes on at its full pace, and is warm again. Free." : "[candle-light] Go dark\nIt lets its fires down and goes slowly, and what is out there goes by it. Free. It lights them again by itself when it is out.")" OnClick="() => G.Execute(dim)" data-dark="@selectedFleet.Id" /> }
                     @if (stops.Count > 0 && !selectedFleet.Moving) { <Plate Label="Clear the route" Small="true" Tip="Strike out the stops planned for it" OnClick="() => _stops.Clear()" data-clear-route="1" /> }
                     @if (selectedFleet.Moving && !selectedFleet.IsAway) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); bool left = RecallFleetCommand.HasLeft(selectedFleet);
                         <Plate Label="@(left ? "Call it back" : "Strike out the order")" Icon="anticlockwise-rotation" Small="true" Locked="@(why != null)" Need="@(why ?? "")" ShowNeed="false"
                                Tip="@RecallFleetCommand.Says(w, selectedFleet)" OnClick="() => G.Execute(rc)" data-recall="1" /> }
                     <button class="ui-btn sm ob-more @(_orders ? "on" : "")" data-fleet-orders="@selectedFleet.Id" aria-expanded="@(_orders ? "true" : "false")" title="The fleet's main orders here: its stance, drill, lay up, merge, detach, and a campaign" @onclick="() => _orders = !_orders"><Icon Name="scroll-quill" Tone="ivory" Size="15" />Orders<Icon Name="chev" Tone="brass" Size="12" Class="ob-more-chev" /></button>
                     <Plate Label="Let it be" Small="true" Tip="Put the fleet down: nothing is ordered" OnClick="PutDown" data-deselect="1" />
-                    @if (Aiming && sel != null) { <Plate Label="@($"Look at {sel.Name}")" Icon="ringed-planet" Small="true" Tip="@($"Open {sel.Name}'s window: who holds it, what stands there, and the fleets lying there")" OnClick="() => _look = true" data-look="1" /> }
+                    @if (Aiming && sel != null) { <Plate Label="@($"Look at {UnlitSystem.Mid(w, sel.SystemId)}")" Icon="ringed-planet" Small="true" Tip="@($"Open {sel.Name}'s window: who holds it, what stands there, and the fleets lying there")" OnClick="() => _look = true" data-look="1" /> }
                 </div>
                 @if (_orders) { @FleetOrders(w, c, selectedFleet, sel, ctx) }
             </div>
@@ -211,7 +214,7 @@
                     <Facts>
                         <span><Icon Name="ringed-planet" Tone="ivory" Size="16" /> @kind</span>
                         @if (region != null) { <span title="@($"{region.Name}: a region of the {(sel.Ring == "beyond" ? "space beyond the rim" : sel.Ring + " ring")}")"><Icon Name="region" Tone="ivory" Size="16" /> @region.Name</span> }
-                        <span><Icon Name="three-friends" Tone="ivory" Size="16" /> @Sentence(sel.Culture) culture</span>
+                        @if (sel.OwnerHouseId != null || !NationSystem.Wild(w, sel.SystemId)) { <span><Icon Name="three-friends" Tone="ivory" Size="16" /> @Sentence(sel.Culture) culture</span> }
                         @if (sel.Capital) { <span><Icon Name="crown" Tone="brass" Size="16" /> The capital</span> }
                         @if (citizens > 0) { <span data-head-citizens="@citizens" title="@CitizensTip(w, planet!, spec?.MaxPopulation ?? 0, G.Turn?.Economy)"><Icon Name="population" Tone="ivory" Size="16" /> <b>@Census.Say(citizens)</b> citizens</span> }
                         @if (planet != null) { foreach (var gp in planet.Provinces) { if (CitySystem.KindOf(c.Holdings, gp) is { Great: true } gk) { <span class="great-city" data-great="@gk.Id" title="@($"{gk.What} {CitySystem.Says(gk)}.")"><Icon Name="crown" Tone="brass" Size="16" /> @gp.City, @gk.Name</span> } } }
@@ -357,10 +360,6 @@
                                 <Sub>@(w.Galaxy!.OnRoad(sel.SystemId) ? "It stands on the Great Road: its holder takes double tolls, sets what they are, and says who may pass. An" : "Its holder takes tolls, and an") enemy fleet cannot pass through while a fleet of the holder's sits here.</Sub>
                                 <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollAt(w, sel.SystemId))} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollAt(w, sel.SystemId))<i class="fw">credits a year</i></span></Cells>
                             </Row>
-                        }
-                        @if (UnlitSystem.PlaceAt(w, sel.SystemId) is { } found)
-                        {
-                            <div class="mw-nar" data-wild-place="@found.Id"><h4>@found.Name</h4><p>@found.Says</p><p class="kp">Found by a ship of yours in year @found.Found.</p></div>
                         }
                         @if (NarrowsSystem.At(w, sel.SystemId))
                         {
@@ -629,14 +628,14 @@
 
     /* a voyage of three years or more is asked about first: the fleet is gone that long, and calling it back takes as long as it has sailed (docs/PLAYTHROUGH.md, Easy, S62);
        the question carries the staff's estimate: its readiness when it comes there and what the voyage burns (docs/MILITARY.md, "Readiness and its causes") */
-    private void Send(string fleetId, IReadOnlyList<string> route, int years = 0, IReadOnlyList<string>? with = null)
+    private void Send(string fleetId, IReadOnlyList<string> route, int years = 0, IReadOnlyList<string>? with = null, string after = "")
     {
-        var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then, StaffEstimate.AfterFor(w, w.Protagonist!.HouseId, route[^1], _followAt == route[^1] ? _follow : null), with);
+        var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then, after.Length > 0 ? after : StaffEstimate.AfterFor(w, w.Protagonist!.HouseId, route[^1], _followAt == route[^1] ? _follow : null), with);
         void Go() { G.Execute(cmd); _stops.Clear(); if (!_hintDone) _ = HintDone(); }   // a fleet sent: the hint that says how has done its work (G-08)
         // a fleet that would lift its own siege by sailing is asked about, however short the voyage (the persona round, the Paradox player)
         string lifts = w.Fleets.TryGetValue(fleetId, out var leaving) ? string.Join(" ", (with ?? Array.Empty<string>()).Select(x => w.Fleets.GetValueOrDefault(x)).Where(x => x != null).Select(x => x!).Prepend(leaving).Select(x => StaffEstimate.SiegeLeft(w, x)).Where(x => x.Length > 0).Distinct()) : "";
         if (years < 3 && lifts.Length == 0) { Go(); return; }
-        string Name(string id) => w.Galaxy?.System(id)?.Name ?? id;
+        string Name(string id) => UnlitSystem.Mid(w, id);
         string to = Name(route[^1]) + (route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(Name)) : ""), name = with is { Count: > 0 } ? $"all {Counted.Word(with.Count + 1)} fleets" : leaving?.Name ?? "The fleet";
         string estimate = leaving != null ? StaffEstimate.Move(w, G.Content!.Fleets, leaving, route[0], then) : "";
         G.Ask($"Send {name} to {to}?", (lifts.Length > 0 ? lifts + " " : "") + (years > 0 ? $"It is {Counted.Years(years)} there. " : "") + "Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. " + (estimate.Length > 0 ? estimate : "Readiness falls a little every year under way."), "Send it", Go);

@@ -46,7 +46,7 @@ public static class OpenCountry
         if (open.Count == 0) return; var cat = content.Growth; var names = new GalaxyGrowth.Namer(cat, g, rng); var kinds = open.Select(o => o.region).Distinct().ToDictionary(r => r, r => Kinds(g, r)); var called = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (i, region) in open.OrderBy(o => o.i))
         {
-            var r = g.Region(region)!; var sys = GalaxyGrowth.Furnish(names.System(r), 0, 0, r, kinds[region], cat, rng); sys.Grown = false; g.Systems[sys.Id] = sys;
+            var r = g.Region(region)!; var sys = GalaxyGrowth.Furnish(names.System(r), 0, 0, r, kinds[region], cat, rng); sys.Grown = false; if (cat.Descriptions.TryGetValue("wild_" + sys.PlanetClass, out var empty) && empty.Count > 0) sys.Description = empty[rng.NextInt(0, empty.Count)]; g.Systems[sys.Id] = sys;
             called[Blank(i)] = sys.Id; at.Remove(Blank(i)); at[sys.Id] = i;
         }
         foreach (var l in lanes) { if (called.TryGetValue(l.A, out var a)) l.A = a; if (called.TryGetValue(l.B, out var b)) l.B = b; }

@@ -31,10 +31,10 @@ public sealed partial class FleetSystem
     /// a whole list of them.</summary>
     public sealed class PaceView
     {
-        private readonly World _w; private readonly FleetRules _r; private readonly string _house; private readonly HashSet<string> _held = new(StringComparer.Ordinal), _guarded = new(StringComparer.Ordinal);
+        private readonly HashSet<string>? _wild; private readonly World _w; private readonly FleetRules _r; private readonly string _house; private readonly HashSet<string> _held = new(StringComparer.Ordinal), _guarded = new(StringComparer.Ordinal);
         public PaceView(World w, FleetRules r, string houseId)
         {
-            _w = w; _r = r; _house = houseId;
+            _w = w; _r = r; _house = houseId; _wild = w.Unlit != null ? NationSystem.Wilds(w) : null;
             foreach (var h in w.Holdings.Values) if (h.IsPlanet && h.SystemId.Length > 0 && h.OwnerId != houseId && h.OwnerId != PirateSystem.HouseId && w.AtWar(h.OwnerId, houseId)) _held.Add(h.SystemId);
             foreach (var f in w.Fleets.Values) if (!f.Moving && !f.IsAway && f.Strength > 0 && f.OwnerId != houseId && w.AtWar(f.OwnerId, houseId)) _guarded.Add(f.SystemId);
         }
@@ -51,6 +51,7 @@ public sealed partial class FleetSystem
         public string Kind(string from, string to)
         {
             var g = _w.Galaxy!; string rf = g.RingOf(from), rt = g.RingOf(to);
+            if (_wild != null && _wild.Contains(to) && !_guarded.Contains(to)) return g.IsRoad(from, to) ? MainLane : CommonLane;   // the empty country (docs/UNLIT.md): there is nobody there to be lawless
             if (_guarded.Contains(to) || Lawless(to)) return HardLane;   // contested or lawless: one a year
             if (g.IsRoad(from, to) && !_held.Contains(to)) return MainLane;   // the Great Road, whoever's space it runs through (docs/GALAXY_SHAPES.md)
             if (rf == Galaxy.Ring.Beyond || rt == Galaxy.Ring.Beyond || _held.Contains(to)) return CommonLane;   // foreign space, or a world held against it
@@ -62,7 +63,7 @@ public sealed partial class FleetSystem
         /// <summary>Whether a fleet goes slowly: worn under the rule's readiness, or short of supply. A free company keeps itself, and is never short.</summary>
         public bool Slow(Fleet f) => f.Readiness < _r.SlowReadiness || (f.Supply < _r.SupplyLow && !KeepsItself(f));
         /// <summary>The half-months a jump takes this fleet (the pace's unit: <see cref="Fleet.Months"/> counts them).</summary>
-        public int Halves(Fleet f, string from, string to) { int h = LaneHalves(Kind(from, to)) ; if (f.Dark) h = (h * (_w.HasFlag(UnlitSystem.ShutterFlag) ? UnlitSystem.ShutterPct : UnlitSystem.DarkPct) + 99) / 100; return Slow(f) ? Math.Max(1, (h * _r.SlowPct + 99) / 100) : Math.Max(1, h); }
+        public int Halves(Fleet f, string from, string to) { int h = LaneHalves(Kind(from, to)) ; if (f.Dark && _wild != null && (_wild.Contains(from) || _wild.Contains(to))) h = (h * (_w.HasFlag(UnlitSystem.ShutterFlag) ? UnlitSystem.ShutterPct : UnlitSystem.DarkPct) + 99) / 100; return Slow(f) ? Math.Max(1, (h * _r.SlowPct + 99) / 100) : Math.Max(1, h); }
     }
 
     /// <summary>A march: a system of the rim with a lane into the space beyond the Reach.</summary>
@@ -141,11 +142,15 @@ public sealed partial class FleetSystem
         return by;
     }
 
+    /// <summary>What a jump takes from a fleet's readiness: less what its captain keeps back, and less in the empty country, where there is no one to be ready for (docs/UNLIT.md).</summary>
+    public const int EmptyFall = 2;
+    public static int FallOf(World w, FleetRules r, Fleet f, string to) { int fall = Math.Max(0, r.ReadinessDecayMoving - CaptainHolds(w, f)); return fall > 1 && w.Unlit != null && (NationSystem.Wild(w, f.SystemId) || (to.Length > 0 && NationSystem.Wild(w, to))) ? Math.Min(fall, EmptyFall) : fall; }
+
     /// <summary>What a route takes from a fleet's readiness, as the year's turn charges it: the fall a jump for each jump of a year, and
     /// one at least for a year spent on a long jump, halved with a supply ship aboard, less what its captain keeps back.</summary>
     public static int WearOf(World w, FleetRules r, Fleet f, IReadOnlyList<Leg> legs)
     {
-        int fall = Math.Max(0, r.ReadinessDecayMoving - CaptainHolds(w, f));
+        int fall = FallOf(w, r, f, legs.Count > 0 ? legs[^1].SystemId : "");
         return JumpsByYear(legs).Sum(j => Math.Max(1, j) * fall / (Tender(f) ? 2 : 1));
     }
 
@@ -206,7 +211,7 @@ public sealed partial class FleetSystem
         if (f.Delay.Length > 0) why.Add(f.Delay);
         if (f.Readiness < r.SlowReadiness) why.Add($"worn to readiness {f.Readiness}, under {r.SlowReadiness}, it sails half as slow again");
         else if (view.Slow(f)) why.Add($"short of supply ({f.Supply}), it sails half as slow again");
-        string at = f.SystemId; foreach (var s in f.Route) { var d = view.DangerAt(s); if (view.Kind(at, s) == HardLane) { why.Add($"{w.Galaxy?.System(s)?.Name ?? s} lies on its way, {(d.EnemyFleet ? "an enemy fleet there" : d.Lawless ? "lawless space" : "held against it")}: a hard lane"); break; } at = s; }
+        string at = f.SystemId; foreach (var s in f.Route) { var d = view.DangerAt(s); if (view.Kind(at, s) == HardLane) { why.Add($"{UnlitSystem.Name(w, s)} lies on its way, {(d.EnemyFleet ? "an enemy fleet there" : d.Lawless ? "lawless space" : "held against it")}: a hard lane"); break; } at = s; }
         if (why.Count == 0) why.Add(due > f.Promised ? "the lanes ahead are slower than when it sailed" : "the lanes ahead are quicker than when it sailed");
         return $"{(due > f.Promised ? "Delayed" : "Early")}: there in {Then(due)}, not {Then(f.Promised)} as first given. {Cap1(string.Join("; ", why))}.";
     }
@@ -356,7 +361,7 @@ public sealed partial class FleetSystem
     /// <summary>The order to hunt an enemy's fleet, before its id (<see cref="Fleet.Hunts"/>).</summary>
     public const string Hunt = "hunt:";
     /// <summary>The order to go on from one uncharted star to the next (docs/UNLIT.md), and the readiness a fleet turns for home at.</summary>
-    public const string Explore = "explore"; public const int ExploreTurns = 35;
+    public const string Explore = "explore"; public const int ExploreTurns = 50;
     /// <summary>How far a hunter sees for itself what its house has no word of: the jumps round it.</summary>
     public const int HuntSees = 2;
     /// <summary>A fleet on the hunt, a half-month at a time (docs/MILITARY.md, "The hunt"; the price trend's war gamer, 2026-12-24: "Grey Wake chased:

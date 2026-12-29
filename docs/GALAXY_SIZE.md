@@ -13,12 +13,12 @@ A setting on the new-game screen, "The size of the map". The map as written (`co
 
 | size | systems | houses in an Old Lion game | a turn, native (the browser is a few times slower) |
 |---|---|---|---|
-| Small | 134 | 30 | about 60 ms |
-| Medium | about 177 | about 43 | |
-| Large | about 217 | about 50 | |
-| Extra large | about 282 | about 65 to 75 | about 300 ms |
+| Small | 243 | 30 | about 60 ms |
+| Medium | about 350 | about 43 | |
+| Large | about 400 | about 50 | |
+| Extra large | about 530 | about 65 to 75 | about 300 ms |
 
-The figures are from seed 7. The systems are those of the wide map (docs/GALAXY.md, "The whole map"); the houses and times are
+The systems are those of a map laid out from its seed, at least half of them nobody's (docs/UNLIT.md; counted 29 December 2026); the chart as written has 134. The houses and times are
 from before it, and the time of a year on the small map did not change with it. The first turn in a headless browser took 1.0, 1.7, 1.6 and 3.0 seconds.
 
 ## How a map is grown (`GalaxyGrowth`, `content/galaxy/growth.json`)

@@ -1,7 +1,7 @@
 {
   "//": "The tutorial (docs/TUTORIAL.md): a saga begun from \"Learn to play\" on the title, played from a fixed start, seed and shape of galaxy, with a coach on the real screen. It is a small story of five years, a part to each: someone is paying the raiders in your lanes. The mentor speaks each step: \"say\" is what he says (\"sayIf\": in its place, when the saga stands so), \"do\" the one thing to do (\"doIf\" likewise), \"after\" what he says of how the player did it. \"done\" is what finishes a step: \"next\" (only read), \"report\", \"did:<act>\", \"did:answered:<report>\", \"seen:<window>[:<tab>]\", \"seen:map|key|fleet|odds|brief\", \"year:<n>\", \"past:<report>\" (a year on from it); alternatives are joined by |. \"needs\" is what must stand for the step to be asked at all. Conditions are read by TutorialSystem.Holds. \"show\" is where Show me goes; \"ring\" the path of controls the coach rings; \"in\" the box a step is done in, with \"hint\" the words there.",
   "start": "the_old_lion",
-  "seed": 1717,
+  "seed": 1853,
   "shape": "ring",
   "mentor": {
     "name": "Oswin Hesketh",

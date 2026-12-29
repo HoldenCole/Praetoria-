@@ -15,7 +15,7 @@ of your own, gifts).
 **Learn to play** on the title (`CreationScreen.razor`, `[data-title-tutorial]`). In a browser that holds no saga (no autosave, no kept
 save) it stands first in the menu and lit, with "New here? Start with this: a guided first saga" under it; otherwise it stands after New
 saga, unlit, and asks first when a running saga would be replaced, as Begin the saga does. It begins the tutorial's own saga
-(`GameClient.StartTutorial`): the start and seed in `content/tutorial/tutorial.json` (The Old Lion, seed 1717), the start's own character,
+(`GameClient.StartTutorial`): the start and seed in `content/tutorial/tutorial.json` (The Old Lion, seed 1853), the start's own character,
 difficulty, autonomy and crises at their middle, money at Standard, the small map in the shape the content names (a ring, so that the
 house's seat always lies on the Great Road beside a gate), and Continue (a sworn house takes up the banner should
 the line end). The battles of the tutorial's saga are fought by hand whatever Options says, so its battle can be taught.

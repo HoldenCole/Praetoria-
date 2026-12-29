@@ -259,7 +259,7 @@ public sealed partial class FleetSystem
             int was = f.Readiness; string why = f.Moving || paced ? ReadinessBook.UnderWay : f.LaidUp ? ReadinessBook.LaidUp : ReadinessBook.Anchor;
             if (!f.Moving && f.Waypoints.Count > 0) f.Waypoints.Clear();   // a route whose fleet was stopped short of it by anything but its arrival
             if (paced)   // under way at the pace: worn by the jump, not the year (a year spent on one long jump wears it as one)
-                f.Readiness = Math.Max(0, f.Readiness - Math.Max(1, f.Jumps) * Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f)) / (Tender(f) ? 2 : 1));
+                f.Readiness = Math.Max(0, f.Readiness - Math.Max(1, f.Jumps) * FallOf(w, _rules, f, f.DestinationId) / (Tender(f) ? 2 : 1));
             else if (f.Moving)
             {
                 f.Eta -= 1;

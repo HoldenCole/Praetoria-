@@ -89,8 +89,8 @@ public class UnlitTests
     public void A_voyage_is_told_and_what_it_found_is_the_houses_when_it_is_home()
     {
         var w = Laid("spiral", 2); var u = UnlitSystem.Of(w)!; var h = w.House(w.Protagonist!.HouseId)!; int had = h.Treasury.Exotics; string far = u.Places.First(p => p.Id == "quiet_yard").SystemId; u.Herds.Clear();
-        var f = Send(w, far); w.Turn = 5; UnlitSystem.Tick(w); Assert.NotNull(u.Voyage); Assert.Contains(UnlitSystem.PlacePrefix + "quiet_yard", w.WorldFlags); w.Turn = 6; UnlitSystem.Tick(w); Assert.Contains(UnlitSystem.VoyageFlag, w.WorldFlags); Assert.DoesNotContain(UnlitSystem.PlacePrefix + "quiet_yard", w.WorldFlags);
-        UnlitSystem.Act(w, "hold", 4, ""); Assert.Equal(had, h.Treasury.Exotics); Send(w, w.Galaxy!.Capital); w.Turn = 7; UnlitSystem.Tick(w); Assert.Contains(UnlitSystem.HomeFlag, w.WorldFlags); Assert.True(h.Treasury.Exotics >= had + 4); Assert.Null(u.Voyage);
+        var f = Send(w, far); w.Turn = 5; UnlitSystem.Tick(w); Assert.NotNull(u.Voyage); Assert.Contains(UnlitSystem.PlacePrefix + "quiet_yard", w.WorldFlags); UnlitSystem.Dealt(w); w.Turn = 6; UnlitSystem.Tick(w); Assert.Contains(UnlitSystem.VoyageFlag, w.WorldFlags); Assert.DoesNotContain(UnlitSystem.PlacePrefix + "quiet_yard", w.WorldFlags);
+        UnlitSystem.Act(w, "hold", 4, ""); Assert.Equal(had, h.Treasury.Exotics); Send(w, w.Galaxy!.Capital); w.Turn = 7; UnlitSystem.Tick(w); Assert.Contains(UnlitSystem.HomeFlag, w.WorldFlags); Assert.True(h.Treasury.Exotics >= had + 4); UnlitSystem.Dealt(w); Assert.Null(u.Voyage);
         f = Send(w, far); w.Turn = 9; UnlitSystem.Tick(w); w.Fleets.Remove(f.Id); w.Turn = 10; UnlitSystem.Tick(w); Assert.Contains(UnlitSystem.LostFlag, w.WorldFlags);
     }
 
@@ -105,6 +105,7 @@ public class UnlitTests
     public void Every_place_and_every_turn_of_it_has_its_report()
     {
         var flags = Content.Events.SelectMany(e => e.Conditions).OfType<WorldFlagCondition>().Where(c => c.Value).Select(c => c.Flag).ToHashSet();
-        Assert.All(Content.Growth.Places, p => Assert.Contains(UnlitSystem.PlacePrefix + p.Id, flags)); foreach (var f in new[] { UnlitSystem.MetFlag, UnlitSystem.PassedFlag, UnlitSystem.VoyageFlag, UnlitSystem.HomeFlag, UnlitSystem.LostFlag }) Assert.Contains(f, flags);
+        Assert.All(Content.Growth.Places, p => Assert.Contains(UnlitSystem.PlacePrefix + p.Id, flags)); Assert.All(Content.Events.Where(e => e.Conditions.OfType<WorldFlagCondition>().Any(c => c.Flag.StartsWith(UnlitSystem.PlacePrefix) || c.Flag is UnlitSystem.MetFlag or UnlitSystem.PassedFlag or UnlitSystem.VoyageFlag or UnlitSystem.HomeFlag or UnlitSystem.LostFlag)), e => Assert.True(e.Moment, e.Id));
+        foreach (var f in new[] { UnlitSystem.MetFlag, UnlitSystem.PassedFlag, UnlitSystem.VoyageFlag, UnlitSystem.HomeFlag, UnlitSystem.LostFlag }) Assert.Contains(f, flags);
     }
 }

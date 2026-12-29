@@ -83,33 +83,37 @@ public static class UnlitSystem
             foreach (var at in f.Track.Select(t => t.SystemId).Append(f.SystemId).Distinct().ToList())
             {
                 See(w, at);
-                foreach (var p in u.Places) if (p.SystemId == at && p.Found == 0) { p.Found = w.Turn; w.Tell("good", $"{f.Name} found something at {g.System(at)!.Name}: {p.Name}", "galaxy:" + at); w.Log($"{f.Name} came on {Counted.Mid(p.Name)} at {g.System(at)!.Name}, where no chart had anything."); }
+                foreach (var p in u.Places) if (p.Found == 0 && (p.SystemId == at || g.Neighbors(at).Contains(p.SystemId))) {   // one lane off is near enough to see there is something there, and a boat goes over
+                     p.Found = w.Turn; w.Tell("good", $"{f.Name} found something at {g.System(p.SystemId)!.Name}: {p.Name}", "galaxy:" + p.SystemId); w.Log($"{f.Name} came on {Counted.Mid(p.Name)} at {g.System(p.SystemId)!.Name}, where no chart had anything."); }
             }
         int charted = before - u.Dark.Count; if (charted > 0) w.Tell("good", $"{Counted.Of(charted, "star")} of the empty country {(charted == 1 ? "is" : "are")} on your charts that {(charted == 1 ? "was" : "were")} not", "galaxy:" + ours.First(f => wild.Contains(f.SystemId) || f.Track.Any(t => wild.Contains(t.SystemId))).SystemId);
         foreach (var f in ours) if (f.Dark && !wild.Contains(f.SystemId) && !(f.Moving && wild.Contains(f.DestinationId))) { f.Dark = false; w.Tell("good", $"{f.Name} is out of the dark, and has lit its fires again", "galaxy:" + f.SystemId); }
         Sail(w, u, ours, charted); Roam(w, u, g, wild, ours); Ledger(w, u);
         // one report a year of it, the most pressing: they have found you, then what was found, then the ship that is home, then word from inside
-        if (u.Moment.Length == 0 && u.Places.FirstOrDefault(p => p.Found > 0 && !p.Told) is { } next) { next.Told = true; u.Moment = PlacePrefix + next.Id; u.MomentFleet = ours.FirstOrDefault(f => f.SystemId == next.SystemId)?.Id ?? ours.FirstOrDefault(f => f.Track.Any(t => t.SystemId == next.SystemId))?.Id ?? ""; }
+        if (u.Moment.Length == 0 && u.Places.FirstOrDefault(p => p.Found > 0 && !p.Told) is { } next) { u.Moment = PlacePrefix + next.Id; bool By(string s) => s == next.SystemId || g.Neighbors(s).Contains(next.SystemId); u.MomentFleet = ours.FirstOrDefault(f => By(f.SystemId))?.Id ?? ours.FirstOrDefault(f => f.Track.Any(t => By(t.SystemId)))?.Id ?? ""; }
         if (u.Voyage is { } v)
         {
             if (u.Moment.Length == 0) { u.Moment = !v.Over ? w.Turn > v.Began ? VoyageFlag : "" : w.Fleets.ContainsKey(v.FleetId) ? HomeFlag : LostFlag; u.MomentFleet = v.FleetId; }
-            if (v.Over && u.Moment is HomeFlag or LostFlag) { Facts(w, u); u.Voyage = null; }
         }
         if (u.Moment.Length > 0) w.WorldFlags.Add(u.Moment);
         WriteFlags(w); Facts(w, u); if (w.Fleets.TryGetValue(u.MomentFleet, out var of) && Commander(w, of) is { } who) who.Flags.Add(CaptainChar);
     }
-    /// <summary>A ship of the house is at a system: it and all its lanes lead to are on the charts.</summary>
-    public static void See(World w, string systemId) { if (w.Unlit is not { } u || w.Galaxy is not { } g) return; u.Dark.Remove(systemId); foreach (var n in g.Neighbors(systemId)) u.Dark.Remove(n); }
+    /// <summary>A ship of the house is at a system: it, and all that lies within two lanes of it, are on the charts.</summary>
+    public static void See(World w, string systemId) { if (w.Unlit is not { } u || w.Galaxy is not { } g) return; u.Dark.Remove(systemId); foreach (var n in g.Neighbors(systemId)) { u.Dark.Remove(n); foreach (var m in g.Neighbors(n)) u.Dark.Remove(m); } }
     /// <summary>The nearest star to a fleet that nobody of its house has been to, or null where there is none it can come to.</summary>
     public static string? Next(World w, Fleet f)
     {
-        if (Of(w) is not { } u || w.Galaxy is not { } g) return null; var seen = new HashSet<string> { f.SystemId }; var q = new Queue<string>(); q.Enqueue(f.SystemId);
-        while (q.Count > 0) foreach (var n in g.Neighbors(q.Dequeue()).OrderBy(n => n, StringComparer.Ordinal)) { if (!seen.Add(n)) continue; if (u.Dark.Contains(n)) return n; q.Enqueue(n); }
-        return null;
+        if (Of(w) is not { } u || w.Galaxy is not { } g) return null; var far = new Dictionary<string, int> { [f.SystemId] = 0 }; var q = new Queue<string>(); q.Enqueue(f.SystemId); string? first = null;
+        while (q.Count > 0)
+        {
+            var s = q.Dequeue(); if (first != null && far[s] > far[first]) break;   // one of the Unlit's own is worth a lane more
+            foreach (var n in g.Neighbors(s).OrderBy(n => n, StringComparer.Ordinal)) { if (!far.TryAdd(n, far[s] + 1)) continue; if (!u.Dark.Contains(n)) q.Enqueue(n); else if (InUnlit(w, n)) return n; else first ??= n; }
+        }
+        return first;
     }
     private static Character? Commander(World w, Fleet f) => new[] { f.AdmiralId, f.CaptainId }.Select(id => id.Length > 0 ? w.Char(id) : null).FirstOrDefault(c => c?.Alive == true && c.Id != w.ProtagonistId);
 
-    /// <summary>The voyage: begun when a fleet of the house is in the Unlit, over when it is out of the wilds, or is no more.</summary>
+    /// <summary>The voyage: begun when a fleet of the house is in the Unlit, or in the wilds with orders to go on into the dark; over when it is out of the wilds, or is no more.</summary>
     private static void Sail(World w, Unlit u, List<Fleet> ours, int charted)
     {
         if (u.Voyage is { Over: false } v)
@@ -118,12 +122,12 @@ public static class UnlitSystem
             if (f == null) { v.Over = true; Lose(w, u, v.FleetName, true); }
             else if (!NationSystem.Wild(w, f.SystemId))
             {
-                v.Over = true; if (v.Exotics > 0 && w.House(f.OwnerId) is { } h) { h.Treasury.Add(Resource.Exotics, v.Exotics); w.Tell("good", $"{f.Name} is home from the Unlit with {v.Exotics} exotics aboard", "galaxy:" + f.SystemId); }
-                w.Log($"{f.Name} came home from the Unlit after {Counted.Years(Math.Max(1, w.Turn - v.Began))}, with {Counted.Hulls(f.Strength)} of the {v.Hulls} that went in.");
+                v.Over = true; if (v.Exotics > 0 && w.House(f.OwnerId) is { } h) { h.Treasury.Add(Resource.Exotics, v.Exotics); w.Tell("good", $"{f.Name} is home from the empty country with {v.Exotics} exotics aboard", "galaxy:" + f.SystemId); }
+                w.Log($"{f.Name} came home from the empty country after {Counted.Years(Math.Max(1, w.Turn - v.Began))}, with {Counted.Hulls(f.Strength)} of the {v.Hulls} that went in.");
             }
-            else if (InUnlit(w, f.SystemId)) v.Exotics += 1 + charted / 2;
+            else v.Exotics += InUnlit(w, f.SystemId) ? 1 + charted / 2 : charted / 4;   // there is little enough where others may have been
         }
-        else if (u.Voyage == null && ours.FirstOrDefault(x => InUnlit(w, x.SystemId)) is { } f)
+        else if (u.Voyage == null && ours.FirstOrDefault(x => InUnlit(w, x.SystemId) || (x.Then == FleetSystem.Explore && NationSystem.Wild(w, x.SystemId))) is { } f)
         {
             u.Voyage = new UnlitVoyage { FleetId = f.Id, FleetName = f.Name, Captain = Commander(w, f)?.Name ?? "", Began = w.Turn, Hulls = f.Strength, Charted = charted };
             w.Log($"{f.Name} went past the last lamp with {Counted.Hulls(f.Strength)}, and was not looked for soon.");
@@ -229,9 +233,16 @@ public static class UnlitSystem
     {
         void Say(string key, string words) { if (words.Length > 0) Presentation.Said.Keep(w, key, words); }
         w.Fleets.TryGetValue(u.MomentFleet, out var f); Say("unlit_fleet", f?.Name ?? u.Voyage?.FleetName ?? ""); Say("unlit_captain", f != null && Commander(w, f) is { } c ? c.Name : u.Voyage?.Captain is { Length: > 0 } v ? v : "the senior captain");
-        if (f != null) { Say("unlit_star", w.Galaxy!.System(f.SystemId)?.Name ?? ""); Say("unlit_hulls", Counted.Hulls(f.Strength)); }
+        if (f != null) { Say("unlit_star", w.Galaxy!.System(u.Moment.StartsWith(PlacePrefix) ? u.Places.First(p => p.Id == u.Moment[PlacePrefix.Length..]).SystemId : f.SystemId)?.Name ?? ""); Say("unlit_hulls", Counted.Hulls(f.Strength)); }
         if (u.Voyage is { } y) Say("unlit_years", Counted.Years(Math.Max(1, w.Turn - y.Began))); if (u.Lost.Count > 0) { Say("unlit_ship", u.Lost[^1].Name); Say("unlit_lost", Counted.Of(u.Lost.Count, "ship")); }
         if (u.BackB.Length > 0) Say("unlit_back", w.Galaxy!.System(u.BackB)?.Name ?? "");
+    }
+
+    /// <summary>The year's report of it has been dealt: what it told is told. One kept back by a funeral waits a year.</summary>
+    public static void Dealt(World w)
+    {
+        if (Of(w) is not { } u) return; if (u.Moment.StartsWith(PlacePrefix) && u.Places.FirstOrDefault(p => PlacePrefix + p.Id == u.Moment) is { } place) place.Told = true;
+        if (u.Moment is HomeFlag or LostFlag) u.Voyage = null;
     }
 
     /// <summary>The years with a report of it that comes whatever else the year holds, by the flag it is drawn on.</summary>

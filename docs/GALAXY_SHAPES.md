@@ -17,16 +17,16 @@ scenario plays on every map.
 | Islands | clusters, with a lane or two between | the bridges are everything |
 | Rifts | a broad field broken by dark | most like an open map, with gaps to go round |
 
-A new saga draws one by its seed ("Random") or takes the one picked under **The world, Galaxy**. The tutorial keeps the chart its lessons were
-written on. A saga begun earlier keeps the map it has: the map is in the save.
+A new saga draws one by its seed ("Random") or takes the one picked under **The world, Galaxy**. The tutorial is played on a ring laid out
+from one fixed seed. A saga begun earlier keeps the map it has: the map is in the save.
 
 ## How a map is laid
 
-1. **Stars.** 134 points settle evenly inside the shape (Lloyd's rounds), then are shaken a little.
+1. **Stars.** 243 points on a small map, more on a larger, settle evenly inside the shape (Lloyd's rounds), then are shaken a little.
 2. **What could be a lane.** Two stars may be joined when no third lies in the circle between them; no two such lanes cross. None runs over the
    dark unless nothing else joins the two sides.
-3. **Lands.** The Reach is grown first, from a place seldom near the middle, then ten nations and four wilds, each in one piece and of its written
-   size. The Reach is then divided the same way into its regions: the court in the midst, the middle ring about it, the rim outward.
+3. **Lands.** The Reach is grown first, from a place seldom near the middle, then the Unlit as far from it as the map goes, then ten nations and four more wilds, each in one piece. The
+   realms are of their written size and the wilds take what is over: at least half the map (docs/UNLIT.md). The Reach is then divided the same way into its regions: the court in the midst, the middle ring about it, the rim outward.
 4. **Who is where.** A nation's capital sits deep in its own land, and its gate where the way from the Reach comes in.
 5. **Lanes.** Each region hangs together, then each realm, then the whole. Past that a region keeps about half its spare lanes, and realms few: 1 to
    12 doors lead out of the Reach.

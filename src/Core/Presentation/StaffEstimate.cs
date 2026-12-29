@@ -24,13 +24,13 @@ public static class StaffEstimate
     public static int Jumps(World w, Fleet f, string destinationId, IReadOnlyList<string>? stops = null, FleetRules? rules = null) => Legs(w, f, destinationId, stops, rules).Count;
 
     /// <summary>What readiness falls a jump under way for this fleet: the rule, less what its captain keeps back, halved with a supply ship.</summary>
-    public static int FallAJump(FleetRules rules, World w, Fleet f) => Math.Max(0, rules.ReadinessDecayMoving - FleetSystem.CaptainHolds(w, f)) / (FleetSystem.Tender(f) ? 2 : 1);
+    public static int FallAJump(FleetRules rules, World w, Fleet f, string to = "") => FleetSystem.FallOf(w, rules, f, to) / (FleetSystem.Tender(f) ? 2 : 1);
 
     /// <summary>The readiness on arrival after a route, and the line that says it: "Readiness 80 now (dry tanks −15); under way it falls
     /// 5 a jump for 3 jumps: 65 when it comes there."</summary>
     public static (int Arrive, string Says) Readiness(World w, FleetRules rules, Fleet f, IReadOnlyList<FleetSystem.Leg> legs)
     {
-        int fall = FallAJump(rules, w, f), wear = FleetSystem.WearOf(w, rules, f, legs), arrive = Math.Max(0, f.Readiness - wear);
+        int fall = FallAJump(rules, w, f, legs.Count > 0 ? legs[^1].SystemId : ""), wear = FleetSystem.WearOf(w, rules, f, legs), arrive = Math.Max(0, f.Readiness - wear);
         string why = ReadinessBook.Short(w, f);
         string now = $"Readiness {f.Readiness} now" + (why.Length > 0 ? $" ({why})" : "");
         if (legs.Count == 0) return (f.Readiness, now + ".");

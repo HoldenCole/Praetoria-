@@ -242,7 +242,7 @@
     },
     {
       "id": "home_out_of_the_dark",
-      "title": "They Came In Quietly",
+      "title": "They Came in Quietly",
       "body": "The harbour did not know that {fact:unlit_fleet|your fleet} was home until somebody noticed that the berths were full. They had come in with the lamps low, and not one of them had sounded a horn. They were in there for {fact:unlit_years|a long time}, and {fact:unlit_hulls|not all of them} came back. A band was sent for. It is {fact:unlit_captain|the senior captain} who comes down the plank first, sees it, and puts a finger to their lips. “In a minute,” is the first thing said. “Let them stand in the sun for a minute.” Four hundred people are on the quay with their faces turned up and their eyes shut.",
       "choices": {
         "wait_with_them": "Go down and stand with them, and say nothing until they do.",

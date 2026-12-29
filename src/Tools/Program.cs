@@ -56,6 +56,7 @@ try
         "roads"    => Scripted.Run(opts),
         "upstart"  => Scripted.RunUpstart(opts),
         "perf"     => Probes.PerfRun(opts),
+        "unlit"    => UnlitProbe.Run(opts, args.Contains("--dark")),
         "survive"  => Probes.Survive(opts),
         "balance"  => Probes.Balance(opts),
         "econ"     => Probes.Econ(opts),
