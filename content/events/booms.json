@@ -22,6 +22,12 @@
       ],
       "when": [
         {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
           "type": "worldFlag",
           "flag": "rush_new:helium3",
           "value": true
@@ -113,6 +119,12 @@
         }
       ],
       "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
         {
           "type": "worldFlag",
           "flag": "rush_new:materials",
@@ -211,6 +223,12 @@
       ],
       "when": [
         {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
           "type": "worldFlag",
           "flag": "rush_new:rare_earths",
           "value": true
@@ -301,6 +319,12 @@
         }
       ],
       "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
         {
           "type": "worldFlag",
           "flag": "rush_new:isotopes",

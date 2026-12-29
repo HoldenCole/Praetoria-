@@ -116,11 +116,11 @@ public static class RushSystem
         }
         x.Peak = was; x.Ended = w.Turn; x.Broke = was >= TooFar; x.Worth = was * (x.Broke ? AfterBreak : AfterEnd); x.History.Add(x.Worth);
         double myPart = x.Shares.GetValueOrDefault(mine); int myPaid = x.Paid.GetValueOrDefault(mine), back = Value(x, mine); string what = NameOf(w, x);
-        foreach (var h in x.Shares.Keys.ToList()) if (w.House(h) is { } house) house.Treasury.AddCoin(Value(x, h));
+        foreach (var h in x.Shares.Keys.ToList()) if (w.House(h) is { } house) { long had = house.Treasury.Total; house.Treasury.AddCoin(Value(x, h)); Presentation.TurnStages.NoteSince(w, house, $"What your shares in {what} came to when it {(x.Broke ? "broke" : "ended")}", had); }
         x.Shares.Clear();
         if (!x.Broke)
         {
-            w.Log($"{Cap(what)} came to a quiet end. Its shares were bought in for {(int)Math.Round(100 * x.Worth)} credits in every hundred they had been sold at.");
+            w.Log($"{Cap(what)} came to a quiet end. Its shares were bought in at {(int)Math.Round(100 * x.Worth)} for every 100 they had been sold at.");
             if (myPart > 0) w.Tell("info", $"{Cap(what)} is over. Your shares, which cost you {Money.Exact(myPaid)} credits, were bought in for {Money.Exact(back)}", "exchange:goods:" + x.Good);
             return;
         }

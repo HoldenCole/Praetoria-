@@ -112,7 +112,7 @@ public static class ConvoySystem
         if (c.Home) { w.House(c.HouseId)!.Treasury.Add(c.Good, c.Units); g.Bought += c.Units; if (c.HouseId == mine) w.Tell("good", $"Your convoy is home at {port}, with {c.Units} {Resource.Label(c.Good)} for your stores", "exchange:regions"); }
         else if (c.HouseId == mine)
         {
-            int got = Fetches(w, d, c.ToRegion, c.Units); w.House(mine)!.Treasury.AddCoin(got); g.Stock += c.Units; w.Tell("good", $"Your convoy landed at {port}, and its {c.Units} {Resource.Label(c.Good)} sold for {Money.Exact(got)} credits", "exchange:regions");
+            int got = Fetches(w, d, c.ToRegion, c.Units); var me = w.House(mine)!; long had = me.Treasury.Total; me.Treasury.AddCoin(got); Presentation.TurnStages.NoteSince(w, me, $"Your convoy's {c.Units} {Resource.Label(c.Good)}, sold at {port}", had); g.Stock += c.Units; w.Tell("good", $"Your convoy landed at {port}, and its {c.Units} {Resource.Label(c.Good)} sold for {Money.Exact(got)} credits", "exchange:regions");
         }
         if (c.HouseId == mine) { w.WorldFlags.Add(LandedFlag); Bump(w, LandedCounter); }
         if (!c.Home) RegionMarket.Moved(w, c.Good, c.ToRegion, c.Units);

@@ -90,7 +90,7 @@ public static class Said
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
         [RushPlace] = (x, _) => Systems.RushSystem.Newest(x.World) is { } r ? Systems.RushSystem.PlaceOf(x.World, r) : "",
-        [RushMine] = (x, _) => Held(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [RushWorth] = (x, _) => Held(x) is { } r ? $"{Math.Round(100 * r.Worth):0} credits" : "",
+        [RushMine] = (x, _) => Held(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [RushWorth] = (x, _) => Held(x) is { } r ? $"{Money.Exact((int)Math.Round(100 * r.Worth))} credits" : "",
         [BrokeName] = (x, _) => Last(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [BrokeFrom] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Peak):0}" : "", [BrokeTo] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Worth):0}" : "",
         [GlutGood] = (x, _) => Systems.RushSystem.Glut(x.World) is { Length: > 0 } g ? Resource.Label(g) : "", [FuelPlace] = (x, _) => x.World.Galaxy?.System(Systems.FuelWar.Where(x.World))?.Name ?? "",
         [HomeRegion] = (x, _) => x.World.Galaxy?.Region(Systems.RegionMarket.HomeOf(x.World, Mine(x))) is { } h ? Counted.Mid(h.Name) : "", [HomeWhy] = (x, _) => string.Join(", and ", Systems.RegionMarket.Lanes(x.World, Systems.RegionMarket.HomeOf(x.World, Mine(x))).why.Take(2)),

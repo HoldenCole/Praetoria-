@@ -115,6 +115,9 @@ public static class Marks
         ["ill"] = "Ill. Physicians can cure it.",
         ["frail"] = "Frail with age or illness.",
         ["wounded"] = "Carries a wound.",
+        ["leads_a_rush"] = "Opened the newest diggings in the Reach, and sells shares in them on the Exchange.",
+        ["ruined_by_a_rush"] = "Led a rush on the Exchange that broke this year, and owes more than the house can find.",
+        ["went_for_fuel"] = "Went to war with a neighbour this year, for the helium-3 in its gas giants.",
         ["physician_cured"] = "Cured of an illness by the house's physician.",
         // regard and quarrels
         ["feud"] = "There is a quarrel between you that has not been made up.",

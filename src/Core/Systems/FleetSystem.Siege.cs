@@ -257,7 +257,7 @@ public sealed partial class FleetSystem
                     if (gov != null) h.GovernorId = "";   // the governor goes with the purse
                     w.Log($"{whom} took {Counted.Whose(bn)} purse and opened {h.Name} to it.");
                     if (mine) w.Tell("good", $"{Cap(whom)} took your purse of {Money.Credits(price)}, at {chance} in 100, and has opened {h.Name} to your fleet.", "galaxy:" + h.SystemId, h.Id);
-                    else if (theirs) w.Tell("warn", $"{Cap(whom)} has sold {h.Name} to {bn} and opened it to {Counted.Whose(bn)} fleet.", "galaxy:" + h.SystemId, h.Id);
+                    else if (theirs) w.Tell("warn", $"{Cap(whom)} has sold {h.Name} to {bn}, and let the fleet in.", "galaxy:" + h.SystemId, h.Id);
                     _fellBy = "bought"; return true;
                 }
                 s.BribeRefused = true; WarLedger.Siege(w, h, s.BesiegerId, "bribe", "", price, chance);

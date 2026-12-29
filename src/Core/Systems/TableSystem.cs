@@ -241,7 +241,7 @@ public static class TableSystem
     public static void Heard(World w, Scene s)
     {
         if (w.Char(s.SpeakerId) is not { } c || w.Protagonist is not { } head) return;
-        c.Flags.Add(s.Mark);
+        if (s.Mark.Length > 0) c.Flags.Add(s.Mark);
         if (s.Flag is Cold or Warm) w.WorldCounters[s.Flag == Cold ? "table:cold" : "table:warm"] = w.Turn;
         if (s.Flag is PromiseBroken or PromiseKept)
         {
