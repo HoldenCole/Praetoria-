@@ -18,7 +18,7 @@ public static class GalaxyGrowth
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }
 
     /// <summary>Set the game's size and grow its map to it. The small size, a world with no map, and a map already grown are left alone.</summary>
-    public static void Grow(World w, ContentDatabase content, string size, string shape = GalaxyLayout.Written) { GrowMap(w, content, size, shape); Systems.NarrowsSystem.Open(w); }
+    public static void Grow(World w, ContentDatabase content, string size, string shape = GalaxyLayout.Written) { GrowMap(w, content, size, shape); Systems.NarrowsSystem.Open(w); Systems.UnlitSystem.Open(w, content); }
     private static void GrowMap(World w, ContentDatabase content, string size, string shape)
     {
         GalaxyLayout.Lay(w, content, shape);   // where everything lies, before how much of it there is (docs/GALAXY_SHAPES.md)

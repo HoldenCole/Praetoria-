@@ -215,6 +215,14 @@ void main(){
     over(outc, oc.rgb, oc.a * (0.75 + 0.25 * fade(pAny, 14.0)) * sIn * uOver);
     if (oc.a > 0.01) over(outc, oc.rgb, band(pAny, 0.5, 1.5) * 0.35 * uOver);
   }
+  // the empty country nobody of yours has been to (docs/UNLIT.md): cloud lies over it, slow and dark, and is thinnest at its edge
+  if (fld.a > 0.02 && inside) {
+    vec4 f0 = N(vW * 0.0019 + uTime * vec2(0.006, -0.004)), f1 = N(vW * 0.0061 + f0.xy * 0.5 - uTime * vec2(0.005, 0.007)), f2 = N(vW * 0.0200 + f1.zw * 0.4 + uTime * 0.004);
+    float bank = f0.x * 0.60 + f1.y * 0.55, lit = f0.z * 0.60 + f1.x * 0.55, a = smoothstep(0.14, 0.72, fld.a + 0.34 * bank) * smoothstep(-2.0, 46.0, pOut), top = smoothstep(-0.55, 0.70, bank + 0.30 * f2.x), rift = pow(clamp(1.0 - abs(f1.z) * 1.7, 0.0, 1.0), 4.0);
+    over(outc, vec3(0.012, 0.016, 0.030), a * 0.62);
+    over(outc, mix(vec3(0.075, 0.105, 0.160), mix(vec3(0.250, 0.320, 0.410), vec3(0.330, 0.300, 0.380), smoothstep(-0.3, 0.6, lit)), top * top), a * (0.20 + 0.66 * top));
+    over(outc, vec3(0.46, 0.58, 0.66), a * rift * top * 0.22);   // where one bank stands before another
+  }
   gl_FragColor = outc;
 }`;
 
@@ -402,6 +410,7 @@ export class Galaxy {
     if (this.terrKey === key && this.terr) {
       // the holdings are as they were: only who is in supply is written again (the sites' second row), with no new raster
       const d = this.siteData; S.forEach((s, i) => { d[(N + i) * 4 + 2] = s.supply ? 1 : 0; }); this.siteTex.needsUpdate = true;
+      this.fog(S);   // and what has been charted since
       this.objects.add(this.terrMesh); return;
     }
     this.terrKey = key;
@@ -436,7 +445,7 @@ export class Galaxy {
     const E = new Float32Array(NP), fieldData = new Uint16Array(NP * 4), h16 = THREE.DataUtils.toHalfFloat;
     for (let p = 0; p < NP; p++) {
       const gx = -2 / R2 * GX[p], gy = -2 / R2 * GY[p], gl = Math.sqrt(gx * gx + gy * gy); let e = (F[p] - T) / Math.max(gl, 1e-9); e = Math.max(-400, Math.min(400, e)); E[p] = e;
-      fieldData[p * 4] = h16(e); fieldData[p * 4 + 1] = h16(gl > 1e-12 ? gx / gl : 0); fieldData[p * 4 + 2] = h16(gl > 1e-12 ? gy / gl : 0); fieldData[p * 4 + 3] = h16(1);
+      fieldData[p * 4] = h16(e); fieldData[p * 4 + 1] = h16(gl > 1e-12 ? gx / gl : 0); fieldData[p * 4 + 2] = h16(gl > 1e-12 ? gy / gl : 0); fieldData[p * 4 + 3] = 0;
     }
     // Inside, who holds a point is decided by influence (7.2). Each system gives off a soft field (a Gaussian KW R wide, wider by its
     // reach), a lane between two systems of one label adds a soft capsule along it, and a star always keeps the ground at its feet. A
@@ -614,7 +623,7 @@ export class Galaxy {
       uniforms: { uNoise: this.noiseU, uTime: this.time, uLab0: { value: lab0Tex }, uLab1: { value: lab1Tex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uGrid: { value: new THREE.Vector2(GW, GH) }, uCell: { value: cell }, uDC: { value: 2 * DC }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
     mat.__shared = true;
     this.terrMesh = new THREE.Mesh(new THREE.PlaneGeometry(GW * cell, GH * cell), mat); this.terrMesh.position.set(x0 + GW * cell / 2, y0 + GH * cell / 2, 0); this.terrMesh.renderOrder = 1; this.terrMesh.frustumCulled = false;
-    this.objects.add(this.terrMesh);
+    this.objects.add(this.terrMesh); this.fogAt = { fieldTex, GW, GH, x0, y0, cell, R }; this.fogKey = null; this.fog(S);
     const centre = (sum, i) => sum[i * 3 + 2] > 0 ? { x: sum[i * 3] / sum[i * 3 + 2], y: sum[i * 3 + 1] / sum[i * 3 + 2] } : null;
     this.terr = { x0, y0, cell, GW, GH, E, L0, L1, DC, sx, sy, sh, sr, sg, hk, hkey, rk, R, nn, regIdx: regions, hmine: hkey.map(k => k && k === model.playerHouse ? 1 : 0),
       regionAt: Object.fromEntries(Object.keys(regions).map(id => [id, centre(regSum, regions[id])])), realmAt: Object.fromEntries(rk.map((k, i) => [k, centre(realmSum, i)])),
@@ -622,6 +631,19 @@ export class Galaxy {
     { let i0 = GW, i1 = 0, j0 = GH, j1 = 0; for (let j = 0; j < GH; j += 2) for (let i = 0, p = j * GW; i < GW; i += 2, p += 2) if (E[p] > 0) { if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j; }
       if (i1 > i0) this.terr.box = { minX: x0 + i0 * cell, maxX: x0 + i1 * cell, minY: y0 + j0 * cell, maxY: y0 + j1 * cell }; }   // where the land itself reaches, for the view of the whole map
     this.miniBase = null;
+  }
+  /** How dark each point is (docs/UNLIT.md): the share of it that belongs to stars nobody of yours has been to, a smooth field in the fourth channel of the land's own. */
+  fog(S) {
+    const F = this.fogAt, key = S.map(s => s.dark ? 1 : 0).join(''); if (!F || this.fogKey === key) return; this.fogKey = key;
+    const { fieldTex, GW, GH, x0, y0, cell, R } = F, d = fieldTex.image.data, h16 = THREE.DataUtils.toHalfFloat, st = 4, W = Math.ceil(GW / st) + 1, H = Math.ceil(GH / st) + 1, c = cell * st, A = new Float32Array(W * H), B = new Float32Array(W * H), r = R * .85, r2 = r * r;
+    if (!key.includes('1')) { for (let p = 3; p < d.length; p += 4) d[p] = 0; fieldTex.needsUpdate = true; this.dirty = true; return; }
+    for (const s of S) {
+      const gx = (s.x - x0) / c, gy = (-s.y - y0) / c, n = Math.ceil(r * 2.6 / c);
+      for (let j = Math.max(0, Math.floor(gy - n)); j <= Math.min(H - 1, gy + n); j++) for (let i = Math.max(0, Math.floor(gx - n)); i <= Math.min(W - 1, gx + n); i++) { const e = Math.exp(-(((i - gx) * c) ** 2 + ((j - gy) * c) ** 2) / r2); A[j * W + i] += e; if (s.dark) B[j * W + i] += e; }
+    }
+    for (let p = 0; p < W * H; p++) B[p] = A[p] > 1e-6 ? B[p] / A[p] : 0;
+    for (let j = 0, p = 0; j < GH; j++) { const v = j / st, j0 = v | 0, fv = v - j0; for (let i = 0; i < GW; i++, p++) { const u = i / st, i0 = u | 0, fu = u - i0, q = j0 * W + i0; d[p * 4 + 3] = h16((B[q] * (1 - fu) + B[q + 1] * fu) * (1 - fv) + (B[q + W] * (1 - fu) + B[q + W + 1] * fu) * fv); } }
+    fieldTex.needsUpdate = true; this.dirty = true;
   }
   /** The field's signed distance at a point of the map (inside the land when positive). */
   eoutAt(x, y) {
@@ -684,7 +706,8 @@ export class Galaxy {
     model.systems.forEach((s, i) => {
       const h = hash(s.id), c = STAR[starClass(s.id)], big = Math.min(1, (s.pop || 0) / 40);
       pos.set([s.x, -s.y, 0], i * 3); col.set(c, i * 3);
-      sz.set([8 + (h >> 4) % 3 + big * 2 + (s.isPlayer ? 1 : 0), 24 + (h >> 7) % 9 + big * 6, this.major.has(s.id) ? 1.12 : s.isPlayer ? .95 : .52 + big * .3], i * 3);   // an 8 to 12px core, a 24 to 38px halo; and how much of it is kept drawn out, so the great worlds lead and the rest are a scatter
+      sz.set([8 + (h >> 4) % 3 + big * 2 + (s.isPlayer ? 1 : 0), 24 + (h >> 7) % 9 + big * 6, this.major.has(s.id) ? 1.12 : s.isPlayer ? .95 : .52 + big * .3], i * 3);
+      if (s.dark) { col.set([.30, .36, .46], i * 3); sz.set([6, 13, .22], i * 3); }   // a star on no chart: a point behind the cloud   // an 8 to 12px core, a 24 to 38px halo; and how much of it is kept drawn out, so the great worlds lead and the rest are a scatter
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 3)); g.setAttribute('aDim', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); this.starGeo = g;
     const onRoad = new Set((model.lanes || []).filter(l => l.road).flatMap(l => [l.a, l.b])); g.setAttribute('aRoad', new THREE.BufferAttribute(new Float32Array(model.systems.map(s => onRoad.has(s.id) ? 1 : 0)), 1));
@@ -706,6 +729,7 @@ export class Galaxy {
       if (s.sunWorks) marks += '<i class="mk works"></i>';
       if (s.bloc) marks += `<i class="mk bloc ${s.bloc}"></i>`;
       if (s.chokepoint) marks += '<i class="mk ck"></i>';
+      if (s.heard) marks += '<i class="mk heard"></i>';   // where the animals were last heard: rings going out, and nothing in them
       if (s.contested) marks += '<i class="mk cont"></i>';
       if (s.rebel) marks += '<i class="mk rebel"></i>';
       if (s.siege != null) marks += `<i class="mk siege" style="--p:${Math.max(.03, s.siege) * 360}deg"></i>`;
@@ -714,7 +738,7 @@ export class Galaxy {
       if (s.id === this.selected.systemId) marks += '<i class="mk sel"></i>';
       const stn = (s.stations || 0) + (s.deepWorks || 0); if (stn) marks += `<span class="stn" title="${stn === 1 ? 'A station' : stn + ' stations and works'} in orbit"><svg class="icon ico steel" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-station"/></svg>${stn > 1 ? `<b>${stn}</b>` : ''}</span>`;   // a 12px glyph of the icon set in the steel ramp (8.1), never a boxed square
       el.innerHTML = marks + (s.capital ? `<span class="cap">${ico('crown', 'brass')}</span>` : '')
-        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}${s.holding ? ' has-hn' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${esc(s.name)}</span>${deps}${s.holding ? `<div class="hn">${esc(s.holding)}</div>` : ''}</div>`;
+        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}${s.holding ? ' has-hn' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${s.dark ? '' : esc(s.name)}</span>${deps}${s.holding ? `<div class="hn">${esc(s.holding)}</div>` : ''}</div>`;
       // the pin is a point and the name hangs below it (G-01): the geometry the placing below relies on is set here as well as in the
       // sheet, so a name is never drawn over its own star; the holding's line is a block of its own, so it never runs on from the name
       el.style.width = el.style.height = '0'; const nameEl = el.querySelector('.sys-label');
@@ -730,13 +754,14 @@ export class Galaxy {
   buildLandmarks(model, byId) {
     this.lms = []; const seats = {}; for (const n of model.nations || []) if (n.seat) seats[n.seat] = n.name;
     for (const s of model.systems) {
-      const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length && !s.gate) continue;
+      const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length && !s.gate && !s.place) continue;
       const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')], line = s.isPlayer ? '#e9b949' : hc && hc.kind ? css(hc.line) : '#a9b6d0';
       const pics = list.filter(m => m.pic), signs = list.filter(m => !m.pic);
       const pin = document.createElement('div'); pin.className = 'lm-pin'; const lab = new CSS2DObject(pin); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
       const add = (html, cls, big) => { const el = document.createElement('div'); el.className = 'lm ' + cls; el.style.setProperty('--hc', line); el.innerHTML = html; el.style.visibility = 'hidden'; pin.appendChild(el); this.lms.push({ s, el, big, cap: el.querySelector('.lm-n') }); };
       if (pics.length) { const m = pics[0], more = pics.length - 1; add(`<span class="lm-p"><img src="img/works/${esc(m.pic)}.webp" alt="" loading="lazy" decoding="async">${more ? `<b>+${more}</b>` : ''}</span><span class="lm-n">${esc(m.name)}</span>`, m.kind + (m.rising ? ' rising' : ''), true); }
       if (s.gate) add(`<span class="lm-s gate">${ico('castle', 'ivory')}</span><span class="lm-n">${esc(s.gate)}</span>`, 'gate', true);
+      if (s.place) add(`<span class="lm-s gate">${ico('spyglass', 'ivory')}</span><span class="lm-n">${esc(s.place)}</span>`, 'gate place', true);
       if (signs.length) add(signs.slice(0, 3).map(m => `<span class="lm-s ${m.kind}">${ico(SIGN[m.kind] || 'station', 'ivory')}</span>`).join(''), 'signs' + (signs.some(m => m.kind === 'seat') ? ' has-seat' : ''), false);
     }
   }
@@ -1120,6 +1145,8 @@ export class Galaxy {
       const s = this.byId[hit.id]; if (!s) return; const p = this.screenOf(s.x, -s.y); ax = p.x; ay = p.y;
       if (this.tipFor !== key) {
         const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')]; const sw = s.isPlayer ? '#e9b949' : hc && hc.kind ? css(hc.line) : 'transparent';
+        if (s.dark) { el.innerHTML = `<div class="hd"><div><div class="nm">An uncharted star</div><div class="sb">${s.unlit ? 'In the Unlit' : 'In the empty country'}</div></div></div><div class="kv">${ico('spyglass', 'steel')}<span class="k">On your charts</span><span class="v">Nothing. No ship of yours has been there.</span>${s.heard ? `${ico('music', 'steel')}<span class="k">Heard</span><span class="v">Singing, in year ${s.heard}</span>` : ''}${s.target ? `${ico('fleet', 'brass')}<span class="k">From your fleet</span><span class="v">${s.target} ${s.target === 1 ? 'jump' : 'jumps'}</span>` : ''}</div><i class="arr"></i>`; }
+        else {
         const kind = [sentence(s.industry || (s.planetClass + ' world')), s.regionName].filter(Boolean).join(' · ') + (s.capital ? ' · the capital' : '');
         const row = (icon, t, k, v, cls = '') => `${ico(icon, t)}<span class="k">${k}</span><span class="v${cls ? ' ' + cls : ''}">${v}</span>`;
         let kv = row('flying-flag', 'ivory', 'Held by', s.ownerName ? `<i class="own" style="background:${sw}"></i><b>${esc(s.ownerName)}</b>` : 'No one', 'hold');
@@ -1132,12 +1159,15 @@ export class Galaxy {
         const onRoad = (this.model.lanes || []).some(l => l.road && (l.a === s.id || l.b === s.id));
         if (s.chokepoint) kv += row('compass', 'brass', 'Key of the lanes', onRoad ? 'on the Great Road: double tolls, and it can bar the way to an enemy' : 'tolls, and it can bar the way to an enemy'); else if (onRoad) kv += row('compass', 'steel', 'On the Great Road', 'the quick way across the galaxy');
         for (const m of (s.marks || []).filter(m => m.kind !== 'city').slice(0, 4)) kv += row(m.kind === 'work' ? 'columns' : SIGN[m.kind] || 'station', m.kind === 'work' ? 'brass' : 'steel', m.kind === 'work' ? (m.rising ? 'Being raised' : 'Great work') : 'Known for', esc(m.name));
+        if (s.place) kv += row('spyglass', 'ivory', 'Found here', esc(s.place));
+        if (s.heard) kv += row('music', 'steel', 'Heard', `Singing, in year ${s.heard}`);
         if (s.target) kv += row('fleet', 'brass', 'From your fleet', `${s.target} ${s.target === 1 ? 'jump' : 'jumps'}`);
         if (this.overlay === 'hostile' && s.dipSays && s.dip && s.dip !== 'mine') kv += row('heart-organ', ['war', 'hostile', 'cool'].includes(s.dip) ? 'ember' : ['friend', 'warm', 'client'].includes(s.dip) ? 'good' : 'ivory', 'Its holder', esc(s.dipSays));   // the Diplomacy mode, with a truce's year
         if (this.overlay === 'prosperity' && s.prosSays) kv += row('sprout', s.grown === 'lean' ? 'ember' : 'good', 'Prosperity', esc(s.prosSays));
         if (this.overlay === 'lawless' && s.lawSays) kv += row('knife', s.lawK === 'raided' ? 'ember' : s.lawK === 'unsettled' ? 'brass' : 'steel', 'Its lanes', esc(s.lawSays));
         if (this.overlay === 'military' && s.milSays) kv += row('military', s.milK === 'supply' ? 'good' : s.milK === 'fuel' ? 'steel' : 'ember', 'At war', esc(s.milSays));
         el.innerHTML = `<div class="hd">${globe(s.planetClass, 30)}<div><div class="nm">${esc(s.name)}</div><div class="sb">${esc(kind)}</div></div></div><div class="kv">${kv}</div><div class="foot">Click to open the system · twice to go into it</div><i class="arr"></i>`;
+        }
       }
     } else if (hit.kind === 'nation') {
       const n = (this.model.nations || []).find(x => x.id === hit.id), pin = (this.realmPins || []).find(p => p.realm === 'nation:' + hit.id); if (!n || !pin) return;
@@ -1575,7 +1605,7 @@ export class Galaxy {
     // which drawing of the territory shows (7.2), and what the names and the systems show: far, the realms; the middle, the houses; close, the systems
     const d = this.cur ? this.cur.d : this.distance, far = ss(FAR_A, FAR_B, d), near = 1 - ss(600, 860, d), mid = Math.max(0, 1 - far - near);
     if (this.terrMesh) { this.terrMesh.material.uniforms.uTier.value.set(far, mid, near); this.terrMesh.material.uniforms.uDpr.value = pr; }
-    if (this.starMat) { this.starMat.uniforms.uDpr.value = pr; this.starMat.uniforms.uGrow.value = (d > 3400 ? 0.8 : 1.1) * (1 + 1.2 * near); }
+    if (this.starMat) { this.starMat.uniforms.uDpr.value = pr; this.starMat.uniforms.uGrow.value = (d > 3400 ? 0.8 * Math.max(.4, Math.min(1, 6200 / d)) : 1.1) * (1 + 1.2 * near); /* drawn right out over a wide map the stars draw in, so a land keeps its colour */ }
     if (this.starMat) this.starMat.uniforms.uFar.value = far; this.nebula.material.uniforms.uFar.value = ss(2000, FAR_B, d); this.nebula.material.uniforms.uNear.value = near;
     if (this.laneMat) { this.laneMat.uniforms.uDpr.value = pr; this.laneMat.uniforms.uFade.value = 1 - .4 * far; }
     if (this.laneMat) { this.laneMat.uniforms.uSlot.value = 40 * 2 ** Math.max(0, Math.round(Math.log2(d / 560))); this.laneMat.uniforms.uShips.value = motionReduced() ? 0 : .95 - .4 * far; }   // (as many ships to a hand's breadth of the screen whatever the zoom)

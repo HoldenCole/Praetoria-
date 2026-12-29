@@ -39,6 +39,9 @@ public static class Said
     /// station whose lamp went out last or would go next, the house that has barred it, and the house that keeps it.</summary>
     public const string RoadCut = "road_cut", RoadKey = "road_key", RoadWorld = "road_world", RoadEnd = "road_end", RoadBarrer = "road_barrer", RoadKeeper = "road_keeper",
         Narrows = "narrows", NarrowsKeeper = "narrows_keeper";   // the system the Narrows are in, and who keeps their lamps (docs/NARROWS.md)
+    /// <summary>The empty country (Systems.UnlitSystem, docs/UNLIT.md): the fleet the report is of, who commands it, the star it is at, its hulls ("4 hulls"), how long it has been in ("3 years"),
+    /// the ship lost last, how many have been, and the held world the uncharted lane comes out at.</summary>
+    public const string UnlitFleet = "unlit_fleet", UnlitCaptain = "unlit_captain", UnlitStar = "unlit_star", UnlitHulls = "unlit_hulls", UnlitYears = "unlit_years", UnlitShip = "unlit_ship", UnlitLost = "unlit_lost", UnlitBack = "unlit_back";
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -56,7 +59,7 @@ public static class Said
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
-          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, UnlitFleet, UnlitCaptain, UnlitStar, UnlitHulls, UnlitYears, UnlitShip, UnlitLost, UnlitBack, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>

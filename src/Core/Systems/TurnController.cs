@@ -297,6 +297,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_fleets.ResolveConquests")) { _fleets.ResolveConquests(World); }       // an unopposed fleet in enemy space takes its holdings
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
+        using (Perf.Time("begin:unlit")) { UnlitSystem.Tick(World); }   // what the house's ships saw of the empty country, and what saw them (docs/UNLIT.md) — RNG-free
         using (Perf.Time("begin:narrows")) { NarrowsSystem.Tick(World); }   // who holds the Narrows and keeps their lamps (docs/NARROWS.md) — RNG-free
         using (Perf.Time("begin:road")) { RoadSystem.Tick(World); }   // the Great Road: who keeps it, what the gates take, what the player is told of it (docs/GREAT_ROAD.md) — RNG-free
         _fleets.StandDownLandings(World);
@@ -388,6 +389,9 @@ public sealed class TurnController
             if (World.RuseTold.Length > 0 && !EventEngine.BurialWaiting(World))
                 foreach (var flag in new[] { Ruses.ReadyFlag, Ruses.EndFlag }.Where(World.HasFlag))
                     if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } ruse) { _briefing.Add(new BriefingItem(ruse)); told++; World.WorldCounters[Director.LullCounter] = 0; break; }
+            // what was found in the empty country, or found the ships that went there (UnlitSystem; docs/UNLIT.md); it does not come ahead of a funeral
+            if (UnlitSystem.Due(World) is { } dark && !EventEngine.BurialWaiting(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { dark }, _briefing.Select(b => b.Fired.Def.Id)) is { } word)
+            { _briefing.Add(new BriefingItem(word)); told++; World.WorldCounters[Director.LullCounter] = 0; }
             // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
             if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }

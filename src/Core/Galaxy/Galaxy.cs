@@ -100,6 +100,8 @@ public sealed class Hyperlane
     /// <summary>A stretch of the Great Road (docs/GALAXY_SHAPES.md): the one lane that runs from end to end of a laid-out galaxy. Fleets make
     /// their best pace along it in any space that is not held or lawless against them, and a key on it takes a heavier toll.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public bool Road { get; set; }
+    /// <summary>A lane that was on no chart until it was found in the empty country (docs/UNLIT.md).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public bool Back { get; set; }
 }
 
 /// <summary>

@@ -1,0 +1,2218 @@
+{
+  "//": "THE UNLIT (docs/UNLIT.md): the ships that do not come home, the places in the empty country, what lives there, and the voyages of the house into it.",
+  "events": [
+    {
+      "id": "their_engines_were_off",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 1540,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_there",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_and_ask_nothing",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid the crew of the Second Helping for the month they had lost. The captain never went out past the lamps again, and never said why."
+            }
+          ]
+        },
+        {
+          "id": "a_warm_room",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat up with the captain of the Second Helping. Near morning the captain got up, said that it came to the warm, and put out the fire."
+            }
+          ]
+        },
+        {
+          "id": "dock_the_month",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} docked the crew of the Second Helping a month's pay. All forty of them signed for the rest without a word, and none signed on again."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_cover_past_the_lamps",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 1320,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_there",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "cover_them_yourself",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} stood surety for the ships that went past the lamps, when nobody else would. The captains drank to it, and went on losing ships."
+            }
+          ]
+        },
+        {
+          "id": "add_a_box",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "unlit",
+              "act": "lost",
+              "n": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid a clerk to go through ninety years of lost ships. The clerk found one thing in common, and wrote it down twice: they had all been running hot."
+            }
+          ]
+        },
+        {
+          "id": "sell_before_it_is_known",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -7
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sold its shares in the outer runs in one morning. By the evening the Exchange had seen the insurers' sheet, and had seen who sold."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_chart_with_a_hole",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 1320,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_there",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "draw_it_in",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought a chart with a hole in it, and wrote to forty old captains to ask what belonged there. Nine wrote back. All nine said to leave it."
+            }
+          ]
+        },
+        {
+          "id": "hang_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} hung a chart in the study with a round hole in it. Visitors asked about the hole, and never about the chart."
+            }
+          ]
+        },
+        {
+          "id": "send_it_away",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} would not buy a chart with a piece missing. The seller said that it was not the paper that was missing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_lookout_drew",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 1320,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_there",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_the_drawing",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} hung a child's drawing in the hall where the captains waited. Most of them took it for an accident with a crayon. Two of them would not stand near it."
+            }
+          ]
+        },
+        {
+          "id": "care_for_the_lookout",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} gave a lookout who did not talk a room with a window and a good stove. The lookout thanked them, and asked for the stove to be taken out."
+            }
+          ]
+        },
+        {
+          "id": "give_it_back",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told a child of seven that it had been a dream. The child took the crayon, said that it knew the difference, and went home."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_people_on_the_quay",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 1320,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_there",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit_with_them",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat for an evening on the bench on the quay, and was handed some wool to hold. No ship came in."
+            }
+          ]
+        },
+        {
+          "id": "build_a_roof",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 9
+            },
+            {
+              "type": "log",
+              "text": "{self.house} moved two cranes and put a roof over a bench. It cost a season's loading. Nobody on the quay complained."
+            }
+          ]
+        },
+        {
+          "id": "pay_them_off",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -9
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid the families of a lost ship what was owed for the dead, and took up their bench. They brought another."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_book_of_lost_ships",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 2640,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_many_lost",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "print_the_book",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} printed the names of the lost ships, and what each had been carrying, and how fast she went. It was the most read book in the Reach that year, and it had no ending."
+            }
+          ]
+        },
+        {
+          "id": "ask_the_keepers",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read the names of the lost ships to a lamp keeper of ninety. The keeper listened to the end, and said only that they used to teach people to shut the shutter."
+            }
+          ]
+        },
+        {
+          "id": "send_ships_to_look",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 8
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the captains of the house that somebody would have to go and look. There was a long silence, and then rather more hands than were wanted."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_latch_station",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:latch_station",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "strip_her",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "A dead station was found past the last lamp, with four hundred beds made and every door propped open. {self.house} took the plate off it, and shut the doors."
+            }
+          ]
+        },
+        {
+          "id": "follow_the_boats",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 3
+            },
+            {
+              "type": "log",
+              "text": "The captains of {self.house} found the chalk marks of four hundred people who had put out their own fires. From the last of the marks they worked out which way the boats had gone, and drew it in."
+            }
+          ]
+        },
+        {
+          "id": "leave_the_chairs",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "The people of {self.house} walked through a dead station past the last lamp, and took nothing. They left every door as they had found it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_the_last_lamp",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:last_lamp",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave_the_peg",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "unlit",
+              "act": "shutter"
+            },
+            {
+              "type": "log",
+              "text": "A lamp was found burning past the last of the lamps, with its shutter wedged: one count of light, and three of dark. {self.house} wrote the count down, and touched nothing."
+            }
+          ]
+        },
+        {
+          "id": "open_it_wide",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 4
+            },
+            {
+              "type": "unlit",
+              "act": "hulls",
+              "n": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} pulled the peg from the shutter of a lamp past the last of the lamps, and for one night could see for a great way in every direction. Something else could see the lamp."
+            }
+          ]
+        },
+        {
+          "id": "bring_the_peg_home",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "unlit",
+              "act": "shutter"
+            },
+            {
+              "type": "log",
+              "text": "{self.house} brought home a wooden peg, worn to the shape of a hand. An old lamp keeper held it for some time, and asked whose it had been."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_the_quiet_yard",
+      "scene": "funeral",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:quiet_yard",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring_out_the_names",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 1
+            },
+            {
+              "type": "log",
+              "text": "The people of {self.house} went through the ships in the quiet yard one at a time, and brought home a hundred and sixty names. In some of the towns they were read to, nobody was left who knew them."
+            }
+          ]
+        },
+        {
+          "id": "bring_out_a_ship",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "hulls",
+              "n": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took a ship out of the quiet yard and flew her home. The yard found nothing wrong with her at all. She kept her old name, because nobody would paint over it."
+            }
+          ]
+        },
+        {
+          "id": "bring_out_the_cargo",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} emptied the holds of the ships in the quiet yard. It paid well, and it was a long time before anyone in the house would say where it had come from."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "still_aboard_her",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:still_aboard",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring_them_home_slow",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "dark"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "Thirty-one people were found alive on a ship six years lost. {self.house} brought them home with the fires out, at the pace of the slowest. The two children cried at the first sun, and then would not come in from it."
+            }
+          ]
+        },
+        {
+          "id": "light_the_engines",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "run"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "Thirty-one people were found alive on a ship six years lost, and {self.house} ran for home with them. All thirty-one lived. The ship that had been hindmost was not heard from."
+            }
+          ]
+        },
+        {
+          "id": "learn_from_them",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "Six people who had lived for six years in the dark took the ships of {self.house} on through it. They steered by ear, and nobody aboard was allowed to stamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_the_warm_world",
+      "scene": "world",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:warm_world",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_exotics",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "dark"
+            },
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} went down among the sleeping animals of the warm world with their fires out, and dug for nine days. The diggers worked in their socks."
+            }
+          ]
+        },
+        {
+          "id": "draw_it_all",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The people of {self.house} lay off the warm world for a month and drew what they saw. The drawings went to the capital, where the oldest scholar in the Reach asked to have them read out again, slowly."
+            }
+          ]
+        },
+        {
+          "id": "blow_the_crack",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "guns"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "The guns of {self.house} were turned on the warm world. Some of what lay there was killed. The rest got up. Of all that the house did in those years, it was the part that the crews would not talk about."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_the_shallows",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:shallows",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "fill_the_holds",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} filled its holds with the cast skin of something nobody had seen. It was worth more than its weight in anything, since it had none."
+            }
+          ]
+        },
+        {
+          "id": "cut_it_for_cloaks",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "dark"
+            },
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "The crews of {self.house} sewed cast skins over their engines and went on in the dark. The sailmaker said that it was the best cloth there had ever been, and washed for a week."
+            }
+          ]
+        },
+        {
+          "id": "hold_still",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "dark"
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} lay all night by the shallows with their lights out. About four in the morning something came and scratched itself. It took two hours, and nobody aboard sat down."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_the_eighth_mooring",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:eighth_mooring",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_the_reach",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:magistrates",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} told the Reach that there had been an eighth ship, and that the seven had waited. In the capital, there was a motion to have it untrue. In the towns, people began to leave one chair empty on landing day."
+            }
+          ]
+        },
+        {
+          "id": "keep_it_close",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept a rubbing from an old stone in a locked drawer, and began to ask certain questions in certain archives, of people who did not expect them."
+            }
+          ]
+        },
+        {
+          "id": "tie_up",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} lay for one night at the eighth mooring, with a rope through the ring that had never had one. It was not much use to anybody. Every one of the crew came out to see it done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in_the_glass_orchard",
+      "scene": "world",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:glass_orchard",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "shut_the_door",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The people of {self.house} found an orchard under glass, past the end of every chart. They mended eleven panes, ate a great many apples, and shut the door."
+            }
+          ]
+        },
+        {
+          "id": "bring_cuttings",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} brought home an apple nobody had tasted before, and sold it. For some years after there was not a wedding in the Reach without it."
+            }
+          ]
+        },
+        {
+          "id": "settle_it",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} left thirty people in the glass orchard, who had all asked to be left. They wrote home once a year, always in very good spirits, and drew charts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not_on_your_chart",
+      "scene": "petition",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:no_name_town",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave_them_off",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The charts of {self.house} show a bare rock past the last of the wilds. Now and then somebody noticed that the ships of the house put in there, and came away with fresh bread."
+            }
+          ]
+        },
+        {
+          "id": "tell_them_its_over",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 7
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent word to a town that had been hiding for sixty years that nobody was looking for it. About a third of them came home. The rest said that they were home."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_ninth",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "manpower",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} found the lost Ninth, and called it back to the colours it had left. Eight hundred of them came. The old soldier brought the coat, and would not put it on."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_post_at_the_end",
+      "scene": "market",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:customs_post",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "relieve_them",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:magistrates",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent a relief to a customs post that had been closed for fifty-one years. The officer handed over the keys, the stamp and a book with nine ships in it, and asked if the canteen still did soup."
+            }
+          ]
+        },
+        {
+          "id": "declare_everything",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:magistrates",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} paid duty at the last customs post there is, to the penny, at the rates of half a century before. They were allowed to copy the book."
+            }
+          ]
+        },
+        {
+          "id": "tell_them_the_truth",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:magistrates",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had an old customs officer told that the post had been closed for fifty-one years. The officer said that it had been open all that time, and that there was a book to prove it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_listeners_wall",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:listening_post",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring_the_line_home",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "The wall of a listening post was copied for {self.house} and played, once, in a hall in the capital. A lookout from the outer runs got up in the middle and left. The rest of them sat there for some time after it was over."
+            }
+          ]
+        },
+        {
+          "id": "learn_the_calls",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "The lookouts of {self.house} were taught to hum. It was thought a joke, until a ship came home with it."
+            }
+          ]
+        },
+        {
+          "id": "play_it_back",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "guns"
+            },
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} played thirty years of singing back into the dark, very loudly. Everything within hearing came to see. They got away with the loss of a ship, and what the visitors had rubbed off on the hulls was worth more."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_way_round",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 2420,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_at:back_way",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "mark_it",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "back"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "The captains of {self.house} were shown a lane that was on no chart. It came out at {fact:unlit_back|a held world}, on the side that nobody watched."
+            }
+          ]
+        },
+        {
+          "id": "sell_it",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "back"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 12
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 10
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sold the merchants a new way to {fact:unlit_back|a held world}. For the first year they took it with the stoves out and the crews in stockings, as they had been told. After that they lost some."
+            }
+          ]
+        },
+        {
+          "id": "take_down_the_cairn",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} drank for the rest of that year from a tin cup, and would not say where it had come from. A lane was left as it had been found."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "they_have_found_us",
+      "scene": "battle",
+      "tier": "setpiece",
+      "weight": 2860,
+      "repeatable": true,
+      "cooldown": 2,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_met",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "every_gun",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "guns"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The guns of {self.house} fired on a thing that lay along a ship at {fact:unlit_star|an uncharted star}, until it let go. It made a sound as it went. In a little while the sound was answered, from three sides."
+            }
+          ]
+        },
+        {
+          "id": "fires_out",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "dark"
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} put out their fires at {fact:unlit_star|an uncharted star}, with one of the animals lying against them. It took four hours to go. There was a choir practice cancelled in every port that winter, because the crews could not bear it."
+            }
+          ]
+        },
+        {
+          "id": "run_for_it",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "run"
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} ran from {fact:unlit_star|an uncharted star} with everything they had, which was the worst thing that they could have done, and it worked for all of them but one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "they_went_by",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 2640,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_passed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "write_it_all_down",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 8
+            },
+            {
+              "type": "unlit",
+              "act": "shutter"
+            },
+            {
+              "type": "log",
+              "text": "The herd went by the ships of {self.house} in the dark, and did not stop. How it was done was written on one side of a sheet of paper: put out the fires, stop the clocks, and wait."
+            }
+          ]
+        },
+        {
+          "id": "follow_them",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} followed the herd for a season with their fires out, a long way behind, and drew the stars that it went by. It went like something that knew the way."
+            }
+          ]
+        },
+        {
+          "id": "let_them_sing",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "Nobody was given any orders for a day. The crews of {self.house} sat about in the dark and talked in low voices. Years later you could still tell which of them had been there."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word_from_the_dark",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 1760,
+      "repeatable": true,
+      "cooldown": 3,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_voyage",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_month",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "hold",
+              "n": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} stayed another month at {fact:unlit_star|an uncharted star}, and dug in the cold for what was there. Four people did not come up from it, and were buried where they were."
+            }
+          ]
+        },
+        {
+          "id": "go_and_see",
+          "effects": [
+            {
+              "type": "unlit",
+              "act": "chart",
+              "n": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to the ships in the dark that they were there to look. The next letter from them was nine pages long, and most of it was stars."
+            }
+          ]
+        },
+        {
+          "id": "look_after_them",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent a boat a very long way into the dark, with a doctor aboard and nine hundred coats. It got there. The crews had the coats on before they had the lids off."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_quarrel_in_the_dark",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 1760,
+      "repeatable": true,
+      "cooldown": 5,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_voyage",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "word_from_the_dark",
+          "value": true,
+          "years": 9
+        }
+      ],
+      "choices": [
+        {
+          "id": "break_the_lamp",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "A lamp was broken in front of the whole company of the ships of {self.house}, a long way into the dark. The one it belonged to picked up the pieces, and later was the best lookout they had."
+            }
+          ]
+        },
+        {
+          "id": "one_hour",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "unlit",
+              "act": "hulls",
+              "n": -1
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} had one hour of light a week, in the dark, and everybody sang. It kept them whole for a season. Then one week something came to listen, and it cost them a ship."
+            }
+          ]
+        },
+        {
+          "id": "put_it_to_them",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "The crews of {self.house} voted in the dark on whether they should be in it, by putting a hand on one of two tables. The rule was kept, by eleven hands, and nobody broke it after that."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "someone_got_there_first",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 1760,
+      "repeatable": true,
+      "cooldown": 5,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_voyage",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "word_from_the_dark",
+          "value": true,
+          "years": 9
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave_the_flag",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} found a flag in the dark that somebody had put up long before, and left it flying, so far as anything flies there."
+            }
+          ]
+        },
+        {
+          "id": "put_up_yours",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "A second flag went up in the dark beside the first. The tins were peaches, and were as good as the day that they were put up."
+            }
+          ]
+        },
+        {
+          "id": "bring_the_plaque_home",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} traced the name on a plaque from the dark to a baker's shop in the capital. There was a picture over the counter, of somebody small, in large boots. The baker had always been told that it was a story."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home_out_of_the_dark",
+      "scene": "triumph",
+      "tier": "setpiece",
+      "weight": 2640,
+      "repeatable": true,
+      "cooldown": 3,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_home",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait_with_them",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "The ships of {self.house} came home out of the dark. {self.name} went down to the quay and stood there with the crews in the sun. The band played in the end, very softly, and it was thought to be the best that it had ever played."
+            }
+          ]
+        },
+        {
+          "id": "open_the_holds",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "The holds of the ships that had been in the dark were opened on the quay, in front of everybody. There were buyers there from four nations before the crews had found their hats."
+            }
+          ]
+        },
+        {
+          "id": "take_it_down",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid four hundred people to tell a clerk what they had seen in the dark. The accounts filled a shelf. No two of them agreed about the size, and all of them said that it had been singing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody_came_out",
+      "scene": "funeral",
+      "tier": "setpiece",
+      "weight": 2860,
+      "repeatable": true,
+      "cooldown": 6,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "unlit_never_home",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_the_names",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read out the names of the crews that had not come home, standing, in the lower hall, and it took until dark. The names were cut into the wall there, with a space left under them."
+            }
+          ]
+        },
+        {
+          "id": "send_after_them",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} kept a boat at the last lamp for another year, with a stove, and a cook, and the lamp turned low. Nobody came. The captains of the house did not forget that it had been there."
+            }
+          ]
+        },
+        {
+          "id": "close_the_dark",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} gave out that no ship of its own would go past the last lamp. The order was read in every port. In some of them, that same night, somebody was seen looking at a chart."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ public sealed record MapNode(
     IReadOnlyList<string> HoldingIds, bool IsPlayerTerritory, bool Contested,
     string RegionId = "", string Culture = "", string PlanetClass = "terran", string? GovernorName = null, int Population = 0, int Unrest = 0,
     string? PlanetHoldingId = null, int Stations = 0, int Belt = 0, int Claims = 0, int Ventures = 0, int Prosperity = 50, string Ring = "middle", int Rebellion = 0, bool Capital = false,
-    bool Chokepoint = false, IReadOnlyList<Body>? Bodies = null, int Lanes = 0, IReadOnlyDictionary<string, int>? Deposits = null);
+    bool Chokepoint = false, IReadOnlyList<Body>? Bodies = null, int Lanes = 0, IReadOnlyDictionary<string, int>? Deposits = null, bool Dark = false);
 
 public sealed record MapLane(string A, string B, bool Road = false);
 
@@ -48,6 +48,8 @@ public static class GalaxyProjection
         var bySystem = world.Holdings.Values.OrderBy(h => h.Id, StringComparer.Ordinal).ToLookup(h => h.SystemId); var trades = world.Businesses.Values.ToLookup(b => b.SystemId);
         foreach (var sys in world.Galaxy.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal))
         {
+            if (Systems.UnlitSystem.IsDark(world, sys.Id))   // a star of the empty country nobody of the house has been to (docs/UNLIT.md): where it is, and nothing else
+            { list.Add(new MapNode(sys.Id, Systems.UnlitSystem.Uncharted, sys.X, sys.Y, null, null, UnclaimedAccent, Array.Empty<string>(), false, false, sys.RegionId, "", "", Ring: world.Galaxy.RingOf(sys.Id), Dark: true)); continue; }
             var holdings = bySystem[sys.Id].ToList();
             // the planet decides the system; stations are the smaller things minor houses live on and do not contest it
             var planets = holdings.Where(h => h.IsPlanet).ToList();
@@ -114,7 +116,7 @@ public static class GalaxyProjection
     public static IReadOnlyList<MapLane> Lanes(World world) =>
         world.Galaxy == null
             ? Array.Empty<MapLane>()
-            : world.Galaxy.Lanes.Select(l => new MapLane(l.A, l.B, l.Road)).ToList();
+            : world.Galaxy.Lanes.Where(l => !Systems.UnlitSystem.IsDark(world, l.A) || !Systems.UnlitSystem.IsDark(world, l.B)).Select(l => new MapLane(l.A, l.B, l.Road)).ToList();   // a lane between two uncharted stars is not known
 
     /// <summary>Fleet markers: the player's own fleets as they are; rivals' as the intel picture says.</summary>
     public static IReadOnlyList<MapFleet> Fleets(World world)

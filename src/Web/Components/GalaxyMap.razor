@@ -191,6 +191,20 @@
             new("world", "The world", "world", Tip: "Who holds the system's world, its governor, its cities, its lanes and deposits"),
             new("fleets", "Fleets", "fleet", hereFleets.Count + bound.Count > 0 ? (hereFleets.Count + bound.Count).ToString() : "", Tip: "The fleets here and bound here, and all your fleets")
         };
+        if (sel.Dark)
+        {
+            bool edge = UnlitSystem.Edge(w, sel.SystemId); var heardHere = UnlitSystem.Of(w)?.Herds.Where(h => h.HeardAt == sel.SystemId && w.Turn - h.Heard < UnlitSystem.HeardYears && h.Heard > 0).ToList() ?? new();
+            <WindowFrame Docked="true" Class="map-side sys-win" OnClose="CloseSide" data-map-window="system" data-uncharted="@sys.Id">
+                <Header><WindowHeader Scene="bridge" Kicker="@(UnlitSystem.InUnlit(w, sys.Id) ? "In the Unlit" : "In the empty country")" Title="Uncharted" Glyph="spyglass" Class="sys-head" /></Header>
+                <ChildContent>
+                    <div class="mw-nar dark">
+                        <p>No ship of yours has been here, and it is on no chart. @(edge ? "A lane runs to it from a star that you know, so a fleet can be sent to see." : "No lane that you know of runs to it: something nearer has to be charted first.")</p>
+                        @foreach (var h in heardHere) { <p class="kp">Singing was heard from here in year @h.Heard.</p> }
+                    </div>
+                </ChildContent>
+            </WindowFrame>
+        }
+        else {
         <WindowFrame Docked="true" Class="map-side sys-win" OnClose="CloseSide" data-map-window="system" data-system="@sys.Id">
             <Header>
                 <WindowHeader Scene="@scene" Kicker="@kicker" Title="@sel.Name" HouseId="@(owner?.Id ?? "")" Accent="@(owner?.AccentColor ?? Palette.Player)" Glyph="ringed-planet" Figures="figs" Class="sys-head">
@@ -344,6 +358,10 @@
                                 <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollAt(w, sel.SystemId))} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollAt(w, sel.SystemId))<i class="fw">credits a year</i></span></Cells>
                             </Row>
                         }
+                        @if (UnlitSystem.PlaceAt(w, sel.SystemId) is { } found)
+                        {
+                            <div class="mw-nar" data-wild-place="@found.Id"><h4>@found.Name</h4><p>@found.Says</p><p class="kp">Found by a ship of yours in year @found.Found.</p></div>
+                        }
                         @if (NarrowsSystem.At(w, sel.SystemId))
                         {
                             var nar = NarrowsSystem.Of(w)!; bool secondWay = nar.Charts.Contains(playerHouse);
@@ -401,6 +419,7 @@
                 }
             </ChildContent>
         </WindowFrame>
+        }
     }
     else if (_road && RoadSystem.Any(w))
     {
@@ -515,7 +534,7 @@
     /// <summary>Whether the map is inside a system: Esc then comes back out a step before it does anything else.</summary>
     public bool Inside => _inSystem != null;
     /// <summary>Go into a system's close map.</summary>
-    public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _road = false; _sideTab = "system"; StateHasChanged(); }
+    public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null || UnlitSystem.IsDark(G.World, systemId)) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _road = false; _sideTab = "system"; StateHasChanged(); }
     /// <summary>Come back out a step: from a world to its system, from a system to the Reach. False when there was nowhere to come back from.</summary>
     public bool Up() { if (_inSystem == null) { if (Aiming && !_regions && !_road) { PutDown(); StateHasChanged(); return true; } if (_systemId == null && !_regions && !_road) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
     private void Leave() { _inSystem = null; _body = -1; _world = false; }
@@ -756,7 +775,7 @@
         // the Lawlessness mode (docs/ALIVE_PLAN.md, item 5): each region of the Reach once, its lawlessness and its note
         var lawOf = (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => (law: RegionSystem.StateOf(w, r.Id).Lawlessness, says: MapModes.LawSays(w, r.Id)), StringComparer.Ordinal);
         var supplied = G.Turn?.Fleets.Supplied(w, mine) ?? new HashSet<string>();
-        var marks = MapLandmarks.For(w, c.Holdings); var narrows = NarrowsSystem.Of(w);   // what each place is known for: great works, great cities, forts, yards (docs/GALAXY.md, "The living map")
+        var marks = MapLandmarks.For(w, c.Holdings); var narrows = NarrowsSystem.Of(w); var unlit = UnlitSystem.Of(w);   // what each place is known for: great works, great cities, forts, yards (docs/GALAXY.md, "The living map")
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -795,6 +814,8 @@
                 pros = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw ? pw.Prosperity : -1,
                 prosSays = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw2 ? MapModes.ProsperitySays(w, G.Turn?.Economy, pw2, w.Protagonist!.HouseId) : "",
                 milK = mil.TryGetValue(n.SystemId, out var mc) ? mc.Kind : "", mil = mc?.Strength ?? 0, milSays = mc?.Says ?? "",
+                dark = n.Dark, place = unlit?.Places.FirstOrDefault(p => p.SystemId == n.SystemId && p.Found > 0)?.Name, unlit = n.RegionId == Praetoria.Core.Galaxy.OpenCountry.Unlit,
+                heard = unlit?.Herds.Where(h => h.HeardAt == n.SystemId && h.Heard > 0 && w.Turn - h.Heard < UnlitSystem.HeardYears).Select(h => h.Heard).DefaultIfEmpty(0).Max() ?? 0,
                 law = w.Galaxy?.System(n.SystemId) is { } ls && lawOf.TryGetValue(ls.RegionId, out var lw) ? lw.law : -1,
                 lawK = w.Galaxy?.System(n.SystemId) is { } ls2 && lawOf.TryGetValue(ls2.RegionId, out var lw2) ? MapModes.Lawless(lw2.law) : "",
                 lawSays = w.Galaxy?.System(n.SystemId) is { } ls3 && lawOf.TryGetValue(ls3.RegionId, out var lw3) ? lw3.says : "" };
@@ -825,7 +846,7 @@
             foreach (var leg in legs)
             {
                 if (leg == from) { first = false; continue; }
-                var p = w.Galaxy!.Path(from, leg, first ? MoveFleetCommand.Barred(w, selectedFleet.OwnerId) : null); if (p.Count < 2) break;
+                var p = w.Galaxy!.Path(from, leg, first ? MoveFleetCommand.Barred(w, selectedFleet.OwnerId) : UnlitSystem.Unknown(w, selectedFleet.OwnerId) is { } unknown ? unknown.Contains : null); if (p.Count < 2) break;
                 route.AddRange(route.Count > 0 && route[^1] == p[0] ? p.Skip(1) : p); from = leg; first = false;
             }
             if (route.Count < 2) route = null;

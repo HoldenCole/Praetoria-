@@ -219,16 +219,29 @@ public static class GalaxyLayout
         }
         var pool = new List<(double x, double y)>(); for (int k = 0; k < 60000 && pool.Count < 3600; k++) { double px = (R() * 2 - 1) * w, py = (R() * 2 - 1) * h; if (inside(px, py)) pool.Add((px, py)); }
         var x = new double[n]; var y = new double[n]; for (int i = 0; i < n; i++) (x[i], y[i]) = pool[i * pool.Count / n];
-        var sumX = new double[n]; var sumY = new double[n]; var count = new int[n];
+        var sumX = new double[n]; var sumY = new double[n]; var count = new int[n]; var order = new int[n]; var byX = new double[n]; var byY = new double[n];
         for (int round = 0; round < 9; round++)
         {
             Array.Clear(sumX); Array.Clear(sumY); Array.Clear(count);
-            foreach (var (px, py) in pool) { int at = 0; double least = double.MaxValue; for (int i = 0; i < n; i++) { double dx = px - x[i], dy = py - y[i], d = dx * dx + dy * dy; if (d < least) { least = d; at = i; } } sumX[at] += px; sumY[at] += py; count[at]++; }
+            // the nearest star to each point: looked for outward from its own place in the stars' order from left to right, and no further than the best there is (a browser lays this out too)
+            for (int i = 0; i < n; i++) { order[i] = i; byX[i] = x[i]; } Array.Sort(byX, order); for (int i = 0; i < n; i++) byY[i] = y[order[i]];
+            foreach (var (px, py) in pool)
+            {
+                int lo = 0, hi = n; while (lo < hi) { int mid = (lo + hi) >> 1; if (byX[mid] < px) lo = mid + 1; else hi = mid; }
+                int l = lo - 1, r = lo, at = 0; double least = double.MaxValue;
+                while (true)
+                {
+                    double dl = l >= 0 ? px - byX[l] : double.MaxValue, dr = r < n ? byX[r] - px : double.MaxValue; int j; double dx; if (dl < dr) { j = l--; dx = dl; } else { j = r++; dx = dr; }
+                    if (dx == double.MaxValue || dx * dx >= least) break; double dy = py - byY[j], d = dx * dx + dy * dy; if (d < least) { least = d; at = order[j]; }
+                }
+                sumX[at] += px; sumY[at] += py; count[at]++;
+            }
             for (int i = 0; i < n; i++) if (count[i] > 0) { x[i] = sumX[i] / count[i]; y[i] = sumY[i] / count[i]; } else (x[i], y[i]) = pool[rng.NextInt(0, pool.Count)];
         }
         for (int i = 0; i < n; i++) { x[i] += (R() - 0.5) * Spacing * 0.34; y[i] += (R() - 0.5) * Spacing * 0.34; }   // and shaken a little: stars are not planted in rows
         // the scale that sets neighbours a lane's length apart, whatever the shape came to
-        double nearest = Enumerable.Range(0, n).Select(i => Enumerable.Range(0, n).Where(j => j != i).Min(j => Dist(x[i], y[i], x[j], y[j]))).OrderBy(d => d).ElementAt(n / 2), f = Spacing * 0.92 / nearest;
+        var apart = new double[n]; for (int i = 0; i < n; i++) { double least = double.MaxValue; for (int j = 0; j < n; j++) if (j != i) { double dx = x[i] - x[j], dy = y[i] - y[j], d = dx * dx + dy * dy; if (d < least) least = d; } apart[i] = Math.Sqrt(least); } Array.Sort(apart);
+        double nearest = apart[n / 2], f = Spacing * 0.92 / nearest;
         for (int i = 0; i < n; i++) { x[i] = x[i] * f + 1400; y[i] = y[i] * f + 900; }
         return (x, y, (px, py) => inside((px - 1400) / f, (py - 900) / f));
     }
@@ -240,13 +253,15 @@ public static class GalaxyLayout
     private static List<(int a, int b, double d)> Web(double[] x, double[] y, Func<double, double, bool> inside)
     {
         int n = x.Length; var all = new List<(int a, int b, double d)>();
-        for (int a = 0; a < n; a++) for (int b = a + 1; b < n; b++)
+        for (int a = 0; a < n; a++) for (int b = a + 1, last = a; b < n; b++)
         {
-            double mx = (x[a] + x[b]) / 2, my = (y[a] + y[b]) / 2, r2 = Math.Pow(Dist(x[a], y[a], x[b], y[b]) / 2, 2); bool free = true;
-            for (int c = 0; c < n && free; c++) if (c != a && c != b && Math.Pow(x[c] - mx, 2) + Math.Pow(y[c] - my, 2) < r2 * 1.12) free = false;
+            double mx = (x[a] + x[b]) / 2, my = (y[a] + y[b]) / 2, hx = x[a] - mx, hy = y[a] - my, r2 = hx * hx + hy * hy, wide = r2 * 1.12; bool free = true, clear = true;
+            bool In(int c, out double d) { double dx = x[c] - mx, dy = y[c] - my; d = dx * dx + dy * dy; return d < wide; }
+            if (last != a && last != b && In(last, out double d0) && d0 < r2) continue;   // what stood in the way of the one before stands, as a rule, in the way of this
+            for (int c = 0; c < n; c++) if (c != a && c != b && In(c, out double d)) { free = false; if (d < r2) { clear = false; last = c; break; } }
             // (a star just outside the circle would sit all but on the lane; the least such lane is kept below if it is needed)
             if (free) all.Add((a, b, Math.Sqrt(r2) * 2));
-            else if (Enumerable.Range(0, n).All(c => c == a || c == b || Math.Pow(x[c] - mx, 2) + Math.Pow(y[c] - my, 2) >= r2)) all.Add((a, b, Math.Sqrt(r2) * 2 + 100000));
+            else if (clear) all.Add((a, b, Math.Sqrt(r2) * 2 + 100000));
         }
         var root = Enumerable.Range(0, n).ToArray(); int Find(int a) { while (root[a] != a) a = root[a] = root[root[a]]; return a; }
         bool Dark(int a, int b) => new[] { 0.3, 0.5, 0.7 }.Any(t => !inside(x[a] + (x[b] - x[a]) * t, y[a] + (y[b] - y[a]) * t));

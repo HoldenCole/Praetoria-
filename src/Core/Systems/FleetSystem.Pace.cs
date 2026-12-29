@@ -62,7 +62,7 @@ public sealed partial class FleetSystem
         /// <summary>Whether a fleet goes slowly: worn under the rule's readiness, or short of supply. A free company keeps itself, and is never short.</summary>
         public bool Slow(Fleet f) => f.Readiness < _r.SlowReadiness || (f.Supply < _r.SupplyLow && !KeepsItself(f));
         /// <summary>The half-months a jump takes this fleet (the pace's unit: <see cref="Fleet.Months"/> counts them).</summary>
-        public int Halves(Fleet f, string from, string to) { int h = LaneHalves(Kind(from, to)); return Slow(f) ? Math.Max(1, (h * _r.SlowPct + 99) / 100) : Math.Max(1, h); }
+        public int Halves(Fleet f, string from, string to) { int h = LaneHalves(Kind(from, to)) ; if (f.Dark) h = (h * (_w.HasFlag(UnlitSystem.ShutterFlag) ? UnlitSystem.ShutterPct : UnlitSystem.DarkPct) + 99) / 100; return Slow(f) ? Math.Max(1, (h * _r.SlowPct + 99) / 100) : Math.Max(1, h); }
     }
 
     /// <summary>A march: a system of the rim with a lane into the space beyond the Reach.</summary>
@@ -92,7 +92,7 @@ public sealed partial class FleetSystem
         {
             string holder = w.PlanetHolder(to) is { Length: > 0 } hid ? w.House(hid)?.Name ?? hid : "";
             int at = Math.Max(0, halves - 1) / 2;
-            legs.Add(new Leg(to, g.System(to)?.Name ?? to, holder, view.DangerAt(to), lane, at, year0 + at / 12, stop));
+            legs.Add(new Leg(to, f.OwnerId == w.Protagonist?.HouseId ? UnlitSystem.Name(w, to) : g.System(to)?.Name ?? to, holder, view.DangerAt(to), lane, at, year0 + at / 12, stop));
         }
         if (f.Moving && f.Route.Count > 0)
         {
@@ -105,9 +105,10 @@ public sealed partial class FleetSystem
                 if (next == destinationId) targets.RemoveAt(0);
             }
         }
+        var unknown = UnlitSystem.Unknown(w, f.OwnerId);
         foreach (var t in targets)
         {
-            var path = g.Path(from, t, first ? Commands.MoveFleetCommand.Barred(w, f.OwnerId) : null); if (path.Count < 2) return new List<Leg>();
+            var path = g.Path(from, t, first ? Commands.MoveFleetCommand.Barred(w, f.OwnerId) : unknown != null ? unknown.Contains : null); if (path.Count < 2) return new List<Leg>();
             for (int i = 1; i < path.Count; i++)
             {
                 string lane = view.Kind(path[i - 1], path[i]); halves += view.Halves(f, path[i - 1], path[i]);
@@ -224,7 +225,7 @@ public sealed partial class FleetSystem
     public static string ArrivalSays(World w, Fleet f, FleetRules? rules = null)
     {
         if (!f.Moving || w.Galaxy == null) return "";
-        string where = w.Galaxy.System(f.DestinationId)?.Name ?? f.DestinationId;
+        string where = f.OwnerId == w.Protagonist?.HouseId ? UnlitSystem.Mid(w, f.DestinationId) : w.Galaxy.System(f.DestinationId)?.Name ?? f.DestinationId;
         if (f.Route.Count == 0) return $"arriving at {where} in year {w.Turn + Math.Max(1, f.Eta) - 1}";
         var legs = Plan(w, rules ?? FleetRules.Default, f, f.DestinationId);
         return legs.Count == 0 ? $"bound for {where}" : $"arriving at {where} in {legs[^1].When}";
@@ -354,6 +355,8 @@ public sealed partial class FleetSystem
 
     /// <summary>The order to hunt an enemy's fleet, before its id (<see cref="Fleet.Hunts"/>).</summary>
     public const string Hunt = "hunt:";
+    /// <summary>The order to go on from one uncharted star to the next (docs/UNLIT.md), and the readiness a fleet turns for home at.</summary>
+    public const string Explore = "explore"; public const int ExploreTurns = 35;
     /// <summary>How far a hunter sees for itself what its house has no word of: the jumps round it.</summary>
     public const int HuntSees = 2;
     /// <summary>A fleet on the hunt, a half-month at a time (docs/MILITARY.md, "The hunt"; the price trend's war gamer, 2026-12-24: "Grey Wake chased:
@@ -411,8 +414,9 @@ public sealed partial class FleetSystem
     public static string ThenSays(World w, Fleet f) => ThenSays(w, f.Then, f.Waypoints.Count > 0 ? f.Waypoints[^1] : f.DestinationId.Length > 0 ? f.DestinationId : f.SystemId, f);
     public static string ThenSays(World w, string then, string at, Fleet? f = null)
     {
-        string N(string id) => w.Galaxy?.System(id)?.Name ?? id;
+        string N(string id) => UnlitSystem.Mid(w, id);
         if (then == "hold") return $"then holds {N(at)}";
+        if (then == Explore) return "then goes on into the dark, star by star, and turns for home when it is worn";
         if (then == "home") return f != null && HomeOf(w, f) is { } home ? $"then sails home to {N(home)}" : "then sails home";
         if (then.StartsWith("patrol:", StringComparison.Ordinal)) return $"then patrols between {N(at)} and {N(then["patrol:".Length..])}, a season at each";
         if (then.StartsWith(Hunt, StringComparison.Ordinal)) return w.Fleets.TryGetValue(then[Hunt.Length..], out var q) ? $"and hunts {q.Name} on from there if it has gone" : "";
@@ -428,6 +432,13 @@ public sealed partial class FleetSystem
     {
         if (f.Moving || f.IsAway || f.Then.Length == 0) return;
         string then = f.Then; f.Then = ""; string here = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
+        if (then == Explore)
+        {
+            UnlitSystem.See(w, f.SystemId); string? next = f.Readiness <= ExploreTurns ? null : UnlitSystem.Next(w, f);
+            if (next != null && SetCourse(w, f, next, _rules)) { f.Then = Explore; return; }
+            if (HomeOf(w, f) is { } back && back != f.SystemId && SetCourse(w, f, back, _rules, "home")) w.Log($"{f.Name} went no further than {here}, {(next == null && f.Readiness > ExploreTurns ? "with nothing left there to chart" : "with its crews worn")}, and turned for home.");
+            return;
+        }
         if (then == "hold") { f.Orders = "hold"; w.Log($"{f.Name} came to {here} and held it, as ordered."); return; }
         if (then == "home")
         {

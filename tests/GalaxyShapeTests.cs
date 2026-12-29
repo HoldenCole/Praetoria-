@@ -30,7 +30,7 @@ public class GalaxyShapeTests
     {
         for (ulong seed = 1; seed <= 3; seed++)
         {
-            var g = Laid(shape, seed).Galaxy!; Assert.Equal(shape, g.Shape); Assert.Equal(134, g.Systems.Count); Assert.Empty(g.Problems()); Assert.Equal(0, Crossed(g));
+            var g = Laid(shape, seed).Galaxy!; Assert.Equal(shape, g.Shape); Assert.InRange(g.Systems.Count, 236, 250); Assert.Empty(g.Problems()); Assert.Equal(0, Crossed(g));
             Assert.All(g.Systems.Keys, s => Assert.True(g.Hops(g.Capital, s) >= 0, $"{shape} {seed}: {s} is cut off"));
             foreach (var r in g.Regions) { var mine = g.SystemsIn(r.Id).Select(s => s.Id).ToHashSet(); Assert.All(mine, s => Assert.True(g.Hops(mine.First(), s, x => !mine.Contains(x)) >= 0, $"{shape} {seed}: {r.Id} is in pieces")); }
         }
@@ -40,7 +40,7 @@ public class GalaxyShapeTests
     public void Few_ways_join_the_realms_and_the_keys_are_few_and_apart(string shape)
     {
         var g = Laid(shape, 2).Galaxy!; int doors = g.Lanes.Count(l => (g.RingOf(l.A) == Ring.Beyond) != (g.RingOf(l.B) == Ring.Beyond)); Assert.InRange(doors, 1, 12);
-        var keys = g.Chokepoints(); Assert.InRange(keys.Count, 8, 134 / 8); Assert.DoesNotContain(keys, k => g.Neighbors(k).Any(keys.Contains)); Assert.Contains(keys, g.OnRoad);
+        var keys = g.Chokepoints(); Assert.InRange(keys.Count, 8, g.Systems.Count / 8); Assert.DoesNotContain(keys, k => g.Neighbors(k).Any(keys.Contains)); Assert.Contains(keys, g.OnRoad);
     }
 
     /// <summary>The Road is the Reach's own (docs/GREAT_ROAD.md): it goes on past the capital both ways, and through the Reach's land.</summary>

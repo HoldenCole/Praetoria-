@@ -31,8 +31,8 @@ public sealed class MoveFleetCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => $"move {_fleetId} → {_targetSystemId}" + string.Concat(_then.Select(s => " → " + s)) + (_after.Length > 0 ? " then " + _after : "");
-    public string Said(World w) => $"send {SenateSystem.AndList(new[] { _fleetId }.Concat(_with).Select(x => w.Fleets.TryGetValue(x, out var g) ? g.Name : x).ToList())} to {w.Galaxy?.System(_targetSystemId)?.Name ?? _targetSystemId}"
-        + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy?.System(s)?.Name ?? s)))
+    public string Said(World w) => $"send {SenateSystem.AndList(new[] { _fleetId }.Concat(_with).Select(x => w.Fleets.TryGetValue(x, out var g) ? g.Name : x).ToList())} to {UnlitSystem.Mid(w, _targetSystemId)}"
+        + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => UnlitSystem.Mid(w, s))))
         + (FleetSystem.ThenSays(w, _after, Last, w.Fleets.GetValueOrDefault(_fleetId)) is { Length: > 0 } next ? ", " + next : "");
 
     /// <summary>The last stop of the course: where its order of what comes after is carried out.</summary>
@@ -50,6 +50,7 @@ public sealed class MoveFleetCommand : ICommand
     private string? AfterRefusal(World w, Fleet f)
     {
         if (_after.Length == 0 || _after is "hold" or "home") return null;
+        if (_after == FleetSystem.Explore) return NationSystem.Wild(w, Last) && UnlitSystem.Of(w) != null ? null : "there is nothing uncharted there to go on into";
         if (_after.StartsWith("patrol:", StringComparison.Ordinal))
         {
             string other = _after["patrol:".Length..];
@@ -80,6 +81,7 @@ public sealed class MoveFleetCommand : ICommand
         if (!f.Moving && f.SystemId == _targetSystemId) return "already there";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
         if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;   // a battle is joined: it is fought first (docs/MILITARY.md, "A battle in three rounds")
+        if (UnlitSystem.Unknown(w, f.OwnerId) is { } dark && new[] { _targetSystemId }.Concat(_then).FirstOrDefault(s => dark.Contains(s) && !UnlitSystem.Edge(w, s)) != null) return "no chart of yours shows the way: a fleet goes one lane into the dark at a time";
         if (from != _targetSystemId && w.Galaxy.Hops(from, _targetSystemId, Barred(w, f.OwnerId)) <= 0)
             return w.Galaxy.Hops(from, _targetSystemId) > 0 ? "no way through: an enemy's fleet holds a gate on the road, and a gate that is held must be taken first" : f.Moving ? "no lane runs there from the next system on its way" : "no lane runs there from where the fleet lies";
         if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";   // a free company or the Reach's squadron is fuelled from elsewhere
@@ -95,7 +97,8 @@ public sealed class MoveFleetCommand : ICommand
 
     /// <summary>A chokepoint whose world is held by a house at war with the mover, with that house's fleet sitting there, cannot be
     /// passed through (GDD §19 chokepoints): the route must go round, or there is no route.</summary>
-    public static Func<string, bool> Barred(World w, string moverHouse) => sys =>
+    public static Func<string, bool> Barred(World w, string moverHouse) { var unknown = UnlitSystem.Unknown(w, moverHouse); return sys => unknown?.Contains(sys) == true || Held(w, moverHouse, sys); }   // nor through a star that is on no chart of the house's (docs/UNLIT.md)
+    private static bool Held(World w, string moverHouse, string sys) =>
         w.Galaxy != null && w.Galaxy.IsChokepoint(sys) && w.PlanetHolder(sys) is { } holder && holder != moverHouse && w.AtWar(holder, moverHouse)
         && w.Fleets.Values.Any(x => x.OwnerId == holder && !x.Moving && x.SystemId == sys);
 
@@ -114,7 +117,7 @@ public sealed class MoveFleetCommand : ICommand
         f.Errand = ""; bool hunts = _after.StartsWith(FleetSystem.Hunt, StringComparison.Ordinal); f.Then = hunts ? "" : _after; f.Hunts = hunts ? _after[FleetSystem.Hunt.Length..] : "";
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
         string next = hunts ? FleetSystem.HuntSays(w, f) : FleetSystem.ThenSays(w, f);
-        w.Log($"{f.Name} {(under ? "changed course" : "set course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
+        w.Log($"{f.Name} {(under ? "changed course" : "set course")} for {UnlitSystem.Mid(w, _targetSystemId)} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
             + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s))) + (next.Length > 0 ? ", " + next : "") + ".");
     }
 }

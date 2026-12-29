@@ -518,6 +518,30 @@ public sealed class RoadEffect : IEffect
     }
 }
 
+/// <summary>What the answer to a report of the empty country does (docs/UNLIT.md): JSON: { "type": "unlit", "act": "dark" }, or "guns", "run", "lost" (n, what: a name), "chart" (n lanes round the fleet),
+/// "hold" (n exotics into the voyage's hold), "hulls" (n, of the fleet), "back" (the lane nobody charted is opened).</summary>
+public sealed class UnlitEffect : IEffect
+{
+    public string Act { get; } public int N { get; } public string What { get; }
+    public UnlitEffect(string act, int n, string what) { Act = act; N = n; What = what; }
+    public void Apply(EvalContext ctx) => Systems.UnlitSystem.Act(ctx.World, Act, N, What);
+    /// <summary>What it does, for the choice's chips, or empty where nothing is said of it.</summary>
+    public (string words, string chip, string icon, bool good) Says(EvalContext ctx) => Systems.UnlitSystem.Of(ctx.World) == null ? ("", "", "", true) : Act switch
+    {
+        "guns" => ("a ship is lost, it is driven off, and others hear the guns", "Drives it off", "cannon", false),
+        "dark" => ("the fleet lets its fires down: it goes at half its pace, and they go by it", "Goes dark", "candle-light", true),
+        "run" => ("the slowest ship is left behind, and the rest lose 20 readiness", "One ship lost", "threat", false),
+        "shutter" => ("your fleets know the count of the shutter: going dark costs them half the time it did", "The count", "candle-light", true),
+        "chart" => ("more of the dark is on your charts", "Charts", "compass", true),
+        "hold" when N > 0 => ($"{N} exotics aboard, yours when the fleet is home", $"+{N} aboard", "exotics", true),
+        "hold" => ($"{-N} exotics put over the side", $"−{-N} aboard", "exotics", false),
+        "hulls" when N > 0 => ($"{Counted.Hulls(N)} {(N == 1 ? "joins" : "join")} the fleet", "+" + Counted.Hulls(N), "fleet", true),
+        "hulls" => ($"{Counted.Hulls(-N)} of the fleet {(N == -1 ? "is" : "are")} lost", "−" + Counted.Hulls(-N), "fleet", false),
+        "back" => ("a lane that is on no chart is open to every ship that knows of it", "A new lane", "galaxy", true),
+        _ => ("", "", "", true)
+    };
+}
+
 /// <summary>The readiness of every fleet of the role's house moved. JSON: { "type": "readiness", "role": "foe", "delta": -10 }.</summary>
 public sealed class ReadinessEffect : IEffect
 {

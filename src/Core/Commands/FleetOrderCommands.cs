@@ -37,6 +37,32 @@ public sealed class HoldFleetCommand : ICommand
     }
 }
 
+/// <summary>Let a fleet's fires down, or light them again (docs/UNLIT.md): it goes at half its pace, and what lives in the empty country goes by it. Free, and only where there
+/// is a reason to: in the wilds, or bound for them. It lights them again by itself when it is out.</summary>
+public sealed class GoDarkCommand : ICommand
+{
+    private readonly string _fleetId; private readonly bool _on; private readonly FleetRules _rules;
+    public GoDarkCommand(string actorId, string fleetId, bool on, FleetRules rules) { ActorId = actorId; _fleetId = fleetId; _on = on; _rules = rules; }
+    public string ActorId { get; }
+    public string Describe() => (_on ? "dark " : "light ") + _fleetId;
+    public string Said(World w) => (w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : _fleetId) + (_on ? " lets its fires down" : " lights its fires again");
+    /// <summary>Whether the order has a place on a fleet's card at all.</summary>
+    public static bool Fits(World w, Fleet f) => UnlitSystem.Of(w) != null && !f.IsAway && (f.Dark || NationSystem.Wild(w, f.SystemId) || (f.Moving && NationSystem.Wild(w, f.DestinationId)));
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId); if (actor?.Alive != true) return "no one to give the order";
+        if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
+        if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid; if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
+        if (f.Dark == _on) return _on ? "its fires are down already" : "its fires are lit"; return _on && !Fits(w, f) ? "only in the empty country is there a reason to" : null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; var f = w.Fleets[_fleetId]; f.Dark = _on; if (f.Moving) FleetSystem.Reckon(w, _rules, f);
+        w.Log(_on ? $"{f.Name} let its fires down and went on at half its pace, with the lamps out." : $"{f.Name} lit its fires again.");
+    }
+}
+
 /// <summary>Send a fleet to meet an enemy fleet on its way (docs/MILITARY.md, "Hold and intercept"): it sails to the first system on that
 /// fleet's route it can reach no later than it does, and holds there, so that fleet is stopped and must fight. The Move drawer says where and
 /// when they would meet. One treasury action, as any order to sail.</summary>

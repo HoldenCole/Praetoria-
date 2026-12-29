@@ -74,5 +74,21 @@
     "mining_belt": ["{0} Diggings", "The {0} Claims"],
     "frontier_colony": ["{0} Landing", "{0} Colony", "New {0}"],
     "orbital_yard": ["{0} Yards", "{0} Drydock"]
-  }
+  },
+  "//places": "What there is to find in the empty country (docs/UNLIT.md): \"edge\" and \"unlit\" lie in the Unlit, \"wilds\" in the other wilds, \"back\" at the end of the lane nobody charted; each has its report in content/events/unlit.json.",
+  "places": [
+    {"id": "latch_station", "name": "Latch Station", "where": "edge", "says": "A station of four hundred beds, frozen, with every door propped open."},
+    {"id": "last_lamp", "name": "The Last Lamp", "where": "edge", "says": "A lamp on a rock past the end of the list, still burning, with its shutter wedged."},
+    {"id": "quiet_yard", "name": "The Quiet Yard", "where": "unlit", "says": "Two hundred ships in rows, their bows all pointing the same way."},
+    {"id": "still_aboard", "name": "The Cold Ship", "where": "unlit", "says": "Thirty-one people lived here for six years with the engines off."},
+    {"id": "warm_world", "name": "The Warm World", "where": "unlit", "says": "A split world beside a dead sun, where the animals lie up out of the cold."},
+    {"id": "shallows", "name": "The Shallows", "where": "unlit", "says": "Worn rocks, and cast skin drifting off them as wide as a harbour."},
+    {"id": "eighth_mooring", "name": "The Eighth Mooring", "where": "wilds", "says": "An old post on a bare moon. Seven of its rings are worn bright."},
+    {"id": "glass_orchard", "name": "The Glass Orchard", "where": "wilds", "says": "Two miles of apple trees under glass, with nobody to pick them."},
+    {"id": "no_name_town", "name": "A Bare Rock", "where": "wilds", "says": "The charts say that it is a rock."},
+    {"id": "customs_post", "name": "The Last Customs Post", "where": "wilds", "says": "Closed for fifty-one years. Its officer was not told."},
+    {"id": "listening_post", "name": "The Listening Post", "where": "wilds", "says": "A king's listener drew thirty years of sound on the walls."},
+    {"id": "back_way", "name": "The Way Round", "where": "back", "says": "The mouth of a lane that is on no chart, with a cairn of stones to mark it."}
+  ],
+  "ships": ["Fair Reckoning", "Long Weekend", "Three Brothers", "Good Intention", "Marigold", "Patient Creditor", "Harbour Bell", "Second Thoughts", "Bright Penny", "Old Soldier", "Winter Wheat", "Honest Measure", "Tall Order", "Lady of the Locks", "Seven Sisters", "Plain Dealing", "Early Riser", "Little Comfort", "Borrowed Time", "Copper Kettle", "North Window", "Kind Regards", "Slow Dancer", "Summer Hire", "Third Daughter", "Safe Return", "Sound Advice", "Open Hand", "Quiet Word", "Grey Goose", "Paper Lantern", "Last Orders", "Happy Return", "Weather Eye", "Steady Hand", "Moonraker", "Good Neighbour", "Loose Change", "Blue Ribbon"]
 }

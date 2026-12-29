@@ -62,6 +62,8 @@ public static class EffectParser
                 return new HullComesOverEffect(ConditionParser.OptStr(el, "role", "foe"));
             case "road":
                 return new RoadEffect(Systems.RoadSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("road: no such act as " + S(el, "act")), I(el, "n", 1), ConditionParser.OptStr(el, "what", ""), ConditionParser.OptStr(el, "role", ""));
+            case "unlit":
+                return new UnlitEffect(Systems.UnlitSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("unlit: no such act as " + S(el, "act")), I(el, "n", 1), ConditionParser.OptStr(el, "what", ""));
             case "siegeClock":
                 return new SiegeClockEffect(I(el, "delta", 0));
             case "loadTorpedoes":

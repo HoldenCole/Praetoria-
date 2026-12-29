@@ -1,0 +1,264 @@
+{
+  "texts": [
+    {
+      "id": "their_engines_were_off",
+      "title": "A Month with the Engines Off",
+      "body": "The hauler Second Helping is home five weeks late, with frost on the inside of her windows. Her log shows the engines stopped for a month in open space, and nothing wrong with them. Your harbour master has asked the captain why three times. “I was told it was fuel,” the harbour master says. “Her tanks are full.” The captain sits in your hall in two coats and will not take them off. “We were cold,” the captain says. “We were very quiet, and we were cold, and we are here. I would do it again.” The crew have already asked for their pay.",
+      "choices": {
+        "pay_and_ask_nothing": "Pay the crew in full, and ask the captain nothing more.",
+        "a_warm_room": "Sit up with the captain, by a small fire, until somebody talks.",
+        "dock_the_month": "Dock the month. A ship with full tanks has no business stopping."
+      }
+    },
+    {
+      "id": "no_cover_past_the_lamps",
+      "title": "No Cover Past the Lamps",
+      "body": "The oldest insurer in the Reach has sent a junior to tell you, which is how you know it is serious. From the new year they will write no policy on any hull that goes past the last lamp. “We are not frightened,” the junior says. “We do not get frightened. We count.” The junior lays down a sheet: ships out, ships home, by year, for ninety years. The two columns part company about a third of the way down, and the gap is getting wider. “Nobody asked what it was,” the junior says. “There is no box for it.”",
+      "choices": {
+        "cover_them_yourself": "Stand surety for the outer runs yourself, at the old rate.",
+        "add_a_box": "Pay the junior to find out what goes in the box.",
+        "sell_before_it_is_known": "Sell your shares in the outer runs before the sheet gets about."
+      }
+    },
+    {
+      "id": "a_chart_with_a_hole",
+      "title": "A Chart with a Hole in It",
+      "body": "The chart seller unrolls it on your floor, because no table is long enough. The Reach is there, and the nations, and the Great Road in pale ink. Past the last lamp the stars go on for another arm's length, and then there is a hole in the paper, cut very neatly, about the size of a plate. “It is not a flaw,” the chart seller says. “They are all like that. Every copy, from the first. Somebody cut the master sheet two hundred years ago, and signed the edge.” The name on the edge is that of a lamp keeper.",
+      "choices": {
+        "draw_it_in": "Buy it, and send to every old captain you know for what belongs there.",
+        "hang_it": "Buy it, and hang it in the study with the hole at eye height.",
+        "send_it_away": "“Come back when it is finished.” Send the seller away."
+      }
+    },
+    {
+      "id": "what_the_lookout_drew",
+      "title": "What the Lookout Saw",
+      "body": "A lookout came home from the outer runs, and does not talk. The lookout's child is seven, and does. The child has been brought to your house with a drawing, because the school did not know who else to show. It is done in black crayon, right to the edges, worn down to the stub. There are no stars in it. “That is not the sky,” the child says. “That is it. You have to go a long way back to see the outside.” In one corner there is a very small yellow ship. “It was not angry,” the child says. “It was cold.”",
+      "choices": {
+        "keep_the_drawing": "Ask to keep it, and hang it where your captains will pass.",
+        "care_for_the_lookout": "See the lookout looked after, for as long as it takes.",
+        "give_it_back": "Give the child a new crayon, and say that it was a dream."
+      }
+    },
+    {
+      "id": "the_people_on_the_quay",
+      "title": "The People on the Quay",
+      "body": "There is a bench on the quay that was not there last year. The families of the {fact:unlit_ship|Fair Reckoning} put it there, and take it in turns, so that someone is always sitting on it when a ship comes in. They bring knitting. Your harbour master wants it moved, because it is in the way of the cranes, and has not been able to say so to them. “They asked me what the longest is that a ship was ever late,” the harbour master says. “I told them eleven years. I should not have told them.” It is raining, and two of them are out there.",
+      "choices": {
+        "sit_with_them": "Go down, and take a turn on the bench.",
+        "build_a_roof": "Leave the bench where it is, and move the cranes.",
+        "pay_them_off": "Pay what is owed for the dead, and have the bench taken up."
+      }
+    },
+    {
+      "id": "the_book_of_lost_ships",
+      "title": "The Book of Lost Ships",
+      "body": "Your archivist has been keeping a list in the back of the household book, and has run out of pages. {fact:unlit_lost|A dozen ships} in your own time as head of the house. The last is the {fact:unlit_ship|Fair Reckoning}. “I put in what each one carried,” the archivist says. “Then I put in how fast she was going. Then I stopped, for a while.” The archivist turns the book round. The slow ships came home. The old ones, with bad engines and patched stoves, came home. “We have been building them better for two hundred years,” the archivist says. “What is it that we have been making more of?”",
+      "choices": {
+        "print_the_book": "Print it, every name, and send a copy to each house.",
+        "ask_the_keepers": "Take the book to the oldest lamp keeper living, and ask.",
+        "send_ships_to_look": "It is time that somebody went and looked. Tell the captains so."
+      }
+    },
+    {
+      "id": "at_latch_station",
+      "title": "Every Door Propped Open",
+      "body": "There is a station at {fact:unlit_star|an uncharted star}, dark, with frost on it as thick as a hand. No chart has it. The boarding party found four hundred beds, all made. “Every door is propped open,” {fact:unlit_captain|the senior captain} writes. “With a chair, or a boot, or a book. All of them, all the way down. We thought it was for the air. Then we got to the boiler room.” The boilers had been let out by hand, and the ashes raked. On the wall somebody had chalked the days since. It went to three hundred and eleven. The boats were gone.",
+      "choices": {
+        "strip_her": "Strip her. There is good plate here, and nobody to ask.",
+        "follow_the_boats": "Copy the chalk, and look for where the boats went.",
+        "leave_the_chairs": "Take nothing. Leave a lamp unlit on the table, with the date."
+      }
+    },
+    {
+      "id": "at_the_last_lamp",
+      "title": "The Last Lamp",
+      "body": "There is a lamp out there, a good three weeks past the last one on any list. It stands on a rock at {fact:unlit_star|an uncharted star}, and it is lit. “Nobody is in it,” {fact:unlit_captain|the senior captain} writes. “There is a cup on the table, and dust in the cup. The oil comes up from a well in the rock. But somebody has wedged the shutter.” It is held with a wooden peg, worn to the shape of a hand. The light shows for one count, and is dark for three. “We lay under it for a week. I have never known my people sleep so well.”",
+      "choices": {
+        "leave_the_peg": "Leave the peg where it is, and write down the count.",
+        "open_it_wide": "Pull out the peg. A lamp is for seeing by.",
+        "bring_the_peg_home": "Cut a new peg, and bring the old one home to a keeper."
+      }
+    },
+    {
+      "id": "at_the_quiet_yard",
+      "title": "The Quiet Yard",
+      "body": "They are lying in rows. “I counted two hundred and stopped,” {fact:unlit_captain|the senior captain} writes. Every kind of hull is there, some of them older than the Reach, and none has a mark of a gun on it. The plates over the engines have been opened outward, very gently, like the peel of a fruit. “They all have their bows the same way,” the letter says. “Away. They were not brought here. They were running, and this is as far as it is.” The third ship in the second row is the {fact:unlit_ship|Fair Reckoning}. Her tables are laid.",
+      "choices": {
+        "bring_out_the_names": "Go hull by hull, and bring home every name that can be read.",
+        "bring_out_a_ship": "Find one that will still fly, and take her out in tow.",
+        "bring_out_the_cargo": "Two hundred holds, and all of them full. Take what is worth most."
+      }
+    },
+    {
+      "id": "still_aboard_her",
+      "title": "Still Aboard Her",
+      "body": "The ship at {fact:unlit_star|an uncharted star} had no lights, so they cut into her. There were thirty-one people inside, in every coat they owned, and they put a hand over the boarding officer's mouth. “They were not glad,” {fact:unlit_captain|the senior captain} writes. “They were cross about the torch.” The ship has been out here for six years with her engines cold. There are two children who were born aboard, and have never seen a fire. “It is only when you light something,” the eldest told them. “We worked that out the first week. We were just waiting for somebody to come who would not be noisy.”",
+      "choices": {
+        "bring_them_home_slow": "Bring them home the way they lived: cold, dark, and slowly.",
+        "light_the_engines": "Get them warm, get them aboard, and run for it.",
+        "learn_from_them": "Leave them stores, and ask six of them to stay on as pilots."
+      }
+    },
+    {
+      "id": "at_the_warm_world",
+      "title": "The Warm World",
+      "body": "The sun at {fact:unlit_star|an uncharted star} went out before there was anyone to see it. The world beside it did not. It is split along one side, and the fire shows through. “We thought that it had a great many moons,” {fact:unlit_captain|the senior captain} writes. “Then one of them breathed.” They lie along the crack in their hundreds, like cattle at a wall in winter, each the size of a town, with the little ones in the middle. “They are not hunting anybody. They are only trying to get in out of the cold. I do not know what I am supposed to do with that.”",
+      "choices": {
+        "take_the_exotics": "The crack is thick with exotics. Go in dark, and dig between them.",
+        "draw_it_all": "Lie off and watch, and draw everything. This has never been seen.",
+        "blow_the_crack": "They will not all move. Put every gun on the crack."
+      }
+    },
+    {
+      "id": "at_the_shallows",
+      "title": "What They Leave Behind",
+      "body": "There is a drift of something at {fact:unlit_star|an uncharted star}, as wide as a harbour, and it moves when ships go by. The boarding party took it for sailcloth. “It is skin,” {fact:unlit_captain|the senior captain} writes. “They rub it off here, on the rocks. You can see where the rocks are worn.” It is as thin as paper. It weighs nothing, and it holds the heat of a hand for an hour after the hand has gone. All along the folds there are exotics, in seams, like dirt under a fingernail. “We have not seen one,” the letter says. “I only mention that some of this is still warm.”",
+      "choices": {
+        "fill_the_holds": "Fill the holds with it, and do not stay the night.",
+        "cut_it_for_cloaks": "Cut it to cover the engines, and see if you are still noticed.",
+        "hold_still": "Put out every light, and wait to see what comes back for the rock."
+      }
+    },
+    {
+      "id": "at_the_eighth_mooring",
+      "title": "The Eighth Mooring",
+      "body": "Every child in the Reach can tell you that seven ships came in. At {fact:unlit_star|an uncharted star} there is a mooring post, very old, driven into a bare moon, with eight rings on it. “Seven are worn bright,” {fact:unlit_captain|the senior captain} writes. “It is where they lay up before the last of the way. You can put your hand in the grooves.” The eighth ring has never had a rope through it. Beside it, cut by somebody with a good deal of time, is one line. “It says: we waited as long as we could.” The letter goes on in different ink. “Did you know there was another?”",
+      "choices": {
+        "tell_the_reach": "Tell everyone. It belongs to all of them.",
+        "keep_it_close": "Tell nobody, bring home a rubbing of the line, and find out her name.",
+        "tie_up": "Put a rope through the ring. Somebody should."
+      }
+    },
+    {
+      "id": "in_the_glass_orchard",
+      "title": "Apples",
+      "body": "Somebody built a glasshouse at {fact:unlit_star|an uncharted star}, under a small clean sun, two miles from end to end. Then they went away, and the trees did not. “It is all apples,” {fact:unlit_captain|the senior captain} writes. “They have pushed out some of the panes and sealed the holes themselves, with sap. There are bees.” A stone at the gate says to help yourself, and to shut the door. The whole crew has been in there for three days. “I have ordered them back twice,” the letter says. “I did not say it very loudly.” There is an apple in with it.",
+      "choices": {
+        "shut_the_door": "Help yourselves. Mend the glass. Shut the door.",
+        "bring_cuttings": "Bring home cuttings, and as many bees as will come.",
+        "settle_it": "Leave thirty people there with a year's stores, and call it yours."
+      }
+    },
+    {
+      "id": "not_on_your_chart",
+      "title": "Leave Us Off It",
+      "body": "There is a town at {fact:unlit_star|an uncharted star}, of about two thousand people, with a school, and it hid when your ships came in. An old soldier walked out alone to meet them. “We were the Ninth,” the soldier says, in the letter {fact:unlit_captain|the senior captain} has sent on. “We were ordered to burn a place. We got up in the night and left, the lot of us, and here we are. That was in my grandmother's time. I have her coat.” No law would touch them now, and nobody has told them so. They ask one thing. “You are drawing a chart. Leave us off it.”",
+      "choices": {
+        "leave_them_off": "Leave them off it. Draw a rock there, and say that it is a rock.",
+        "tell_them_its_over": "Tell them that it is over, and that they can come home.",
+        "ask_for_the_ninth": "They are soldiers, and they owe a service. Ask for it."
+      }
+    },
+    {
+      "id": "the_post_at_the_end",
+      "title": "Anything to Declare",
+      "body": "There is a customs post at {fact:unlit_star|an uncharted star}. Its one officer, who is about eighty, came out in a pressed uniform and asked your ships if they had anything to declare. “I am the relief,” the officer says, according to {fact:unlit_captain|the senior captain}. “I came out to relieve someone, and they went home, and I expect that mine is on the way.” The post was closed fifty-one years ago. Nobody wrote. The officer has kept the book the whole time. There are nine ships in it. Six are marked as gone further out, and all six have the same note against them: had their stoves lit.",
+      "choices": {
+        "relieve_them": "Send someone out to relieve the officer, properly, with the forms.",
+        "declare_everything": "Declare everything, pay the duty, and ask to copy the book.",
+        "tell_them_the_truth": "Tell the officer that the post was closed, and offer the way home."
+      }
+    },
+    {
+      "id": "the_listeners_wall",
+      "title": "The Listener's Wall",
+      "body": "One of the old kings had a listening post at {fact:unlit_star|an uncharted star}, to hear if anybody was coming. Nobody was. The listener stayed on for thirty years, and drew what there was to hear. It is on the walls, {fact:unlit_captain|the senior captain} writes, floor to roof, in pencil: one long line that rises and falls. “My bosun reads music. The bosun stood in front of it for an hour and then began to hum, and I had to ask for it to stop.” Near the door the line goes very high, and there is a note beside it. It is the only word in the place. It says: calves.",
+      "choices": {
+        "bring_the_line_home": "Copy the whole wall, and give it to someone who can play it.",
+        "learn_the_calls": "Learn which part means that they are moving on, and which that they are not.",
+        "play_it_back": "Play it back to them, as loudly as the ship can, and see."
+      }
+    },
+    {
+      "id": "the_way_round",
+      "title": "The Way Round",
+      "body": "“You will want to sit down,” {fact:unlit_captain|the senior captain} writes. There is a lane at {fact:unlit_star|an uncharted star}. It is on no chart, and it is long, and it is quiet, and it has a cairn of stones at the mouth of it with a tin cup on top. They went along it for nine days with the fires low. When they came out they could see lights, and hear somebody's harbour master complaining about the price of rope. It was {fact:unlit_back|a world that thinks it has only one door}. They came in behind it. “We put out everything, and turned round,” the letter says. “Nobody looked up.”",
+      "choices": {
+        "mark_it": "Mark it, and tell every captain you have.",
+        "sell_it": "Sell the way to the merchants. It cuts a month off the run.",
+        "take_down_the_cairn": "Take down the cairn, bring home the cup, and say nothing."
+      }
+    },
+    {
+      "id": "they_have_found_us",
+      "title": "The Stars Went Out",
+      "body": "The crews of {fact:unlit_fleet|your fleet} had heard it for days, through the soles of their feet, and were used to it. Then the stars went out, on one side, from the bottom to the top. “It has no face,” {fact:unlit_captain|the senior captain} writes. “I looked for one. It put itself along the Hopeful Anne from end to end, as you would hold a cup to warm your hands. It was not rough. She went out like a coal.” She had forty people in her. It has moved on to the next in the line. “It is so cold,” the letter says. “I had not expected to be sorry for it.”",
+      "choices": {
+        "every_gun": "Give it every gun you have, until it lets go.",
+        "fires_out": "Put out the fires. All of them. Sit in the dark, and let it lose interest.",
+        "run_for_it": "Run, and do not look to see who is last."
+      },
+      "versions": [
+        {
+          "title": "It Has Come Back",
+          "body": "There were two this time. {fact:unlit_fleet|your fleet} was making good speed at {fact:unlit_star|an uncharted star}, and that was the trouble. “They came in under us, side by side, quite slowly, like barges,” {fact:unlit_captain|the senior captain} writes. “One of them had a mark on it, all down its length. It was an old burn. Somebody has done this before.” They have lain down against the two hottest hulls in the line and are making themselves comfortable. The men and women in those hulls are packing their bunks with coats. “We have about an hour,” the letter says. “I am told that they purr.”"
+        },
+        {
+          "title": "A Small One",
+          "body": "It was no bigger than a frigate, and it bumped into things. It followed {fact:unlit_fleet|your fleet} for two days at {fact:unlit_star|an uncharted star}, as a lamb will follow a cart, and the crews had begun to be fond of it. They gave it a name. “That was a mistake,” {fact:unlit_captain|the senior captain} writes, “because this morning we met its mother.” She is lying across the front of the line, from one side of the window to the other, and she is singing to it. It will not leave the engines. “There is no harm in her yet,” the letter says. “I would like to be somewhere else before there is.”"
+        }
+      ]
+    },
+    {
+      "id": "they_went_by",
+      "title": "They Went By",
+      "body": "They had the fires out, and the lamps, and somebody had stopped the clocks. The crews of {fact:unlit_fleet|your fleet} lay in the dark at {fact:unlit_star|an uncharted star} and held hands with whoever was next to them. “It took from two in the morning until past noon,” {fact:unlit_captain|the senior captain} writes. “They were going somewhere. There were old ones in front, and the young ones kept to the inside. One of them turned over, and there was a light all down it, like a town seen from a hill. I thought of my children.” Not one of them stopped.",
+      "choices": {
+        "write_it_all_down": "Write down how it was done, so that the next ship lives.",
+        "follow_them": "Follow them, a long way behind, and see where they go.",
+        "let_them_sing": "Let the crews hang on to it. Ask them for nothing today."
+      }
+    },
+    {
+      "id": "word_from_the_dark",
+      "title": "Word from the Dark",
+      "body": "A letter has come from {fact:unlit_fleet|your fleet}, passed from ship to ship for five months, and it smells of cold metal. They are at {fact:unlit_star|an uncharted star} with {fact:unlit_hulls|what is left}, and have been in for {fact:unlit_years|a year}. “I had forgotten how much we shout,” {fact:unlit_captain|the senior captain} writes. “Nobody does now. We have got into the way of putting things down softly.” There are exotics where they last stopped, and the boat crews want another month there. There are also four people with frost in their lungs. “We are all right,” the letter says. “I would like you to tell me what we are for.”",
+      "choices": {
+        "the_month": "“You are for that.” Give the boat crews their month.",
+        "go_and_see": "“To go and see.” Tell them to draw everything they pass.",
+        "look_after_them": "“To come home.” Send a boat out with coats, and a doctor."
+      }
+    },
+    {
+      "id": "the_quarrel_in_the_dark",
+      "title": "One Lamp in the Mess",
+      "body": "There has been a fight aboard {fact:unlit_fleet|your fleet}, and it was about a lamp. The rule at {fact:unlit_star|an uncharted star} is no light after the first watch. Somebody in the mess kept one lit under a bowl, to read by. Somebody else found it, and there is a broken jaw. “It is not the lamp,” {fact:unlit_captain|the senior captain} writes. “It is {fact:unlit_years|a long time}. Half of them say that there is nothing out there. The other half have stopped talking to the first.” The one with the lamp is nineteen. It was a book of songs. “Whatever I do will be remembered,” the letter says.",
+      "choices": {
+        "break_the_lamp": "Break the lamp in front of all of them, and say that the rule stands.",
+        "one_hour": "Give them one hour of light a week, all together, and sing.",
+        "put_it_to_them": "Let them vote on it, in the dark, by touch."
+      }
+    },
+    {
+      "id": "someone_got_there_first",
+      "title": "A Boot Mark",
+      "body": "There is a boot mark in the dust at {fact:unlit_star|an uncharted star}. It might be a hundred years old, or a week. Beside it is a stack of tins, and a flag, and a plaque that claims the whole of the dark for a house that nobody has heard of. “It is quite a small boot,” {fact:unlit_captain|the senior captain} writes. The tracks go off in a straight line. “They stop,” the letter says. “They get further apart, as if the person had begun to run, and was happy, and then they stop.” The crew ask if they should take the flag down.",
+      "choices": {
+        "leave_the_flag": "Leave it up. They got there first.",
+        "put_up_yours": "Put yours up beside it, and take the tins.",
+        "bring_the_plaque_home": "Bring home the plaque, and find whose family it was."
+      }
+    },
+    {
+      "id": "home_out_of_the_dark",
+      "title": "They Came In Quietly",
+      "body": "The harbour did not know that {fact:unlit_fleet|your fleet} was home until somebody noticed that the berths were full. They had come in with the lamps low, and not one of them had sounded a horn. They were in there for {fact:unlit_years|a long time}, and {fact:unlit_hulls|not all of them} came back. A band was sent for. It is {fact:unlit_captain|the senior captain} who comes down the plank first, sees it, and puts a finger to their lips. “In a minute,” is the first thing said. “Let them stand in the sun for a minute.” Four hundred people are on the quay with their faces turned up and their eyes shut.",
+      "choices": {
+        "wait_with_them": "Go down and stand with them, and say nothing until they do.",
+        "open_the_holds": "Welcome them home, and then have the holds opened.",
+        "take_it_down": "Give each of them a week's pay to tell a clerk what they saw."
+      }
+    },
+    {
+      "id": "nobody_came_out",
+      "title": "Nobody Came Out",
+      "body": "The last anyone heard of {fact:unlit_fleet|your fleet} was a hum on the harbour set, very faint, one night in the spring. It was written down as a fault. They went in with {fact:unlit_captain|the senior captain}, and with everyone's cousins, and there is a place at the last lamp where the boat was to have met them. The boat waited for eleven weeks. “I did not like to leave,” the pilot says. “You keep thinking that you will just give it until the morning.” The families are in the lower hall, and somebody has given them tea.",
+      "choices": {
+        "read_the_names": "Go down to them. Read every name yourself, and do not sit.",
+        "send_after_them": "Send a boat back to the lamp, to wait another year.",
+        "close_the_dark": "Close it. No ship of yours goes past the lamps again."
+      }
+    }
+  ]
+}

@@ -18,23 +18,24 @@
     var pace = new FleetSystem.PaceView(w, c.Fleets, fleet.OwnerId);
     Func<string, List<FleetSystem.Leg>> legsTo = sid => _stops.Count == 0 ? FleetSystem.Plan(w, c.Fleets, fleet, sid, null, pace) : FleetSystem.Plan(w, c.Fleets, fleet, _stops[0], _stops.Skip(1).Append(sid).ToList(), pace);
     int before = _stops.Count == 0 ? 0 : FleetSystem.Plan(w, c.Fleets, fleet, _stops[0], _stops.Skip(1).ToList(), pace).Count;
-    var reach = w.Galaxy.Systems.Values.Where(s => (s.Id != from && w.Galaxy.Hops(from, s.Id) > 0) || (under && _stops.Count == 0 && s.Id == from))
+    var reach = w.Galaxy.Systems.Values.Where(s => !UnlitSystem.IsDark(w, s.Id) || UnlitSystem.Edge(w, s.Id)).Where(s => (s.Id != from && w.Galaxy.Hops(from, s.Id) > 0) || (under && _stops.Count == 0 && s.Id == from))
         .Select(s => (s, legs: legsTo(s.Id))).Where(x => x.legs.Count > before).ToList();
     var options = reach.OrderBy(x => x.s.Id == capital ? 0 : 1).ThenBy(x => x.legs.Count).ThenBy(x => x.s.Name, StringComparer.Ordinal)
-        .Select(x => new Select.Option(x.s.Id, (x.s.Id == capital ? x.s.Name + ", the capital" : x.s.Name) + (under && _stops.Count == 0 && x.s.Id == from ? ", the next on its way" : ""),
+        .Select(x => new Select.Option(x.s.Id, (x.s.Id == capital ? x.s.Name + ", the capital" : UnlitSystem.IsDark(w, x.s.Id) ? "An uncharted star past " + (w.Galaxy.Neighbors(x.s.Id).Where(n => !UnlitSystem.IsDark(w, n)).Select(n => w.Galaxy.System(n)!.Name).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault() ?? "the last lamp") : x.s.Name) + (under && _stops.Count == 0 && x.s.Id == from ? ", the next on its way" : ""),
             Counted.Jumps(x.legs.Count - before) + " · " + x.legs[^1].When + (w.PlanetHolder(x.s.Id) is { Length: > 0 } holder ? " · " + (w.House(holder)?.Name ?? holder) : ""),
             Icon: x.s.Id == capital ? "star" : "")).ToList();
     string dest = options.Any(o => o.Key == _dest) ? _dest : "";
     var route = _stops.Concat(dest.Length > 0 ? new[] { dest } : Array.Empty<string>()).ToList();
     /* what it does when it comes there (round 2, I-06): the choices for the last stop of the route */
-    string last = route.Count > 0 ? route[^1] : ""; string lastName = w.Galaxy.System(last)?.Name ?? last;
+    string last = route.Count > 0 ? route[^1] : ""; string lastName = UnlitSystem.Mid(w, last);
     var foesUnder = w.Fleets.Values.Where(t => t.Moving && !t.IsAway && t.OwnerId != fleet.OwnerId && w.AtWar(t.OwnerId, fleet.OwnerId) && InterceptFleetCommand.Known(w, fleet.OwnerId, t)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
     var thenOptions = new List<Select.Option> { new("", "Nothing more", "It lies where it comes") };
     if (last.Length > 0)
     {
         thenOptions.Add(new("hold", "Hold " + lastName, "An enemy fleet that comes into it is stopped there and must fight"));
+        if (UnlitSystem.Of(w) != null && NationSystem.Wild(w, last)) thenOptions.Add(new(FleetSystem.Explore, "Go on into the dark", $"From one uncharted star to the next, until its readiness is {FleetSystem.ExploreTurns} or there is nothing left; then home"));
         if (FleetSystem.HomeOf(w, fleet) is { } homeSys && homeSys != last) { thenOptions.Add(new("home", "Sail home", "To " + (w.Galaxy.System(homeSys)?.Name ?? homeSys) + ", your house's seat")); }
-        foreach (var n in w.Galaxy.Neighbors(last).Append(fleet.SystemId).Distinct().Where(n => n != last && w.Galaxy.Hops(last, n) > 0).OrderBy(n => w.Galaxy.System(n)?.Name ?? n, StringComparer.Ordinal))
+        foreach (var n in w.Galaxy.Neighbors(last).Append(fleet.SystemId).Distinct().Where(n => n != last && !UnlitSystem.IsDark(w, n) && w.Galaxy.Hops(last, n) > 0).OrderBy(n => w.Galaxy.System(n)?.Name ?? n, StringComparer.Ordinal))
         {
             thenOptions.Add(new("patrol:" + n, $"Patrol to {w.Galaxy.System(n)?.Name ?? n} and back", $"Between {lastName} and {w.Galaxy.System(n)?.Name ?? n}, a season at each, holding each it lies at"));
         }
@@ -66,7 +67,7 @@
                 {
                     int at = i; string sid = route[i];
                     <Icon Name="chev" Size="11" Class="flat" />
-                    <span class="mil-chip">@(w.Galaxy.System(sid)?.Name ?? sid)@if (at < _stops.Count) { <button class="ui-link" title="Strike this stop out" @onclick="() => _stops.RemoveAt(at)">✕</button> }</span>
+                    <span class="mil-chip">@UnlitSystem.Name(w, sid)@if (at < _stops.Count) { <button class="ui-link" title="Strike this stop out" @onclick="() => _stops.RemoveAt(at)">✕</button> }</span>
                 }
             </div>
         }
@@ -116,6 +117,15 @@
             @if (_stops.Count > 0) { <button class="ui-link" @onclick="() => { _stops.Clear(); _dest = string.Empty; }">Clear the route</button> }
         </div>
 
+        @if (GoDarkCommand.Fits(w, fleet))
+        {
+            var dim = new GoDarkCommand(pid, fleet.Id, !fleet.Dark, c.Fleets); string? noDim = dim.Refusal(G.Ctx); bool knows = w.HasFlag(UnlitSystem.ShutterFlag);
+            <div class="mf-row" data-move-dark="@(fleet.Dark ? "1" : "0")">
+                <span class="mf-say">@(fleet.Dark ? $"Its fires are down: it goes at {(knows ? "two thirds of" : "half")} its pace, and what is out there goes by it." : "There is no lamp out here. A lit engine can be felt a long way off.")</span>
+                <Plate Label="@(fleet.Dark ? "Light the fires" : "Go dark")" Small="true" Icon="candle-light" Locked="@(noDim != null)" Disabled="@(noDim != null)" ShowNeed="false" Need="@Cap(noDim ?? "")" data-move-darkbtn="@fleet.Id"
+                       Tip="@(fleet.Dark ? $"[candle-light] Light the fires\n{fleet.Name} goes on at its full pace, and is warm again. Free." : $"[candle-light] Go dark\n{fleet.Name} lets its fires down: {(knows ? "two thirds of" : "half")} its pace, and the animals go by it. Free. It lights them again by itself when it is out.")" OnClick="() => G.Execute(dim)" />
+            </div>
+        }
         @* the standing orders: hold where it lies, or meet an enemy on its way (round 1, J-03); under way, they are given above, for when it comes there *@
         @if (!under)
         {

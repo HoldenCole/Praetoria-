@@ -22,6 +22,11 @@ public sealed class GrowthCatalog
     public int UnlitShare { get; init; } = 27;
     /// <summary>The Unlit as a region, or null when there is none.</summary>
     public Galaxy.Region? Unlit { get; init; }
+    /// <summary>What there is to find in the empty country, and the names of ships that may be lost there.</summary>
+    public IReadOnlyList<PlaceDef> Places { get; init; } = Array.Empty<PlaceDef>();
+    public IReadOnlyList<string> Ships { get; init; } = Array.Empty<string>();
+    /// <param name="Where">"unlit", "edge" (the Unlit, beside what is not), "wilds" or "back" (the end of the lane nobody charted).</param>
+    public sealed record PlaceDef(string Id, string Name, string Where, string Says);
     public IReadOnlyList<string> Names { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, IReadOnlyList<string>> RegionNames { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
     public IReadOnlyList<string> Surnames { get; init; } = Array.Empty<string>();
@@ -49,6 +54,7 @@ public sealed class GrowthCatalog
                 Percent = Ints("sizes", Default.Percent), Unheld = Ints("unheld", Default.Unheld), Kept = ConditionParser.Int(root, "kept", Default.Kept),
                 OpenShare = root.TryGetProperty("open", out var op) ? ConditionParser.Int(op, "share", 0) : 0, UnlitShare = root.TryGetProperty("open", out var os) ? ConditionParser.Int(os, "unlitShare", 27) : 27,
                 Unlit = root.TryGetProperty("unlit", out var ul) && ul.ValueKind == JsonValueKind.Object ? new Galaxy.Region { Id = Text(ul, "id"), Name = Text(ul, "name"), Description = Text(ul, "description") } : null,
+                Ships = root.TryGetProperty("ships", out var sh) ? Strings(sh) : new List<string>(), Places = root.TryGetProperty("places", out var pl) && pl.ValueKind == JsonValueKind.Array ? pl.EnumerateArray().Select(p => new PlaceDef(Text(p, "id"), Text(p, "name"), Text(p, "where"), Text(p, "says"))).ToList() : new List<PlaceDef>(),
                 Names = root.TryGetProperty("names", out var n) ? Strings(n) : new List<string>(), RegionNames = Lists("regionNames"),
                 Surnames = root.TryGetProperty("surnames", out var sn) ? Strings(sn) : new List<string>(), Descriptions = Lists("descriptions"), WorldNames = Lists("worldNames")
             };

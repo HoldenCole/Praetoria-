@@ -43,6 +43,10 @@
 .mk.cont { width: 22px; height: 22px; border: 1px dashed rgba(224, 85, 63,.95); }
 .mk.rebel { width: 34px; height: 34px; background: radial-gradient(circle, rgba(224, 85, 63,.5), rgba(224, 85, 63,0) 70%); animation: mk-pulse 1.4s ease-in-out infinite; }
 .mk.ck { width: 17px; height: 17px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 1px solid rgba(192, 236, 220,.8); box-shadow: 0 0 6px rgba(162, 205, 190,.35); }
+.mk.heard { width: 34px; height: 34px; border: 1px solid rgba(150, 190, 214,.55); border-radius: 50%; animation: heard 5.2s ease-out infinite; }
+.mk.heard::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(150, 190, 214,.4); border-radius: 50%; }
+@keyframes heard { 0% { transform: translate(-50%, -50%) scale(.35); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mk.heard { animation: none; } }
 .gl-labels.tier-far .mk.ck { width: 13px; height: 13px; border-width: 1.5px; border-color: rgba(221, 243, 235,.95); }
 .mk.conq { width: 34px; height: 34px; border: 2px dashed var(--hc); } .mk.conq.ceded { opacity: .7; }
 .mk.bloc { width: 30px; height: 30px; border: 1px solid rgba(161, 204, 189,.5); } .mk.bloc.alliance { border-color: rgba(122, 162, 255,.6); }
