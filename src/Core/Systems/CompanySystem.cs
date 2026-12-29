@@ -109,6 +109,7 @@ public sealed partial class CompanySystem
         double debt = houses.Count == 0 ? 0 : houses.Count(h => h.Debt > 0 || h.Treasury.Credits < 0) / (double)houses.Count;
         if (debt > 0.2) { c += r.DebtPct * debt / 100.0; why.Add("houses in debt"); }
         if (m.PeaceYears > 0) { c += Math.Min(r.PeaceCapPct, r.PeacePct * m.PeaceYears) / 100.0; if (m.PeaceYears >= 3) why.Add($"{m.PeaceYears} years of peace"); }
+        if (RushSystem.Shaken(w) is > 0 and var shaken) { c -= shaken; why.Add("a rush that broke"); }
         if (m.SteadiedTurn >= 0 && w.Turn - m.SteadiedTurn <= 1) { c += r.SteadyPct / 100.0; why.Add("the Treasurer's hand under the market"); }
         return (Math.Clamp(c, r.ConfidenceFloorPct / 100.0, r.ConfidenceCapPct / 100.0), why);
     }

@@ -46,6 +46,18 @@ public sealed class MarketRules
     public int HistoryKept { get; init; } = 12;
     public int SpikePct { get; init; } = 150;
     public int SlumpPct { get; init; } = 70;
+
+    // ---- supply that answers the price (docs/BOOMS.md); 0 in worksPct and nothing answers it
+    /// <summary>A good at this much of its usual price or more, for <see cref="DearYears"/> years together, has works opened for it, which bring it up <see cref="WorksYears"/> years on;
+    /// at <see cref="CheapPct"/> or less, <see cref="ClosePct"/> of them close in a year.</summary>
+    public int DearPct { get; init; } = 125;
+    public int DearYears { get; init; } = 2;
+    public int WorksPct { get; init; }
+    public int WorksYears { get; init; } = 3;
+    public int CheapPct { get; init; } = 90;
+    public int ClosePct { get; init; } = 22;
+    /// <summary>What a year's glut takes off the price, at the most.</summary>
+    public int GlutPct { get; init; } = 45;
 }
 
 public sealed class MarketCatalog
@@ -71,7 +83,8 @@ public sealed class MarketCatalog
                 SharePct = ConditionParser.Int(r, "sharePct", 25), CoverYears = D(r, "coverYears", 3), RelaxPct = ConditionParser.Int(r, "relaxPct", 20), ExcessRelaxPct = ConditionParser.Int(r, "excessRelaxPct", ConditionParser.Int(r, "relaxPct", 20)), ShortPct = ConditionParser.Int(r, "shortPct", 50),
                 LongPct = ConditionParser.Int(r, "longPct", 8), EasePct = ConditionParser.Int(r, "easePct", 50), SpreadPct = ConditionParser.Int(r, "spreadPct", 10), CaravanSpreadPct = ConditionParser.Int(r, "caravanSpreadPct", 30),
                 ImpactPct = ConditionParser.Int(r, "impactPct", 100), SellImpactPct = ConditionParser.Int(r, "sellImpactPct", ConditionParser.Int(r, "impactPct", 100)), DepthPct = ConditionParser.Int(r, "depthPct", 100), DeficitPct = ConditionParser.Int(r, "deficitPct", 100), FloorPct = ConditionParser.Int(r, "floorPct", 50),
-                CapPct = ConditionParser.Int(r, "capPct", 300), HistoryKept = ConditionParser.Int(r, "historyKept", 12), SpikePct = ConditionParser.Int(r, "spikePct", 150), SlumpPct = ConditionParser.Int(r, "slumpPct", 70)
+                CapPct = ConditionParser.Int(r, "capPct", 300), HistoryKept = ConditionParser.Int(r, "historyKept", 12), SpikePct = ConditionParser.Int(r, "spikePct", 150), SlumpPct = ConditionParser.Int(r, "slumpPct", 70),
+                DearPct = ConditionParser.Int(r, "dearPct", 125), DearYears = ConditionParser.Int(r, "dearYears", 2), WorksPct = ConditionParser.Int(r, "worksPct", 0), WorksYears = ConditionParser.Int(r, "worksYears", 3), CheapPct = ConditionParser.Int(r, "cheapPct", 90), ClosePct = ConditionParser.Int(r, "closePct", 22), GlutPct = ConditionParser.Int(r, "glutPct", 45)
             };
         var goods = new List<GoodDef>();
         if (root.TryGetProperty("goods", out var arr) && arr.ValueKind == JsonValueKind.Array)

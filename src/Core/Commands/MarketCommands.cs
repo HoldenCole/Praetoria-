@@ -93,3 +93,42 @@ public sealed class StandingOrderCommand : ICommand
             : $"{w.House(h)!.Name} ordered the Exchange to {(_sell ? "sell" : "buy")} {_units} {Resource.Label(_good)} for it every year.");
     }
 }
+
+/// <summary>Put money into a rush (docs/BOOMS.md): shares in new diggings, at what they stand at this year.</summary>
+public sealed class BuyRushCommand : ICommand
+{
+    private readonly string _rush; private readonly int _hundreds;
+    public BuyRushCommand(string actorId, string rush, int hundreds) { ActorId = actorId; _rush = rush; _hundreds = Math.Max(0, hundreds); }
+    public string ActorId { get; }
+    public string Describe() => $"put {Money.Credits(_hundreds)} into a rush";
+    public string Said(World w) => RushSystem.Find(w, _rush) is { } x ? $"put {Money.Credits(_hundreds)} into {RushSystem.NameOf(w, x)}" : Describe();
+    public string? Refusal(CommandContext ctx) => ctx.World.Char(ActorId) is { Alive: true } c ? RushSystem.BuyRefusal(ctx.World, c.HouseId, _rush, _hundreds) : "no house";
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => RushSystem.Buy(ctx.World, ctx.World.Char(ActorId)!.HouseId, _rush, _hundreds);
+}
+
+/// <summary>Sell every share the house has in a rush, at what they stand at this year less the brokers' cut.</summary>
+public sealed class SellRushCommand : ICommand
+{
+    private readonly string _rush;
+    public SellRushCommand(string actorId, string rush) { ActorId = actorId; _rush = rush; }
+    public string ActorId { get; }
+    public string Describe() => "sell out of a rush";
+    public string Said(World w) => RushSystem.Find(w, _rush) is { } x && w.Char(ActorId) is { } c ? $"sell out of {RushSystem.NameOf(w, x)} for {Money.Exact(RushSystem.Fetch(x, c.HouseId))} credits" : Describe();
+    public string? Refusal(CommandContext ctx) => ctx.World.Char(ActorId) is { Alive: true } c && RushSystem.Find(ctx.World, _rush) is { Runs: true } x && x.Shares.GetValueOrDefault(c.HouseId) > 0 ? null : "you have no share in it";
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => RushSystem.Sell(ctx.World, RushSystem.Find(ctx.World, _rush)!, ctx.World.Char(ActorId)!.HouseId);
+}
+
+/// <summary>Send a convoy (docs/REGIONS_TRADE.md): goods out to be sold in another region, or money out for goods to be brought home.</summary>
+public sealed class SendConvoyCommand : ICommand
+{
+    private readonly string _good, _region; private readonly int _units; private readonly bool _home; private readonly TradeRules _trade;
+    public SendConvoyCommand(string actorId, string good, int units, string region, bool home, TradeRules trade) { ActorId = actorId; _good = good; _units = units; _region = region; _home = home; _trade = trade; }
+    public string ActorId { get; }
+    public string Describe() => _home ? $"buy {_units} {Resource.Label(_good)} abroad" : $"send {_units} {Resource.Label(_good)} abroad";
+    public string Said(World w) { string there = Counted.Mid(w.Galaxy?.Region(_region)?.Name ?? _region); return _home ? $"buy {_units} {Resource.Label(_good)} in {there}, to be brought home" : $"send {_units} {Resource.Label(_good)} to {there}, to be sold there"; }
+    public string? Refusal(CommandContext ctx) => ctx.World.Char(ActorId) is { Alive: true } c ? ConvoySystem.Refusal(ctx.World, _trade, c.HouseId, _good, _units, _region, _home) : "no house";
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => ConvoySystem.Send(ctx.World, _trade, ctx.World.Char(ActorId)!.HouseId, _good, _units, _region, _home);
+}

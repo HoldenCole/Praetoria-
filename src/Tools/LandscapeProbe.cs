@@ -23,7 +23,7 @@ public static class LandscapeProbe
             List<House> Houses() => TheHouses.Of(w).Where(h => Economy.HeadOf(w, h) != null).ToList(); string PartyOf(string h) => w.Factions.FirstOrDefault(f => f.Members.Contains(h) || f.LeaderHouseId == h)?.Name ?? "none";
             Dictionary<string, string> Law() => w.Laws.GetValueOrDefault(PolicySystem.SenateHolder)?.ToDictionary(k => k.Key, k => k.Value) ?? new();
             Console.WriteLine($"\n== {sid}, seed {seed}, {w.Galaxy!.Shape}, {w.Galaxy.Systems.Count} systems, {Houses().Count} houses of the Reach");
-            var leaders = new Dictionary<string, string>();
+            var leaders = new Dictionary<string, string>(); var row = new SortedDictionary<string, List<string>>(StringComparer.Ordinal); var rushes = new Dictionary<string, Rush>(); double fell = 0, spread = 1;
             for (int t = 0; t <= years && !w.IsDynastyDead; t++)
             {
                 foreach (var i in tc.BeginTurn()) { var c = tc.Offer(i).FirstOrDefault(x => x.Available); if (c != null) tc.Resolve(i, c.Choice.Id); }
@@ -33,6 +33,8 @@ public static class LandscapeProbe
                 foreach (var x in w.Wars) if (seen.Add("w" + x.GetHashCode()) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB)) wars++;
                 foreach (var g in w.Market?.Goods.Values ?? Enumerable.Empty<GoodState>()) { double r = g.Price / Math.Max(0.01, g.Base); var s = swing.GetValueOrDefault(g.Id, (r, r)); swing[g.Id] = (Math.Min(s.Item1, r), Math.Max(s.Item2, r)); if (g.Cornered && seen.Add($"c{g.Id}{g.CornerSince}")) corners++; }
                 foreach (var m in w.Motions.Where(m => m.Resolved && seen.Add("m" + m.Id))) { string k = m.Kind + (m.Passed ? " yes" : " no"); kinds[k] = kinds.GetValueOrDefault(k) + 1; }
+                foreach (var g in w.Market?.Goods.Values ?? Enumerable.Empty<GoodState>()) { (row.TryGetValue(g.Id, out var l1) ? l1 : row[g.Id] = new()).Add((100 * g.Price / Math.Max(0.01, g.Base)).ToString("F0")); if (g.Local.Count > 0) spread = Math.Max(spread, g.Local.Values.Max() / g.Local.Values.Min()); }
+                if (w.Market is { } mk) { foreach (var x in mk.Rushes) rushes[x.Id] = x; var ih = mk.IndexHistory; if (ih.Count > 2) fell = Math.Max(fell, 100 * (1 - ih[^1] / ih[^3])); }
                 string c2 = string.Join(" + ", w.Offices.Where(x => x.OfficeId.StartsWith("consul", StringComparison.Ordinal)).OrderByDescending(x => x.OfficeId, StringComparer.Ordinal).Select(x => $"{w.House(x.HouseId)?.Name.Replace("House ", "")} ({PartyOf(x.HouseId).Replace("The ", "")})"));
                 if (c2.Length > 0 && (consuls.Count == 0 || !consuls[^1].EndsWith(c2, StringComparison.Ordinal))) consuls.Add($"{w.Turn}: {c2}");
                 if (t % 5 == 0)
@@ -48,6 +50,8 @@ public static class LandscapeProbe
             }
             Console.WriteLine($"  consuls: {string.Join("; ", consuls)}");
             Console.WriteLine($"  crossed the floor {crossed}; benches changed leader {moved}; wars between houses begun {wars}; goods cornered {corners}; the Reach's law changed {changed.Count} times: {string.Join(", ", changed)}");
+            foreach (var (k, v) in row) Console.WriteLine($"  each year, {k,-11}: {string.Join(" ", v)}");
+            Console.WriteLine($"  rushes begun {rushes.Count}: {string.Join("; ", rushes.Values.Select(x => $"{x.Started}-{x.Ended} {x.Good} to {Math.Max(x.Peak, x.Worth):F2}{(x.Broke ? " BROKE, " + w.House(x.RuinedId ?? "")?.Name : "")}"))}; most the index fell in two years {fell:F0}%; convoys sent {(w.Market?.TradeSeq ?? 0) - rushes.Count}; widest region {spread:F2}; wars for fuel {w.Counter(FuelWar.WarsKey)}");
             Console.WriteLine($"  prices over the whole game, of a usual 100: {string.Join(", ", swing.Select(s => $"{s.Key} {100 * s.Value.lo:F0} to {100 * s.Value.hi:F0}"))}");
             Console.WriteLine($"  motions: {string.Join(", ", kinds.Select(k => $"{k.Key} {k.Value}"))}");
         }

@@ -43,6 +43,19 @@ public sealed class GoodState
     /// <summary>The year's move by cause, in whole per cent of last year's price, largest first: they add up to the move the note says.</summary>
     public Dictionary<string, int> Parts { get; set; } = new();
 
+    // ---- supply that answers the price (docs/BOOMS.md)
+    /// <summary>What works opened while the good was dear bring up in a year, over and above what the houses' own bring.</summary>
+    public double Works { get; set; }
+    /// <summary>Works being opened.</summary>
+    public List<WorksOrder> Opening { get; set; } = new();
+    /// <summary>How many years together it has stood dear.</summary>
+    public int DearYears { get; set; }
+    /// <summary>What each region's price is against the Reach's: 1.2 where it is a fifth dearer (docs/REGIONS_TRADE.md). Empty before the first reckoning.</summary>
+    public Dictionary<string, double> Local { get; set; } = new();
+    /// <summary>What each region's own worlds and ventures bring up of it in a year, and what it uses.</summary>
+    public Dictionary<string, double> LocalMade { get; set; } = new();
+    public Dictionary<string, double> LocalNeed { get; set; } = new();
+
     // ---- cornering (docs/ECONOMY_MARKET.md, "Cornering a good"): who held the most of all there is at the last reckoning
     /// <summary>The house that held the largest share of all there is of the good, if that share was a third or more; "" otherwise.</summary>
     public string CornerHouse { get; set; } = "";
@@ -65,6 +78,13 @@ public sealed class MarketState
     /// <summary>Everyone on the Reach's worlds when the markets opened: the Reach's own demand grows with its people from here (0 = not yet counted).</summary>
     public int PopRef { get; set; }
     public GoodState? Good(string id) => Goods.TryGetValue(id, out var g) ? g : null;
+
+    /// <summary>The rushes that run, and those of the last few years (docs/BOOMS.md); the goods on the lanes (docs/REGIONS_TRADE.md).</summary>
+    public List<Rush> Rushes { get; set; } = new();
+    public List<Convoy> Convoys { get; set; } = new();
+    public int TradeSeq { get; set; }
+    /// <summary>The year a rush last broke (0: never).</summary>
+    public int BrokeTurn { get; set; }
 
     // ---- the Exchange (stage C): one number for how the Reach's money feels, and an index of every listed share
     /// <summary>Confidence in the Reach as a whole, about 0.6..1.25: down with war and crisis and debt, up with years of peace.</summary>

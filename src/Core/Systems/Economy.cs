@@ -135,6 +135,14 @@ public sealed class Economy
         if (holding.IsPlanet && SystemWorks.Any(world) && world.PlanetOf(holding.SystemId) == holding) foreach (var (_, net) in SystemWorks.Lines(world, _catalog, holding.SystemId)) d.Add(net);
         return WorthOf(world, d);
     }
+    /// <summary>The same bundle, before it is priced: what it brings up and what it uses, for the regions' own prices (<see cref="RegionMarket"/>).</summary>
+    public Resources HoldingGoods(World world, Holding holding)
+    {
+        var spec = _catalog.Spec(holding.Specialization); var house = world.House(holding.OwnerId); if (spec == null || house == null || holding.InRebellion) return new Resources();
+        var d = HoldingYield(world, holding, spec, house.Id, _catalog.Tax(house.TaxPolicy));
+        if (holding.IsPlanet && SystemWorks.Any(world) && world.PlanetOf(holding.SystemId) == holding) foreach (var (_, net) in SystemWorks.Lines(world, _catalog, holding.SystemId)) d.Add(net);
+        return d;
+    }
     public Resources ClaimYield(World world, string houseId, string systemId)
     {
         var spec = _catalog.Spec(Commands.StakeClaimCommand.Spec); if (spec == null || world.House(houseId) is not { } house) return new Resources();

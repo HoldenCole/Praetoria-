@@ -525,6 +525,15 @@ public sealed partial class NpcAi
                 if (hunter != null && Sail(executor, ctx, head, hunter, raiders.SystemId, rules, "to hunt raiders")) continue;
             }
 
+            // short of fuel for years and none to be had at a price: a house with the hulls goes for a neighbour's gas giants (docs/BOOMS.md)
+            if (FuelWar.Target(world, house, playerHouse) is { } wells && executor.TryExecute(new DeclareWarCommand(head.Id, wells.holder, rules), ctx))
+            {
+                FuelWar.Began(world, house, wells.holder, wells.systemId);
+                var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.IsAway && f.SystemId != wells.systemId).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                if (strike != null) Sail(executor, ctx, head, strike, wells.systemId, rules, $"for the gas giants of {world.Galaxy!.System(wells.systemId)?.Name}");
+                continue;
+            }
+
             // the capital is coveted (GDD §19 "the capital as a prize"): a strong, legitimate, solvent house makes war on its holder, one such war a decade
             var capital = RegionSystem.CapitalHolder(world);
             if (capital != null && capital.Id != house.Id && !world.AtWar(house.Id, capital.Id) && FleetSystem.Truce(world, house.Id, capital.Id) == null && world.Turn - world.Counter("capital_coveted_turn") >= 10
