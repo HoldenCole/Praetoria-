@@ -402,3 +402,11 @@ html[data-motion="reduced"] .yp-mark.flare .yp-burst { animation: none; }
 .road-line button:hover { background: rgba(190,210,245,.09); } .road-line button:focus-visible { outline: 2px solid #cee2ff; outline-offset: -2px; }
 .road-line b { font-weight: 600; } .road-line span { color: var(--ink-dim); margin-left: .35rem; } .road-line .own b { color: var(--brass-ink); } .road-line em { display: block; font-style: normal; color: #ef8f78; font-size: .92em; }
 .legend .sw.road-cut { width: 1.2rem; height: 3px; background: repeating-linear-gradient(90deg, #e0553f 0 5px, transparent 5px 8px); }
+
+/* the Narrows: the key with a story (docs/NARROWS.md) */
+.mw-nar { padding: .6rem .9rem .8rem; border-left: 3px solid #6cae99; margin: .4rem 0; background: rgba(108, 174, 153,.07); }
+.mw-nar h4 { margin: 0 0 .3rem; font: 600 1.1333rem/1.2 var(--f-prose); color: var(--ink); }
+.mw-nar p { margin: 0 0 .4rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
+.mw-nar .kp { font: italic 400 1rem/1.4 var(--f-prose); color: var(--ink); }
+.mw-nar .dd { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: .4rem; padding: .3rem 0; border-top: 1px solid rgba(255, 255, 255,.06); font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.mw-nar .dd i { font-style: normal; color: var(--ink-mute); }

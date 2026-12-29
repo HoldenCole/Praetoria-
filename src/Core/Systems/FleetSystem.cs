@@ -1696,13 +1696,13 @@ public sealed partial class FleetSystem
 
     /// <summary>What a house's fleets take from their own ground in a battle there: the ground and its works, at most
     /// <see cref="FleetRules.GroundCap"/> (round 2, G-02). The works count in full for the walls of a siege.</summary>
-    public double GroundBonus(World w, string systemId, string houseId) => Math.Min(_rules.GroundCap, _rules.DefenderBonus + Defense(w, systemId, houseId));
+    public double GroundBonus(World w, string systemId, string houseId) => Math.Min(_rules.GroundCap, _rules.DefenderBonus + Defense(w, systemId, houseId)) + NarrowsSystem.EdgeOf(w, systemId, houseId);
     /// <summary>The ground in a few words, for the battle's note and the staff's working: "its own ground +25%", and where the works would
     /// have given more, that they hold the walls and not the line.</summary>
     public string GroundSays(World w, string systemId, string houseId)
     {
-        double all = _rules.DefenderBonus + Defense(w, systemId, houseId), got = GroundBonus(w, systemId, houseId);
-        return $"its own ground +{Math.Round(100 * got)}%" + (all > got + 0.005 ? "; its works hold the walls, not the line" : "");
+        double all = _rules.DefenderBonus + Defense(w, systemId, houseId), edge = NarrowsSystem.EdgeOf(w, systemId, houseId), got = GroundBonus(w, systemId, houseId);
+        return $"its own ground +{Math.Round(100 * got)}%" + (edge > 0 ? $", {Math.Round(100 * edge)} of it the channel of the Narrows" : "") + (all + edge > got + 0.005 ? "; its works hold the walls, not the line" : "");
     }
 
     public double Defense(World w, string systemId, string houseId)

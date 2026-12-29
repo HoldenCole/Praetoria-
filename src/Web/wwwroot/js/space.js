@@ -730,12 +730,13 @@ export class Galaxy {
   buildLandmarks(model, byId) {
     this.lms = []; const seats = {}; for (const n of model.nations || []) if (n.seat) seats[n.seat] = n.name;
     for (const s of model.systems) {
-      const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length) continue;
+      const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length && !s.gate) continue;
       const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')], line = s.isPlayer ? '#e9b949' : hc && hc.kind ? css(hc.line) : '#a9b6d0';
       const pics = list.filter(m => m.pic), signs = list.filter(m => !m.pic);
       const pin = document.createElement('div'); pin.className = 'lm-pin'; const lab = new CSS2DObject(pin); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
       const add = (html, cls, big) => { const el = document.createElement('div'); el.className = 'lm ' + cls; el.style.setProperty('--hc', line); el.innerHTML = html; el.style.visibility = 'hidden'; pin.appendChild(el); this.lms.push({ s, el, big, cap: el.querySelector('.lm-n') }); };
       if (pics.length) { const m = pics[0], more = pics.length - 1; add(`<span class="lm-p"><img src="img/works/${esc(m.pic)}.webp" alt="" loading="lazy" decoding="async">${more ? `<b>+${more}</b>` : ''}</span><span class="lm-n">${esc(m.name)}</span>`, m.kind + (m.rising ? ' rising' : ''), true); }
+      if (s.gate) add(`<span class="lm-s gate">${ico('castle', 'ivory')}</span><span class="lm-n">${esc(s.gate)}</span>`, 'gate', true);
       if (signs.length) add(signs.slice(0, 3).map(m => `<span class="lm-s ${m.kind}">${ico(SIGN[m.kind] || 'station', 'ivory')}</span>`).join(''), 'signs' + (signs.some(m => m.kind === 'seat') ? ' has-seat' : ''), false);
     }
   }

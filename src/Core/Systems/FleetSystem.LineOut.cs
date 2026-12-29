@@ -60,7 +60,7 @@ public sealed partial class FleetSystem
     /// words are drawn by (<see cref="Presentation.BattleProse.Field"/>).</summary>
     public static string GroundOf(World w, string systemId, string seed)
     {
-        string k = Presentation.BattleProse.FieldKey(w, systemId, seed);
+        string k = Presentation.BattleProse.FieldKey(w, systemId, seed); if (k == Presentation.BattleProse.NarrowsField) return LineOut.Belt;   // the dust and stones of the channel
         return k is LineOut.Giant or LineOut.Belt ? k : LineOut.Open;
     }
 

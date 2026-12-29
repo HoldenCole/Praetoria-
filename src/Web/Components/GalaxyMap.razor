@@ -344,6 +344,17 @@
                                 <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollAt(w, sel.SystemId))} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollAt(w, sel.SystemId))<i class="fw">credits a year</i></span></Cells>
                             </Row>
                         }
+                        @if (NarrowsSystem.At(w, sel.SystemId))
+                        {
+                            var nar = NarrowsSystem.Of(w)!; bool secondWay = nar.Charts.Contains(playerHouse);
+                            <div class="mw-nar">
+                                <h4>The Narrows</h4>
+                                <p>A wall of dust, and one channel through it wide enough for a ship. It is said that forty people once held it for nine days against a fleet. Whoever holds the world here fights with the channel at their back: <b>+@((int)Math.Round(100 * NarrowsSystem.Edge))%</b> to their line, on top of their own ground.</p>
+                                @if (secondWay) { <p>Your pilots know a second channel, so the first is no help to an enemy of yours.</p> }
+                                <p class="kp">@NarrowsSystem.Keeper(nar) keeps the lamps@(nar.KeeperSince >= 1 ? $", since year {nar.KeeperSince}" : $", and has for {w.Turn - nar.KeeperSince} years").</p>
+                                @foreach (var deed in nar.Deeds.AsEnumerable().Reverse().Take(6)) { <div class="dd"><i>Year @deed.Turn</i><span>@deed.Text</span></div> }
+                            </div>
+                        }
                         @if (sel.Deposits is { Count: > 0 })
                         {
                             foreach (var dp in sel.Deposits)
@@ -379,7 +390,7 @@
                             }
                             @if (tieHead != null || tieWords.Length > 0 || tieMore.Count > 0)
                             {
-                                <p class="mw-tie" data-tie="@owner.Id">@if (tieHead != null) { <span>Its head, @tieHead.Name, thinks <RegardFig OfHouse="owner" /> of you.</span> }@if (tieWords.Length > 0) { <span data-tie-words> @owner.Name is @(tieWords).</span> }@foreach (var line in tieMore) { <span> @line</span> }</p>
+                                <p class="mw-tie" data-tie="@owner.Id">@if (tieHead != null) { <span>Its head, @tieHead.Name, thinks <RegardFig OfHouse="owner" /> of you.</span> }@if (tieWords.Length > 0) { <span data-tie-words>@(" " + owner.Name + " is " + tieWords + ".")</span> }@foreach (var line in tieMore) { <span>@(" " + line)</span> }</p>
                             }
                             <div class="mw-acts">
                                 @if (!atWar) { <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="@(dw.Refusal(ctx) is { } dwNo ? char.ToUpperInvariant(dwNo[0]) + dwNo[1..] : "")" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id, sel.SystemId)" Class="opt" /> }
@@ -745,7 +756,7 @@
         // the Lawlessness mode (docs/ALIVE_PLAN.md, item 5): each region of the Reach once, its lawlessness and its note
         var lawOf = (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => (law: RegionSystem.StateOf(w, r.Id).Lawlessness, says: MapModes.LawSays(w, r.Id)), StringComparer.Ordinal);
         var supplied = G.Turn?.Fleets.Supplied(w, mine) ?? new HashSet<string>();
-        var marks = MapLandmarks.For(w, c.Holdings);   // what each place is known for: great works, great cities, forts, yards (docs/GALAXY.md, "The living map")
+        var marks = MapLandmarks.For(w, c.Holdings); var narrows = NarrowsSystem.Of(w);   // what each place is known for: great works, great cities, forts, yards (docs/GALAXY.md, "The living map")
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -763,7 +774,7 @@
             string realmColor = polity.Length > 0 ? polityColor : realm.StartsWith("state:") ? reg!.AccentColor : "#c3cde2";
             return new { id = n.SystemId, name = n.Name, x = n.X, y = n.Y, ownerId = n.OwnerHouseId, ownerName = n.OwnerHouseName, accent = n.AccentColor, polity, polityName, polityColor, realm, realmColor, isPlayer = n.IsPlayerTerritory, contested = n.Contested,
                 supply = supplied.Contains(n.SystemId), marks = marks.TryGetValue(n.SystemId, out var lm) ? lm.Select(m => new { kind = m.Kind, name = m.Name, pic = m.Picture, rising = m.Rising }).ToList() : null,
-                planetClass = n.PlanetClass, great = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gh ? string.Join(" · ", gh.Provinces.Where(x => CitySystem.KindOf(c.Holdings, x)?.Great == true).Select(x => x.City + ", " + CitySystem.KindOf(c.Holdings, x)!.Name)) : "", pop = n.Population, citizens = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } ph ? Census.Say(Census.Citizens(w, ph)) : "", unrest = n.Unrest, stations = n.Stations, regionId = n.RegionId, governor = n.GovernorName, rebel = n.Rebellion > 0, capital = n.Capital, ring = n.Ring, chokepoint = n.Chokepoint, conquered = taken?.kind, deposits = n.Deposits == null ? "" : string.Join(" ", n.Deposits.Keys.Select(k => k == "helium3" ? "³He" : k == "rare_earths" ? "RE" : "Iso")),
+                planetClass = n.PlanetClass, great = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gh ? string.Join(" · ", gh.Provinces.Where(x => CitySystem.KindOf(c.Holdings, x)?.Great == true).Select(x => x.City + ", " + CitySystem.KindOf(c.Holdings, x)!.Name)) : "", pop = n.Population, citizens = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } ph ? Census.Say(Census.Citizens(w, ph)) : "", unrest = n.Unrest, stations = n.Stations, regionId = n.RegionId, governor = n.GovernorName, rebel = n.Rebellion > 0, capital = n.Capital, ring = n.Ring, chokepoint = n.Chokepoint, gate = narrows?.SystemId == n.SystemId ? NarrowsSystem.Name : null, conquered = taken?.kind, deposits = n.Deposits == null ? "" : string.Join(" ", n.Deposits.Keys.Select(k => k == "helium3" ? "³He" : k == "rare_earths" ? "RE" : "Iso")),
                 bodies = Bodies(w, n),
                 // for the map's own note on a system (docs/VISUAL_SYSTEM.md 7.4) and the deposit marks after its name (7.3)
                 regionName = reg?.Name ?? "", dep = n.Deposits == null ? new List<string>() : n.Deposits.Keys.ToList(),

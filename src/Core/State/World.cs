@@ -131,6 +131,8 @@ public sealed class World
     public Dictionary<string, int> RoadBars { get; set; } = new();
     public string RoadKeeper { get; set; } = "";
     public int RoadKeptSince { get; set; }
+    /// <summary>The Narrows, the key of the lanes with a story of its own (Systems.NarrowsSystem, docs/NARROWS.md); null on a map with none.</summary>
+    public Narrows? Narrows { get; set; }
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();

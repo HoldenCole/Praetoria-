@@ -1,12 +1,13 @@
 # Praetoria roadmap
 
-As of 2026-12-26. This page is the summary: what is built, what is missing, what comes next, and ideas for later.
+As of 2026-12-29. This page is the summary: what is built, what is missing, what comes next, and ideas for later.
 The dated log of every pass, with measurements, is `docs/GAP_ANALYSIS.md`. Each system has its own design doc, linked
 below. Update this page at the end of every cycle.
 
-**Development has stopped, and the work now is clean-up only** (the owner, 2026-12-26): bugs, quirks and general fixes to
-what is already here. Nothing new is added until the owner says so. Sections 4 to 6 are kept as a store of ideas, not as a
-plan being worked through.
+**What is being worked on** (the owner, 2026-12-28): small things that give the map a character of its own. The Great Road and the
+Narrows are built (docs/GREAT_ROAD.md, docs/NARROWS.md). Next is **the Unlit**, a dangerous and unclaimed part of the galaxy, planned in five steps in
+docs/UNLIT.md: ships that do not come home, a bigger map with empty country, what lives there, reasons to go in, and the turn.
+Sections 4 to 6 are a store of ideas, not a plan being worked through.
 
 The owner expects to list the game at about $20 in 2027. There is no paid DLC planned: what the design document once called
 the DLC slate is part of this one roadmap, in section 6.
@@ -350,7 +351,7 @@ on the same game, suggested in this order. The engine was built with slots for t
 |---|---|---|---|
 | *Courts of Intrigue* | An intelligence sphere and a spymaster's career. Deep plots, counter-intelligence, secret societies. Possibly a fourth order beside the Senate, Arms and Commerce. | Career tracks and spheres are data lists. Assassination, intel pictures, sway and patronage exist. | A custom character and the state and commerce, so a new career has somewhere to matter. |
 | *The Frontier* | Colonisation and terraforming, new holding kinds, deeper building trees, anomalies and archaeology that yield exotics. | Projects already build over years. Two systems start unclaimed. Exotics are a good with a price and no source. | Economy follow-ups. |
-| *The Threat From Beyond* | Non-human great crises: a swarm that advances as a front, a plague that spreads along lanes, an awakening where someone dug. | The great-crisis framework runs one human archetype from a data file. | Nations on the map, which adds fronts and borders, and *The Frontier*, whose digs foreshadow it. |
+| *The Threat From Beyond* | The first of it is planned as the Unlit (docs/UNLIT.md). Non-human great crises: a swarm that advances as a front, a plague that spreads along lanes, an awakening where someone dug. | The great-crisis framework runs one human archetype from a data file. | Nations on the map, which adds fronts and borders, and *The Frontier*, whose digs foreshadow it. |
 | *AI Ascendant* | Machine sentience as a crisis: placate, fight or prevent. A career around it. Your own systems turning. | The same crisis framework; fleet loyalty and defection. | *The Threat From Beyond*. |
 | *Wrath of the Stars* | The full megastructure catalogue, planet-killers, a higher ceiling on crisis intensity. | Megastructures exist as four-year projects gated by rank. | Last. It is the most content and the least system. |
 

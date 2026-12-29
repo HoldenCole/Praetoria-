@@ -256,6 +256,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `venture_wound_up`, `venture_rest` | the venture of the house wound up, by name ("The Vane Commodity Warehouse"); where the rest of its salvage went: the treasury, the purse that held it, or those the house owes | kept by VentureSystem |
 | `jilted` | whose hand the house lost to a rival suit, and who won it ("Lia Vane of House Vane is to marry Rook Dreyer of House Dreyer") | kept by CourtshipSystem |
 | `capital` | the capital of the Reach, by name | live |
+| `narrows`, `narrows_keeper` | the system the Narrows are in, by name; who keeps their lamps (docs/NARROWS.md) | live |
 | `road_cut`, `road_key`, `road_world`, `road_end`, `road_barrer`, `road_keeper` | the Great Road: where it is shut to the house and why ("closed at Veyra, where raiders lie across it"), the house's key on it, its world that trades on it, the station whose lamp is out or would go out next, the house that has barred it, and its Keeper |
 | `great_war_side` | the great war's sides as it begins: who leads the one, what each brings, and where the house stands and what it brings, or that it is on neither side (two sentences, the last without its stop) | live (`GreatCrisisSystem.SideSays`) |
 | `court_consort`, `court_regard` | the monarch's consort, or the empty dais; the monarch's regard of you | kept by the court (`ImperialCourt`) |

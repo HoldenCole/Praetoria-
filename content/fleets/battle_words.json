@@ -42,6 +42,7 @@
   "fields": {
     "giant":  ["Off {place}, under the storms of {giant}.", "In the shadow of {giant}, where the clouds of {place}'s giant hid the lines from each other until they were close.", "Across the face of {giant}, off {place}."],
     "belt":   ["In the rocks of {place}'s belt, where every hull fought the stones as well as the enemy.", "Among the drifting stones off {place}.", "At the edge of the belt of {place}, in poor sight and broken water."],
+    "narrows": ["In the one channel of the Narrows, at {place}, where a line can only go in behind itself.", "Between the walls of dust at {place}, by the light of the keeper's lamps.", "In the mouth of the Narrows at {place}, with no room to turn a hull."],
     "terran": ["High over the green of {world}, at {place}.", "Off {world}, with its cities lit below the lines."],
     "ocean":  ["Over the blue of {world}, at {place}.", "Above the seas of {world}, where the lines could see the storms below them."],
     "arid":   ["Over the dun of {world}, at {place}.", "Off {world}, its deserts bright beneath the lines."],

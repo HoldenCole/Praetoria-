@@ -1061,6 +1061,7 @@ public sealed partial class FleetSystem
         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(b.Month), winner, loser, rec.DrewOff(loser)
             ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)}"
             : $"Battle of {sys}: {Nm(winner)} defeated {Mid(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}".TrimEnd('.'));
+        NarrowsSystem.Fought(w, systemId, rec.DrewOff(loser) ? $"{Nm(loser)} came to the channel and drew off from {Mid(winner)}" : $"{Nm(winner)} {(winner == attacker ? "forced the channel against" : "held the channel against")} {Mid(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}");
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         var report = new BattleReport(systemId, attacker, defender, winner, b.Attacker.Lost, b.Defender.Lost, pa, pd, turn);
 

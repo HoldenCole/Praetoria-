@@ -297,6 +297,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_fleets.ResolveConquests")) { _fleets.ResolveConquests(World); }       // an unopposed fleet in enemy space takes its holdings
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
+        using (Perf.Time("begin:narrows")) { NarrowsSystem.Tick(World); }   // who holds the Narrows and keeps their lamps (docs/NARROWS.md) — RNG-free
         using (Perf.Time("begin:road")) { RoadSystem.Tick(World); }   // the Great Road: who keeps it, what the gates take, what the player is told of it (docs/GREAT_ROAD.md) — RNG-free
         _fleets.StandDownLandings(World);
         if (World.Joined.Count > 0) _fleets.MusterAll(World);   // a battle joined as the year turned is drawn as the year's turn left it: a war that ended stands it down, a company that left is out of its line (the playtest of 2026-12, B7)

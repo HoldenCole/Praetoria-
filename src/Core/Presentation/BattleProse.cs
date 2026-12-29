@@ -36,9 +36,10 @@ public static class BattleProse
 
     /// <summary>Where in the system a battle is fought: at its gas giant, in its belt, or over its first world (by its class). The ground of the
     /// battle is the same (<see cref="FleetSystem.GroundOf"/>).</summary>
+    public const string NarrowsField = "narrows";
     public static string FieldKey(World w, string systemId, string seed)
     {
-        var s = w.Galaxy?.System(systemId); if (s == null) return "any";
+        var s = w.Galaxy?.System(systemId); if (s == null) return "any"; if (Systems.NarrowsSystem.At(w, systemId)) return NarrowsField;
         var keys = new List<string>();
         if (s.Bodies.Any(b => b.Class == "gas" && !b.IsPrimary)) keys.Add("giant");
         if (s.Belt > 0 || s.Bodies.Any(b => b.Class == "belt")) keys.Add("belt");
