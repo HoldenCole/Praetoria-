@@ -16,6 +16,7 @@
 }
 else
 {
+<ExchangeRushes />
 <p class="ui-lede ex-lede">@HouseScreen.Bold($"The index stands at {ex.Index:0}, {(ex.IndexChangePct >= 0 ? "+" : "−")}{Math.Abs(ex.IndexChangePct)}% in five years, and confidence in the Reach at {ex.ConfidencePct}. Your paper is worth {Money.Show(ex.PaperValue)}, with {Money.Exact(ex.DividendsDue)} in dividends as the year turns.")</p>
 @if (ex.DividendsDue > 0)
 {

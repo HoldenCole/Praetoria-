@@ -249,6 +249,8 @@ public sealed class TurnController
         SyncRng();
     }
 
+    /// <summary>The market's news that is told in its own year, the nearest to the house first.</summary>
+    private static readonly string[] MarketMoments = { FuelWar.MineFlag, RushSystem.BrokeMineFlag, ConvoySystem.TakenFlag, FuelWar.Flag, RushSystem.BrokeFlag };
     public ActionPools PlayerPools => World.PoolsFor(World.ProtagonistId);
     /// <summary>Whether the player's house has anything a treasury action pays for: a fleet of its own to sail, lay up, recommission
     /// or send abroad, which is also what seizing a rank or the throne needs. Building and the market never spend one.</summary>
@@ -395,6 +397,10 @@ public sealed class TurnController
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { dark }, _briefing.Select(b => b.Fired.Def.Id)) is { } word) { _briefing.Add(new BriefingItem(word)); told++; World.WorldCounters[Director.LullCounter] = 0; }
                 UnlitSystem.Dealt(World);
             }
+            // what the market did to the house this year: a war for its wells, its own shares broken, a convoy taken (docs/BOOMS.md, docs/REGIONS_TRADE.md)
+            if (!EventEngine.BurialWaiting(World))
+                foreach (var flag in MarketMoments.Where(World.HasFlag))
+                    if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } trade) { _briefing.Add(new BriefingItem(trade)); told++; World.WorldCounters[Director.LullCounter] = 0; break; }
             // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
             if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }

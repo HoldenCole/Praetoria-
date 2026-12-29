@@ -1,0 +1,60 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* The State of the Reach (docs/LANDSCAPE.md, step 3): one page on where things stand. The issue of the year and why it is one, with the
+   faces on it; who is rising and who is falling; the parties by seats and by worlds; and what else is talked of. Everything here is read
+   from what stands (Core/Presentation/ReachView). *@
+@{
+    var w = G.World!; var c = G.Content!; var mine = w.Protagonist!.HouseId; var senate = G.Turn!.Senate;
+    var issues = ReachView.Issues(w, c, senate); var top = issues[0]; var up = ReachView.Rising(w, c.Market); var down = ReachView.Falling(w, c.Market); var parties = ReachView.Parties(w, h => senate.Weight(w, h));
+    var me = ReachView.Moves(w, c.Market).FirstOrDefault(x => x.House.Id == mine); var ex = Model.Exchange;
+    var figures = new List<WindowHeader.Figure>();
+    if (me != null) figures.Add(new("crown", Counted.Place(me.Place), "Your place by wealth", "brass", Delta: me.Place == me.Was ? "" : me.Place < me.Was ? "+" + (me.Was - me.Place) : "−" + (me.Place - me.Was), Tip: $"[crown] Your place by wealth\n{Counted.Place(me.Place)} of {TheHouses.Count(w)} now, {Counted.Place(me.Was)} {Counted.Years(ReachView.Back)} ago"));
+    if (parties.Count > 0) figures.Add(new("columns", parties[0].SeatsPct + "%", $"Seats: {Counted.Mid(parties[0].Party.Name)}", "ivory", Tip: "[columns] The largest party\nIts share of the seats in the Senate"));
+    if (ex != null) figures.Add(new("coins-pile", ex.Index.ToString("0"), "The index", "ivory", Delta: ex.IndexChangePct == 0 ? "" : Signed(ex.IndexChangePct) + "%", Tip: "[coins-pile] The Exchange's index\nThe small figure is its change in five years"));
+    figures.Add(new("war", w.Wars.Count.ToString(), "Wars in the Reach", w.Wars.Count > 0 ? "ember" : "ivory"));
+}
+<div class="rs-win" data-reach-page="@top.Id">
+    <WindowHeader Scene="senate-dome" Kicker="@($"Year {w.Turn}")" Title="The State of the Reach" Glyph="columns" Figures="figures" />
+    <div class="ui-wbody fades rs-body">
+        <article class="rs-issue" data-issue="@top.Id">
+            <div class="rs-faces">@foreach (var id in top.Faces.Take(2)) { @if (w.Char(id) is { } f) { <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888")" Size="96" Height="118" /> } }</div>
+            <div class="rs-words"><h3>@top.Title</h3><p>@top.Why</p>@if (top.GoLabel.Length > 0) { <Link Label="@top.GoLabel" OnClick="() => OnGo.InvokeAsync(top.Go)" /> }</div>
+        </article>
+            <Section Title="Rising" Count="@up.Count.ToString()" IsEmpty="@(up.Count == 0)" EmptyLine="Nobody has gained much in five years." EmptyIcon="laurels" Info="The houses that have gained most in worth and in place over five years, and the reason that shows from outside."><ChildContent>@foreach (var x in up) { @Line(x) }</ChildContent></Section>
+            <Section Title="Falling" Count="@down.Count.ToString()" IsEmpty="@(down.Count == 0)" EmptyLine="Nobody has lost much in five years." EmptyIcon="columns" Info="The houses that have lost most in worth and in place over five years, and the reason that shows from outside."><ChildContent>@foreach (var x in down) { @Line(x) }</ChildContent></Section>
+        @if (parties.Count > 0)
+        {
+            <Section Title="The parties" Count="@parties.Count.ToString()" Info="Each party's share of the Senate's seats, and the worlds held by the houses that follow it. The Parties view of the map shows where they lie.">
+                <Right><Link Label="On the map" Tip="Every world in the colour of the party its house follows" OnClick='() => OnGo.InvokeAsync("map:parties")' /></Right>
+                <ChildContent>
+                <div class="rs-bar" role="img" aria-label="The Senate's seats by party">@foreach (var p in parties) { <i style="width:@(p.SeatsPct)%;background:@p.Party.Accent" title="@($"{p.Party.Name}: {p.SeatsPct}% of the seats")"></i> }</div>
+                @foreach (var p in parties)
+                {
+                    <Row Name="@p.Party.Name" SubText="@($"{(p.Leader == null ? "Nobody leads it" : p.Leader.Id == mine ? "You lead it" : $"{p.Head?.Name ?? p.Leader.Name} leads it")}; {Counted.Houses(p.Houses)}")" data-party="@p.Party.Id" OnClick='() => OnGo.InvokeAsync("senate:factions")'>
+                        <Picture>@if (p.Head != null) { <Portrait Id="@p.Head.Id" Name="@p.Head.Name" Sex="@p.Head.Sex" Age="@p.Head.Age" Accent="@p.Party.Accent" Size="46" Height="56" /> } else { <span class="ui-medal hs-medal"><Icon Name="columns" Tone="ivory" Size="20" /></span> }</Picture>
+                        <NameExtra><i class="sw rs-sw" style="background:@p.Party.Accent"></i>@if (p.Mine) { <span class="hs-tag gold">yours</span> }</NameExtra>
+                        <Cells><span class="ui-cell">@p.SeatsPct%<small>&nbsp;of the seats</small></span><span class="ui-cell">@p.Worlds<small>&nbsp;@(p.Worlds == 1 ? "world" : "worlds")</small></span></Cells>
+                    </Row>
+                }
+                </ChildContent>
+            </Section>
+        }
+        @if (issues.Count > 1)
+        {
+            <Section Title="Also spoken of" Count="@Math.Min(5, issues.Count - 1).ToString()"><ChildContent>
+            @foreach (var i in issues.Skip(1).Take(5)) { var go = i.Go; <Row Name="@i.Title" SubText="@i.Why" Wrap="true" data-also="@i.Id" OnClick="() => OnGo.InvokeAsync(go)"><Picture>@if (i.Faces.Count > 0 && w.Char(i.Faces[0]) is { } f) { <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888")" Size="46" Height="56" /> } else { <span class="ui-medal hs-medal"><Icon Name="@GlyphOf(i.Id)" Tone="ivory" Size="20" /></span> }</Picture></Row> }
+            </ChildContent></Section>
+        }
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
+    private static string GlyphOf(string id) => id.Split(':')[0] switch { "dear" or "glut" => ExchangeScreen.IconOf(id.Split(':')[1]), "shut" => "trade", "raiders" => "knife", "beyond" or "war" or "fuel" => "crossed-sabres", "law" => "columns", _ => "coins-pile" };
+    private RenderFragment Line(HouseMove x) => @<Row Name="@(x.House.Id == G.World!.Protagonist!.HouseId ? "Your house" : x.House.Name)" SubText="@Cap(x.Why)" Wrap="true" data-move="@x.House.Id" Tip="@($"{x.House.Name}: {Counted.Place(x.Place)} by wealth now, {Counted.Place(x.Was)} {Counted.Years(ReachView.Back)} ago. Worth {Money.Show(x.Worth)}, {Signed(x.Pct)}% in that time.")" OnClick='() => OnGo.InvokeAsync("houses:" + x.House.Id)'>
+        <Picture>@if (x.Head != null) { <Portrait Id="@x.Head.Id" Name="@x.Head.Name" Sex="@x.Head.Sex" Age="@x.Head.Age" Accent="@x.House.AccentColor" Size="46" Height="56" /> } else { <Sigil HouseId="@x.House.Id" Accent="@x.House.AccentColor" Size="40" /> }</Picture>
+        <Cells><span class="ui-cell"><b class="@(x.Pct >= 0 ? "ui-up" : "ui-down")">@Signed(x.Pct)%</b></span><span class="ui-cell">@Counted.Place(x.Place)@if (x.Place != x.Was) { <small>&nbsp;was @Counted.Place(x.Was)</small> }</span></Cells>
+    </Row>;
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

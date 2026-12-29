@@ -376,7 +376,7 @@ export class Galaxy {
     this.buildLandmarks(model, byId);
     this.buildFleets(model, byId);
     this.buildNames(model, byId);
-    this.buildHosts(model, byId);
+    this.buildHosts(model, byId); this.buildConvoys(model, byId);
     // the route a selected fleet would take to the selected system, lane by lane; and the voyages under way
     if (model.route && model.route.length > 1) { const pts = model.route.map(id => byId[id]).filter(Boolean).map(s => new THREE.Vector3(s.x, -s.y, 1)); const rl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xf6e2a0, dashSize: 10, gapSize: 7, transparent: true, opacity: .9, depthTest: false })); rl.computeLineDistances(); rl.renderOrder = 3; this.objects.add(rl); }
     // a voyage under way is drawn through the systems it passes, lane by lane, where the model gives its path (round 1, J-02)
@@ -837,7 +837,7 @@ export class Galaxy {
   }
   /** The hosts and the regions' badges stand in for the fleets' tokens in the Military mode away from close to. */
   massed() { return this.overlay === 'military' && !this.sys && this.tier !== 'near'; }
-  showHosts() { if (this.hostGroup) this.hostGroup.visible = this.massed(); }
+  showHosts() { if (this.hostGroup) this.hostGroup.visible = this.massed(); this.paintConvoys(); }
 
   /** A region's or a realm's name is hidden until the search has placed it; across a new model it keeps where it was. */
   keepPlace(pin) { const k = (this.places ||= {})[pin.key]; if (k) { pin.inner.style.setProperty('--dx', k.dx + 'px'); pin.inner.style.setProperty('--dy', k.dy + 'px'); } else pin.inner.style.visibility = 'hidden'; return pin; }
@@ -1046,6 +1046,23 @@ export class Galaxy {
     if (this.overlay && !this.sys && this.distance > FAR_D) { this.distance = HOME_D; const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
     this.dirty = true;
   }
+  /** The Trade mode's good, and what a system's region pays for it. */
+  get goodShown() { return this.tradeGood || (this.model && this.model.tradeGood) || ''; }
+  tradeOf(s) { const r = this.model && this.model.trade && this.model.trade[s.regionId]; return r ? r[this.goodShown] : null; }
+  setTradeGood(id) { this.tradeGood = id; this.paintOverlay(); this.paintConvoys(); this.dirty = true; }
+  /** The convoys on the lanes, in the Trade mode: the way each has yet to go, and its cargo where it is. The good shown stands out. */
+  buildConvoys(model, byId) {
+    const grp = this.convoyGroup = new THREE.Group(); grp.renderOrder = 4; this.convoyParts = [];
+    for (const v of model.convoys || []) {
+      const way = v.path.map(id => byId[id]).filter(Boolean), i = Math.max(0, way.findIndex(s => s.id === v.at)), col = v.side === 'mine' ? 0xe9b949 : v.side === 'foe' ? 0xe0553f : 0xd7ede5; if (way.length < 2) continue;
+      const line = (pts, op) => { if (pts.length < 2) return null; const m = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(s => new THREE.Vector3(s.x, -s.y, 2))), new THREE.LineDashedMaterial({ color: col, dashSize: 9, gapSize: 6, transparent: true, opacity: op, depthTest: false })); m.computeLineDistances(); m.renderOrder = 4; grp.add(m); return m; };
+      const lines = [line(way.slice(0, i + 1), .25), line(way.slice(i), .85)];
+      const el = document.createElement('div'); el.className = 'host-pin'; el.innerHTML = `<span class="host-n convoy ${v.side}" data-convoy-pin="${esc(v.id)}">${v.units} ${esc(v.name)} <i>to ${esc(way[way.length - 1].name)}</i></span>`;
+      const at = way[i], lab = new CSS2DObject(el); lab.position.set(at.x, -at.y - 16, 0); grp.add(lab); this.labels.push(lab); this.convoyParts.push({ v, lines, lab });
+    }
+    this.objects.add(grp); this.paintConvoys();
+  }
+  paintConvoys() { if (!this.convoyGroup) return; this.convoyGroup.visible = this.overlay === 'trade' && !this.sys; for (const x of this.convoyParts) { x.lab.visible = x.v.good === this.goodShown || x.v.side !== 'other'; if (x.lines[1]) x.lines[1].material.opacity = x.v.good === this.goodShown ? .9 : .35; } }
   /** Each system's colour under the overlay, written into the third row of the sites: [r, g, b, strength]. */
   paintOverlay() {
     const d = this.siteData, m = this.model; if (!d || !m || !this.siteTex) return; const N = m.systems.length; if (d.length < N * 12) return;
@@ -1058,6 +1075,8 @@ export class Galaxy {
       let c = [0, 0, 0, 0];
       if (this.overlay === 'hostile') c = STANCE[s.dip] || c;
       else if (this.overlay === 'deposits' && s.rich > 0) { const k = (s.dep || []).slice().sort((a, b) => (s.depRich?.[b] || 0) - (s.depRich?.[a] || 0))[0]; const col = DEP[k] || [0.8, 0.8, 0.8]; c = [...col, Math.min(.62, .16 + .1 * s.rich)]; }
+      else if (this.overlay === 'parties' && s.party) { const p = rgb01(s.party); c = [p[0], p[1], p[2], s.party === '#8b8f9b' ? .5 : .68]; }   // the Parties mode (docs/LANDSCAPE.md): whose worlds follow whom
+      else if (this.overlay === 'trade') { const t = this.tradeOf(s); if (t) { const k = Math.max(-1, Math.min(1, Math.log2(t.pct / 100) / .6)); const to = k > 0 ? [.95, .42, .18] : [.25, .8, .52], n = [.46, .48, .54], m = Math.sqrt(Math.abs(k)); c = [...n.map((v, j) => v + (to[j] - v) * m), .6 + .1 * m]; } }   // the Trade mode: dear in ember, cheap in green
       else if (this.overlay === 'military' && MIL[s.milK]) { const k = s.mil || 0; c = [...MIL[s.milK], s.milK === 'siege' || s.milK === 'foe' ? .3 + .34 * k : s.milK === 'front' ? .44 : s.milK === 'supply' ? .22 : .06 + .2 * k]; }
       else if (this.overlay === 'lawless' && LAW[s.lawK]) { const l = Math.max(0, Math.min(100, s.law || 0)) / 100; c = [...LAW[s.lawK], s.lawK === 'kept' ? .3 - .12 * l / .3 : s.lawK === 'unsettled' ? .32 + .14 * (l - .3) / .3 : .48 + .2 * (l - .6) / .4]; }   // kept fades as it nears unsettled; raided deepens toward 100
       else if (this.overlay === 'prosperity' && GROWN[s.grown]) { const p = Math.max(0, Math.min(100, s.pros || 0)) / 100; c = [...GROWN[s.grown], s.grown === 'middling' ? .2 : .26 + .3 * Math.abs(p - .5) * 2]; }   // the Prosperity mode (docs/ALIVE_PLAN.md, item 5)
@@ -1165,6 +1184,8 @@ export class Galaxy {
         if (this.overlay === 'hostile' && s.dipSays && s.dip && s.dip !== 'mine') kv += row('heart-organ', ['war', 'hostile', 'cool'].includes(s.dip) ? 'ember' : ['friend', 'warm', 'client'].includes(s.dip) ? 'good' : 'ivory', 'Its holder', esc(s.dipSays));   // the Diplomacy mode, with a truce's year
         if (this.overlay === 'prosperity' && s.prosSays) kv += row('sprout', s.grown === 'lean' ? 'ember' : 'good', 'Prosperity', esc(s.prosSays));
         if (this.overlay === 'lawless' && s.lawSays) kv += row('knife', s.lawK === 'raided' ? 'ember' : s.lawK === 'unsettled' ? 'brass' : 'steel', 'Its lanes', esc(s.lawSays));
+        if (this.overlay === 'parties' && s.partySays) kv += row('columns', 'ivory', 'Its party', esc(s.partySays));
+        if (this.overlay === 'trade' && this.tradeOf(s)) kv += row('trade', this.tradeOf(s).pct > 112 ? 'ember' : this.tradeOf(s).pct < 88 ? 'good' : 'ivory', 'The price', esc(this.tradeOf(s).says));
         if (this.overlay === 'military' && s.milSays) kv += row('military', s.milK === 'supply' ? 'good' : s.milK === 'fuel' ? 'steel' : 'ember', 'At war', esc(s.milSays));
         el.innerHTML = `<div class="hd">${globe(s.planetClass, 30)}<div><div class="nm">${esc(s.name)}</div><div class="sb">${esc(kind)}</div></div></div><div class="kv">${kv}</div><div class="foot">Click to open the system · twice to go into it</div><i class="arr"></i>`;
         }

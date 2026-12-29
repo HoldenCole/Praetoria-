@@ -816,6 +816,7 @@
                 dark = n.Dark, place = unlit?.Places.FirstOrDefault(p => p.SystemId == n.SystemId && p.Found > 0)?.Name, unlit = n.RegionId == Praetoria.Core.Galaxy.OpenCountry.Unlit,
                 heard = unlit?.Herds.Where(h => h.HeardAt == n.SystemId && h.Heard > 0 && w.Turn - h.Heard < UnlitSystem.HeardYears).Select(h => h.Heard).DefaultIfEmpty(0).Max() ?? 0,
                 law = w.Galaxy?.System(n.SystemId) is { } ls && lawOf.TryGetValue(ls.RegionId, out var lw) ? lw.law : -1,
+                party = ReachView.PartyOf(w, n.OwnerHouseId).accent, partySays = ReachView.PartyOf(w, n.OwnerHouseId).says,   // the Parties mode (docs/LANDSCAPE.md, step 3)
                 lawK = w.Galaxy?.System(n.SystemId) is { } ls2 && lawOf.TryGetValue(ls2.RegionId, out var lw2) ? MapModes.Lawless(lw2.law) : "",
                 lawSays = w.Galaxy?.System(n.SystemId) is { } ls3 && lawOf.TryGetValue(ls3.RegionId, out var lw3) ? lw3.says : "" };
         }).ToList();
@@ -853,8 +854,11 @@
         // the house's seat, where the map opens (docs/VISUAL_SYSTEM.md 7.1): the world its seat stands on, else its first world
         var me = w.House(w.Protagonist!.HouseId); var seatHolding = me != null && me.SeatHoldingId.Length > 0 ? w.Holding(me.SeatHoldingId) : null;
         seatHolding ??= me == null ? null : w.HoldingsOf(me.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Id.EndsWith("_seat", StringComparison.Ordinal)).FirstOrDefault();
+        // the Trade mode (docs/REGIONS_TRADE.md): each region's price for each good against the Reach's, and the convoys on the lanes
+        var trade = w.Market == null ? null : (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => c.Market.Goods.ToDictionary(d => d.Id, d => { var x = ReachView.TradeIn(w, d, r.Id); return new { x.pct, x.says }; }));
+        var convoys = (w.Market?.Convoys ?? new List<Convoy>()).Select(x => new { id = x.Id, good = x.Good, units = x.Units, name = Resource.Label(x.Good), path = x.Path, at = ConvoySystem.At(w, x), side = x.HouseId == mine ? "mine" : x.HouseId.Length > 0 && w.AtWar(mine, x.HouseId) ? "foe" : "other" }).ToList();
         string key = $"{w.Protagonist!.HouseId}|{w.GalaxySize}|{w.Galaxy!.Name}";   // the zoom is kept per game (7.1)
-        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key,
+        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, trade, convoys, tradeGood = MapModes.TradeGood(w, c.Market), fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key,
             /* the nations beyond, for the whole map (docs/GALAXY.md): each one's name with how it stands, and the note on its land */
             nations = MapNations.For(w, c.Nations).Select(n => new { id = n.Id, name = n.Name, seat = n.Seat, tone = n.Tone, line = n.Line, manner = n.Manner, ruler = n.Ruler, regard = n.Regard, fleets = n.Fleets, march = n.March, holds = n.Holds }).ToList(), rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId }, year = YearOf(w) });
     }

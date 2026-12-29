@@ -1,0 +1,45 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* The rushes (docs/BOOMS.md): money going into new diggings for a good that has stood dear. What a share stands at, who leads it, what
+   the house has in it, and the chance it breaks; shares bought and sold. Shown on the Shares tab while one runs, or for a while after. *@
+@{
+    var w = G.World!; var mine = w.Protagonist!.HouseId; var house = w.House(mine)!; var pid = w.ProtagonistId; var all = (w.Market?.Rushes ?? new List<Rush>()).Where(r => r.Runs || w.Turn - r.Ended <= 2).OrderBy(r => r.Ended).ThenByDescending(r => r.Started).ToList();
+}
+@if (all.Count > 0)
+{
+    <div data-rushes="@all.Count">
+    <Section Title="Rushes" Count="@(all.Any(r => r.Runs) ? all.Count(r => r.Runs).ToString() : string.Empty)" Info="@($"[coins-pile] A rush\nWhen a good has stood dear for years, a house begins to dig for more and sells shares in the diggings. They climb while the good stays dear.\nWhen the new works bring the price down the rush ends. One whose shares have climbed far breaks instead: they fall to a third, the companies on the Exchange fall with them, and the house that led it is ruined.\nSelling pays what the shares stand at, less {RushSystem.SaleCutPct}% to the brokers.")">
+        <ChildContent>
+        @foreach (var r in all)
+        {
+            string rid = r.Id; double held = r.Shares.GetValueOrDefault(mine); int lot = Math.Clamp(_lot, RushSystem.StakeLeast, RushSystem.StakeMost); string? no = r.Runs ? RushSystem.BuyRefusal(w, mine, r.Id, lot) : null; int paid = r.Paid.GetValueOrDefault(mine), value = RushSystem.Value(r, mine); var lead = w.House(r.LeaderId); var head = lead == null ? null : Economy.HeadOf(w, lead); string name = RushSystem.NameOf(w, r);
+            <div class="vcard ex-rush @(r.Broke ? "distress" : "")" data-rush="@r.Id">
+                <Row Name="@Cap(name)" SubText="@(r.Runs ? $"{(r.LeaderId == mine ? "Your house leads it" : $"{lead?.Name ?? "A house that is gone"} leads it")}, since year {r.Started}" : r.Broke ? $"It broke in year {r.Ended}{(w.House(r.RuinedId ?? "") is { } gone ? $", and ruined {gone.Name}" : "")}" : $"It ended in year {r.Ended}, and nobody was hurt")">
+                    <Picture>@if (head != null) { <Portrait Id="@head.Id" Name="@head.Name" Sex="@head.Sex" Age="@head.Age" Accent="@lead!.AccentColor" Size="46" Height="56" /> } else { <span class="ui-medal hs-medal"><Icon Name="@ExchangeScreen.IconOf(r.Good)" Tone="@ExchangeScreen.ToneOf(r.Good)" Size="20" /></span> }</Picture>
+                    <Cells>
+                        <Spark Values="r.History" Color="@(r.Broke ? "#e0553f" : "#8cc47e")" />
+                        <span class="ui-cell" title="What a share sold at 100 credits stands at"><b class="@(r.Broke ? "ui-down" : r.Worth > 1 ? "ui-up" : "")">@((100 * r.Worth).ToString("0"))</b><small>&nbsp;for 100</small></span>
+                        @if (paid > 0 && held > 0) { <span class="ui-cell" title="@($"You put in {Money.Exact(paid)} credits")">@Money.Exact(value)<small>&nbsp;yours</small></span> }
+                    </Cells>
+                </Row>
+                @if (r.Runs)
+                {
+                    <div class="ex-under">
+                        <p class="hs-note" data-rush-chance="@RushSystem.BreakPct(r)">@(r.Worth < 1.2 ? "It is early, and nobody knows what is down there." : r.Worth < RushSystem.TooFar ? "Everybody is in it. It could still end quietly." : "It has gone too far to end quietly.") @(held > 0 ? $"You put in {Money.Exact(paid)} credits." : "")</p>
+                        <div class="hs-acts ex-row">
+                            <Stepper Label="Credits" LabelTip="@($"How much to put in, up to {Money.Credits(RushSystem.StakeMost)}")" Value="lot" Min="@RushSystem.StakeLeast" Max="@RushSystem.StakeMost" BigStep="5" Format="v => Money.Show(v)" OnChange="v => _lot = v" />
+                            <Plate Label="Put it in" Small="true" CostIcon="credits" CostText="@Money.Show(lot)" Locked="@(no != null)" Disabled="@(no != null)" Need="@(no ?? "")" data-rush-buy="@r.Id" Tip="@($"[coins-pile] Buy into {name}\n{Money.Credits(lot)} at what the shares stand at now. You may sell in any year while it lasts.")" OnClick="() => G.Execute(new BuyRushCommand(pid, rid, lot))" />
+                            @if (held > 0) { <Plate Label="Sell all of it" Small="true" CostIcon="credits" CostText="@("+" + Money.Exact(RushSystem.Fetch(r, mine)))" data-rush-sell="@r.Id" Tip="@($"[credits] Sell out of {name}\nYou put in {Money.Exact(paid)} and would have {Money.Exact(RushSystem.Fetch(r, mine))}, after the brokers' {RushSystem.SaleCutPct}%.")" OnClick="() => G.Execute(new SellRushCommand(pid, rid))" /> }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        </ChildContent>
+    </Section>
+    </div>
+}
+@code {
+    private int _lot = 5;
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

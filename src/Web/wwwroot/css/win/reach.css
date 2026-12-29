@@ -1,0 +1,14 @@
+/* The State of the Reach (docs/LANDSCAPE.md, step 3): the issue of the year leads, with faces at the size of an audience; the rest is rows. */
+.rs-issue { display: flex; gap: 1.2rem; align-items: center; padding: 1rem 1.1rem; margin-bottom: 1rem; background: linear-gradient(90deg, rgba(61, 32, 45, .9), rgba(32, 12, 21, .55)); border-left: 3px solid var(--brass); }
+.rs-faces { display: flex; gap: .5rem; flex: none; }
+.rs-faces:empty { display: none; }
+.rs-words h3 { margin: 0 0 .35rem; font-size: 1.45rem; line-height: 1.2; color: var(--ink); }
+.rs-words p { margin: 0 0 .5rem; max-width: 62ch; line-height: 1.5; color: var(--ink-dim); }
+.rs-bar { display: flex; height: .8rem; margin: .2rem 0 .7rem; background: var(--well); gap: 2px; }
+.rs-bar i { display: block; height: 100%; }
+.rs-sw { display: inline-block; width: .7rem; height: .7rem; margin-left: .45rem; }
+/* the Trade view's key: its goods are buttons in a key that otherwise lets clicks through */
+.gs-shell.game .ov-good { pointer-events: auto; padding: .2rem .3rem; border: 0; background: transparent; opacity: .55; cursor: pointer; }
+.gs-shell.game .ov-good:hover, .gs-shell.game .ov-good:focus-visible { opacity: 1; }
+.gs-shell.game .ov-good.on { opacity: 1; box-shadow: inset 0 -2px 0 var(--brass-hi); }
+.host-n.convoy.other { color: var(--steel-hi); }

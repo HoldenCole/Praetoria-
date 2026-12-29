@@ -177,3 +177,8 @@
    in a narrow window, never "Sell 5" alone on a second row */
 .ex-share-acts { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: .5333rem; margin-left: auto; }
 .ex-shares .ui-order .ex-share-acts .ui-btn { white-space: nowrap; }
+/* the Regions tab and the rushes (docs/REGIONS_TRADE.md, docs/BOOMS.md) */
+.ex-regions th.on { color: var(--brass-hi); }
+.ex-regions td.ex-cell { cursor: pointer; font-variant-numeric: tabular-nums; }
+.ex-regions td.ex-cell:hover { background: rgba(110, 177, 156, .14); }
+.ex-regions td.ex-cell.pick { box-shadow: inset 0 0 0 1px var(--brass-hi); }

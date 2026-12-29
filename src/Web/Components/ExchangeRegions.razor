@@ -1,0 +1,92 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* The Exchange's Regions tab (docs/REGIONS_TRADE.md): what each good costs in each region, the regions down the side and the goods
+   along the top; what shuts a region in; a convoy sent or fetched between the house's own region and the one picked; and every convoy
+   on the lanes, the house's first. How it works is the section's "i". *@
+@{
+    var w = G.World!; var c = G.Content!; var t = c.Trade; var mine = w.Protagonist!.HouseId; var house = w.House(mine)!; var pid = w.ProtagonistId;
+    string home = RegionMarket.HomeOf(w, mine); var regions = (w.Galaxy?.ReachRegions ?? new List<Praetoria.Core.Galaxy.Region>()).OrderByDescending(r => r.Id == home).ThenBy(r => r.Name, StringComparer.Ordinal).ToList();
+    bool any = w.Market?.Goods.Values.Any(g => g.Local.Count > 1) == true; var goods = t.Market.Goods.ToList();
+    string RegionName(string id) => w.Galaxy?.Region(id)?.Name ?? "";
+    // the pick: the good with the widest gap from home, and the region where it is dearest, until the player picks
+    var gap = goods.Where(d => d.Sell).Select(d => (d, far: regions.Where(r => r.Id != home).OrderByDescending(r => Math.Abs(Math.Log(RegionMarket.Factor(w, d.Id, r.Id) / RegionMarket.Factor(w, d.Id, home)))).FirstOrDefault()))
+        .Where(x => x.far != null).OrderByDescending(x => Math.Abs(Math.Log(RegionMarket.Factor(w, x.d.Id, x.far!.Id) / RegionMarket.Factor(w, x.d.Id, home)))).FirstOrDefault();
+    var good = goods.FirstOrDefault(d => d.Id == _good) ?? gap.d ?? goods.FirstOrDefault(); var there = regions.FirstOrDefault(r => r.Id == _region && r.Id != home) ?? gap.far ?? regions.FirstOrDefault(r => r.Id != home);
+    var shut = regions.Select(r => (r, lanes: RegionMarket.Lanes(w, r.Id))).Where(x => x.lanes.why.Count > 0).ToList();
+    var convoys = (w.Market?.Convoys ?? new List<Convoy>()).OrderByDescending(x => x.HouseId == mine).ThenBy(x => x.Due).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
+}
+@if (!any || good == null || there == null)
+{
+    <EmptyState Icon="trade" Text="Every region pays the Reach's own price. Prices part as the year turns, by what each region digs and what it uses." />
+}
+else
+{
+    double hereP = RegionMarket.PriceIn(w, good, home), thereP = RegionMarket.PriceIn(w, good, there.Id); string gn = good.Name.ToLowerInvariant(), rn = Counted.Mid(there.Name), hn = Counted.Mid(RegionName(home));
+    int units = Math.Clamp(_units, 1, ConvoySystem.UnitsMost); string gid = good.Id, to = there.Id;
+    string? noSend = ConvoySystem.Refusal(w, t, mine, gid, units, to, false), noFetch = ConvoySystem.Refusal(w, t, mine, gid, units, to, true); var way = ConvoySystem.Way(w, home, to, mine); var dangers = ConvoySystem.Dangers(w, mine, way.path);
+    int fetches = ConvoySystem.Fetches(w, good, to, units), costs = ConvoySystem.Costs(w, good, to, units); string road = way.years == 0 ? "No lane goes there." : $"{Counted.Years(way.years)} on the lanes, {Counted.Lanes(Math.Max(1, way.path.Count - 1))}. {(dangers.Count == 0 ? "Nothing known lies in the way." : "In the way: " + string.Join("; ", dangers) + ".")}";
+    <p class="ui-lede ex-lede" data-regions-lede>@HouseScreen.Bold($"A unit of {gn} is {Money.Show(hereP)} in {hn} and {Money.Show(thereP)} in {rn}. " + (thereP > hereP * 1.1 ? $"A convoy sent from home would be paid the difference, if it arrives." : hereP > thereP * 1.1 ? "It would be cheaper fetched from there, if it arrives." : "There is little in carrying it."))</p>
+    <Section Title="Prices by region" Count="@regions.Count.ToString()" Info="@HowItWorks">
+        <ChildContent>
+        <div class="ex-goods">
+        <DataTable Class="ex-table ex-regions" data-regions-table="1">
+            <Head><th>Region</th>@foreach (var d in goods) { <th class="@(d.Id == good.Id ? "on" : "")" title="@($"{d.Name}: {Money.Show(MarketSystem.PriceOf(w, t.Market, d.Id))} a unit across the Reach, {Money.Show(d.Base)} in a usual year")"><Icon Name="@ExchangeScreen.IconOf(d.Id)" Tone="@ExchangeScreen.ToneOf(d.Id)" Size="17" /><i class="sr-only">@d.Name</i></th> }</Head>
+            <ChildContent>
+            @foreach (var r in regions)
+            {
+                string rid = r.Id; bool isHome = r.Id == home; var lanes = RegionMarket.Lanes(w, r.Id);
+                <tr class="@(isHome ? "mine" : r.Id == there.Id ? "on" : "")" data-region="@r.Id">
+                    <td title="@(lanes.why.Count > 0 ? "What stands in its way: " + string.Join("; ", lanes.why) : "Its lanes are open")">@r.Name@if (isHome) { <span class="ex-chip gold">yours</span> }@if (lanes.shut >= 0.4) { <span class="ex-chip warn">shut in</span> } else if (lanes.why.Count > 0) { <span class="ex-chip">troubled</span> }</td>
+                    @foreach (var d in goods)
+                    {
+                        string did = d.Id; int pct = (int)Math.Round(100 * RegionMarket.Factor(w, d.Id, r.Id)) - 100; var said = ReachView.TradeIn(w, d, r.Id);
+                        <td class="ex-cell @(pct >= 12 ? "ui-down" : pct <= -12 ? "ui-up" : "") @(did == good.Id && rid == there.Id ? "pick" : "")" title="@($"{d.Name} in {Counted.Mid(r.Name)}\n{said.says}.{(isHome ? "" : "\nkey: Click to send or fetch a convoy")}")" @onclick="() => { _good = did; if (!isHome) _region = rid; }">@Money.Show(RegionMarket.PriceIn(w, d, r.Id))</td>
+                    }
+                </tr>
+            }
+            </ChildContent>
+            <OrderBar>
+            <span class="ui-order-nm"><Icon Name="@ExchangeScreen.IconOf(gid)" Tone="@ExchangeScreen.ToneOf(gid)" Size="18" />@good.Name</span>
+            <span class="ui-order-sp"></span>
+            <Stepper Label="Units" LabelTip="@($"How many units the convoy carries, up to {ConvoySystem.UnitsMost}. Your house may have {ConvoySystem.AtOnce} on the lanes at once.")" Value="units" Min="1" Max="@ConvoySystem.UnitsMost" BigStep="5" Input="true" Live="true" InputLabel="Units in the convoy" OnChange="v => _units = v" />
+            <Plate Label="@($"Send {units}")" CostIcon="@(noSend == null ? "credits" : "")" CostText="@(noSend == null ? "+" + Money.Exact(fetches) : "")" Locked="@(noSend != null)" Disabled="@(noSend != null)" Need="@(noSend ?? "")" data-convoy-send="@to"
+                   Tip="@($"[trade] Send {units} {gn} to {rn}\nIt leaves your stores now, and is sold there when it lands, at the price there then: about {Money.Exact(fetches)} credits at this year's, after the carriers' {ConvoySystem.FeePct}%.\n{road}")" OnClick="() => G.Execute(new SendConvoyCommand(pid, gid, units, to, false, t))" />
+            <Plate Label="@($"Fetch {units}")" CostIcon="@(noFetch == null ? "credits" : "")" CostText="@(noFetch == null ? Money.Exact(costs) : "")" Locked="@(noFetch != null)" Disabled="@(noFetch != null)" Need="@(noFetch ?? "")" data-convoy-fetch="@to"
+                   Tip="@($"[trade] Fetch {units} {gn} from {rn}\nPaid for now, {Money.Exact(costs)} credits with the carriers' {ConvoySystem.FeePct}%, and in your stores when it lands.\n{road}")" OnClick="() => G.Execute(new SendConvoyCommand(pid, gid, units, to, true, t))" />
+            </OrderBar>
+        </DataTable>
+        <p class="ex-cause ex-caption" data-convoy-road>@road</p>
+        </div>
+        </ChildContent>
+    </Section>
+    @if (shut.Count > 0)
+    {
+        <Section Title="What stands in the way" Count="@shut.Count.ToString()" Info="A region that is shut in is short of everything it does not dig for itself. Lift the siege, drive off the fleet or bring the raiders down, and its prices come back to the Reach's in a few years.">
+            <ChildContent>@foreach (var (r, lanes) in shut) { <Row Name="@r.Name" SubText="@(string.Join("; ", lanes.why.Take(3)) + (lanes.why.Count > 3 ? $"; and {lanes.why.Count - 3} more" : ""))" data-shut="@r.Id"><Picture><span class="ui-medal hs-medal"><Icon Name="threat" Tone="@(lanes.shut >= 0.4 ? "ember" : "ivory")" Size="20" /></span></Picture></Row> }</ChildContent>
+        </Section>
+    }
+    <Section Title="On the lanes" Count="@convoys.Count.ToString()" IsEmpty="@(convoys.Count == 0)" EmptyLine="No convoy is on the lanes this year." EmptyIcon="trade">
+        <ChildContent>
+        @foreach (var x in convoys)
+        {
+            bool ours = x.HouseId == mine, foe = !ours && x.HouseId.Length > 0 && w.AtWar(mine, x.HouseId); string who = ours ? "Your convoy" : w.House(x.HouseId)?.Name is { } hname ? $"A convoy of {hname}" : "A merchants' convoy"; string at = w.Galaxy?.System(ConvoySystem.At(w, x))?.Name ?? "";
+            <Row Name="@($"{x.Units} {Resource.Label(x.Good)}")" SubText="@($"{who}, from {Counted.Mid(RegionName(x.FromRegion))} to {Counted.Mid(RegionName(x.ToRegion))}{(at.Length > 0 ? $", now at {at}" : "")}")" Class="@(ours ? "mine" : "")" data-convoy="@x.Id"
+                 Tip="@(ours ? (x.Home ? "Paid for: it comes into your stores when it lands." : "It is sold where it lands, at the price there then.") : foe ? "It is an enemy's: a fleet of yours lying at a system on its way takes it." : "It is not yours. A fleet may only take the convoys of a house you are at war with.")">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="@ExchangeScreen.IconOf(x.Good)" Tone="@ExchangeScreen.ToneOf(x.Good)" Size="20" /></span></Picture>
+                <NameExtra>@if (foe) { <span class="hs-tag bad">an enemy's</span> }</NameExtra>
+                <Cells><span class="ui-cell">@(x.Due <= w.Turn ? "lands now" : "lands year " + x.Due)</span></Cells>
+            </Row>
+        }
+        </ChildContent>
+    </Section>
+}
+@code {
+    private string? _good, _region; private int _units = 8;
+    private static readonly string HowItWorks = string.Join("\n", new[]
+    {
+        "[trade] A price in each region",
+        "Each region pays its own price: less for what it digs plenty of, more for what it must have brought in. Your house buys and sells at the price of the region its seat is in.",
+        "Merchants carry goods from cheap to dear along the open lanes, and bring the prices together. A siege, an enemy's fleet, raiders or a gate that is shut keep them out, and what the region lacks grows dear there.",
+        $"You may do the same: a convoy takes a year for every {ConvoySystem.LanesYear} lanes. Raiders and your enemies' fleets take what passes them.",
+    });
+}

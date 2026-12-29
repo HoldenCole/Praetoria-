@@ -102,6 +102,8 @@ public static class MapModes
     public const string Kept = "kept", Unsettled = "unsettled", Raided = "raided";
     /// <summary>The kinds in the order the key lists them.</summary>
     public static readonly IReadOnlyList<string> LawKinds = new[] { Raided, Unsettled, Kept };
+    /// <summary>The good the Trade mode opens on: the one whose price parts most between the regions.</summary>
+    public static string TradeGood(World w, Data.MarketCatalog cat) => cat.Goods.OrderByDescending(d => w.Market?.Good(d.Id) is { Local.Count: > 1 } g ? g.Local.Values.Max() / Math.Max(0.01, g.Local.Values.Min()) : 0).ThenBy(d => d.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? "";
     public static string Lawless(int lawlessness) =>
         lawlessness >= PirateSystem.SpawnLawlessness ? Raided : lawlessness >= PirateSystem.DissolveLawlessness ? Unsettled : Kept;
     /// <summary>A kind in words, for the key.</summary>

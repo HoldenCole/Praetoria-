@@ -290,6 +290,9 @@ public sealed record CampaignCard(string? TargetId, string? TargetName, int Turn
 public sealed record GoodLine(string Id, string Name, double Price, double Base, double BuyUnit, double SellUnit, int Stock, int ChangePct, IReadOnlyList<double> History, string Cause,
     int Held, int NetPerTurn, bool CanBuy, bool CanSell, string? BuyRefusal, string? SellRefusal, int Deficit)
 {
+    /// <summary>The price where the house trades, in its own region (docs/REGIONS_TRADE.md), as it may be traded there, and that region's name; the Reach's own price where the regions have none of their own.</summary>
+    public double Here { get; init; }
+    public string HereName { get; init; } = "";
     /// <summary>All there is of the good in the Reach: the merchants' stock and every house's store (docs/ECONOMY_MARKET.md, "Cornering a good").</summary>
     public int All { get; init; }
     /// <summary>Who holds the most: the first few, and this house if it holds any.</summary>
@@ -1104,6 +1107,7 @@ public static class CourtProjection
         var t = content.Trade; if (t.Market.IsEmpty) return null;
         // each good's year is the top bar's: the ledger less what the works take, with the standing orders (docs/MONEY.md, "One ledger")
         var m = MarketSystem.Of(w, t.Market); var net = (ahead ?? YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade))?.Net;
+        string hereName = w.Galaxy?.Region(RegionMarket.HomeOf(w, house.Id)) is { } hr && m.Goods.Values.Any(g => g.Local.ContainsKey(hr.Id)) ? Counted.Mid(hr.Name) : "";
         var goods = t.Market.Goods.Select(d =>
         {
             var g = m.Goods[d.Id]; var buy = MarketSystem.QuoteBuy(w, t, house.Id, d.Id, 1); var sell = MarketSystem.QuoteSell(w, t, house.Id, d.Id, 1);
@@ -1119,7 +1123,7 @@ public static class CourtProjection
                 CornerHouseId = felt ? top!.HouseId : "", CornerHouseName = felt ? top!.Name : "", Cornered = felt && CornerSystem.Cornered(top!.Units, standing.All), CornerMine = felt && top!.HouseId == house.Id,
                 CornerSharePct = felt ? top!.SharePct : 0, PremiumPct = felt ? (int)Math.Round(100 * Math.Min(CornerSystem.Premium(top!.Units, standing.All), SenateActs.CornerCap(w, top!.HouseId))) : 0,
                 CornerHeld = CornerSystem.Held(w, t, house.Id, d.Id), CornerTake = CornerSystem.Take(w, t, house.Id, d.Id),
-                Ceiling = ceiling?.ceiling ?? 0, CeilingUntil = ceiling?.edict.Until ?? 0, Uncapped = g.Price,
+                Here = MarketSystem.HerePrice(w, t, house.Id, d), HereName = hereName, Ceiling = ceiling?.ceiling ?? 0, CeilingUntil = ceiling?.edict.Until ?? 0, Uncapped = g.Price,
             };
         }).ToList();
         bool own = MarketSystem.HasMarket(w, house.Id, t.Holdings);

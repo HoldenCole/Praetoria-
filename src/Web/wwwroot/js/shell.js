@@ -236,7 +236,8 @@
       const regionsOpen = !!q('[data-map-window="reach"]'), closeRegions = () => { if (q('[data-map-window="road"]')) { const r = q('.map-tools [data-road-open]'); if (r) r.click(); } if (regionsOpen) { const b = q('.map-tools button[title="The regions of the Reach"], .map-tools button[data-tip="The regions of the Reach"]'); if (b) b.click(); } };
       if (['realms', 'houses', 'regions', 'road'].includes(what) && g.supply && typeof g.setSupply === 'function') g.setSupply(false);
       // the overlays (docs/QOL_PLAYTEST.md, item 21): one at a time, the same button again takes it off; any other mode takes it off too
-      const overlays = ['hostile', 'deposits', 'unrest', 'prosperity', 'lawless', 'military'];
+      if (what.startsWith('good:')) { if (typeof g.setTradeGood === 'function') g.setTradeGood(what.slice(5)); return; }   // the Trade mode's good, from its key
+      const overlays = ['hostile', 'deposits', 'unrest', 'prosperity', 'lawless', 'military', 'parties', 'trade'];
       if (overlays.includes(what)) { closeRegions(); if (g.supply && typeof g.setSupply === 'function') g.setSupply(false); if (typeof g.setOverlay === 'function') g.setOverlay(g.overlay === what ? null : what); }
       else if (['realms', 'houses', 'regions', 'road', 'supply'].includes(what) && g.overlay && typeof g.setOverlay === 'function') g.setOverlay(null);
       if (what === 'realms') { closeRegions(); if (!g.sys) { g.distance = Math.max(g.distance, 2300); g.updateCamera(); } }

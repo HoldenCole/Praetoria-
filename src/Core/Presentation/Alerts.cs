@@ -166,6 +166,11 @@ public static class Alerts
         if (w.HasFlag("raided_by_nation")) Add(Beyond, Danger, $"Raiders of {NationName("raided_by:")} fell on your world", "military:abroad");
         if (w.HasFlag("nation_freed")) Add(Beyond, Info, "A tributary's treaty is done; its tribute stops", "military:abroad");
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, PriceSpikeSays(w, content.Market, gd, gs), "exchange:goods:" + gd.Id); }   // dear against its usual price, which a fall on the year does not gainsay (round 3: "dear ... down 21% on the year")
+        // the rushes (docs/BOOMS.md), and the house's convoys (docs/REGIONS_TRADE.md)
+        if (w.HasFlag(RushSystem.BrokeMineFlag)) Add(Exchange, Danger, "A rush your house has money in has broken", "exchange:shares");
+        else if (w.HasFlag(RushSystem.BrokeFlag)) Add(Exchange, Info, w.Market?.Rushes.LastOrDefault(r => r.Broke) is { } br ? $"{char.ToUpperInvariant(RushSystem.NameOf(w, br)[0])}{RushSystem.NameOf(w, br)[1..]} has broken" : "A rush has broken", "exchange:shares");
+        if (w.HasFlag(RushSystem.NewFlag) && RushSystem.Newest(w) is { } nr) Add(Exchange, Info, $"{char.ToUpperInvariant(RushSystem.NameOf(w, nr)[0])}{RushSystem.NameOf(w, nr)[1..]} has begun: shares are being sold", "exchange:shares");
+        if (w.HasFlag(ConvoySystem.LostFlag)) Add(Exchange, Danger, "A convoy of yours was taken on the lanes", "exchange:regions");
         if (w.HasFlag("market_crash")) Add(Exchange, Danger, "The Exchange has fallen a tenth in a year", "exchange:shares");
         if (w.HasFlag(VentureSystem.FailingFlag)) Add(Exchange, Danger, "A venture of yours has gone two years without a profit: one more and it is wound up", "exchange:ventures");
         if (w.HasFlag(VentureSystem.FailedFlag))

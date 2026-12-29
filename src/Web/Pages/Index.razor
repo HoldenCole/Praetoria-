@@ -145,6 +145,7 @@ else
                         case "military": <MilitaryScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "dynasty": <DynastyScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "houses": <HousesScreen Model="m" Tab="@_tab" TabStamp="_tabStamp" /> break;
+                        case "reach": <ReachScreen Model="m" OnGo="Go" /> break;
                         case "chronicle": <ChronicleScreen Tab="@_tab" TabStamp="_tabStamp" Quiet="quietAlerts" OnGo="Go" /> break;
                         default: <OfficeScreen Model="m" OnOpenReport="OpenReport" OnGo="Go" /> break;
                     }
@@ -194,6 +195,8 @@ else
                     <button class="tool @(_mode == "unrest" ? "on" : "")" data-mode="unrest" title="@("[threat] Unrest\nHow restless each held world is: quiet in green, restless in amber, near revolt or in rebellion in red")" @onclick='() => MapDo("unrest")'><Icon Name="threat" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "prosperity" ? "on" : "")" data-mode="prosperity" title="@("[sprout] Prosperity\nHow grown each world is: thriving in green, middling in sand, lean in brick. Its note says where its prosperity settles, and on your own worlds what you have built there.")" @onclick='() => MapDo("prosperity")'><Icon Name="sprout" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "lawless" ? "on" : "")" data-mode="lawless" title="@("[knife] Lawlessness\nHow lawless each region's lanes are: kept in green, unsettled in amber, raided in red, where raiders gather. The raiders take half the lawlessness, in the hundred, of what the worlds and ventures there earn; a fleet lying in a region and beacons on its lanes bring it down.")" @onclick='() => MapDo("lawless")'><Icon Name="knife" Tone="ivory" Size="18" /></button>
+                    <button class="tool @(_mode == "parties" ? "on" : "")" data-mode="parties" title="@("[columns] Parties\nWhose worlds follow whom: every world in the colour of the party its house sits with in the Senate. A house that sits with no party is grey.")" @onclick='() => MapDo("parties")'><Icon Name="columns" Tone="ivory" Size="18" /></button>
+                    <button class="tool @(_mode == "trade" ? "on" : "")" data-mode="trade" title="@("[cargo-crate] Trade\nWhere a good is dear and where it is cheap: dear in ember, cheap in green, and the convoys that carry the difference. Pick the good in the key.")" @onclick='() => MapDo("trade")'><Icon Name="cargo-crate" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "military" ? "on" : "")" data-mode="military" title="@("[military] Military\nThe war on the map: sieges by their clock, hostile fleets by their hulls as your captains report them, the fronts, where your fleets are in supply, and how far the helium-3 in your tanks carries the navy at war. Away from close to, the fleets fold into one badge a side under each region's name, and the hosts under way are drawn as arrows to the world they are bound for.")" @onclick='() => MapDo("military")'><Icon Name="military" Tone="ivory" Size="18" /></button>
                 </span>
                 <span class="gap"></span>
@@ -218,11 +221,16 @@ else
             <div class="cap"><b>@ModeName</b><span data-near></span></div>
             <i class="cs-frame" aria-hidden="true"></i>
         </div>
-        @if (_screen == "galaxy" && _mode is "hostile" or "deposits" or "unrest" or "prosperity" or "lawless" or "military")
+        @if (_screen == "galaxy" && _mode is "hostile" or "deposits" or "unrest" or "prosperity" or "lawless" or "military" or "parties" or "trade")
         {
             @* the key of the overlay that is on, over the console (docs/GALAXY.md, "Map modes") *@
             <div class="ov-key" data-overlay-key="@_mode">
                 <b>@ModeName</b>
+                @if (_mode == "trade")
+                {
+                    string shown = _tradeGood.Length > 0 ? _tradeGood : MapModes.TradeGood(G.World!, G.Content!.Market);
+                    @foreach (var d in G.Content!.Market.Goods) { string did = d.Id; <button class="ov-good @(did == shown ? "on" : "")" aria-pressed="@(did == shown)" data-trade-good="@did" title="@d.Name" @onclick="() => TradeOf(did)"><Icon Name="@ExchangeScreen.IconOf(did)" Tone="@ExchangeScreen.ToneOf(did)" Size="16" /></button> }
+                }
                 @foreach (var (sw, says) in OverlayKey(_mode, G.World, G.World?.Protagonist?.HouseId ?? "")) { <span><i class="sw" style="--sw:@sw"></i>@says</span> }
             </div>
         }
@@ -337,10 +345,10 @@ else
     private static readonly (string id, string glyph, string label)[] Screens =
     {
         ("office", "desk", "Office"), ("character", "stone-bust", "You"), ("galaxy", "galaxy", "Galaxy"), ("planets", "ringed-planet", "Worlds"), ("senate", "columns", "Senate"), ("house", "castle", "House"), ("exchange", "trade", "Exchange"),
-        ("laws", "scales", "Laws"), ("military", "eagle-emblem", "Military"), ("dynasty", "family-tree", "Dynasty"), ("houses", "flying-flag", "Houses"), ("chronicle", "scroll-unfurled", "Chronicle")
+        ("laws", "scales", "Laws"), ("military", "eagle-emblem", "Military"), ("dynasty", "family-tree", "Dynasty"), ("houses", "flying-flag", "Houses"), ("reach", "spyglass", "The Reach"), ("chronicle", "scroll-unfurled", "Chronicle")
     };
     /// <summary>The rail's groups (docs/VISUAL_SYSTEM.md 3.3): You, Dynasty, House / Worlds, Military, Exchange / Senate, Laws, Houses / Chronicle, Office.</summary>
-    private static readonly string[][] RailOrder = { new[] { "character", "dynasty", "house" }, new[] { "planets", "military", "exchange" }, new[] { "senate", "laws", "houses" }, new[] { "chronicle", "office" } };
+    private static readonly string[][] RailOrder = { new[] { "character", "dynasty", "house" }, new[] { "planets", "military", "exchange" }, new[] { "senate", "laws", "houses", "reach" }, new[] { "chronicle", "office" } };
     private string _screen = "galaxy";
     /// <summary>Screens whose window is the wide one: a chamber, a table of houses, a market.</summary>
     private static readonly HashSet<string> WideScreens = new() { "office" };   // the Houses dock at the shared width (docs/VISUAL_SYSTEM.md 2.4)
@@ -407,7 +415,7 @@ else
        heads, by M or the console's button; again, and the reports come back */
     private bool _clear;
     private void ToggleClear() { if (_clear && _screen == "galaxy") _clear = false; else { _clear = true; _screen = "galaxy"; } }
-    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "road" => "The Great Road", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "prosperity" => "Prosperity", "lawless" => "Lawlessness", "military" => "Military", _ => "Houses" };
+    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "road" => "The Great Road", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "prosperity" => "Prosperity", "lawless" => "Lawlessness", "military" => "Military", "parties" => "Parties", "trade" => "Trade", _ => "Houses" };
     /// <summary>The key of an overlay: each colour and what it means, in the order of the map's own colours (js/space.js, paintOverlay).</summary>
     private static IEnumerable<(string, string)> OverlayKey(string mode, World? w, string mine) => mode switch
     {
@@ -415,10 +423,15 @@ else
         "deposits" => new[] { ("#73b8fa", "Helium-3"), ("#e6d68f", "Rare earths"), ("#fa753d", "Isotopes"), ("#3a3f4a", "None: the brighter, the richer") },
         "prosperity" => MapModes.GrownKinds.Select(k => (k switch { MapModes.Thriving => "#66cc75", MapModes.Lean => "#bd664d", _ => "#dbc275" }, Cap(MapModes.SayGrown(k)))),
         "lawless" => MapModes.LawKinds.Select(k => (k switch { MapModes.Raided => "#d9473a", MapModes.Unsettled => "#e0a040", _ => "#66bf8c" }, Cap(MapModes.SayLawless(k)))),
+        "parties" => (w?.Factions ?? new()).OrderByDescending(f => f.Members.Count).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => (f.Accent, f.Name)).Append(("#8b8f9b", "No party")),
+        "trade" => new[] { ("#eb8b40", "Dear"), ("#57bd90", "Cheap"), ("#e9b949", "Your convoys"), ("#d7ede5", "Merchants'") },
         "military" => MapModes.MilitaryKinds.Select(k => (k switch { MapModes.Siege => "#f2402f", MapModes.Foe => "#ee7333", MapModes.Front => "#d9342e", MapModes.Supplied => "#5cc76b", _ => "#73b8fa" }, Cap(MapModes.SayMilitary(k)))).Append(("#e6c77a", "Your fleets' routes: dashed gold")).Append(("#d9806e", "A host bound for a world: an arrow, with its hulls")),
         _ => new[] { ("#66bf61", "Quiet"), ("#e6b33a", "Restless"), ("#e6352e", "Near revolt, or in rebellion") },
     };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /* the good the Trade mode shows, picked in its key ("" for the one whose price parts most) */
+    private string _tradeGood = "";
+    private async Task TradeOf(string good) { _tradeGood = good; await MapDo("good:" + good); }
     /* the map's search on the console (docs/QOL_PLAYTEST.md, item 5): what is typed, which row is lit, whether the list is open */
     private string _findQ = ""; private int _findAt; private bool _findOpen, _findFocus; private ElementReference _findBox;
     private async Task FindKey(KeyboardEventArgs e)
@@ -666,6 +679,7 @@ else
         // an alert about one person opens that person's card, where what may be done for them is (docs/PERSONA_PLAYTEST.md, D9)
         if (screen == "person") { if (tab.Length > 0) G.ShowProfile(tab); return; }
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
+        if (screen == "map") { _screen = "galaxy"; if (_mode != tab) _ = MapDo(tab); return; }   // a view of the map, from a window that speaks of it
         if (screen == "fleet") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.PickFleet(tab); return; }
         if (screen == "galaxy") { _screen = "galaxy"; if (tab == "road") _map?.OpenRoad(); else if (tab.Length > 0) _ = _map?.Select(tab); return; }
         // the shipyard (the persona playtest, wish 11) is a box over the window it was opened from: "shipyard:<system>" opens it on the yard there

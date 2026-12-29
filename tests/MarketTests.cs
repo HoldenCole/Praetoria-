@@ -133,6 +133,7 @@ public class MarketTests
     {
         var (w, tc) = Start(); var p = w.Protagonist!; var house = w.House(p.HouseId)!; var t = Content.Trade; Years(w, tc, 2); house.Treasury.Credits = 5000;
         var g = Good(w, "materials"); double stock = g.StockRef; Assert.Equal(g.Stock, stock, 6); int half = (int)(stock / 2), quarter = half / 2; Assert.True(quarter >= 4);
+        g.Local[RegionMarket.HomeOf(w, house.Id)] = 1;   // the house's own region at the Reach's price (docs/REGIONS_TRADE.md): this is a test of the spread
         double mid = g.Price, buy1 = MarketSystem.BuyPrice(w, t, house.Id, "materials"), sell1 = MarketSystem.SellPrice(w, t, house.Id, "materials");
         Assert.True(sell1 < mid && mid < buy1);
         int spread = MarketSystem.HasMarket(w, house.Id, t.Holdings) ? 10 : 30; Assert.Equal(mid * (1 + spread / 200.0), buy1, 6); Assert.Equal(mid * (1 - spread / 200.0), sell1, 6);
