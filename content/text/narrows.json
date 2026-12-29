@@ -72,7 +72,7 @@
     },
     {
       "id": "the_ship_that_came_in_alone",
-      "title": "The Ship That Came In Alone",
+      "title": "The Ship That Came Home Alone",
       "body": "A freighter has come in through the Narrows from the dark outside, at the proper speed, with her lamps lit. She is eleven months late, and there is nobody aboard. “The tables are laid,” {fact:narrows_keeper|The keeper} writes. “Forty places. The boats are all on their hooks. The log is kept to the end of a day, in a good hand, and the last line says that the lookout has asked for the singing to stop.” The pilots will not set foot in her. At the bottom the keeper has added that she is the third in two years, and the only one to come home.",
       "choices": {
         "pay_for_a_search": "Pay for a ship to go back along her course and look.",
