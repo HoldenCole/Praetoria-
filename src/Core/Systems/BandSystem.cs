@@ -19,7 +19,7 @@ public static class BandSystem
     private static SenateSystem? Senate(World w) => Deeds.Of(w)?.Senate;
     public static LawDef? Law(World w, Banding b) => SenateActs.Of(w).Law(b.LawId);
     public static LawOptionDef? Option(World w, Banding b) => Law(w, b)?.Option(b.OptionId);
-    /// <summary>The Act as a sentence names it: "tithe: harsh".</summary>
+    /// <summary>The Act as a sentence names it: "the corn law: free corn".</summary>
     /// <summary>The house that was asked, or whoever leads the Reach now if it is gone from it.</summary>
     public static House? Asked(World w) => w.Banding is { AskedId.Length: > 0 } b && PolitySystem.InReach(w, b.AskedId) ? w.House(b.AskedId) : Deeds.Chair(w);
     private static bool Ours(World w) => Asked(w)?.Id is { } a && a == w.Protagonist?.HouseId;

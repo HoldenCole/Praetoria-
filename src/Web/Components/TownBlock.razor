@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@implements IDisposable
 @* A town of the far country in the system's panel on the map (docs/STIRRINGS.md): what it is, how it thinks of the house, what may be done; and, where it is of a league, the question of what the league is. *@
 @{ var w = G.World!; var t = TownSystem.At(w, SystemId); }
 @if (t != null && TownSystem.Known(w, t))
@@ -15,4 +16,9 @@
         }
     </div>
 }
-@code { [Parameter] public string SystemId { get; set; } = ""; }
+@code {
+    [Parameter] public string SystemId { get; set; } = "";
+    protected override void OnInitialized() => G.Changed += Redraw;   // its parameters do not change when the world does
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

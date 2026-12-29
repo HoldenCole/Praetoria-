@@ -32,9 +32,11 @@ public class KeptAccountsTests
     [Fact]
     public void A_house_left_alone_with_the_accounts_kept_grows_and_is_told_so()
     {
-        var (kept, _) = Play("the_old_lion", true, 8); var (mine, _) = Play("the_old_lion", false, 8);
+        // three games, not one: a single game may put a guest or a pirate in the year the first work would have been begun
+        var pairs = new ulong[] { 2, 3, 4 }.Select(s => (kept: Play("the_old_lion", true, 8, s).w, mine: Play("the_old_lion", false, 8, s).w)).ToList(); var (kept, mine) = pairs[1];
         int Works(World w) => w.HoldingsOf(w.Protagonist!.HouseId).Sum(h => h.Buildings.Count);
-        Assert.True(Works(kept) > Works(mine), $"{Works(kept)} works kept, {Works(mine)} left alone");
+        Assert.All(pairs, p => Assert.True(Works(p.kept) >= Works(p.mine)));
+        int with = pairs.Sum(p => Works(p.kept)), without = pairs.Sum(p => Works(p.mine)); Assert.True(with > without + 2, $"{with} works kept, {without} left alone");
         Assert.NotNull(kept.House(kept.Protagonist!.HouseId)!.Kept); Assert.Null(mine.House(mine.Protagonist!.HouseId)!.Kept);
         Assert.False(kept.House(kept.Protagonist.HouseId)!.Treasury.Credits < 0);
     }

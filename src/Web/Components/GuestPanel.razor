@@ -21,7 +21,7 @@
                 @if (!leaving)
                 {
                     <div class="st-line"><span class="st-k">Room</span><div class="st-picks">
-                        @foreach (var r in GuestSystem.Rooms) { <DeedPlate @key="r.Id" Of="guest" Act="@r.Id" /> }
+                        @foreach (var r in GuestSystem.Rooms) { if (g.Room == r.Id) { <span @key="r.Id" class="st-on"><Icon Name="wax-seal" Tone="good" Size="16" />@Counted.Cap(r.Name)</span> } else { <DeedPlate @key="r.Id" Of="guest" Act="@r.Id" /> } }
                     </div></div>
                     <div class="st-line"><span class="st-k">Beside @Pronoun.Him(who)</span><div class="st-faces">
                         @foreach (var t in GuestSystem.Table(w).Take(8))

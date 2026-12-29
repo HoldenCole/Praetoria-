@@ -17,6 +17,11 @@ link says where the thought came from, not that the mod does exactly this.
 
 **Built, all six, 2026-12-29:** see `STIRRINGS.md`.
 
+**Picked by the owner, 2026-12-29.** Next: 7 (the estates), 8 (the cabinet), 12 (from the ranks), 16 (a posting nobody wants).
+After those: 11 (member worlds), 13 (companies of honour), 14 (the right to pass: "not the norm", and it "can be normalized at a
+higher level", so a rare private bargain first and a law or treaty that makes it ordinary), 17 (worlds of more kinds), 18 (a great
+work that divides people).
+
 ### 1. A civil war you can see coming, in three stages (medium)
 Discontent gathers round one named person: a governor, an admiral, a passed-over consul. First the grumbling, then the
 letters, then the oath. At each stage you can buy them, promote them, split their friends, arrest them, or join them.

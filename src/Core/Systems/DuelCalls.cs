@@ -102,7 +102,7 @@ public static partial class DuelCalls
     public static DuelFight? Build(World w, string key)
     {
         if (w.Protagonist is not { Alive: true } me || Foe(w, key) is not { } foe) return null; string kind = key.Split(':')[0];
-        return DuelSystem.Draw($"{key}:{w.Turn}:{me.Id}", kind switch { "bout" => "drill", SuitKey => "circle", WarKey => "stake", _ => "yard" }, "", kind is "feud" or WarKey ? "yield" : kind == SuitKey ? "line" : kind == "bout" ? "touch" : kind == "slight" ? "blood" : As(w, foe).Nature == "hot" ? "yield" : "blood", key, As(w, me), As(w, foe), KindOf(key));
+        return DuelSystem.Draw($"{key}:{w.Turn}:{me.Id}", kind switch { "bout" => "drill", SuitKey => "circle", WarKey => "stake", HunterSystem.DuelKey => "deck", _ => "yard" }, "", kind is "feud" or WarKey ? "yield" : kind == SuitKey ? "line" : kind == "bout" ? "touch" : kind == "slight" ? "blood" : As(w, foe).Nature == "hot" ? "yield" : "blood", key, As(w, me), As(w, foe), KindOf(key));
     }
     /// <summary>What hangs on it, for the window before it begins.</summary>
     public static string Brief(World w, string key)
@@ -115,7 +115,7 @@ public static partial class DuelCalls
             "bout" => $"The blades are blunted, the floor has been swept, and nobody is keeping count but the two of you. {foe.Name} salutes, and grins inside {Pronoun.His(foe)} visor. “I will show you what I am going to do,” {he} says. “Mostly.” {hand}",
             SuitKey => $"It is an old right, and the clerk has had to look it up. There is a circle of chalk on the floor of the court, {Counted.Word(DuelSystem.LineSteps)} steps behind each of you. Whoever is driven over it has lost, and so has whoever is cut deeply. {Money.Credits(SuitOf(w, key) is { } b ? LadderSystem.StakeOf(b) : 0)} hang on it. {hand}",
             WarKey => $"Two ships are down on open ground, with their ramps out and their engines running. {foe.Name} walks out from the other one alone. {hand} {WarLose(w, foe)}",
-            HunterSystem.DuelKey => $"The {HunterSystem.Bare(w.Hunter?.Ship ?? "ship")} has put out a ladder for you, and its crew have hung lamps along the rails so as to see. {foe.Name} takes off {Pronoun.His(foe)} coat and folds it. {hand} Whoever wins, the other ship lets them go home.",
+            HunterSystem.DuelKey => $"The {HunterSystem.Bare(w.Hunter?.Ship ?? "ship")} has a hole in its side that your gunners made this morning, and its crew have swept round it so that nobody will trip. {foe.Name} takes off {Pronoun.His(foe)} coat and folds it. {hand} Whoever wins, the other ship lets them go home.",
             "slight" => $"It was said before people, and it will be answered before people. {foe.Name} has come, and brought {Pronoun.His(foe)} friends to watch. It stops at the first deep wound. {hand}",
             _ => $"{foe.Name} is early. {Pronoun.HeCap(foe)} has walked the yard twice already, and found the place where the stones are uneven. {hand}"
         };

@@ -116,39 +116,43 @@ public class R4ChamberFTests
         var card = CourtProjection.Build(g.Tc, Content).Senate!.Docket.Single(x => x.Id == censure.Id); Assert.Contains("An act on the corn law is counted before this motion", card.ChairSays);
     }
 
-    /// <summary>politician:I26 played through: The New Man, seed 15, whipping every house a whip would move on every motion, as the politician
-    /// did. The figure on the Chamber as the player ends the year is the count, within ten, on every motion but at most two.</summary>
+    /// <summary>politician:I26 played through: The New Man, three games, whipping every house a whip would move on every motion, as the politician
+    /// did. The figure on the Chamber as the player ends the year is the count, within ten, on every motion but at most five in the three.</summary>
     [Fact]
     public void The_chambers_last_figure_is_the_count_through_years_of_whipping()
     {
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_new_man"), 15);
-        var tc = new TurnController(w, Content); var s = tc.Senate; string mine = w.Protagonist!.HouseId; int off = 0, all = 0; var said = new List<string>();
-        for (int y = 0; y < 15; y++)
+        int off = 0, all = 0; var said = new List<string>();
+        foreach (var seed in new ulong[] { 15, 16, 17 })   // three games: one alone turns on a single hard year
         {
-            tc.BeginTurn();
-            foreach (var b in tc.Briefing.Where(b => b.Fired != null).ToList()) { var ch = tc.Offer(b).FirstOrDefault(x => x.Available); if (ch != null) tc.Resolve(b, ch.Choice.Id); }
-            var ctx = new CommandContext(w, WorldBuilder.RngFor(w)); var due = SenateSystem.Docket(w).Where(m => m.ProposedTurn < w.Turn).ToList();
-            foreach (var m in due)
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_new_man"), seed);
+            var tc = new TurnController(w, Content); var s = tc.Senate; string mine = w.Protagonist!.HouseId; 
+            for (int y = 0; y < 15; y++)
             {
-                int side = s.WhipSide(w, m, mine); w.PoolsFor(w.ProtagonistId).Influence = 20;
-                foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != mine).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
-                    if (s.WhipSwing(w, m, h.Id, side) > 0) tc.Executor.TryExecute(new LobbyCommand(w.ProtagonistId, m.Id, h.Id, side), ctx);
-            }
-            var forecast = due.ToDictionary(m => m.Id, m => s.Tally(w, m));
-            var wars = w.Wars.Select(x => (x.HouseA, x.HouseB)).ToHashSet();
-            tc.EndTurn();
-            foreach (var m in due.Where(m => m.Resolved && m.Withdrawn.Length == 0 && !m.Vetoed))
-            {
-                // a house that asks for something and is at war as the year ends is another question than the one forecast (seed 15, year 3: Aurelian on
-                // Severin, whose elevation it was, and 54 seats turned with it)
-                if (w.Wars.Any(x => x.Since >= w.Turn - 1 && !wars.Contains((x.HouseA, x.HouseB)) && (x.Involves(m.ProposerHouseId) || x.Involves(m.TargetId)))) continue;
-                all++; var (f, a) = forecast[m.Id];
-                if (Math.Abs(f - m.ForWeight) + Math.Abs(a - m.AgainstWeight) > 10) { off++; said.Add($"year {w.Turn} {m.Kind}: {f} to {a}, counted {m.ForWeight} to {m.AgainstWeight}, wars begun {string.Join(",", w.Wars.Where(x => x.Since >= w.Turn - 1).Select(x => x.HouseA + "-" + x.HouseB))}"); }
+                tc.BeginTurn();
+                foreach (var b in tc.Briefing.Where(b => b.Fired != null).ToList()) { var ch = tc.Offer(b).FirstOrDefault(x => x.Available); if (ch != null) tc.Resolve(b, ch.Choice.Id); }
+                var ctx = new CommandContext(w, WorldBuilder.RngFor(w)); var due = SenateSystem.Docket(w).Where(m => m.ProposedTurn < w.Turn).ToList();
+                foreach (var m in due)
+                {
+                    int side = s.WhipSide(w, m, mine); w.PoolsFor(w.ProtagonistId).Influence = 20;
+                    foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != mine).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
+                        if (s.WhipSwing(w, m, h.Id, side) > 0) tc.Executor.TryExecute(new LobbyCommand(w.ProtagonistId, m.Id, h.Id, side), ctx);
+                }
+                var forecast = due.ToDictionary(m => m.Id, m => s.Tally(w, m));
+                var wars = w.Wars.Select(x => (x.HouseA, x.HouseB)).ToHashSet();
+                tc.EndTurn();
+                foreach (var m in due.Where(m => m.Resolved && m.Withdrawn.Length == 0 && !m.Vetoed))
+                {
+                    // a house that asks for something and is at war as the year ends is another question than the one forecast (seed 15, year 3: Aurelian on
+                    // Severin, whose elevation it was, and 54 seats turned with it)
+                    if (w.Wars.Any(x => x.Since >= w.Turn - 1 && !wars.Contains((x.HouseA, x.HouseB)) && (x.Involves(m.ProposerHouseId) || x.Involves(m.TargetId)))) continue;
+                    all++; var (f, a) = forecast[m.Id];
+                    if (Math.Abs(f - m.ForWeight) + Math.Abs(a - m.AgainstWeight) > 10) { off++; said.Add($"year {w.Turn} {m.Kind}: {f} to {a}, counted {m.ForWeight} to {m.AgainstWeight}, wars begun {string.Join(",", w.Wars.Where(x => x.Since >= w.Turn - 1).Select(x => x.HouseA + "-" + x.HouseB))}"); }
+                }
             }
         }
-        Assert.True(all >= 10, $"only {all} counts");
+        Assert.True(all >= 30, $"only {all} counts");
         // (two since the houses fight their neighbours: a war begun as the year ends moves the leans it touches, and no forecast can know it)
-        Assert.True(off <= 2, string.Join("; ", said));
+        Assert.True(off <= 5, string.Join("; ", said));   // under two a game
     }
 
     // ------------------------------------------------------------------ politician:W12, a truce binds to its year

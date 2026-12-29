@@ -24,12 +24,12 @@
     {
       "id": "the_judge_without_a_bench",
       "title": "The Judge Without a Bench",
-      "body": "{guest.name} has come on foot from the landing field, in the rain, carrying nine books and no coat. {guest.He} sat for twenty years as a judge. Then {guest.he} found against a consul's brother, and the next week some letters turned up in {guest.his} desk that {guest.he} had never seen before. “They were very good letters,” {guest.he} says, dripping on your floor. “I should have been proud to write them.” {guest.He} asks for one year, to put {guest.his} papers in order. {guest.He} looks at the great hall and drops {guest.his} voice, as people do who are used to being overheard.",
+      "body": "{guest.name} has come on foot from the landing field, in the rain, carrying nine books and no coat. {guest.He} sat for twenty years as a judge. Then {guest.he} found against {era:a consul's|a minister's} brother, and the next week some letters turned up in {guest.his} desk that {guest.he} had never seen before. “They were very good letters,” {guest.he} says, dripping on your floor. “I should have been proud to write them.” {guest.He} asks for one year, to put {guest.his} papers in order. {guest.He} looks at the great hall and drops {guest.his} voice, as people do who are used to being overheard.",
       "choices": {
-        "great_chamber": "Give {guest.him} the great chamber, and let the consul hear of it.",
+        "great_chamber": "Give {guest.him} the great chamber, and let the {era:consul|minister} hear of it.",
         "over_the_library": "Take {guest.him} up to the room over the library, and shut the door.",
         "by_the_yard": "Clear the room by the yard, and send for a dry coat.",
-        "not_here": "Say you are sorry, and that consuls have long memories."
+        "not_here": "Say you are sorry, and that {era:consuls|ministers} have long memories."
       }
     },
     {

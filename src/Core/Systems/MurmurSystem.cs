@@ -70,7 +70,7 @@ public static class MurmurSystem
     /// <summary>What the year adds and takes away, cause by cause.</summary>
     public static List<(string Why, int By)> Causes(World w, Murmur m)
     {
-        var list = new List<(string, int)> { ("Nobody has done anything about it", 8) }; if (w.House(m.HouseId) is not { } h || Deeds.Chair(w) is not { } chair || Who(w) is not { } c) return list;
+        var list = new List<(string, int)> { ("Talk of this kind grows by itself", 8) }; if (w.House(m.HouseId) is not { } h || Deeds.Chair(w) is not { } chair || Who(w) is not { } c) return list;
         if (CaesarSystem.Grievance(w, h) is not null) list.Add(("The house has a grievance", 5)); int like = Opinion.OfHouse(w, h, chair); if (like <= -30) list.Add(($"It hates {chair.Name}", 4)); else if (like >= 20) list.Add(($"It thinks well of {chair.Name}", -10));
         if (chair.Legitimacy >= 70) list.Add(($"{chair.Name} stands high in the Reach", -5)); else if (chair.Legitimacy < 35) list.Add(($"{chair.Name} stands low in the Reach", 4)); if (m.Friends.Count > 0) list.Add(($"{Counted.Cap(Counted.Word(m.Friends.Count))} {(m.Friends.Count == 1 ? "house writes" : "houses write")} back", m.Friends.Count * 2));
         if (c.NatureTraits.Any(x => x is "Loyal" or "Calm" or "Humble")) list.Add(($"{Deeds.First(c)} has little stomach for it", -4)); return list;

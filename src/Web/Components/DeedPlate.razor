@@ -1,6 +1,7 @@
 @using Praetoria.Core.Systems
 @using Praetoria.Core.Commands
 @inject GameClient G
+@implements IDisposable
 @* One thing that may be done about something that has stirred of itself (docs/STIRRINGS.md), as an action plate: its cost inside, what it does and why it cannot be done in the tooltip. Nothing is drawn
    where there is nothing for it to be done about. *@
 @{ var w = G.World!; var d = Deeds.Get(w, Of, Act, Target); }
@@ -12,6 +13,9 @@
            OnClick="() => G.Execute(new DeedCommand(w.ProtagonistId, Of, Act, Target))" /></span>
 }
 @code {
+    protected override void OnInitialized() => G.Changed += Redraw;   // its parameters do not change when the world does
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string Of { get; set; } = "";
     [Parameter] public string Act { get; set; } = "";
     [Parameter] public string Target { get; set; } = "";

@@ -33,3 +33,4 @@
 @media (max-width: 900px) { .st-card { grid-template-columns: 1fr; } .st-line { grid-template-columns: 1fr; } }
 .st-card .ui-val small, .st-rub .ui-val small { margin-left: .5rem; }
 .st-body .ui-meter, .st-rub .ui-meter, .st-town .ui-meter { grid-template-columns: 5.6rem minmax(4rem, 1fr) auto; }
+.st-on { display: inline-flex; align-items: center; gap: .4rem; padding: 0 .8rem; min-height: 1.8667rem; border: 1px solid #6cae99; background: rgba(108, 174, 153, .18); color: var(--ink); font: 600 .9333rem/1 var(--f-ui); }
