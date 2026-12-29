@@ -120,6 +120,7 @@ public static class CourtshipSystem
     public static string? Bar(World w, Character? s, Character? t)
     {
         if (s?.Alive != true || t?.Alive != true) return "no such person";
+        if (s.HouseId.Length == 0 || t.HouseId.Length == 0) return "of no house, and not to be asked for through one";   // a guest, a captain, a master of a hall: people the stirrings make (Deeds.Make)
         if (s.Id == t.Id || s.HouseId == t.HouseId) return "too close";
         if (DynastySystem.AreKin(w, s, t)) return "too close in blood";
         if (s.Sex == "" || t.Sex == "" || s.Sex == t.Sex) return "no heirs could come of it";

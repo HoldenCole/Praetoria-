@@ -164,6 +164,8 @@ deterministic and saves and loads.
 
 ## 3. Known gaps
 
+- **The richest house runs away from a player who does little.** Eighteen years of The New Man, taking the first open answer to every report and giving no orders: the richest other house is worth 5.8 times the player's on the middle seed, where it was about 5.0 in earlier rounds (measured 2026-12-29, seeds 1 to 8). It crept up over several rounds, not in one.
+
 Ranked within each group by how much they hurt play. The list of what the 2026-11-13 fix pass closed is at the end.
 
 **The Republic**

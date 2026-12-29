@@ -34,8 +34,8 @@ public static class WorldKinds
     public const int InHundred = 33, Quiet = 8, OneIn = 5, Lasts = 4, MendCost = 8, MoveMen = 2, UseCredits = 6;
     private static readonly Dictionary<string, Kind> ById = All.ToDictionary(k => k.Id);
 
-    /// <summary>What kind of world a system's is, or null for one like the rest. Never the capital's, and never a place with a rule of its own.</summary>
-    public static Kind? Of(World w, string systemId) => w.Galaxy is { } g && g.System(systemId) is { } s && systemId != g.Capital ? Of(s) : null;
+    /// <summary>What kind of world a system's is, or null for one like the rest. Never the capital's, and none on the small map as it was first drawn, before the open country is laid round it for a saga (UnlitSystem.Open).</summary>
+    public static Kind? Of(World w, string systemId) => w.Galaxy is { } g && g.System(systemId) is { } s && systemId != g.Capital && w.Unlit != null ? Of(s) : null;
     public static Kind? Of(StarSystem s)
     {
         uint h = Deeds.Hash("kind:" + s.Id); if (h % 100 >= InHundred) return null; var fit = All.Where(k => k.Classes.Contains(s.PlanetClass)).ToArray(); return fit.Length == 0 ? null : fit[h / 100 % (uint)fit.Length];

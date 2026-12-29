@@ -68,8 +68,10 @@ public static class Binder
             // Children never fill a role unless the role says something about age (a newborn is not a steward, a rival or a
             // suitor); events about the young opt in with an explicit age constraint on that role.
             bool bindsChildren = role.Constraints.Any(k => k is AgeCondition a && a.Role == role.Name);
+            bool named = role.Constraints.Any(k => k is CharFlagCondition f && f.Role == role.Name && f.Value);
             foreach (var c in world.LivingCharacters())
             {
+                if (!named && c.HouseId.Length == 0 && c.Flags.Contains(Systems.Deeds.MadeChar)) continue;   // a guest, a hired captain, the master of a hall: only the reports about them have them
                 if (used.Contains(c.Id) && !(role.Also && c.Id != world.ProtagonistId)) continue;
                 if (c.Flags.Contains(Systems.DynastySystem.HiddenFlag)) continue;   // fostered away — unreachable (GDD §14 scatter the seed)
                 if (c.HouseId == protagonistHouse && Systems.FleetSystem.Captive(c)) continue;   // one of yours in an enemy's hands is at nobody's table

@@ -94,6 +94,8 @@ public static class Deeds
     public static uint Roll(World w, string what) => Hash(Salt(w) + w.Turn + ":" + what);
     public static string First(Character? c) => c?.Name.Split(' ')[0] ?? "";
     /// <summary>Somebody new to the saga, of no house of it.</summary>
+    /// <summary>On everybody made here: while they are of no house, only a report that asks for them by a flag of theirs may have them (Binder), so that the master of a hall is nobody's visiting cousin.</summary>
+    public const string MadeChar = "stir_made";
     public static Character Make(World w, string id, string flag, int age, string track, int rank, Dictionary<string, int> skills, string[] nature, string surname = "")
     {
         uint h = Hash(Salt(w) + id); string sex = h % 2 == 0 ? "female" : "male", given = "Ansa", family = surname; var names = Of(w)?.Content.Names;
@@ -104,7 +106,7 @@ public static class Deeds
         }
         if (family.Length == 0) family = Surnames[h / 11 % (uint)Surnames.Length];
         var c = new Character { Id = id, Name = $"{given} {family}", Age = age + (int)(h / 7 % 7), Sex = sex, CareerTrack = track, CareerRank = rank, Skills = skills }; foreach (var n in nature) c.NatureTraits.Add(n);
-        w.Characters[id] = c; w.Pools[id] = ActionPools.ForNpc(); if (flag.Length > 0) c.Flags.Add(flag); return c;
+        w.Characters[id] = c; w.Pools[id] = ActionPools.ForNpc(); c.Flags.Add(MadeChar); if (flag.Length > 0) c.Flags.Add(flag); return c;
     }
     private static readonly string[] Surnames = { "Hask", "Orrendale", "Vey", "Tamber", "Colquin", "Drace", "Marl", "Sevrin", "Ostry", "Pellow", "Garrane", "Ibbet", "Corvane", "Lusk", "Thane", "Wex", "Ardry", "Moss", "Keld", "Farrow", "Jessamy", "Rook" };
     public static House? Mine(World w) => w.Protagonist is { } p ? w.House(p.HouseId) : null;

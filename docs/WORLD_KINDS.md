@@ -2,7 +2,7 @@
 
 Built 2026-12-29 (idea 17 of `IDEAS_FROM_OTHER_GAMES.md`). Code: `WorldKinds`. Seen: a sign on the map, the system's window, the ledger, the alerts.
 
-About a third of the worlds that could be are not like the others. Which ones follows from their names on the charts, so the same map always has the same ones; the capital is never one.
+About a third of the worlds that could be are not like the others. Which ones follows from their names on the charts, so the same map always has the same ones; the capital is never one, and a map with no open country round it has none.
 
 | Kind | Makes well, a year | What goes wrong |
 |---|---|---|
