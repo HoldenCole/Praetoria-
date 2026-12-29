@@ -28,7 +28,8 @@ public static class ReadinessBook
     public static string AbroadAgainst(string power) => "abroad:" + power;
 
     /// <summary>The words for a cause, as they follow the figure's name on the fleet card ("dry tanks −45", "the battle of Ember Shoal −20").</summary>
-    public static string Words(string cause) => cause.StartsWith(Battle + ":", StringComparison.Ordinal) ? "the battle of " + cause[(Battle.Length + 1)..]
+    public static string Decree(string name) => "decree:" + name;
+    public static string Words(string cause) => cause.StartsWith("decree:", StringComparison.Ordinal) ? cause[7..] : cause.StartsWith(Battle + ":", StringComparison.Ordinal) ? "the battle of " + cause[(Battle.Length + 1)..]
         : cause.StartsWith("storm:", StringComparison.Ordinal) ? "the storm of " + cause[6..]
         : cause.StartsWith("abroad:", StringComparison.Ordinal) ? "a battle beyond the Reach against " + cause[7..]
         : cause switch

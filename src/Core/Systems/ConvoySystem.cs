@@ -100,7 +100,7 @@ public static class ConvoySystem
                 if (c.HouseId == mine) Lost(w, $"{(PirateSystem.IsPirate(f.OwnerId) ? "Raiders" : w.House(f.OwnerId)?.Name)} took your convoy at {at}, with {what} aboard"); return true;
             }
             int lawless = RegionSystem.StateOf(w, g.System(s)?.RegionId ?? "").Lawlessness;
-            if (Hash($"{c.Id}:{s}") % 1000 < Math.Max(0, lawless - 40) * 0.8) { if (c.HouseId == mine) Lost(w, $"Your convoy did not come out of {at}. {char.ToUpperInvariant(what[0])}{what[1..]} went with it, and nobody there saw anything"); return true; }
+            if (Hash($"{c.Id}:{s}") % 1000 < Math.Max(0, lawless - 40) * 0.8 * Math.Clamp(100 - SenateActs.Reach(w, EdictSystem.ConvoySafety), 0, 200) / 100.0) { if (c.HouseId == mine) Lost(w, $"Your convoy did not come out of {at}. {char.ToUpperInvariant(what[0])}{what[1..]} went with it, and nobody there saw anything"); return true; }
         }
         return false;
     }

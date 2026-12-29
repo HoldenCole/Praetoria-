@@ -107,7 +107,7 @@ public sealed partial class SenateSystem
     public static int FollowWithin(Motion m, Faction f) => m.Lines.ContainsKey(f.Id) ? LineWithin : FollowWithinLean;
     /// <summary>The same, and one more where the player who leads the bench has fed it at the house's table or whipped it house by house
     /// before this count (FactionSystem.Followed): the table brings a member that leans a little the other way over.</summary>
-    public static int FollowWindow(World w, Motion m, Faction f) => FollowWithin(m, f) + FactionSystem.Followed(w, f, m, out _);
+    public static int FollowWindow(World w, Motion m, Faction f) => FollowWithin(m, f) + FactionSystem.Followed(w, f, m, out _) + PolicySystem.Modifier(w, SenateActs.Of(w), f.LeaderHouseId, "bench_follow");
     /// <summary>A count this far or nearer to the forecast made as the year opened is counted near it (the soak's figure); one further than
     /// <see cref="MovedFar"/> names its movers.</summary>
     public const int NearForecast = 10, MovedFar = 20;

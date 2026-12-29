@@ -78,7 +78,7 @@ public static class SenateActs
     /// <summary>The cap on one loan: it binds the lender where the lender is of the Reach, and the counting-houses (lender "") where the
     /// borrower is, for they lend on the borrower's own worlds. A house that has broken away lends as it likes, and borrows of the
     /// counting-houses as it always did; a house of the Reach may not lend to it above the cap (docs/BREAKAWAY.md).</summary>
-    public static int LoanCap(World w, string lenderId, string borrowerId) => w.OfTheReach(lenderId.Length == 0 ? borrowerId : lenderId) ? LoanCap(w) : 0;
+    public static int LoanCap(World w, string lenderId, string borrowerId) => w.OfTheReach(lenderId.Length == 0 ? borrowerId : lenderId) && !LawLife.BreaksEffect(w, lenderId, LoanRateCap) ? LoanCap(w) : 0;
     /// <summary>A lender's terms under the cap: the rate cut to it, and the limit cut in the same proportion (a lender who may charge
     /// two thirds of what it would lends two thirds of what it would), in whole steps and never less than one. Only the lenders the
     /// cap binds for this borrower (<see cref="LoanCap(World, string, string)"/>).</summary>
@@ -110,7 +110,7 @@ public static class SenateActs
     public static string? LendRefusal(World w, int ratePct) =>
         LoanCap(w) is > 0 and var cap && ratePct > cap ? $"{LawName(w, LoanRateCap)} allows no more than {cap} in the hundred, and this is {ratePct}" : null;
     /// <summary>The same for this lender: a house that has broken away is not bound by the cap, whoever it lends to.</summary>
-    public static string? LendRefusal(World w, string lenderId, int ratePct) => w.OfTheReach(lenderId) ? LendRefusal(w, ratePct) : null;
+    public static string? LendRefusal(World w, string lenderId, int ratePct) => w.OfTheReach(lenderId) && !LawLife.BreaksEffect(w, lenderId, LoanRateCap) ? LendRefusal(w, ratePct) : null;
 
     // ---------------------------------------------------------------- canvassing
 
@@ -146,8 +146,8 @@ public static class SenateActs
     public static double CornerCap(World w) => Reach(w, CornerPremiumCap) is > 0 and var pct ? pct / 100.0 : double.MaxValue;
     public static bool CornersBroken(World w) => Reach(w, CornerForcedSale) > 0;
     /// <summary>The same for the house that holds the corner: the law binds a holder of the Reach, and not one that has broken away (docs/BREAKAWAY.md).</summary>
-    public static double CornerCap(World w, string holderId) => w.OfTheReach(holderId) ? CornerCap(w) : double.MaxValue;
-    public static bool CornersBroken(World w, string holderId) => w.OfTheReach(holderId) && CornersBroken(w);
+    public static double CornerCap(World w, string holderId) => w.OfTheReach(holderId) && !LawLife.BreaksEffect(w, holderId, CornerPremiumCap) ? CornerCap(w) : double.MaxValue;
+    public static bool CornersBroken(World w, string holderId) => w.OfTheReach(holderId) && CornersBroken(w) && !LawLife.BreaksEffect(w, holderId, CornerForcedSale);
     /// <summary>The most a house may keep of a good under the law against engrossing: one short of what the price would feel.</summary>
     public static int MayKeep(int all) => Math.Max(CornerSystem.LeastUnits - 1, (all - 1) / 3);
 
@@ -176,15 +176,15 @@ public static class SenateActs
     /// <summary>What the chair is paid for each company hired out, in the books' hundreds; 0 where none is asked.</summary>
     public static int CompanyFee(World w) => CompaniesForbidden(w) ? 0 : Math.Max(0, Reach(w, CompanyLicence));
     /// <summary>The same for the house that hires its fleet out: the law binds a house of the Reach, and not one that has broken away (docs/BREAKAWAY.md).</summary>
-    public static bool CompaniesForbidden(World w, string hirerId) => w.OfTheReach(hirerId) && CompaniesForbidden(w);
-    public static int CompanyFee(World w, string hirerId) => w.OfTheReach(hirerId) ? CompanyFee(w) : 0;
+    public static bool CompaniesForbidden(World w, string hirerId) => w.OfTheReach(hirerId) && CompaniesForbidden(w) && !LawLife.BreaksEffect(w, hirerId, CompanyBan);
+    public static int CompanyFee(World w, string hirerId) => w.OfTheReach(hirerId) && !LawLife.BreaksEffect(w, hirerId, CompanyLicence) ? CompanyFee(w) : 0;
 
     // ---------------------------------------------------------------- trade between houses
 
     public static bool StapleInForce(World w) => Reach(w, TradeBan) > 0;
     /// <summary>Does the staple forbid a private sale between these two? It does where either is of the Reach: a house of the Reach may
     /// not deal off the exchanges, and so not with a house that has broken away either; two that have broken away deal as they please.</summary>
-    public static bool StapleBetween(World w, string a, string b) => StapleInForce(w) && (w.OfTheReach(a) || w.OfTheReach(b));
+    public static bool StapleBetween(World w, string a, string b) => StapleInForce(w) && (w.OfTheReach(a) || w.OfTheReach(b)) && !LawLife.BreaksEffect(w, a, TradeBan) && !LawLife.BreaksEffect(w, b, TradeBan);   // one of the two who breaks it is enough
     public static int TradeLevy(World w) => StapleInForce(w) ? 0 : Math.Clamp(Reach(w, TradeLevyPct), 0, 90);
     /// <summary>What the chair takes of a sale between two houses, out of what the seller is paid, in single credits (docs/MONEY.md):
     /// its share of the sale exactly, so that a levy of 10 in the hundred takes 20 credits of a sale of 200. Nothing where the chair's
@@ -192,7 +192,7 @@ public static class SenateActs
     /// the Reach. <paramref name="credits"/> is the sale in the books' hundreds.</summary>
     public static int LevyOn(World w, House seller, int credits)
     {
-        int pct = TradeLevy(w); if (pct <= 0 || credits < 1 || !w.OfTheReach(seller.Id)) return 0;
+        int pct = TradeLevy(w); if (pct <= 0 || credits < 1 || !w.OfTheReach(seller.Id) || LawLife.BreaksEffect(w, seller.Id, TradeLevyPct)) return 0;
         var chair = RegionSystem.CapitalHolder(w); if (chair == null || chair.Id == seller.Id) return 0;
         return credits * Money.PerUnit * pct / 100;
     }

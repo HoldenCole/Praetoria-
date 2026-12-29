@@ -1,5 +1,5 @@
 {
-  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's dues (the exchange.json tax policies). `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
+  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's dues (the exchange.json tax policies). A region's, a house's and a world's law may be defied by an estate that hates it more than the house can hold (docs/LAW_AND_OFFICE.md); `legitimacy` on an option is what the house must have to set it; `breaking` on an Act of the Senate says what a house does that breaks it. `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
   "laws": [
     { "id": "tithe", "name": "The Dues", "category": "Taxation", "scope": "house", "cost": 1, "cooldown": 6, "taxPolicy": true,
       "description": "The collector at the door with the house's tally. What the house takes from its worlds: customary dues are what everyone expects; harsh ones pay and are hated; a lenient one calms and costs.",
@@ -118,7 +118,7 @@
       "options": [
         { "id": "loose", "name": "A loose bench", "default": true },
         { "id": "reform", "name": "A reform platform", "effects": { "senate_weight": 1 }, "opinions": { "commons": 10, "old_blood": -10 } },
-        { "id": "tradition", "name": "A platform of tradition", "effects": { "senate_weight": 1 }, "opinions": { "old_blood": 10, "commons": -10 } }
+        { "id": "tradition", "name": "A platform of tradition", "effects": { "legitimacy_per_5": 1 }, "opinions": { "old_blood": 10, "commons": -10 } }
       ] },
     { "id": "common_law", "name": "The Common Law", "category": "Justice", "scope": "senate", "reach": true, "cost": 3, "cooldown": 10,
       "description": "A judge riding the packet from world to world, or none. Whose courts sit on the lanes of the Reach: local courts please the houses and the frontier; the Reach's assizes calm the lanes and gall every house that liked its own gallows.",
@@ -148,6 +148,7 @@
         { "id": "heavy", "name": "A heavy levy", "effects": { "exchange_levy_pct": 15 }, "opinions": { "merchants": -25, "commons": 10, "magistrates": 5 } }
       ] },
     { "id": "levy_of_the_reach", "name": "The Levy of the Reach", "category": "Military", "scope": "senate", "reach": true, "cost": 3, "cooldown": 10,
+      "breaking": "the house's worlds send what men they always sent",
       "description": "The Senate's recruiters in every village square. Whether the Reach raises crews in common. The Reach's levy fills every yard and empties every village.",
       "options": [
         { "id": "no_common_levy", "name": "No common levy", "effects": { "manpower_per_world": -1 }, "opinions": { "commons": 10, "officers": -10 } },
@@ -211,6 +212,7 @@
       ]
     },
     { "id": "usury", "name": "The Usury Law", "category": "Money", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house lends at what rate it likes",
       "description": "The rate written into the bond, and a magistrate who reads it. What a lender may charge: freedom of contract leaves the rate to the two who agree it. A cap makes money cheaper for whoever can still get it: a lender who may charge less lends less, and no house may lend another above the cap.",
       "options": [
         { "id": "free", "name": "Freedom of contract", "default": true },
@@ -225,6 +227,7 @@
         { "id": "free", "name": "Money is free", "effects": { "canvass_law": -1 }, "opinions": { "merchants": 10, "commons": 5, "old_blood": -10, "magistrates": -5 } }
       ] },
     { "id": "forestalling", "name": "The Law against Forestalling", "category": "Trade", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house keeps as much of a good as it can buy, and its corner's price",
       "description": "Warehouses full and the market stalls empty. Whether a house may buy up a good to raise its price: a free market lets a corner earn what it can. A capped premium leaves the corner standing and takes most of its profit. Where engrossing is forbidden, a house that holds half of a good is made to sell down to under a third of it.",
       "options": [
         { "id": "free_market", "name": "A free market", "default": true },
@@ -232,6 +235,7 @@
         { "id": "forbidden", "name": "Engrossing forbidden", "effects": { "corner_forced_sale": 1 }, "opinions": { "commons": 10, "magistrates": 10, "merchants": -10, "old_blood": -10 } }
       ] },
     { "id": "hired_companies", "name": "The Law of Hired Companies", "category": "Military", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house hires its fleets out with no licence and no leave",
       "description": "Captains drinking in a port, waiting to be bought. Whether a house may hire its fleets out to another house's war: free, any house may. Licensed, it pays the chair for each company and is thought less ill of for it. Forbidden, no fleet is hired out, the companies come home, and the lanes are the quieter.",
       "options": [
         { "id": "free", "name": "Free companies", "default": true },
@@ -239,6 +243,7 @@
         { "id": "forbidden", "name": "Hired companies forbidden", "effects": { "company_ban": 1, "lawlessness_drift": -1 }, "opinions": { "magistrates": 10, "merchants": 5, "commons": 5, "officers": -15, "frontier": -10 } }
       ] },
     { "id": "corn_law", "name": "The Corn Law", "category": "Land and bread", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house pays nothing to the dole on its own worlds, and they get no bread by it",
       "description": "A queue at the granary door, tokens in hand. Whether the commons of every world are fed at the houses' cost: corn at a fixed price calms every world and costs every house a hundred credits a world each year. The free dole calms them twice as much at twice the cost.",
       "options": [
         { "id": "none", "name": "No dole", "default": true },
@@ -246,6 +251,7 @@
         { "id": "free_corn", "name": "The free dole", "effects": { "unrest_drift": -2, "credits_per_world": -2 }, "opinions": { "commons": 15, "merchants": -10, "old_blood": -10, "magistrates": -5 } }
       ] },
     { "id": "land_law", "name": "The Land Law", "category": "Land and bread", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the land on the house's own worlds is held as it always was",
       "description": "Fences across the common, or surveyors marking out plots. Who holds the public land of every world: the great estates are worked hard and well, and empty the villages. Allotments fill a world with smallholders and veterans, who are many and poor.",
       "options": [
         { "id": "great_estates", "name": "The great estates confirmed", "effects": { "prosperity_drift": 2, "pop_growth": -1 }, "opinions": { "old_blood": 15, "merchants": 5, "commons": -15, "officers": -5 } },
@@ -253,6 +259,7 @@
         { "id": "allotments", "name": "Land for settlers and veterans", "effects": { "pop_growth": 1, "prosperity_drift": -2 }, "opinions": { "commons": 10, "officers": 5, "frontier": 5, "old_blood": -15, "merchants": -5 } }
       ] },
     { "id": "law_of_service", "name": "The Law of Service", "category": "Military", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house's crews serve the old term",
       "description": "The years written on a rating's papers. How long a crew serves in any fleet of the Reach: short service is cheap and green, and the hands go home as they learn their work. Long service keeps trained crews at their stations and has to be paid for.",
       "options": [
         { "id": "short", "name": "Short service", "effects": { "fleet_upkeep_pct": -25, "readiness": -2 }, "opinions": { "commons": 10, "merchants": 5, "officers": -15 } },
@@ -260,6 +267,7 @@
         { "id": "long", "name": "Long service", "effects": { "fleet_upkeep_pct": 25, "readiness": 3 }, "opinions": { "officers": 15, "commons": -10, "merchants": -5 } }
       ] },
     { "id": "navigation_act", "name": "The Navigation Act", "category": "Trade", "scope": "senate", "reach": true, "cost": 3, "cooldown": 6,
+      "breaking": "the house sells to other houses as it likes, and pays no levy on it",
       "description": "Two houses' freighters lashed together in orbit, swapping cargo with no clerk in sight. Whether houses may deal with one another out of their own stores: free, they do, and no caravaneer stands between them. A levy sends a tenth of every such sale to the chair. The staple forbids them: goods are bought and sold on the exchanges, and every chokepoint takes more for the traffic.",
       "options": [
         { "id": "free", "name": "Free dealing between houses", "default": true },
@@ -279,6 +287,64 @@
         { "id": "old_worlds", "name": "Citizens of the old worlds only", "effects": { "region_allegiance": -8 }, "opinions": { "old_blood": 10, "commons": 5, "frontier": -15 } },
         { "id": "customary", "name": "The customary citizenship", "default": true },
         { "id": "whole_reach", "name": "Citizenship for the whole Reach", "effects": { "region_allegiance": 8 }, "opinions": { "frontier": 15, "old_blood": -15, "commons": -5 } }
+      ] },
+
+    { "id": "authority", "name": "The Head's Word", "category": "Order", "scope": "house", "cost": 2, "cooldown": 8,
+      "description": "How far the head's word goes without anyone asking why. A house ruled by its kin is slow and fond of itself; one ruled by a single voice is obeyed, and watched. It sets how firmly the house's other laws are kept when an estate hates one of them.",
+      "options": [
+        { "id": "kin_council", "name": "A council of the kin", "effects": { "law_grip": -6, "court_loyalty": 2 }, "opinions": { "old_blood": 8, "commons": 5, "officers": -5 } },
+        { "id": "customary", "name": "The customary word", "default": true },
+        { "id": "strong_hand", "name": "A strong hand", "legitimacy": 35, "effects": { "law_grip": 8, "court_loyalty": -1 }, "opinions": { "magistrates": 8, "officers": 5, "old_blood": -10 } },
+        { "id": "sole_word", "name": "One word, and no other", "legitimacy": 60, "effects": { "law_grip": 16, "edict_limit": 1, "court_loyalty": -3 }, "opinions": { "officers": 10, "old_blood": -20, "commons": -12 } }
+      ] },
+    { "id": "schooling", "name": "The Children of the House", "category": "The household", "scope": "house", "cost": 1, "cooldown": 8,
+      "description": "Where the young of the house learn what they know. Masters cost money on every world, and are worth it in fifteen years. Sent early to the yards and the barracks they earn their keep, and know less.",
+      "options": [
+        { "id": "early_to_work", "name": "Early to work", "effects": { "manpower_per_world": 1, "schooling": -1 }, "opinions": { "officers": 8, "merchants": 4, "commons": -10 } },
+        { "id": "customary", "name": "The customary lessons", "default": true },
+        { "id": "house_school", "name": "A school on every world", "effects": { "schooling": 1, "credits_per_world": -1 }, "opinions": { "magistrates": 10, "commons": 8, "old_blood": -10 } }
+      ] },
+    { "id": "militia", "name": "Arms in the House", "category": "Military", "scope": "world", "cost": 1, "cooldown": 6,
+      "description": "Whether the people of the house's worlds may keep a rifle over the door. Where they do, a siege takes a year longer and raiders think twice; so does the collector.",
+      "options": [
+        { "id": "disarmed", "name": "Arms handed in", "effects": { "unrest_drift": -1, "siege_years": -1 }, "opinions": { "magistrates": 10, "old_blood": 5, "frontier": -15, "commons": -5 } },
+        { "id": "customary", "name": "The customary arms", "default": true },
+        { "id": "armed", "name": "A rifle over every door", "effects": { "siege_years": 1, "lawlessness_drift": -1, "unrest_drift": 1 }, "opinions": { "frontier": 15, "commons": 5, "magistrates": -12, "old_blood": -10 } }
+      ] },
+    { "id": "bench_discipline", "name": "The Bench's Discipline", "category": "Order", "scope": "bench", "cost": 1, "cooldown": 6,
+      "description": "How a bench is kept to its line. A member on a loose rein votes as it pleases; one that is whipped comes over when it leans a little the other way, and the leader's own house is thought the harder for it.",
+      "options": [
+        { "id": "free_votes", "name": "Every vote free", "effects": { "legitimacy_per_5": 1, "bench_follow": -1 }, "opinions": { "commons": 8, "old_blood": -6 } },
+        { "id": "customary", "name": "The customary whip", "default": true },
+        { "id": "whipped", "name": "A three-line whip", "effects": { "bench_follow": 1, "legitimacy_per_5": -1 }, "opinions": { "magistrates": 8, "commons": -8 } }
+      ] },
+    { "id": "convoys", "name": "Orders for the Merchant Lanes", "category": "Military", "scope": "office:admiral", "cost": 2, "cooldown": 8, "reach": true,
+      "description": "What the Admiral's captains do about merchant ships. Escorted, fewer convoys are lost and every fleet of the Reach pays a little for it. Left alone, the hulls are cheaper and the lanes are longer.",
+      "options": [
+        { "id": "left_alone", "name": "Every ship for itself", "effects": { "convoy_safety": -40, "fleet_upkeep_pct": -5 }, "opinions": { "merchants": -12, "officers": 5, "frontier": 5 } },
+        { "id": "customary", "name": "The customary patrols", "default": true },
+        { "id": "escorted", "name": "Escorts for hire to all", "effects": { "convoy_safety": 50, "fleet_upkeep_pct": 5 }, "opinions": { "merchants": 15, "officers": -4, "frontier": -6 } }
+      ] },
+    { "id": "granaries", "name": "The House's Granaries", "category": "The council", "scope": "post:steward", "cost": 1, "cooldown": 6,
+      "description": "What the steward does with a good harvest. Sold down, it is money on every world this year. Kept, it is a full bin in a bad one, and people can see it is full.",
+      "options": [
+        { "id": "sold_down", "name": "Sold down", "effects": { "credits_per_world": 1, "unrest_drift": 1 }, "opinions": { "merchants": 8, "commons": -12 } },
+        { "id": "customary", "name": "The customary bins", "default": true },
+        { "id": "kept_full", "name": "Kept full to the hatch", "effects": { "credits_per_world": -1, "unrest_drift": -1, "pop_growth": 1 }, "opinions": { "commons": 10, "merchants": -8 } }
+      ] },
+    { "id": "drill", "name": "The Marshal's Drill", "category": "The council", "scope": "post:marshal", "cost": 1, "cooldown": 6,
+      "description": "How hard the marshal works the house's crews. Easy drill sends hands home to the worlds that raised them. Hard drill keeps them, and keeps them sharp.",
+      "options": [
+        { "id": "easy", "name": "Easy drill", "effects": { "readiness": -3, "manpower_per_world": 1 }, "opinions": { "commons": 8, "officers": -10 } },
+        { "id": "customary", "name": "The customary drill", "default": true },
+        { "id": "hard", "name": "Hard drill", "effects": { "readiness": 4, "manpower_per_world": -1 }, "opinions": { "officers": 10, "commons": -8 } }
+      ] },
+    { "id": "petitions", "name": "Petitions to the House", "category": "The council", "scope": "post:chancellor", "cost": 1, "cooldown": 6,
+      "description": "Who gets past the chancellor. A hall that hears everybody has quieter worlds and a tired, short-tempered household. A hall that asks for it in writing keeps its evenings.",
+      "options": [
+        { "id": "in_writing", "name": "In writing only", "effects": { "court_loyalty": 2, "unrest_drift": 1 }, "opinions": { "old_blood": 8, "commons": -12 } },
+        { "id": "customary", "name": "The customary days", "default": true },
+        { "id": "all_heard", "name": "Everyone heard", "effects": { "court_loyalty": -2, "unrest_drift": -1 }, "opinions": { "commons": 12, "old_blood": -8 } }
       ] }
   ]
 }

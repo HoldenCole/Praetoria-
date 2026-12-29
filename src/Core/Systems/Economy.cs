@@ -64,8 +64,8 @@ public sealed class Economy
     public TradeRules? Trade { get; set; }
     // one table of the house's laws for the length of a ledger: a ledger asks for dozens of keys
     private PolicySystem.HouseLaw? _law; private string _lawHouse = "";
-    private int Law(World w, string houseId, string key, string? regionId = null) =>
-        _law != null && _lawHouse == houseId ? _law.Get(key, regionId) : PolicySystem.Modifier(w, Policies, houseId, key, regionId);
+    private int Law(World w, string houseId, string key, string? regionId = null) => EdictSystem.InRegion(w, regionId, key) + (   // and the decrees of the region (docs/LAW_AND_OFFICE.md)
+        _law != null && _lawHouse == houseId ? _law.Get(key, regionId) : PolicySystem.Modifier(w, Policies, houseId, key, regionId));
     /// <summary>The law of the Reach on a house: it falls only on the houses of the Reach, laws and Reach-wide edicts alike, and not on one
     /// that has broken away (docs/BREAKAWAY.md, docs/EDICTS.md).</summary>
     private int ReachLaw(World w, string key, string houseId) => PolicySystem.ReachModifierFor(w, Policies, key, houseId);
@@ -664,7 +664,9 @@ public sealed class Economy
         Add((tax?.Name ?? "Customary dues").ToLowerInvariant(), tax?.UnrestDrift ?? 0);
         if (world.Galaxy != null && holding.SystemId.Length > 0) Add($"where it lies (the {world.Galaxy.RingOf(holding.SystemId)})", world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)).UnrestDrift);
         if (holding.Buildings.Contains(GranaryId)) Add("the public granary", -GranaryCalm);
-        Add("the laws of the house", Law(world, house.Id, "unrest_drift", lawRegion));
+        Add("the laws of the house", Law(world, house.Id, "unrest_drift", lawRegion) - EdictSystem.InRegion(world, lawRegion, "unrest_drift"));
+        foreach (var (decree, by) in EdictSystem.CausesIn(world, lawRegion, "unrest_drift")) Add(decree, by);
+        foreach (var defied in LawLife.DefiedLaws(world, Policies, house.Id)) Add($"{Counted.Lower(defied.Name)}, defied", LawLife.UnrestEach);   // docs/LAW_AND_OFFICE.md
         Add("the law of the Reach", ReachLaw(world, "unrest_drift", house.Id));
         foreach (var (what, by) in LocalLawSystem.Causes(Policies, holding, "unrest_drift")) Add(what, by);   // the law of this one world (docs/POLITICS.md, "Local law")
         if (holding.IsPlanet && world.PlanetOf(holding.SystemId) == holding) Add("the works of the system", SystemWorks.Unrest(world, _catalog, holding.SystemId));

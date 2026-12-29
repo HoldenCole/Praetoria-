@@ -101,7 +101,7 @@ public static class TradeTermsOf
                     if (e.Domain.Length == 0 && e.Effects.GetValueOrDefault(Key) is var v and not 0) parts.Add(new(e.Name, v, "an edict on the whole Reach"));
             }
             foreach (var law in cat.Laws.Where(l => !l.Reach))
-                if (PolicySystem.HoldsScope(w, houseId, law.Scope) && PolicySystem.Option(w, cat, houseId, law.Id) is { } o && o.Effects.GetValueOrDefault(Key) is var v and not 0)
+                if (PolicySystem.HoldsScope(w, houseId, law.Scope) && PolicySystem.InEffect(w, cat, houseId, law) is { } o && o.Effects.GetValueOrDefault(Key) is var v and not 0)
                     parts.Add(new(o.Name, v, $"your {law.Name.ToLowerInvariant()} law"));
             if (!World.Outsider(houseId))
                 foreach (var e in cat.Estates)

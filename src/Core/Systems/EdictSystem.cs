@@ -19,13 +19,14 @@ namespace Praetoria.Core.Systems;
 /// issuer's house loses standing for it; under a throne or emergency powers there is no annulment. Other houses and magistrates issue
 /// edicts for plain reasons, through the same command. RNG-free: what others do is decided by a hash of ids and the year.
 /// </summary>
-public static class EdictSystem
+public static partial class EdictSystem
 {
     public const string Head = "head", State = "state", Praetor = "praetor", Aedile = "aedile", Powers = "powers";
-    public static readonly string[] Issuers = { Head, State, Praetor, Aedile, Powers };
+    public static readonly string[] Issuers = { Head, Region, Bench, PostPrefix + "steward", PostPrefix + "marshal", PostPrefix + "chancellor", PostPrefix + "spymaster", PostPrefix + "envoy", PostPrefix + "advocate",
+        Judge, Governor, Officer, Quaestor, Aedile, Praetor, Admiral, Treasurer, Speaker, State, Powers, Throne };
     public const string DebtsStayed = "debts_stayed", CourtProof = "court_proof", PriceCeiling = "price_ceiling", SenateCowed = "senate_cowed";
     public const string AnnulKind = "annul";
-    /// <summary>The most edicts one person may have in force at once.</summary>
+    /// <summary>The most edicts one person may have in force at once from one position (<see cref="MostFor"/>).</summary>
     public const int MaxPerIssuer = 2;
     /// <summary>What an edict struck down by the Senate costs its issuer's house in standing.</summary>
     public const int AnnulledStanding = 3;
@@ -61,7 +62,7 @@ public static class EdictSystem
         Head => "the head of a house, over its own worlds",
         State => "a consul, the Emperor, or the head of the house that holds the capital while no consul sits",
         Praetor => "a sitting praetor", Aedile => "a sitting aedile",
-        Powers => "the holder of the emergency powers, or the Emperor", _ => issuer
+        Powers => "the holder of the emergency powers, or the Emperor", _ => JobName(issuer)
     };
 
     private static Character? EmperorHead(World w) => ThroneSystem.Emperor(w) is { } e ? Economy.HeadOf(w, e) : null;
@@ -88,11 +89,11 @@ public static class EdictSystem
                 if (EmperorHead(w)?.Id == c.Id) return "the " + Pronoun.Monarch(c);
                 return EmergencySystem.Holder(w)?.Id == c.Id ? "holder of the emergency powers" : null;
         }
-        return null;
+        return JobOf(w, c, house, issuer);
     }
 
     /// <summary>Does the person who issued an edict still hold the position it was issued from?</summary>
-    public static bool StillHolds(World w, Edict e) => w.Char(e.IssuerId) is { } c && c.HouseId == e.IssuerHouseId && PositionOf(w, c, e.Issuer) != null;
+    public static bool StillHolds(World w, Edict e) => w.Char(e.IssuerId) is { } c && c.HouseId == e.IssuerHouseId && PositionOf(w, c, e.Issuer) != null && (RegionIn(e) is not { } r || RegionsOf(w, c, e.Issuer).Contains(r));
 
     // ---------------------------------------------------------------- what is in force, read by the rules
 
@@ -146,7 +147,7 @@ public static class EdictSystem
         return $"{by?.Name ?? w.House(e.IssuerHouseId)?.Name ?? "the holder"} rules by decree until year {e.Until}: no house but {(by != null ? Pronoun.Hers(by) : w.House(e.IssuerHouseId) != null ? "its own" : "theirs")} may move a motion";
     }
     /// <summary>Does an edict touch this house: it falls on the whole Reach, or on the house's worlds, or names it, or the house issued it.</summary>
-    public static bool Touches(Edict e, string? houseId) => houseId != null && (e.Domain.Length == 0 || e.Domain == houseId || e.TargetId == houseId || e.IssuerHouseId == houseId);
+    public static bool Touches(World w, Edict e, string? houseId) => houseId != null && (e.Domain.Length == 0 || e.Domain == houseId || RegionIn(e) is { } r && w.HoldingsOf(houseId).Any(h => w.Galaxy?.System(h.SystemId)?.RegionId == r) || e.TargetId == houseId || e.IssuerHouseId == houseId);
 
     // ---------------------------------------------------------------- the short good
 
@@ -174,8 +175,8 @@ public static class EdictSystem
             {
                 "unrest" => $"unrest {Signed(v)} on {where}",
                 "prosperity" => $"prosperity {Signed(v)} on {where}",
-                "lawlessness" => $"lawlessness {Signed(v)} in {(d.Reach ? "every region" : "the regions of the house's worlds")}",
-                "allegiance" => $"allegiance to the capital {Signed(v)} in {(d.Reach ? "every region" : "the regions of the house's worlds")}",
+                "lawlessness" => $"lawlessness {Signed(v)} in {RegionsSaid(d)}",
+                "allegiance" => $"allegiance to the capital {Signed(v)} in {RegionsSaid(d)}",
                 "manpower_per_world" => $"{Signed(v)} manpower from each of {where}, for the house that holds it",
                 "credits_per_world" => $"{Money.Signed(v)} credits from each of {where}, for the house that holds it",
                 "legitimacy" => $"the issuer's house {(v > 0 ? "gains" : "loses")} {Math.Abs(v)} legitimacy",
@@ -183,7 +184,7 @@ public static class EdictSystem
                 "regard" => $"every other head thinks {Signed(v)} of the issuer",
                 "requisition" => $"every other house of the Reach sends {v} manpower to the issuer's",
                 "confiscate" => $"half the treasury of the house named, up to {Money.Credits(v)}, goes to the issuer's house; it loses {ProscribedStanding} legitimacy, and its head thinks {Signed(ProscribedRegard)} of the issuer",
-                _ => $"{k.Replace('_', ' ')} {Signed(v)}"
+                _ => JobSays(k, v) ?? $"{k.Replace('_', ' ')} {Signed(v)}"
             });
         return string.Join("; ", parts);
     }
@@ -199,7 +200,21 @@ public static class EdictSystem
                 "pop_growth" => $"the people grow {Economy.GrowthSaid(v)} on each of {where}",   // a point of growth is a share of the people (Economy.Grow)
                 "credits_per_world" => $"{(v < 0 ? "−" + Money.Show(-v) : Money.Signed(v))} credits a year from each of {where}",   // the same minus sign as every other figure here
                 "manpower_per_world" => $"{Signed(v)} manpower a year from each of {where}",
-                "lawlessness_drift" => $"lawlessness {Signed(v)} a year in {(reach ? "every region" : "the regions it holds")}",
+                "lawlessness_drift" => $"lawlessness {Signed(v)} a year in {(reach ? "every region" : where == RegionWorlds ? "the region" : "the regions it holds")}",
+                "allegiance_drift" => $"allegiance to the capital {Signed(v)} a year in {(where == RegionWorlds ? "the region" : "the regions it holds")}",
+                ConvoySafety => $"{v} in the hundred of the danger to every convoy taken away",
+                "fleet_upkeep_pct" => $"{Signed(v)}% on what {(reach ? "every fleet of the Reach" : "the house's fleets")} cost",
+                "readiness" => $"{(reach ? "every fleet of the Reach" : "the house's fleets")} {Signed(v)} readiness a year",
+                "venture_yield_pct" => $"{Signed(v)}% on what {(reach ? "every house's" : "the house's")} ventures earn",
+                "senate_weight" => $"{Signed(v)} to the house's votes in the Senate",
+                "informers_reach" => $"the informers {Signed(v)} surer",
+                "informers_cost" => $"{Money.Credits(v)} a year to the informers",
+                "envoy_gain" => $"{Signed(v)} to what an envoy's visit wins",
+                "envoy_cost" => $"{Money.Credits(v)} a year at the envoy's table",
+                "counsel_edge" => $"the advocate {Signed(v)} stronger in court",
+                "counsel_cost" => $"{Money.Credits(v)} a year to the advocate's clerks",
+                "siege_years" => $"a siege of the house's worlds takes {Counted.Years(v)} longer",
+                "bench_follow" => $"members of the bench follow its leader when they lean {v} more the other way",
                 "tolls_bonus" => $"{Money.Signed(v)} credits on every toll",
                 "market_price_pct" => $"{Signed(v)}% on what every house {(reach ? "of the Reach " : "")}pays the exchanges",
                 "court_wage" => $"{(v < 0 ? "−" : "+")}{Money.Coin(Math.Abs(v))} a year on the wage of each place in the house's court",
@@ -214,7 +229,9 @@ public static class EdictSystem
         return string.Join("; ", parts);
     }
     /// <summary>Where an edict falls, in words.</summary>
-    public static string Where(EdictDef d) => d.Reach ? "every world of the Reach" : "the house's worlds";
+    public static string Where(EdictDef d) => d.Reach ? "every world of the Reach" : d.Regional ? RegionWorlds : "the house's worlds";
+    private const string RegionWorlds = "every world of the region";
+    private static string RegionsSaid(EdictDef d) => d.Reach ? "every region" : d.Regional ? "the region" : "the regions of the house's worlds";
     /// <summary>What an edict costs, in words.</summary>
     public static string CostSays(EdictDef d) => string.Join(" and ", new[] { d.Influence > 0 ? $"{d.Influence} influence" : "", d.Credits > 0 ? Money.Credits(d.Credits) : "" }.Where(s => s.Length > 0)) is { Length: > 0 } c ? c : "nothing";
     /// <summary>The whole of it, for a button's title: the cost, what it does at once and while it lasts, how long, who minds.</summary>
@@ -222,7 +239,7 @@ public static class EdictSystem
     {
         string now = NowSays(d, Where(d)), fx = EffectsSay(d, Where(d), good);
         string minds = policies == null || d.Opinions.Count == 0 ? "" : " The estates: " + string.Join(", ", d.Opinions.OrderByDescending(kv => Math.Abs(kv.Value)).Select(kv => $"{(policies.Estate(kv.Key)?.Name ?? kv.Key).Replace("The ", "")} {Signed(kv.Value)}")) + ".";
-        return $"Costs {CostSays(d)}. " + (now.Length > 0 ? Upper(now) + ", at once. " : "") + (fx.Length > 0 ? $"For {Counted.Years(d.Years)}: {fx}." : $"It lasts {Counted.Years(d.Years)}.") + minds
+        return $"Costs {CostSays(d)}. " + (now.Length > 0 ? Upper(now) + ", at once. " : "") + (fx.Length > 0 ? $"For {Counted.Years(d.Years)}: {fx}." : d.Years == 0 ? "It is done once, and nothing stands." : $"It lasts {Counted.Years(d.Years)}.") + minds
             + (d.Annullable ? " The Senate may strike it down." : "") + (d.Outlives ? " It stands if you leave the position, and cannot be taken back." : "");
     }
     /// <summary>An edict in force, named as the chamber and the chronicle name it.</summary>
@@ -237,12 +254,13 @@ public static class EdictSystem
         if (actor?.Alive != true || w.House(actor.HouseId) is not { } house) return "no house";
         var d = content.Edicts.Def(defId); if (d == null) return "no such edict";
         if (PositionOf(w, actor, d.Issuer) == null) return $"only {PositionName(d.Issuer)} may issue it";
-        string domain = d.Reach ? "" : house.Id;
-        if (!d.Reach && !w.HoldingsOf(house.Id).Any(h => h.IsPlanet)) return "the house holds no world for it to fall on";
-        if (w.Edicts.FirstOrDefault(e => e.DefId == d.Id && e.Domain == domain) is { } same) return $"{Lower(d.Name)} is in force already{(d.Reach ? "" : " on the house's worlds")}, until year {same.Until}";
+        string domain = DomainOf(w, actor, d, targetId);
+        if (!d.Reach && !d.Regional && d.Issuer != Bench && !w.HoldingsOf(house.Id).Any(h => h.IsPlanet)) return "the house holds no world for it to fall on";
+        if (w.Edicts.FirstOrDefault(e => e.DefId == d.Id && e.Domain == domain) is { } same) return $"{Lower(d.Name)} is in force already{(d.Reach ? "" : d.Regional ? " in " + RegionName(w, RegionIn(same)!) : " on the house's worlds")}, until year {same.Until}";
         if (d.Group.Length > 0 && w.Edicts.FirstOrDefault(e => e.Group == d.Group && e.Domain == domain) is { } rival) return $"{Lower(rival.Name)} stands until year {rival.Until}, and the two cannot be in force together";
-        int held = w.Edicts.Count(e => e.IssuerId == actor.Id); if (held >= MaxPerIssuer) return $"you have {Counted.Of(held, "edict")} in force, and {MaxPerIssuer} is the most one person may have";
+        int held = w.Edicts.Count(e => e.IssuerId == actor.Id && e.Issuer == d.Issuer), most = MostFor(w, actor, d.Issuer); if (d.Years > 0 && held >= most) return $"you have {Counted.Of(held, "edict")} in force from this position, and {most} is the most one person may have";
         int again = w.Counter(AgainKey(domain, d.Id)); if (again > w.Turn) return $"{Lower(d.Name)} was proclaimed lately: it may be again in year {again}";
+        if (Asks(w, content, actor, d, targetId).FirstOrDefault(x => !x.met) is { what: not null } unmet) return $"it asks {unmet.what}";
         if (d.Target == "house")
         {
             var t = w.House(targetId); if (t == null || World.Outsider(targetId) || !w.OfTheReach(targetId)) return "name a house of the Reach";
@@ -266,11 +284,9 @@ public static class EdictSystem
     private static bool OwnPurse(World w, Character actor, EdictDef d) => actor.HouseId == w.Protagonist?.HouseId && actor.Id != w.ProtagonistId;
 
     /// <summary>The worlds an edict falls on: the house's own, or every peopled world of the houses of the Reach.</summary>
-    private static List<Holding> Worlds(World w, Edict e) =>
-        w.Holdings.Values.Where(h => h.IsPlanet && !h.InRebellion && (e.Domain.Length > 0 ? h.OwnerId == e.Domain : w.OfTheReach(h.OwnerId))).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+    private static List<Holding> Worlds(World w, Edict e) => WorldsIn(w, e.Domain);
     private static List<string> Regions(World w, Edict e, List<Holding> worlds) =>
-        w.Galaxy == null ? new List<string>() : e.Domain.Length == 0 ? w.Galaxy.ReachRegions.Select(r => r.Id).OrderBy(r => r, StringComparer.Ordinal).ToList()
-            : worlds.Select(h => w.Galaxy.System(h.SystemId)?.RegionId ?? "").Where(r => r.Length > 0).Distinct().OrderBy(r => r, StringComparer.Ordinal).ToList();
+        RegionsIn(w, e.Domain, worlds);
     private static void Trust(World w, int by) => w.WorldCounters[LadderSystem.TrustKey] = Math.Clamp(LadderSystem.Trust(w) + by, 0, by > 0 ? Math.Max(LadderSystem.Trust(w), LadderSystem.TrustCeiling) : 100);
     private static void Regard(World w, House of, Character whom, int by)
     {
@@ -281,11 +297,11 @@ public static class EdictSystem
     /// <summary>The edict is proclaimed: paid for, written down, done at once, and felt by the estates of the issuer's house.</summary>
     public static Edict Issue(World w, ContentDatabase content, Character actor, EdictDef d, string targetId, string reason = "")
     {
-        var house = w.House(actor.HouseId)!; string domain = d.Reach ? "" : house.Id;
+        var house = w.House(actor.HouseId)!; string domain = DomainOf(w, actor, d, targetId);
         string position = PositionOf(w, actor, d.Issuer) ?? d.Issuer;
         string good = "";
         if (d.Target == "good") { var dear = Dearest(w, content.Market); targetId = dear?.good.Id ?? ""; good = dear?.good.Name.ToLowerInvariant() ?? ""; }
-        if (d.Target.Length == 0) targetId = "";
+        if (d.Target.Length == 0 || d.Target == "region") targetId = "";
         if (d.Credits > 0) { if (OwnPurse(w, actor, d)) actor.Purse -= d.Credits; else house.Treasury.Credits -= d.Credits; }
         int n = w.Counter(IssuedKey) + 1; w.WorldCounters[IssuedKey] = n;
         var e = new Edict
@@ -293,22 +309,24 @@ public static class EdictSystem
             Id = "edict_" + n, DefId = d.Id, Name = d.Name, IssuerHouseId = house.Id, IssuerId = actor.Id, Issuer = d.Issuer, Position = position, Domain = domain, TargetId = targetId,
             Since = w.Turn, Until = w.Turn + d.Years, Outlives = d.Outlives, Annullable = d.Annullable, Group = d.Group, Again = d.Again, Effects = new Dictionary<string, int>(d.Effects), Opinions = new Dictionary<string, int>(d.Opinions)
         };
-        w.Edicts.Add(e);
+        if (d.Years > 0) w.Edicts.Add(e); else w.WorldCounters[AgainKey(domain, d.Id)] = w.Turn + d.Again;   // a decision: done, and nothing stands
         Bump(w, ByKey(d.Issuer)); Bump(w, OfKey(d.Id)); string? mine = w.Protagonist?.HouseId; if (actor.Id != w.ProtagonistId) Bump(w, OthersKey);
-        Now(w, e, d, actor, house);
+        if (d.Regional && domain.Length > RegionPrefix.Length) { var may = RegionsOf(w, actor, d.Issuer); if (may.Count > 1) e.Position = position = "first house of " + RegionName(w, RegionIn(e)!); }
+        Now(w, content, e, d, actor, house);
         foreach (var (estate, by) in d.Opinions.OrderBy(kv => kv.Key, StringComparer.Ordinal)) PolicySystem.Sway(w, house.Id, estate, by);
         var target = w.House(targetId);
         string named = target != null ? $" against {target.Name}" : good.Length > 0 ? $" on {good}" : "";
-        w.Log($"{actor.Name}, {position}, proclaimed {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : position.Contains(house.Name, StringComparison.Ordinal) ? $" on the worlds of {Pronoun.His(actor)} house" : " on the worlds of " + house.Name)}, until year {e.Until}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
+        w.Log($"{actor.Name}, {position}, proclaimed {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : d.Regional ? position.Contains(RegionName(w, RegionIn(e)!), StringComparison.Ordinal) ? "" : " in " + RegionName(w, RegionIn(e)!) : position.Contains(house.Name, StringComparison.Ordinal) ? $" on the worlds of {Pronoun.His(actor)} house" : " on the worlds of " + house.Name)}{(d.Years > 0 ? $", until year {e.Until}" : "")}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
         if (mine != null && actor.Id != w.ProtagonistId)
         {
             if (target?.Id == mine) w.Tell("warn", $"{actor.Name}, {position}, has named your house in proscriptions: half its treasury is taken, and the lists stay open until year {e.Until}.", "laws", e.Id);
-            else if (d.Reach) w.Tell(AnnulLean(w, w.House(mine)!, e) >= 2 ? "warn" : "info", $"{actor.Name} of {(house.Id == mine ? "your house" : house.Name)}, {position}, proclaims {Lower(d.Name)}{named} for the whole Reach, until year {e.Until}{(house.Id == mine && d.Credits > 0 ? $", and pays the {Money.Credits(d.Credits)} out of {Pronoun.His(actor)} own purse" : "")}: {EffectsSay(e.Effects, true, "every world", good.Length > 0 ? good : null)}.{(e.Annullable && AnnulRefusal(w, e.Id, mine) == null ? " The Senate may be asked to strike it down." : "")}", "laws", e.Id);
+            else if (d.Regional && Touches(w, e, mine) && house.Id != mine) w.Tell("info", $"{actor.Name} of {house.Name}, {position}, proclaims {Lower(d.Name)}{(d.Years > 0 ? $", until year {e.Until}" : "")}: {(NowSays(d, Where(d)) is { Length: > 0 } did ? did + (d.Effects.Count > 0 ? "; then " : "") : "")}{EffectsSay(d, Where(d))}", "laws:edicts", e.Id);
+            else if (d.Reach) w.Tell(AnnulLean(w, w.House(mine)!, e) >= 2 ? "warn" : "info", $"{actor.Name} of {(house.Id == mine ? "your house" : house.Name)}, {position}, proclaims {Lower(d.Name)}{named} for the whole Reach{(d.Years > 0 ? $", until year {e.Until}" : "")}{(house.Id == mine && d.Credits > 0 ? $", and pays the {Money.Credits(d.Credits)} out of {Pronoun.His(actor)} own purse" : "")}: {EffectsSay(e.Effects, true, "every world", good.Length > 0 ? good : null)}.{(e.Annullable && AnnulRefusal(w, e.Id, mine) == null ? " The Senate may be asked to strike it down." : "")}", "laws", e.Id);
         }
         return e;
     }
 
-    private static void Now(World w, Edict e, EdictDef d, Character actor, House house)
+    private static void Now(World w, ContentDatabase content, Edict e, EdictDef d, Character actor, House house)
     {
         if (d.Now.Count == 0) return;
         var worlds = Worlds(w, e);
@@ -320,7 +338,7 @@ public static class EdictSystem
                 case "lawlessness": foreach (var r in Regions(w, e, worlds)) { var rs = RegionSystem.StateOf(w, r); rs.Lawlessness = Math.Clamp(rs.Lawlessness + v, 0, 100); } break;
                 case "allegiance": foreach (var r in Regions(w, e, worlds)) { var rs = RegionSystem.StateOf(w, r); rs.Allegiance = Math.Clamp(rs.Allegiance + v, 0, 100); } break;
                 case "manpower_per_world": foreach (var h in worlds) if (w.House(h.OwnerId) is { } o) o.Treasury.Manpower += v; break;
-                case "credits_per_world": foreach (var h in worlds) if (w.House(h.OwnerId) is { } o) o.Treasury.Credits += v; break;
+                case "credits_per_world": foreach (var g in worlds.GroupBy(h => h.OwnerId)) if (w.House(g.Key) is { } o) { o.Treasury.Credits += v * g.Count(); Presentation.TurnStages.Note(w, o, d.Name, v * g.Count()); } break;
                 case "legitimacy": LegitimacyBook.Move(w, house, v, LegitimacyBook.Laws, d.Name + ", proclaimed"); break;
                 case "trust": Trust(w, v); break;
                 case "regard": foreach (var h in OthersOfTheReach(w, house.Id)) Regard(w, h, actor, v); break;
@@ -342,6 +360,7 @@ public static class EdictSystem
                         ImperialCourt.Proscribed(w, t, house, actor);   // its people named, the year kept for its page, and under a throne its office and a world named where they go (round 2, F-05)
                     }
                     break;
+                default: JobDoes(w, content, e, k, v, worlds, actor, house); break;
             }
     }
 
@@ -369,8 +388,8 @@ public static class EdictSystem
         w.Log(line);
         var mine = w.Protagonist?.HouseId;
         // the player is told when what ends was the house's own, fell on its worlds or named it, and when the Senate strikes one down
-        bool ours = mine != null && (e.IssuerHouseId == mine || e.Domain == mine || e.TargetId == mine);
-        if (how != Withdrawn && (ours || how == Annulled && Touches(e, mine))) w.Tell(how == Annulled && e.IssuerHouseId == mine ? "warn" : "info", line, "laws", e.Id);
+        bool ours = mine != null && (e.IssuerHouseId == mine || e.Domain == mine || e.TargetId == mine || RegionIn(e) != null && Touches(w, e, mine));
+        if (how != Withdrawn && (ours || how == Annulled && Touches(w, e, mine))) w.Tell(how == Annulled && e.IssuerHouseId == mine ? "warn" : "info", line, "laws", e.Id);
     }
 
     public static string? WithdrawRefusal(World w, Character? actor, string edictId)
@@ -425,6 +444,7 @@ public static class EdictSystem
         if (EmperorHead(w) is { } emp) { Add(emp, State); Add(emp, Powers); }
         Add(EmergencySystem.Holder(w), Powers);
         foreach (var m in w.Magistrates.Where(m => m.OfficeId is Praetor or Aedile)) Add(w.Char(m.CharacterId), m.OfficeId);
+        JobHolders(w, Add);
         return by.Select(kv => (w.Char(kv.Key)!, kv.Value.OrderBy(k => Array.IndexOf(Issuers, k)).ToList())).ToList();
     }
 
@@ -433,13 +453,13 @@ public static class EdictSystem
         foreach (var (who, kinds) in Holders(w))
         {
             // the Reach's business first: one edict a person a year at most
-            foreach (var kind in kinds.OrderBy(k => k == Head ? 1 : 0))
+            foreach (var kind in kinds.OrderBy(k => Falls(k) == "reach" ? 0 : k == Head ? 2 : 1))
             {
-                if (Hash($"edict:{who.Id}:{kind}:{w.Turn}") / 7 % (uint)(kind == Head ? HeadOneIn : OfficeOneIn) != 0) continue;
+                if (Hash($"edict:{who.Id}:{kind}:{w.Turn}") / 7 % OneIn(kind) != 0) continue;
                 // a magistrate whose seat falls vacant at this year's election, a consul at the end of the term, the holder of the capital in
                 // a year consuls are elected, and a holder of the powers in the year they are laid down decree nothing: it would lapse with them
                 // at this same year's turn
-                if (kind is Praetor or Aedile && LadderSystem.Due(w, content.Offices)) continue;
+                if (kind is Praetor or Aedile or Quaestor && LadderSystem.Due(w, content.Offices)) continue;
                 if (kind == State && ElectionSystem.Due(w) && PositionOf(w, who, State) is "consul" or CapitalSeat) continue;
                 if (kind == Powers && w.Emergency is { } em && em.HolderId == who.Id && (em.Due || w.Turn >= em.Until || EmergencySystem.Danger(w) == null)) continue;
                 bool done = false;
@@ -501,7 +521,7 @@ public static class EdictSystem
                 return w.Motions.Any(m => m.Open && m.TargetId == house.Id && m.Kind is "censure" or "recall" or "embargo") || w.Counter(CaesarSystem.CensuredKey(house.Id)) >= Math.Max(1, w.Turn - 2) ? "the Senate has struck at it" : null;
             case "grave": return EmergencySystem.Gravity(w) >= 3 || w.Rising != null ? "the Reach is fighting for its life" : null;
         }
-        return null;
+        return JobReason(w, content, d, who, house, out target);
     }
 
     // ---------------------------------------------------------------- the Senate's check
@@ -588,7 +608,7 @@ public static class EdictSystem
         if (w.IsImperium || w.Emergency != null)
         {
             string line = $"The Senate's vote to strike down {Title(w, e)} stood for nothing: {(w.IsImperium ? "under a throne there was no Senate to strike down an edict" : "while the emergency powers ran the Senate did not sit in judgement on an edict")}.";
-            w.Log(line); if (w.Protagonist?.HouseId is { } mine && Touches(e, mine)) w.Tell("info", line, "laws", e.Id);
+            w.Log(line); if (w.Protagonist?.HouseId is { } mine && Touches(w, e, mine)) w.Tell("info", line, "laws", e.Id);
             return;
         }
         if (w.House(e.IssuerHouseId) is { } house) LegitimacyBook.Move(w, house, -AnnulledStanding, LegitimacyBook.Senate, $"{e.Name} struck down by the Senate");

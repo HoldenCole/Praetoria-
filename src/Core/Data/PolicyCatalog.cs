@@ -20,6 +20,8 @@ public sealed class LawOptionDef
     public bool Default { get; init; }
     public IReadOnlyDictionary<string, int> Effects { get; init; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, int> Opinions { get; init; } = new Dictionary<string, int>();
+    /// <summary>The legitimacy the house must have before it may set this, or nought.</summary>
+    public int Legitimacy { get; init; }
 }
 
 /// <summary>A law (content/politics/laws.json): the position it needs, its options, its cost and cooldown.</summary>
@@ -37,6 +39,8 @@ public sealed class LawDef
     public bool TaxPolicy { get; init; }
     /// <summary>The effects fall on every house in the Reach, not the enacting one.</summary>
     public bool Reach { get; init; }
+    /// <summary>An Act of the Senate that one house may quietly break: what breaking it is, in words (docs/LAW_AND_OFFICE.md). Empty for one that cannot be.</summary>
+    public string Breaking { get; init; } = "";
     public IReadOnlyList<LawOptionDef> Options { get; init; } = Array.Empty<LawOptionDef>();
     public LawOptionDef? Option(string id) => Options.FirstOrDefault(o => o.Id == id);
     public LawOptionDef DefaultOption => Options.FirstOrDefault(o => o.Default) ?? Options[0];
@@ -83,12 +87,12 @@ public sealed class PolicyCatalog
                     var options = new List<LawOptionDef>();
                     if (el.TryGetProperty("options", out var os) && os.ValueKind == JsonValueKind.Array)
                         foreach (var o in os.EnumerateArray())
-                            options.Add(new LawOptionDef { Id = ConditionParser.Str(o, "id"), Name = ConditionParser.Str(o, "name"), Default = ConditionParser.Bool(o, "default", false), Effects = Ints(o, "effects"), Opinions = Ints(o, "opinions") });
+                            options.Add(new LawOptionDef { Id = ConditionParser.Str(o, "id"), Name = ConditionParser.Str(o, "name"), Default = ConditionParser.Bool(o, "default", false), Effects = Ints(o, "effects"), Opinions = Ints(o, "opinions"), Legitimacy = ConditionParser.Int(o, "legitimacy", 0) });
                     laws.Add(new LawDef
                     {
                         Id = ConditionParser.Str(el, "id"), Name = ConditionParser.Str(el, "name"), Category = ConditionParser.OptStr(el, "category", ""), Description = ConditionParser.OptStr(el, "description", ""),
                         Scope = ConditionParser.OptStr(el, "scope", "house"), Cost = ConditionParser.Int(el, "cost", 1), Cooldown = ConditionParser.Int(el, "cooldown", 6),
-                        TaxPolicy = ConditionParser.Bool(el, "taxPolicy", false), Reach = ConditionParser.Bool(el, "reach", false), Options = options
+                        TaxPolicy = ConditionParser.Bool(el, "taxPolicy", false), Reach = ConditionParser.Bool(el, "reach", false), Breaking = ConditionParser.OptStr(el, "breaking", ""), Options = options
                     });
                 }
         }

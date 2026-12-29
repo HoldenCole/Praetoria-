@@ -54,6 +54,9 @@ public static class PolicySystem
     }
     public static LawOptionDef? Option(World w, PolicyCatalog cat, string houseId, string lawId) => cat.Law(lawId)?.Option(OptionId(w, cat, houseId, lawId));
 
+    /// <summary>The option whose effects run: the one in force, or the custom where an estate defies it (<see cref="LawLife"/>).</summary>
+    public static LawOptionDef? InEffect(World w, PolicyCatalog cat, string houseId, LawDef law) => LawLife.Defied(w, houseId, law.Id) ? law.DefaultOption : Option(w, cat, houseId, law.Id);
+
     /// <summary>The dominant house of a region: most worlds there, ties by id. Null for an empty region.</summary>
     public static string? Dominant(World w, string regionId)
     {
@@ -132,12 +135,12 @@ public static class PolicySystem
             {
                 t.Dominated ??= DominantByRegion(w).Where(kv => kv.Value == houseId).Select(kv => kv.Key).ToHashSet();
                 if (t.Dominated.Count == 0) continue;
-                var ro = Option(w, cat, houseId, law.Id); if (ro != null) foreach (var (k, v) in ro.Effects) t.Region[k] = t.Region.GetValueOrDefault(k) + v;
+                var ro = InEffect(w, cat, houseId, law); if (ro != null) foreach (var (k, v) in ro.Effects) t.Region[k] = t.Region.GetValueOrDefault(k) + v;
                 continue;
             }
             if (!scopes.TryGetValue(law.Scope, out var holds)) scopes[law.Scope] = holds = HoldsScope(w, houseId, law.Scope);
             if (!holds) continue;
-            var o = Option(w, cat, houseId, law.Id); if (o != null) foreach (var (k, v) in o.Effects) t.Base[k] = t.Base.GetValueOrDefault(k) + v;
+            var o = InEffect(w, cat, houseId, law); if (o != null) foreach (var (k, v) in o.Effects) t.Base[k] = t.Base.GetValueOrDefault(k) + v;
         }
         if (!World.Outsider(houseId))   // the estates' regard, for every house
             foreach (var e in cat.Estates)
@@ -165,7 +168,7 @@ public static class PolicySystem
     /// <summary>The law of the Reach as it falls on one house: the whole of it on a house of the Reach, and nothing on one that has
     /// broken away or on an outsider, which are bound only by their own laws (docs/BREAKAWAY.md, "A house that has broken away is bound
     /// only by its own laws").</summary>
-    public static int ReachModifierFor(World w, PolicyCatalog cat, string key, string houseId) => w.OfTheReach(houseId) ? ReachModifier(w, cat, key) : 0;
+    public static int ReachModifierFor(World w, PolicyCatalog cat, string key, string houseId) => w.OfTheReach(houseId) ? ReachModifier(w, cat, key) - LawLife.Unfelt(w, cat, key, houseId) : 0;   // and not an Act the house breaks
 
     /// <summary>The standing a house draws from the Reach-wide laws it holds the position for itself.</summary>
     public static int ReachLegitimacy(World w, PolicyCatalog cat, string houseId)
@@ -181,7 +184,7 @@ public static class PolicySystem
 
     /// <summary>What the player's laws say about an estate: the sum of the options' opinions, where the house holds the scope.</summary>
     public static int LawOpinion(World w, PolicyCatalog cat, string houseId, string estateId) =>
-        cat.Laws.Where(l => !l.Reach && HoldsScope(w, houseId, l.Scope)).Sum(l => Option(w, cat, houseId, l.Id)?.Opinions.GetValueOrDefault(estateId) ?? 0)
+        cat.Laws.Where(l => !l.Reach && HoldsScope(w, houseId, l.Scope)).Sum(l => LawLife.Opinion(w, houseId, l, Option(w, cat, houseId, l.Id), estateId))
         + (w.OfTheReach(houseId) ? ReachCounts(ReachOpinion(w, cat, estateId)) : 0) + LocalLawSystem.Opinion(w, cat, houseId, estateId);   // the Reach's law weighs on the estates of every house of the Reach, at half and within a cap, and not on a house that has broken away; a local law by the share of the house's worlds that keep it
 
     /// <summary>How much the Reach's law counts in what an estate thinks of a house: half of what it says, rounded away from zero,
@@ -211,11 +214,12 @@ public static class PolicySystem
     public static void Enact(World w, PolicyCatalog cat, string houseId, string lawId, string optionId)
     {
         if (!w.Laws.TryGetValue(houseId, out var set)) w.Laws[houseId] = set = new Dictionary<string, string>();
+        var law = cat.Law(lawId); var house = w.House(houseId); var from = Option(w, cat, houseId, lawId);
         set[lawId] = optionId;
-        var law = cat.Law(lawId); var house = w.House(houseId);
         if (law is { TaxPolicy: true } && house != null) house.TaxPolicy = optionId;
         w.WorldCounters[$"law_cd:{houseId}:{lawId}"] = w.Turn + (law?.Cooldown ?? 6);
         w.WorldCounters["laws_enacted"] = w.Counter("laws_enacted") + 1;
+        if (law != null && house != null && from != null && law.Option(optionId) is { } to && LawLife.CanBeDefied(law)) LawLife.Made(w, cat, houseId, law, from, to);   // kept, or defied (docs/LAW_AND_OFFICE.md)
     }
     public static bool OnCooldown(World w, string houseId, string lawId) => w.Counter($"law_cd:{houseId}:{lawId}") > w.Turn;
 
@@ -233,7 +237,7 @@ public static class PolicySystem
             }
         w.WorldCounters["rivals_with_hostile_commons"] = w.Houses.Values.Count(h => h.Id != mine && !World.Outsider(h.Id) && Approval(w, h.Id, "commons") <= Hostile);
         // keep the dues in step with the law for every house that chose one
-        foreach (var (hid, set) in w.Laws) foreach (var law in cat.Laws.Where(l => l.TaxPolicy)) if (set.TryGetValue(law.Id, out var o) && w.House(hid) is { } hh) hh.TaxPolicy = o;
+        foreach (var (hid, set) in w.Laws) foreach (var law in cat.Laws.Where(l => l.TaxPolicy)) if (set.TryGetValue(law.Id, out var o) && w.House(hid) is { } hh) hh.TaxPolicy = LawLife.Defied(w, hid, law.Id) ? law.DefaultOption.Id : o;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("estate_loyal:") || f.StartsWith("estate_hostile:") || f.StartsWith("law:")).ToList()) w.WorldFlags.Remove(f);
         foreach (var e in cat.Estates)
         {
@@ -245,7 +249,7 @@ public static class PolicySystem
             w.WorldCounters["estate:" + e.Id] = a;
             if (a >= Loyal) w.WorldFlags.Add("estate_loyal:" + e.Id); else if (a <= Hostile) w.WorldFlags.Add("estate_hostile:" + e.Id);
         }
-        foreach (var law in cat.Laws) w.WorldFlags.Add($"law:{law.Id}:{(law.Reach ? (ReachOption(w, cat, law) ?? law.DefaultOption).Id : OptionId(w, cat, mine, law.Id))}");   // a Reach-wide law reads as the Reach has it
+        foreach (var law in cat.Laws) w.WorldFlags.Add($"law:{law.Id}:{(law.Reach ? (ReachOption(w, cat, law) ?? law.DefaultOption).Id : (InEffect(w, cat, mine, law) ?? law.DefaultOption).Id)}");   // a Reach-wide law reads as the Reach has it
         if (w.Turn > 0 && w.Turn % 5 == 0)
         {
             // every house's own laws and estates move its standing, not the player's alone; and what a Reach-wide law gives in standing

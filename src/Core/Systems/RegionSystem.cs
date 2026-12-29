@@ -76,7 +76,8 @@ public sealed class RegionSystem
             int law = state.Lawlessness + rules.LawlessnessDrift - Math.Min(LawlessnessFleetCap, ParkedHulls(w, region.Id)) * LawlessnessFleetRelief - (prosperity - 50) / 10 + unheld * 2 + worlds.Count(h => h.InRebellion) * 3;
             var dominantHouse = PolicySystem.Dominant(w, region.Id);   // march law, justice, the frontier's regard; the chair's letters of marque
             if (dominantHouse != null) { law += PolicySystem.Modifier(w, Policies, dominantHouse, "lawlessness_drift", region.Id); state.Allegiance = Math.Clamp(state.Allegiance + PolicySystem.Modifier(w, Policies, dominantHouse, "allegiance_drift", region.Id), 0, 100); }
-            law += PolicySystem.ReachModifier(w, Policies, "lawlessness_drift") + LocalLawSystem.InRegion(Policies, worlds, "lawlessness_drift");   // and the local law of its worlds: a free port, a closed world
+            state.Allegiance = Math.Clamp(state.Allegiance + EdictSystem.InRegion(w, region.Id, "allegiance_drift"), 0, 100);
+            law += EdictSystem.InRegion(w, region.Id, "lawlessness_drift") + PolicySystem.ReachModifier(w, Policies, "lawlessness_drift") + LocalLawSystem.InRegion(Policies, worlds, "lawlessness_drift");   // and the local law of its worlds: a free port, a closed world
             law -= LateSinks.BeaconReliefIn(w, region.Id);   // the beacons raised on its lanes, for good (docs/WEALTH.md, "To spend on, late: what lasts")
             state.Lawlessness = Math.Clamp(law, 0, 100);
 

@@ -14,6 +14,7 @@ public sealed class EdictDef
     public string Model { get; init; } = "";
     /// <summary>head · state · praetor · aedile · powers (Systems.EdictSystem).</summary>
     public string Issuer { get; init; } = "head";
+    /// <summary>The years it stands; nought for a decision, done and over the day it is taken.</summary>
     public int Years { get; init; } = 2;
     /// <summary>Years before it may be proclaimed again once it has ended.</summary>
     public int Again { get; init; } = 5;
@@ -30,11 +31,15 @@ public sealed class EdictDef
     public int Influence { get; init; }
     /// <summary>In the books' hundreds.</summary>
     public int Credits { get; init; }
+    /// <summary>What it asks beside its price (Systems.EdictSystem.Asks): worlds, legitimacy, unrest, lawless, at_war and so on.</summary>
+    public IReadOnlyDictionary<string, int> Needs { get; init; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, int> Now { get; init; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, int> Effects { get; init; } = new Dictionary<string, int>();
     public IReadOnlyDictionary<string, int> Opinions { get; init; } = new Dictionary<string, int>();
-    /// <summary>It falls on the whole Reach, not on the issuer's own worlds.</summary>
-    public bool Reach => Issuer != "head";
+    /// <summary>It falls on the whole Reach, not on the issuer's own worlds or on one region.</summary>
+    public bool Reach => Systems.EdictSystem.Falls(Issuer) == "reach";
+    /// <summary>It falls on one region, on the worlds of whichever house (docs/LAW_AND_OFFICE.md).</summary>
+    public bool Regional => Systems.EdictSystem.Falls(Issuer) == "region";
 }
 
 public sealed class EdictCatalog
@@ -70,11 +75,11 @@ public sealed class EdictCatalog
                 defs.Add(new EdictDef
                 {
                     Id = ConditionParser.Str(el, "id"), Name = ConditionParser.Str(el, "name"), Description = ConditionParser.OptStr(el, "description", ""), Model = ConditionParser.OptStr(el, "model", ""),
-                    Issuer = ConditionParser.OptStr(el, "issuer", "head"), Years = Math.Max(1, ConditionParser.Int(el, "years", 2)), Again = Math.Max(0, ConditionParser.Int(el, "again", 5)),
+                    Issuer = ConditionParser.OptStr(el, "issuer", "head"), Years = Math.Max(0, ConditionParser.Int(el, "years", 2)), Again = Math.Max(0, ConditionParser.Int(el, "again", 5)),
                     Outlives = ConditionParser.Bool(el, "outlives", false), Annullable = ConditionParser.Bool(el, "annullable", false), Group = ConditionParser.OptStr(el, "group", ""),
                     Target = ConditionParser.OptStr(el, "target", ""), When = ConditionParser.OptStr(el, "when", ""),
                     Influence = cost.GetValueOrDefault("influence"), Credits = cost.GetValueOrDefault("credits"),
-                    Now = Ints(el, "now"), Effects = Ints(el, "effects"), Opinions = Ints(el, "opinions")
+                    Needs = Ints(el, "needs"), Now = Ints(el, "now"), Effects = Ints(el, "effects"), Opinions = Ints(el, "opinions")
                 });
             }
         }

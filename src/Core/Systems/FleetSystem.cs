@@ -1813,6 +1813,7 @@ public sealed partial class FleetSystem
         double works = more + h.Buildings.Sum(b => _catalog.Building(b)?.Defense ?? 0) + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Defense(w, _catalog, h.SystemId) : 0) + (h.IsPlanet && h.Provinces.Count > 0 ? ProvinceSystem.Defense(_catalog, h) : 0);
         int years = _rules.SiegeTurns + (int)Math.Ceiling(2 * ((_catalog.Spec(h.Specialization)?.Defense ?? 0) + works));
         if (works <= 0) years = Math.Min(years, Math.Max(_rules.SiegeTurns, SiegeBareCap));
+        if (h.IsPlanet) years = Math.Max(1, years + PolicySystem.Modifier(w, Policies, h.OwnerId, "siege_years"));   // a people under arms, or one disarmed (docs/LAW_AND_OFFICE.md)
         if (besieger != null && w.OfTheReach(besieger) && w.OfTheReach(h.OwnerId) && StrengthOf(w, besieger) >= SiegeOutnumber * Math.Max(1, StrengthOf(w, h.OwnerId))) years = Math.Max(Math.Min(years, SiegeFloor), years - 1);
         return years;
     }

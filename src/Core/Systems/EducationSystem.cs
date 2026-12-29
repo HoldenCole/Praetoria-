@@ -371,7 +371,7 @@ public static class EducationSystem
         // thing they are properly good at, not five they have barely met
         var skills = CourseOrder(c, course);
         string skill = c.Age % 3 == 2 && skills.Length > 1 ? skills[1] : skills[0];
-        return (skill, (against ? AgainstBentPoints : BentPoints) + Math.Max(TutorPoints(c.Tutor), CourtSystem.TutorPoints(w, c.HouseId)), against);   // a tutor paid for this child, or the house's own
+        return (skill, (against ? AgainstBentPoints : BentPoints) + Math.Max(TutorPoints(c.Tutor), CourtSystem.TutorPoints(w, c.HouseId)) + PolicySystem.Modifier(w, SenateActs.Of(w), c.HouseId, "schooling"), against);   // a tutor paid for this child, or the house's own
     }
 
     public static void Tick(World w)

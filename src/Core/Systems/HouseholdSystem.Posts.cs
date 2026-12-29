@@ -148,6 +148,20 @@ public sealed partial class HouseholdSystem
         d.LastReport = $"Declared the house on {Counted.Motions(open.Count)}: for {yes}, against {no}{(none > 0 ? $", standing aside on {none}" : "")}{(follow != house.Id ? $", as {w.House(follow)!.Name} went" : "")}{(upstairs > 0 ? "; and brought the doubtful one to you" : "")}{(stood ? "; and kept the house on its feet with the leader of its bench, as you had promised" : "")}.";
     }
 
+    private static Duty? Skimming(World w, House house, string but) => house.Duties.Where(x => x.HolderId != but && x.Skimmed > 0 && w.Char(x.HolderId) is { Alive: true } k && !k.Flags.Contains(SkimmingChar)).OrderBy(x => x.Role, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>The books of the council gone through (the spymaster's watch, or the stewards' books called in): whoever has kept money back is found.</summary>
+    public static Character FindSkimmer(World w, House house, string by, Duty found)
+    {
+        var thief = w.Char(found.HolderId)!; thief.Flags.Add(SkimmingChar); Mark(w, SkimsFlag);
+        w.Log($"{by} had been through the books of {house.Name}: {Money.Credits(found.Skimmed)} have gone missing under {thief.Name}."); return thief;
+    }
+    public static void FindSkimmer(World w, House house, string by)
+    {
+        bool mine = house.Id == w.Protagonist?.HouseId;
+        if (Skimming(w, house, "") is not { } found) { if (mine) w.Tell("good", "The books of your council are called in and gone through, and every figure in them is answered for", "house:council"); return; }
+        var thief = FindSkimmer(w, house, by, found); if (mine) w.Tell("warn", $"The books of your council are called in: {Money.Credits(found.Skimmed)} are missing under {thief.Name}, the {RoleName(found.Role).ToLowerInvariant()}", "house:council", thief.Id);
+    }
+
     /// <summary>The spymaster: the Reach at large, one house closely, or the house's own books.</summary>
     private void SpymasterActs(World w, House house, Character head, Character holder, Duty d)
     {
@@ -157,11 +171,10 @@ public sealed partial class HouseholdSystem
         void Fresh(Fleet f, int confidence) => w.Intel[f.Id] = new FleetIntel { FleetId = f.Id, SystemId = f.SystemId, Strength = f.Strength, Confidence = Math.Max(confidence, w.Intel.TryGetValue(f.Id, out var old) ? old.Confidence : 0), TurnObserved = w.Turn };
         if (d.Favour == WatchHome)
         {
-            var found = house.Duties.Where(x => x.HolderId != holder.Id && x.Skimmed > 0 && w.Char(x.HolderId) is { Alive: true } k && !k.Flags.Contains(SkimmingChar)).OrderBy(x => x.Role, StringComparer.Ordinal).FirstOrDefault();
+            var found = Skimming(w, house, holder.Id);
             if (found != null && skill + informers >= 1)
             {
-                var thief = w.Char(found.HolderId)!; thief.Flags.Add(SkimmingChar); Mark(w, SkimsFlag);
-                w.Log($"{holder.Name} had been through the books of {house.Name}: {Money.Credits(found.Skimmed)} have gone missing under {thief.Name}.");
+                var thief = FindSkimmer(w, house, holder.Name, found);
                 d.LastReport = $"Found {Money.Credits(found.Skimmed)} missing under {thief.Name}, the {RoleName(found.Role).ToLowerInvariant()}.";
             }
             else d.LastReport = "Read the books of everyone who holds a post of yours, and found nothing out of place.";
