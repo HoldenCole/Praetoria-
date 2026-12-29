@@ -25,11 +25,14 @@ public static class FuelWar
     }
     public static void Began(World w, House house, string holder, string systemId)
     {
-        w.WorldCounters[LastKey] = w.Turn; w.WorldCounters[WarsKey] = w.Counter(WarsKey) + 1; string at = w.Galaxy?.System(systemId)?.Name ?? systemId, whom = w.House(holder)?.Name ?? holder;
+        w.WorldCounters[LastKey] = w.Turn; foreach (var f in w.WorldFlags.Where(f => f.StartsWith(OverPrefix, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f); w.WorldFlags.Add(OverPrefix + systemId); w.WorldCounters[WarsKey] = w.Counter(WarsKey) + 1; string at = w.Galaxy?.System(systemId)?.Name ?? systemId, whom = w.House(holder)?.Name ?? holder;
         w.Log($"{house.Name} went to war with {whom} for the gas giants of {at}. Helium-3 had stood dear for years, and its tanks were empty.");
         w.WorldFlags.Add(Flag); if (holder == w.Protagonist?.HouseId) w.WorldFlags.Add(MineFlag); if (Economy.HeadOf(w, house) is { } head) head.Flags.Add(HouseChar);
         w.Tell(holder == w.Protagonist?.HouseId ? "bad" : "info", $"{house.Name} is at war with {(holder == w.Protagonist?.HouseId ? "your house" : whom)} for fuel: it means to have the gas giants of {at}", "galaxy:" + systemId);
     }
+    private const string OverPrefix = "fuel_war_over:";
+    /// <summary>The system the last war for fuel was over.</summary>
+    public static string Where(World w) => w.WorldFlags.FirstOrDefault(f => f.StartsWith(OverPrefix, StringComparison.Ordinal))?[OverPrefix.Length..] ?? "";
     /// <summary>Last year's war is news no longer.</summary>
     public static void Sweep(World w) { if (w.Turn > w.Counter(LastKey) + 1) { w.WorldFlags.Remove(Flag); w.WorldFlags.Remove(MineFlag); foreach (var c in w.Characters.Values) c.Flags.Remove(HouseChar); } }
 }

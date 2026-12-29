@@ -201,6 +201,7 @@ public static class ChoiceStakes
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
                 case RoadEffect road when road.Says(ctx) is { words.Length: > 0 } rs: parts.Add(rs.words); break;
                 case UnlitEffect dark when dark.Says(ctx) is { words.Length: > 0 } us: parts.Add(us.words); break;
+                case RushEffect rush when rush.Says(ctx) is { words.Length: > 0 } rus: parts.Add(rus.words); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when kill.By != "age" && ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
@@ -327,6 +328,7 @@ public static class ChoiceStakes
                 case HullComesOverEffect hc when ctx.Actor(hc.Role) is { } from && HullComesOverEffect.Way(ctx.World, from.HouseId) is { } way: other.Add(new StakeItem("hull", "fleet", 1, "+1", $"A ship leaves {way.From.Name} and joins {way.To.Name}", true)); break;
                 case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: other.Add(new StakeItem("ruse", "cowled", re.Drop ? -1 : re.Works - re.Traced, re.Drop ? "Given up" : re.Works != 0 ? Signed(re.Works) : Signed(re.Traced), Cap(re.Drop ? "the ruse is given up" : RuseSays(re)), !re.Drop && re.Works - re.Traced > 0)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
+                case RushEffect rush when rush.Says(ctx) is { words.Length: > 0 } rus: other.Add(new StakeItem("rush_" + rush.Act, rus.icon, rus.good ? 1 : -1, rus.chip, Cap(rus.words), rus.good)); break;
                 case UnlitEffect dark when dark.Says(ctx) is { words.Length: > 0 } us: other.Add(new StakeItem("unlit_" + dark.Act, us.icon, us.good ? 1 : -1, us.chip, Cap(us.words), us.good)); break;
                 case RoadEffect road when road.Says(ctx) is { words.Length: > 0 } rs: other.Add(new StakeItem("road_" + road.Act, rs.icon, rs.good ? 1 : -1, rs.chip, Cap(rs.words), rs.good)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:

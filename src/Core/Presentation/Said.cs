@@ -42,6 +42,12 @@ public static class Said
     /// <summary>The empty country (Systems.UnlitSystem, docs/UNLIT.md): the fleet the report is of, who commands it, the star it is at, its hulls ("4 hulls"), how long it has been in ("3 years"),
     /// the ship lost last, how many have been, and the held world the uncharted lane comes out at.</summary>
     public const string UnlitFleet = "unlit_fleet", UnlitCaptain = "unlit_captain", UnlitStar = "unlit_star", UnlitHulls = "unlit_hulls", UnlitYears = "unlit_years", UnlitShip = "unlit_ship", UnlitLost = "unlit_lost", UnlitBack = "unlit_back";
+    /// <summary>Booms and the trade between regions (docs/BOOMS.md, docs/REGIONS_TRADE.md): where the newest rush is; the rush the house has money in and what its shares stand at; the rush that broke last, and from
+    /// what to what; a good there is a glut of; the wells a war for fuel is over; the house's region and what shuts it in; a good it holds that is dearer elsewhere, where, and the two prices.</summary>
+    public const string RushPlace = "rush_place", RushMine = "rush_mine", RushWorth = "rush_worth", BrokeName = "broke_name", BrokeFrom = "broke_from", BrokeTo = "broke_to", GlutGood = "glut_good", FuelPlace = "fuel_place",
+        HomeRegion = "home_region", HomeWhy = "home_why", GapGood = "gap_good", GapRegion = "gap_region", GapHere = "gap_here", GapThere = "gap_there";
+    private static State.Rush? Last(EvalContext x) => x.World.Market?.Rushes.Where(r => r.Broke).OrderByDescending(r => r.Ended).ThenBy(r => r.Id, StringComparer.Ordinal).FirstOrDefault();
+    private static State.Rush? Held(EvalContext x) => Systems.RushSystem.Running(x.World).Where(r => r.Shares.GetValueOrDefault(Mine(x)) > 0).OrderByDescending(r => r.Worth).FirstOrDefault();
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -59,7 +65,8 @@ public static class Said
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
-          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, UnlitFleet, UnlitCaptain, UnlitStar, UnlitHulls, UnlitYears, UnlitShip, UnlitLost, UnlitBack, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, UnlitFleet, UnlitCaptain, UnlitStar, UnlitHulls, UnlitYears, UnlitShip, UnlitLost, UnlitBack, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved,
+          RushPlace, RushMine, RushWorth, BrokeName, BrokeFrom, BrokeTo, GlutGood, FuelPlace, HomeRegion, HomeWhy, GapGood, GapRegion, GapHere, GapThere };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -82,6 +89,13 @@ public static class Said
     private static string Mine(EvalContext x) => x.World.Protagonist?.HouseId ?? "";
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
+        [RushPlace] = (x, _) => Systems.RushSystem.Newest(x.World) is { } r ? Systems.RushSystem.PlaceOf(x.World, r) : "",
+        [RushMine] = (x, _) => Held(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [RushWorth] = (x, _) => Held(x) is { } r ? $"{Math.Round(100 * r.Worth):0} credits" : "",
+        [BrokeName] = (x, _) => Last(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [BrokeFrom] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Peak):0}" : "", [BrokeTo] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Worth):0}" : "",
+        [GlutGood] = (x, _) => Systems.RushSystem.Glut(x.World) is { Length: > 0 } g ? Resource.Label(g) : "", [FuelPlace] = (x, _) => x.World.Galaxy?.System(Systems.FuelWar.Where(x.World))?.Name ?? "",
+        [HomeRegion] = (x, _) => x.World.Galaxy?.Region(Systems.RegionMarket.HomeOf(x.World, Mine(x))) is { } h ? Counted.Mid(h.Name) : "", [HomeWhy] = (x, _) => string.Join(", and ", Systems.RegionMarket.Lanes(x.World, Systems.RegionMarket.HomeOf(x.World, Mine(x))).why.Take(2)),
+        [GapGood] = (x, _) => Systems.ConvoySystem.Gap(x.World) is { } g ? Resource.Label(g.good) : "", [GapRegion] = (x, _) => Systems.ConvoySystem.Gap(x.World) is { } g ? Counted.Mid(x.World.Galaxy?.Region(g.region)?.Name ?? "") : "",
+        [GapHere] = (x, _) => Systems.ConvoySystem.Gap(x.World) is { } g ? $"{Money.Show(g.here)} credits" : "", [GapThere] = (x, _) => Systems.ConvoySystem.Gap(x.World) is { } g ? Money.Show(g.there) : "",
         [RoadCut] = (x, _) => Systems.RoadSystem.FirstStop(x.World, Mine(x)) is { } s ? $"closed at {Systems.RoadSystem.NameOf(x.World, s.at)}, where {s.why}" : "",
         [RoadKey] = (x, _) => Systems.RoadSystem.Line(x.World).FirstOrDefault(s => Systems.RoadSystem.IsKey(x.World, s) && x.World.PlanetHolder(s) == Mine(x)) is { } k ? Systems.RoadSystem.NameOf(x.World, k) : "",
         [RoadWorld] = (x, _) => Systems.RoadSystem.WorldsOn(x.World, Mine(x)).FirstOrDefault()?.Name ?? "",

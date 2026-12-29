@@ -542,6 +542,29 @@ public sealed class UnlitEffect : IEffect
     };
 }
 
+/// <summary>What the answer to a report of a rush or of trade does (docs/BOOMS.md). JSON: { "type": "rush", "act": "stake", "n": 5 } (hundreds of credits into the newest), or "sell" (out of every one the
+/// house is in), "warn" (the newest falls a tenth), "cargo" (n of what there is a glut of), "captain" (a first convoy of what is dearest elsewhere).</summary>
+public sealed class RushEffect : IEffect
+{
+    public string Act { get; } public int N { get; }
+    public RushEffect(string act, int n) { Act = act; N = n; }
+    public void Apply(EvalContext ctx) => Systems.RushSystem.Act(ctx.World, Act, N);
+    /// <summary>What it does, for the choice's chips, or empty where it would do nothing.</summary>
+    public (string words, string chip, string icon, bool good) Says(EvalContext ctx)
+    {
+        var w = ctx.World; string mine = w.Protagonist?.HouseId ?? "";
+        switch (Act)
+        {
+            case "stake": return Systems.RushSystem.Newest(w) is { } r ? ($"{Money.Credits(N)} into {Systems.RushSystem.NameOf(w, r)}: shares you may sell on the Exchange, while it lasts", $"−{Money.Show(N)}, in shares", "coins-pile", false) : ("", "", "", true);
+            case "sell": { long got = Systems.RushSystem.Running(w).Where(x => x.Shares.GetValueOrDefault(mine) > 0).Sum(x => (long)Systems.RushSystem.Fetch(x, mine)); return got <= 0 ? ("", "", "", true) : ($"every share sold, for {Money.Exact(got)} credits", "+" + Money.Exact(got), "credits", true); }
+            case "warn": return Systems.RushSystem.Newest(w) == null ? ("", "", "", true) : ("the shares fall a tenth", "Shares fall", "coins-pile", false);
+            case "cargo": return Systems.RushSystem.Glut(w) is { Length: > 0 } g ? ($"{N} {Resource.Label(g)} for your stores", $"+{N}", g, true) : ("", "", "", true);
+            case "captain": return Systems.ConvoySystem.Gap(w) is { } p ? ($"{Math.Min(8, w.House(mine)?.Treasury.Get(p.good) ?? 0)} {Resource.Label(p.good)} on the way to {Counted.Mid(w.Galaxy?.Region(p.region)?.Name ?? "")}, to be sold there", "A convoy", "trade", true) : ("", "", "", true);
+            default: return ("", "", "", true);
+        }
+    }
+}
+
 /// <summary>The readiness of every fleet of the role's house moved. JSON: { "type": "readiness", "role": "foe", "delta": -10 }.</summary>
 public sealed class ReadinessEffect : IEffect
 {

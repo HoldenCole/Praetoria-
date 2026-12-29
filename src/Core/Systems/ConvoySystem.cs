@@ -85,7 +85,7 @@ public static class ConvoySystem
             var leg = c.Path.Skip(Math.Max(1, last + 1)).Take(now - last).ToList(); if (Met(w, c, leg, mine)) { m.Convoys.Remove(c); continue; }
             if (w.Turn >= c.Due) { Land(w, d, c, mine); m.Convoys.Remove(c); }
         }
-        Merchants(w, t, mine);
+        Merchants(w, t, mine); Flags(w, mine);
     }
     private static bool Met(World w, Convoy c, List<string> leg, string mine)
     {
@@ -116,6 +116,26 @@ public static class ConvoySystem
         }
         if (c.HouseId == mine) { w.WorldFlags.Add(LandedFlag); Bump(w, LandedCounter); }
         if (!c.Home) RegionMarket.Moved(w, c.Good, c.ToRegion, c.Units);
+    }
+    /// <summary>What the player holds that is dearest elsewhere against here, where, and the two prices: nothing under a third dearer.</summary>
+    public static (string good, string region, double here, double there)? Gap(World w)
+    {
+        if (w.Market is not { } m || w.Protagonist?.HouseId is not { } mine || w.House(mine) is not { } h) return null; string home = RegionMarket.HomeOf(w, mine); if (home.Length == 0) return null;
+        return m.Goods.Values.Where(g => g.Id != Resource.Manpower && g.Local.Count > 1 && h.Treasury.Get(g.Id) >= 4).Select(g => { var far = g.Local.Where(x => x.Key != home).OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.Ordinal).First();
+            double At(string r) => Math.Min(EdictSystem.UnderCeiling(w, g.Id, g.Base, g.Price * RegionMarket.Factor(w, g.Id, r)), g.Id == Resource.Helium3 ? g.Base * 2 : double.MaxValue); return (g.Id, far.Key, At(home), At(far.Key)); })
+            .Where(x => x.Item4 >= x.Item3 * 1.3).OrderByDescending(x => x.Item4 / Math.Max(0.01, x.Item3)).Select(x => ((string, string, double, double)?)x).FirstOrDefault();
+    }
+    /// <summary>The first convoy the house sends, by a report's answer: up to eight of what is dearest elsewhere, on its way there now.</summary>
+    public static void First(World w, string houseId)
+    {
+        if (Gap(w) is not { } g || w.House(houseId) is not { } h) return; int units = Math.Min(8, h.Treasury.Get(g.good)); string home = RegionMarket.HomeOf(w, houseId); var (path, years) = Way(w, home, g.region, houseId); if (years == 0 || units < 1) return;
+        h.Treasury.Add(g.good, -units); w.Market!.Good(g.good)!.Sold += units; w.Market.Convoys.Add(new Convoy { Id = $"convoy_{++w.Market.TradeSeq}", HouseId = houseId, Good = g.good, Units = units, FromRegion = home, ToRegion = g.region, Path = path.ToList(), Sent = w.Turn, Due = w.Turn + years });
+    }
+    /// <summary>What the reports may read of it: whether the house's own region is shut in, and whether something it holds is much dearer elsewhere.</summary>
+    private static void Flags(World w, string mine)
+    {
+        w.WorldFlags.Remove("home_shut"); w.WorldFlags.Remove("trade_gap"); string home = RegionMarket.HomeOf(w, mine); if (home.Length == 0) return;
+        if (RegionMarket.Lanes(w, home) is { shut: >= 0.4, why.Count: > 0 }) w.WorldFlags.Add("home_shut"); if (Gap(w) != null && !Of(w, mine).Any()) w.WorldFlags.Add("trade_gap");
     }
     /// <summary>The merchants' own: from the cheapest region to the dearest, the widest gaps first, under the flag of whoever holds the port they sail from.</summary>
     private static void Merchants(World w, TradeRules t, string mine)

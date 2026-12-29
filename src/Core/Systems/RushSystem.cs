@@ -20,7 +20,7 @@ public static class RushSystem
     public const string RunsFlag = "rush_runs", NewFlag = "rush_new", MineFlag = "rush_mine", BrokeFlag = "rush_broke", BrokeMineFlag = "rush_broke_mine", MadeFlag = "rush_made", GlutFlag = "goods_glut", RuinFlag = "rush_ruin", HighFlag = "rush_high";
     /// <summary>On the head of the house that leads the newest rush, and of the one the last break ruined.</summary>
     public const string LeaderChar = "leads_a_rush", RuinedChar = "ruined_by_a_rush";
-    public static readonly string[] Acts = { "stake", "sell", "warn" };
+    public static readonly string[] Acts = { "stake", "sell", "warn", "cargo", "captain" };
 
     private static uint Hash(string s) { uint h = 2166136261; foreach (var c in s) h = (h ^ c) * 16777619; h ^= h >> 13; h *= 0x5bd1e995; return h ^ (h >> 15); }
     private static double Part(string s) => Hash(s) % 10000 / 10000.0;
@@ -172,7 +172,11 @@ public static class RushSystem
         if (w.Protagonist?.HouseId is not { } mine) return;
         if (act == "stake" && Newest(w) is { } x) Buy(w, mine, x.Id, Math.Min(n, w.House(mine)!.Treasury.Credits));
         else if (act == "sell") foreach (var y in Running(w).Where(y => y.Shares.GetValueOrDefault(mine) > 0).ToList()) Sell(w, y, mine);
+        else if (act == "cargo" && Glut(w) is { Length: > 0 } good) w.House(mine)!.Treasury.Add(good, n);
+        else if (act == "captain") ConvoySystem.First(w, mine);
         else if (act == "warn" && Newest(w) is { } z) z.Worth = Math.Max(1, z.Worth * 0.9);
     }
+    /// <summary>The good there is the worst glut of, or "".</summary>
+    public static string Glut(World w) => w.Market?.Goods.Values.Where(g => g.Works > 0 && w.HasFlag(GlutFlag + ":" + g.Id)).OrderBy(g => g.Price / Math.Max(0.01, g.Base)).ThenBy(g => g.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }
