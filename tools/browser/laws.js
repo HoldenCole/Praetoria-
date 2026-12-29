@@ -127,7 +127,7 @@ require('fs').mkdirSync(shots, { recursive: true });
     await page.evaluate(s => { try { localStorage.setItem('praetoria.settings', JSON.stringify({ text: s })); } catch (e) {} }, size);
     await page.setViewportSize({ width: w, height: h });
     await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 90000 });
-    await page.click('.scenario:has-text("' + title + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 90000 }); await closeWindows();
+    await page.click('.scenario:has-text("' + title + '")'); await page.click('button.begin'); await page.waitForTimeout(800); await page.evaluate(() => document.querySelector('[data-confirm="yes"]')?.click());   /* a running saga is asked about before it is replaced */ await page.waitForSelector('.gs-shell', { timeout: 90000 }); await closeWindows();
     console.log(size + ' text at ' + w + ' by ' + h + ' (root ' + await page.evaluate(() => getComputedStyle(document.documentElement).fontSize) + ')');
     await rail('Laws'); await page.waitForTimeout(900);
     for (const t of await page.evaluate(() => [...document.querySelectorAll('.laws-win .ui-tab')].map(e => e.innerText.replace(/\d+/g, '').trim()))) {

@@ -133,7 +133,7 @@ public static class LawLife
         var law = cat.Law(lawId); if (law == null || w.House(houseId) is not { } house) return "no such law"; if (!Answers.Contains(how)) return "no such answer";
         if (!Defied(w, houseId, lawId)) return "nobody defies it";
         if (how == Force && house.Treasury.Manpower < ForceManpower(w, houseId)) return $"needs {ForceManpower(w, houseId)} manpower, and the house has {house.Treasury.Manpower}";
-        if (how == Bargain && BargainCredits(w, cat, houseId, law) is var c && house.Treasury.Credits < c) return $"needs {Money.Credits(c)}, and the house has {Money.Show(Math.Max(0, house.Treasury.Credits))}";
+        if (how == Bargain && BargainCredits(w, cat, houseId, law) is var c && house.Treasury.Credits < c) return $"needs {Money.Credits(c)}, and the house has {Money.Held(house.Treasury)}";
         return null;
     }
     /// <param name="withWhatThereIs">A report's answer: what the house has, where that is less than the price.</param>
