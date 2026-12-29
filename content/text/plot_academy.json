@@ -1,0 +1,127 @@
+{
+  "texts": [
+    {
+      "id": "the_tessaly_problem",
+      "title": "The Problem With No Answer",
+      "body": "{sela.name} writes from the staff school, and the letter smells of cold coffee. They have set the class a problem. One warship, a narrow lane, forty freighters behind her, and raiders coming the other way. What does her captain do? The instructors have set it for years. Nobody has ever been given full marks. “I was going to complain about it to you,” she writes, “and then I looked at the chart. They have taken the names off, but not the soundings. It is the Tessaly lanes. The date is there too. You told me once how old you were.” You were nine.",
+      "choices": {
+        "work_it_tonight": "Clear the desk, and work the problem yourself tonight.",
+        "ask_who_wrote_it": "Write back, and ask her who sets the problem.",
+        "tell_her_the_name": "Tell her the captain's name, and let the class have it."
+      },
+      "replies": {
+        "work_it_tonight": {
+          "mood": "calm",
+          "says": "Her answer comes by return. “Eleven? I managed four. I notice that you didn't write down what they all have in common. He's dead in every one, isn't he? I'm so sorry. I should have come myself.”"
+        },
+        "ask_who_wrote_it": {
+          "mood": "warm",
+          "says": "“I asked,” she writes. “They all looked at their boots. An instructor told me that it was older than he was, and to get on with my work. So I have written to Ren. Ren can find anything.”"
+        },
+        "tell_her_the_name": {
+          "mood": "warm",
+          "says": "“I put it on the board,” she writes. “Nobody said a word. Then the whole row at the back stood up. I had to pretend I was looking for the chalk.”"
+        }
+      }
+    },
+    {
+      "id": "lost_his_station",
+      "title": "Three Words in the Margin",
+      "body": "{ren.name} was never any good at the war game and never forgot a page number. She has charge of the fleet's old papers this year, two floors under the Academy, and has asked you down. “This is what the problem was written from,” she says. It is the report of the loss of Captain Aulus Vega and his ship, four lines long. There are three words in the margin, in another hand: left his station. “Nobody was told. They thought it would be kinder to your mother.” She does not let go of the page. “It is why they read your name last,” she says. “I thought you should be the first of your house to know.”",
+      "choices": {
+        "whose_hand_is_it": "Ask her whose hand is in the margin.",
+        "take_the_page": "Take the page with you. She did not see you do it.",
+        "leave_it_and_thank_her": "Put it back where it was, and thank her for telling you."
+      },
+      "replies": {
+        "whose_hand_is_it": {
+          "mood": "calm",
+          "says": "“You won't like it,” she says, when it has got dark. She turns the lamp. “I've seen this capital V before. It's on the plaque in the dining hall. It is old Legate Corwin's.”"
+        },
+        "take_the_page": {
+          "mood": "stern",
+          "says": "Her letter is one line long. “I would have copied it for you, if you had asked.”"
+        },
+        "leave_it_and_thank_her": {
+          "mood": "warm",
+          "says": "She puts it back in the box very exactly, and squares the edges. “I'll tell you whose hand it is,” she says. “Not today. Go home and have something to eat. It has waited this long.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "tessaly_named",
+          "body": "{ren.name} was never any good at the war game and never forgot a page number. She has charge of the fleet's old papers this year, two floors under the Academy. “Somebody wrote a name on the staff school's board,” she says, “so I went and looked it up.” It is the report of the loss of Captain Aulus Vega and his ship, four lines long. There are three words in the margin, in another hand: left his station. “They never told your mother. They thought it was kinder.” She does not let go of the page. “I wish you had asked me before you told a whole class,” she says. “I would have looked first.”"
+        }
+      ]
+    },
+    {
+      "id": "the_hand_in_the_margin",
+      "title": "Lucan Comes to the Door",
+      "body": "{lucan.name} has never been to your house. He stands in the hall, cap under his arm. “It is my father's hand,” he says. “In the margin. He was the relief. He was four hours away, with six ships, and he wrote that Vega had left his station.” He has plainly practised this on the way. “I told the whole hall what a Prefect's son was worth. I had that from him. He used to say it whenever your name came up. I thought it was contempt.” He turns the cap round once. “He told me the winter he died that he had never been so ashamed. He would not say of what.”",
+      "choices": {
+        "make_him_sit_down": "Make him sit down, and pour him something.",
+        "ask_him_to_say_it_in_hall": "Tell him he said it in front of a hall, so he may unsay it there.",
+        "shut_the_door": "Say that you heard him the first time, and shut the door."
+      },
+      "replies": {
+        "make_him_sit_down": {
+          "mood": "warm",
+          "says": "He sits on the edge of the chair as if it might be taken back. “I practised for you shutting the door,” he says, after a while. “I haven't got anything for this.”"
+        },
+        "ask_him_to_say_it_in_hall": {
+          "mood": "proud",
+          "says": "He goes red, and then nods. “They'll laugh,” he says. “No. They won't. That will be worse.” At the door he turns round. “You might come. I should like to have one face to say it to.”"
+        },
+        "shut_the_door": {
+          "mood": "stern",
+          "says": "Through the door you hear him stand there. “I would have done the same,” he says, to the wood. Then you hear his boots go down the steps, quite slowly."
+        }
+      }
+    },
+    {
+      "id": "a_letter_from_the_corwins",
+      "title": "In the Old Legate's Hand",
+      "body": "The parcel is from House Corwin, and there is no Corwin's name on the letter, only the house's. They have been clearing a desk. In the back of it was a paper with your father's name on it, and it was felt that you should have it. It is the old Legate's own copy of the report, the one that says Captain Vega left his station. He has gone over the three words again and again until the pen went through. Underneath, much later and with a worse hand, he has written: He told me not to come. There is nothing else in the parcel but a cap badge, and it is your father's.",
+      "choices": {
+        "write_and_ask": "Write to the Corwins, and ask what else was in the desk.",
+        "wear_the_badge": "Put the badge on, and say nothing about it."
+      }
+    },
+    {
+      "id": "the_buoy",
+      "title": "What the Salvager Brought",
+      "body": "The woman has salvaged the Tessaly lanes for thirty years and has a thing in a blanket. It is a log buoy, the kind a ship throws clear when she knows. The name is burned off but the number is not. “I've had it a month,” she says. “I played the start of it. Then I stopped, because it was somebody's.” She wants five hundred credits, and is ashamed to be asking. When the blanket comes off there is a dent in the casing the size of a hand. You had thought that you remembered your father's voice. You had not. It is higher than that, and in a great hurry, and he is making a joke.",
+      "choices": {
+        "hear_it_alone": "Pay her, send everyone out, and play it alone (500 credits).",
+        "hear_it_with_the_house": "Pay her double, and play it to the whole house (1,000 credits).",
+        "send_it_to_the_archive": "Pay her, and send it to the fleet's archive unopened (500 credits)."
+      }
+    },
+    {
+      "id": "do_not_come",
+      "title": "What He Told Them",
+      "body": "It is all on the log. He turned the freighters round and sent them home up the lane. He counted the raiders twice. Then he called the relief, who were four hours off with six ships, and told them there were too many. “Do not come,” he says. “You will only make it seven. Take the convoy in. That is an order, and I am senior by a month.” So the old Legate turned back. He obeyed, and brought forty ships home, and then he wrote that Vega had left his station, because he could not bear to write that he had left Vega. The Academy's board has asked what you want done with its problem.",
+      "choices": {
+        "strike_the_words": "Have the three words struck out, and the log read in the hall.",
+        "spare_the_legate": "Clear your father, and ask them to leave the Legate's reasons out.",
+        "leave_the_problem": "Let them keep the problem, with his name on it and his answer."
+      },
+      "versions": [
+        {
+          "if": "buoy_alone",
+          "body": "You have played it so many times that you know where the hiss is. He turned the freighters round and sent them home. He counted the raiders twice. Then he called the relief, who were four hours off with six ships. “Do not come,” he says. “You will only make it seven. Take the convoy in. That is an order, and I am senior by a month.” So the old Legate obeyed, and brought forty ships home, and then wrote that Vega had left his station, because he could not bear to write that he had left Vega. Nobody else alive has heard it yet. The Academy's board wants to know why you have asked to see it."
+        }
+      ]
+    },
+    {
+      "id": "full_marks",
+      "title": "The Second Paper",
+      "body": "There is a paper on your desk from the Academy, with a note from an instructor who does not know whether to laugh. They still set the problem. This cadet is in the first term, from a house nobody can find on the roll, and has answered in five lines. Send the freighters home. Count twice. Tell the relief to stay away. Then there is a line crossed out, and then: And somebody should tell the family that it was on purpose. “We are not sure how to mark it,” says the note. The cadet is outside. Through the glass you can see a pair of boots that do not quite reach the floor.",
+      "choices": {
+        "give_full_marks": "Give it full marks, and sign it with your whole name.",
+        "go_out_and_sit_down": "Go out, and sit down on the bench beside the boots.",
+        "offer_a_ship": "Write on it: when you pass out, come and see me."
+      }
+    }
+  ]
+}

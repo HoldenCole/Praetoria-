@@ -1,0 +1,182 @@
+{
+  "texts": [
+    {
+      "id": "two_hundred_names",
+      "title": "Two Hundred Names",
+      "body": "There are forty people in your forecourt this morning, in their good coats, and they have asked for nothing. They come to Greywater every year on this day, your steward says, because it was the last port the hull from Anvil's Rest cleared. They read out the two hundred names and go home. Nobody from {self.house} has ever gone down. An old rigger at the front is holding the list, and has seen you at the window. “We only thought you should know we were here,” the rigger tells the steward.",
+      "choices": {
+        "read_the_names": "Go down to them, take the list, and read every name yourself.",
+        "a_pension_for_each": "Send down word of a pension for every family (600 credits).",
+        "stay_at_the_window": "Stay at the window until they have finished and gone."
+      },
+      "replies": {
+        "read_the_names": {
+          "mood": "warm",
+          "says": "Nobody claps when you have finished. The old rigger takes the list back and folds it. “You said Marrick wrong,” the rigger tells you. “It's all right. Everyone does. He'd have liked it that you tried.”"
+        },
+        "a_pension_for_each": {
+          "mood": "calm",
+          "says": "The rigger listens to the figure and looks round at the others. “It'll be useful,” the rigger says. “There's some will need it. You might have come down and said it, that's all.”"
+        },
+        "stay_at_the_window": {
+          "mood": "calm",
+          "says": "They finish, and put their hats on. At the gate the old rigger looks back up, straight at your window, and nods, as you would to a neighbour."
+        }
+      }
+    },
+    {
+      "id": "the_clerk_who_kept_the_book",
+      "title": "The Clerk Who Kept the Book",
+      "body": "The old rigger who keeps the list of the dead has written to you, in pencil. On the night the hull broke up, a clerk of {harrow.house} had the yard's order book open at Anvil's Rest, and by morning the clerk was gone. The rigger has looked for that clerk ever since, and has found them: a tally desk on a cargo pier three jumps out, another name, a bad cough. “They want to say it to somebody before they die,” the letter ends. “They asked for a Voss.” {harrow.name} would also like to know where that desk is.",
+      "choices": {
+        "bring_them_in": "Send your own launch for the clerk, by night, and tell nobody (1 clout).",
+        "tell_harrow_where": "Let {harrow.first} buy the name of the pier (+1,500 credits).",
+        "let_them_be": "Leave the clerk to the tally desk. Some things are finished."
+      },
+      "replies": {
+        "bring_them_in": {
+          "mood": "proud",
+          "says": "{harrow.first} hears of the empty desk within the week. “A launch,” says {harrow.he}, to somebody who will repeat it. “By night. Whatever did they want with a clerk?”"
+        },
+        "tell_harrow_where": {
+          "mood": "calm",
+          "says": "The money arrives before the ink is dry. “How sensible,” {harrow.he} writes. “I was sure that you would want the poor creature looked after.”"
+        },
+        "let_them_be": {
+          "mood": "proud",
+          "says": "“No matter,” {harrow.first} writes back, very pleasantly. “I have people who are good at piers.”"
+        }
+      }
+    },
+    {
+      "id": "what_the_clerk_says",
+      "title": "What the Clerk Says",
+      "body": "It takes the clerk all evening, between fits of coughing. “I found the fault,” they say. “The sealing figures were wrong. I put them right in the margin, and I wrote to both houses that same night to stop the hull.” {harrow.name}'s people answered at once: say nothing, and come home. The other letter went to Edric Voss. His answer is in the clerk's coat, folded small, in a hand you know from every deed in the house. It says: “The engine never gets a sum wrong. Launch her.” Harrow let two hundred people die for a yard. Your house had been told.",
+      "choices": {
+        "tell_all_of_it": "Lay both letters before the Senate, Harrow's and your own.",
+        "tell_half_of_it": "Lay Harrow's letter before the Senate. Say nothing of the other.",
+        "tell_none_of_it": "Put both letters away, and give the clerk a bed."
+      },
+      "replies": {
+        "tell_all_of_it": {
+          "mood": "stern",
+          "says": "{harrow.first} does not look at {harrow.his} own letter at all. {harrow.He} is reading yours. “You did not have to show them that,” {harrow.he} says, as you pass. It is the first thing {harrow.he} has ever said to you that sounded like a question."
+        },
+        "tell_half_of_it": {
+          "mood": "stern",
+          "says": "“Was there only the one?” {harrow.first} asks across the floor, quite gently. {harrow.He} waits for as long as it takes everyone to notice that you have not answered."
+        },
+        "tell_none_of_it": {
+          "mood": "calm",
+          "says": "Nobody hears of it. {harrow.first} bows to you in the corridor that week as {harrow.he} always does. {harrow.He} has no idea, and you find that this is no comfort whatever."
+        }
+      }
+    },
+    {
+      "id": "the_other_letter",
+      "title": "The Other Letter",
+      "body": "{harrow.name} has waited two years for a full chamber, and has one. {harrow.He} is holding a copy of a letter. The clerk, it seems, never trusted one house with the only one. {harrow.first} reads it without any expression at all: “The engine never gets a sum wrong. Launch her.” Then {harrow.he} reads the name at the foot, and looks across the floor to your seat. “My house kept quiet,” {harrow.he} says. “It has been told so, by the one who knew all along what theirs had written.” Up in the gallery there are forty people in their good coats.",
+      "choices": {
+        "say_it_to_the_gallery": "Turn from the Senate to the gallery, and tell them it is true.",
+        "call_it_forged": "Call it a forgery, as Harrow once called yours.",
+        "both_houses_pay": "Offer it there and then: both houses pay the families, half each (1,000 credits)."
+      },
+      "replies": {
+        "say_it_to_the_gallery": {
+          "mood": "calm",
+          "says": "{harrow.first} sits down. {harrow.He} had three more pages, and puts them away. “Well,” {harrow.he} says to nobody, “that was mine to tell.” In the gallery an old rigger has taken off a cap."
+        },
+        "call_it_forged": {
+          "mood": "proud",
+          "says": "{harrow.first} smiles for the first time that day. “A forgery,” {harrow.he} says. “Yes. I remember how that goes. Do let me know if you'd like the name of my advocate.”"
+        },
+        "both_houses_pay": {
+          "mood": "stern",
+          "says": "The gallery begins to stamp its feet. {harrow.first} looks up at it, and then at you, and you watch {harrow.him} work out the price of saying no. “Half each,” {harrow.he} says. “You will be the ruin of us both.”"
+        }
+      }
+    },
+    {
+      "id": "what_harrow_bought",
+      "title": "What Harrow Bought",
+      "body": "A parcel has come from the cargo pier three jumps out, two years late, by way of nine different haulers. The clerk posted it the day before the desk was found empty. Inside are two letters about the hull from Anvil's Rest. One shows that the people of {harrow.name} knew it would break, and kept quiet. The other shows that Edric Voss was warned and launched it anyway. There is a note as well, in small careful ink. “I expect one of you will sell me,” it says. “I hope it was not you.”",
+      "choices": {
+        "lay_both_before_them": "Lay both letters before the Senate, and the note with them.",
+        "burn_the_parcel": "Burn the parcel, and the note first.",
+        "find_the_clerks_kin": "Keep the letters. Find the clerk's people, and see them housed (400 credits)."
+      },
+      "replies": {
+        "lay_both_before_them": {
+          "mood": "stern",
+          "says": "“I would have paid you for that,” {harrow.first} says, on the steps outside. “I would have paid you a very great deal. I want you to think about it, on the bad nights.”"
+        },
+        "burn_the_parcel": {
+          "mood": "calm",
+          "says": "{harrow.first} never learns that there was a parcel. {harrow.He} is civil to you all winter, as one is to a house that has nothing."
+        },
+        "find_the_clerks_kin": {
+          "mood": "proud",
+          "says": "“I hear that you have taken in some pier people,” says {harrow.first}. “How like your family. You always did pay for things at the wrong end.”"
+        }
+      }
+    },
+    {
+      "id": "the_box_under_the_bed",
+      "title": "The Box Under the Bed",
+      "body": "The old rigger who kept the list of the dead has died, and has left you a box. There is no letter with it. Inside is the list, two hundred names in pencil, gone over in ink where the pencil had worn away. Under it are the clearance papers of the hull from Anvil's Rest, and on the back of the last sheet the rigger has written what the clerk told them on the pier: that Harrow knew, and that Edric Voss knew. The rigger had it for years. Nobody was ever told. The box is yours to do that with now.",
+      "choices": {
+        "take_the_list_up": "Take the list to the forecourt on the day, and tell them all of it.",
+        "keep_the_list_only": "Keep the list, and burn the last sheet.",
+        "bury_it_with_them": "Send the box back, to be buried with its owner."
+      }
+    },
+    {
+      "id": "the_yard_downs_tools",
+      "title": "The Yard Downs Tools",
+      "body": "Nine thousand people at Anvil's Rest put down their tools this morning, and they have sent you the reason. They will not build to an order that nobody has signed, and the yard's engine still gives most of them. {harrow.name} has offered them money, and then the guard. They want a name at the foot of every order, and they want it to be yours. “You're the only house that ever told us the truth about it,” the foreman says, on a bad line. “Even the part you'd rather not have.” {harrow.first}'s own letter arrived an hour later. It is very polite.",
+      "choices": {
+        "sign_for_the_yard": "Agree with Harrow: you sign the yard's orders, and share its work (+1,500 credits).",
+        "one_of_their_own": "Tell them to choose one of their own to sign, and make Harrow agree (1 clout).",
+        "let_harrow_sweat": "Send no answer, and let the slips stand empty."
+      },
+      "replies": {
+        "sign_for_the_yard": {
+          "mood": "proud",
+          "says": "“My yard,” says {harrow.first}, “with your name at the bottom of it.” {harrow.He} signs. “Do you know, I believe your grandfather would have laughed until he was sick.”"
+        },
+        "one_of_their_own": {
+          "mood": "stern",
+          "says": "“A plater,” {harrow.first} says. “You want me to take my orders from a plater.” On the line behind {harrow.him} you can hear nine thousand people being quiet. “Very well. Tell them that it was my idea.”"
+        },
+        "let_harrow_sweat": {
+          "mood": "stern",
+          "says": "“I asked you politely,” writes {harrow.first}. It is the whole of the second letter."
+        }
+      }
+    },
+    {
+      "id": "a_name_for_the_hull",
+      "title": "A Name for the Hull",
+      "body": "A new hull is ready at Anvil's Rest, on the same slip as the one that broke. It has stood finished for a month, because the crews will not launch it without a name, and nobody can agree on one. So they have written to the house that lost the most by the last. You go out to see it. There is a ladder against the bow, and a pot of white paint, and a very small girl in somebody else's helmet holding the brush. “Gran says you'll know what to put,” she says. Her gran was on the list.",
+      "choices": {
+        "the_two_hundred": "Write “The Two Hundred”, and stand back so they can all see.",
+        "ask_for_grans_name": "Ask what her gran was called, and write that.",
+        "give_her_the_ladder": "Hold the ladder, and let her write what she likes."
+      },
+      "replies": {
+        "the_two_hundred": {
+          "mood": "warm",
+          "says": "The girl spells it out under her breath, all of it, and counts on her fingers. “That's everybody,” she says. “Gran and everybody.” Then she asks if she can do the dot."
+        },
+        "ask_for_grans_name": {
+          "mood": "warm",
+          "says": "“Gran,” she says, surprised. Then she thinks. “Teodra. But nobody called her that.” So it says Teodra on the bow, and under it, in much smaller letters, GRAN."
+        },
+        "give_her_the_ladder": {
+          "mood": "warm",
+          "says": "It takes her nearly an hour, and she puts out her tongue to do it. It says BERTIE. “That's the cat,” she calls down. Nobody at Anvil's Rest will hear a word against it."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "texts": [
+    {
+      "id": "the_lions_mouth",
+      "title": "A Paper in the Lion's Mouth",
+      "body": "The carver sent for to mend the chair has found something. The lion on its left arm has a hollow behind the teeth, just wide enough for a rolled paper, and there was a paper in it. It is Teodor Castellan's will. It is not the one that was read. This one is three days younger, in the same square hand, and it leaves the seat to {bastien.name}. “I chose too early,” it says, “and was too proud to say so.” There is one witness: the old Count Oriel. The carver has swept up, and is looking hard at the floor.",
+      "choices": {
+        "take_it_to_bastien": "Take it down the corridor to {bastien.first}, tonight, before you can think.",
+        "lock_it_away": "Lock it away, and pay the carver well for the chair (100 credits).",
+        "feed_it_to_the_lamp": "Hold it to the lamp until there is nothing left to read."
+      },
+      "replies": {
+        "take_it_to_bastien": {
+          "mood": "calm",
+          "says": "He reads it standing, and then reads it again with his spectacles on. “I see,” he says. “Thank you.” He does not ask you to sit down. As you reach the stairs you hear the key turn in his door, which it never has."
+        },
+        "lock_it_away": {
+          "mood": "calm",
+          "says": "“You're having the chair mended,” {bastien.first} remarks at dinner. “About time. Did the fellow find anything? They do, you know, in old chairs. My brother once found a mouse.” He helps himself to salt, and does not look up."
+        },
+        "feed_it_to_the_lamp": {
+          "mood": "proud",
+          "says": "“There's a smell of burning,” says {bastien.first}, from the doorway. He has his dressing gown on. He looks at the lamp, and at your hands, and at the lion with its mouth open. “I expect it is only the wick,” he says, and wishes you good night."
+        }
+      }
+    },
+    {
+      "id": "oriels_half",
+      "title": "The Witness Kept a Copy",
+      "body": "{maren.name} writes in her own hand, which she does not do for pleasure. Going through her late father's desk she has found a will. He witnessed it, he was asked to say nothing until it was read, and it never was. He thought about that for the rest of his life, she says, and mostly about how he lost the Lion's March to a man who had no seat to win it from. She has no wish to distress an old family. She would like two thousand credits for the desk. She wonders, in a last line, whether {bastien.name} has ever been told.",
+      "choices": {
+        "buy_the_desk": "Buy the desk, and everything that was in it (2,000 credits).",
+        "get_to_bastien_first": "Get to {bastien.first} before her next letter does.",
+        "tell_her_to_print_it": "Write back that she may print it, and be damned."
+      },
+      "replies": {
+        "buy_the_desk": {
+          "by": "maren",
+          "mood": "warm",
+          "says": "“You will find that the second drawer sticks,” she writes, with the receipt. “So did my father. I am glad that it has gone to somebody who will understand it.”"
+        },
+        "get_to_bastien_first": {
+          "by": "bastien",
+          "mood": "calm",
+          "says": "He has his hand up before you have shut the door. “Is it about a desk?” he says. “Sit down. You look dreadful. Take your time over it. I've nowhere to be.”"
+        },
+        "tell_her_to_print_it": {
+          "by": "maren",
+          "mood": "proud",
+          "says": "“How very like the Castellans,” she writes back. “I had forgotten that you have to be asked twice.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "will_burned",
+          "body": "{maren.name} writes in her own hand, which she does not do for pleasure. There was a copy. Going through her late father's desk she has found the very will that you burned. He witnessed it, he was asked to say nothing until it was read, and it never was. He thought about that for the rest of his life, she says, and mostly about how he lost the Lion's March to a man who had no seat to win it from. She has no wish to distress an old family. She would like two thousand credits for the desk. She wonders, in a last line, whether {bastien.name} has ever been told."
+        }
+      ]
+    },
+    {
+      "id": "he_already_knew",
+      "title": "He Already Knew",
+      "body": "{bastien.name} asks to see the new desk. He walks round it, opens a drawer, and shuts it again. “Two thousand,” he says. “She offered it to me for five hundred, the spring before. I said no.” He sits down on the edge of it, which he would never have let a clerk do. “I wasn't being noble. I wanted to see whether you would come and tell me. I've been waiting for two years, and every night at dinner I have thought, tonight.” He looks older than he did in the doorway. “So. Tell me now.”",
+      "choices": {
+        "tell_him_now": "Tell him all of it, from the carver on.",
+        "ask_what_he_wants": "Ask him what he wants for it.",
+        "say_you_were_ashamed": "Say that you were ashamed, and that you still are."
+      },
+      "replies": {
+        "tell_him_now": {
+          "mood": "warm",
+          "says": "He does not interrupt you once. “Two years,” he says, at the end of it. He gets up off the desk, and dusts the place where he sat. “You tell it very badly. I'd like to hear it again tomorrow.”"
+        },
+        "ask_what_he_wants": {
+          "mood": "proud",
+          "says": "“There,” he says. “That's my father all over. Somebody comes to you with his heart in his hand, and you ask him what he'll take for it.” He goes as far as the door. “I'll let you know.”"
+        },
+        "say_you_were_ashamed": {
+          "mood": "warm",
+          "says": "“Yes,” he says. “So was I. I did think of selling you, you know, for about a week.” He gives you his handkerchief, and looks tactfully at the desk."
+        }
+      }
+    },
+    {
+      "id": "sixty_years_right",
+      "title": "Sixty Years Right",
+      "body": "{bastien.name} has had his father's second will for some months now. He has it with him, in a leather case he must have had made. “I have been right for sixty years,” he says, “and I find that I don't know what to do with it.” He says that it is not about the chair. He says so twice. What he would like is for it to be said, once, aloud, at the long table with everybody there: that the seat was his. After that they can all go back to their soup. Down the hall someone is counting out the spoons.",
+      "choices": {
+        "say_it_at_the_table": "Stand up at dinner and say it, with every face turned to you.",
+        "give_him_the_books": "Give him the house's books to keep, and say it privately.",
+        "ask_him_to_let_it_lie": "Ask him, for the children's sake, to let it lie."
+      },
+      "replies": {
+        "say_it_at_the_table": {
+          "mood": "warm",
+          "says": "Nobody drops a spoon. He has gone very pink. “Thank you,” he says to his plate. “That will do. That's all I wanted.” Then he says, quite crossly, that the soup is getting cold, and that it is good soup."
+        },
+        "give_him_the_books": {
+          "mood": "warm",
+          "says": "“The books,” he says. He takes them on his knee, one on top of the other, and lays his hand flat on them. “You know that they're in a shocking state? The third column hasn't been right since the wedding.” He is happier than you have ever seen him."
+        },
+        "ask_him_to_let_it_lie": {
+          "mood": "stern",
+          "says": "He shuts the leather case. It has a very good clasp. “For the children's sake,” he repeats. “Yes. That's just what I was told the last time.”"
+        }
+      }
+    },
+    {
+      "id": "whose_seat_is_it",
+      "title": "If It Was Never Yours",
+      "body": "{heir.name} has shut the door before speaking, and that is new. “I have been to an advocate,” {heir.he} says. “I didn't give a name. If that will is good, then the seat went to the wrong brother, and everything since came down the wrong side of the family. The Keep. The March. Me.” {heir.He} has a page of notes, and has folded it so many times that it will not lie flat. “Nobody would bring it to the Senate today. But one day you won't be here, and somebody will be short of money. What am I supposed to say to them?”",
+      "choices": {
+        "have_the_praetors_rule": "Put both wills before the praetors, and have it settled for good (2 clout).",
+        "have_it_signed_away": "Draw up a paper for both sides of the family to sign.",
+        "say_what_a_seat_is": "“You say that you sat in it, every day, and did the work.”"
+      },
+      "replies": {
+        "have_the_praetors_rule": {
+          "mood": "calm",
+          "says": "“And if they say it was his?” says {heir.first}. You say that then it was his. {heir.He} thinks about it, and unfolds the page, and for once it lies flat. “All right,” {heir.he} says. “I'd rather know.”"
+        },
+        "have_it_signed_away": {
+          "mood": "warm",
+          "says": "“Uncle will want to correct the spelling,” {heir.he} says. {heir.He} has begun to laugh, mostly out of relief. “He'll sign it, though, won't he? If you let him correct the spelling.”"
+        },
+        "say_what_a_seat_is": {
+          "mood": "calm",
+          "says": "“Every day,” says {heir.first}. {heir.He} looks at the page of notes, and tears it across, once, and puts both halves in a pocket. “You might have told me that before I paid the advocate.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "will_bitter",
+          "body": "{heir.name} has shut the door before speaking, and that is new. “He eats in his rooms,” {heir.he} says. “I asked him why, and then I went to an advocate. I didn't give a name. If that will is good, then the seat went to the wrong brother, and everything since came down the wrong side of the family. The Keep. The March. Me.” {heir.He} has a page of notes, and has folded it so many times that it will not lie flat. “Nobody would bring it to the Senate today. But one day you won't be here, and somebody will be short of money. What am I supposed to say to them?”"
+        },
+        {
+          "if": "will_public",
+          "body": "{heir.name} has shut the door before speaking, and that is new. “Everybody knows about that will now,” {heir.he} says. “So I have been to an advocate. I didn't give a name. If that will is good, then the seat went to the wrong brother, and everything since came down the wrong side of the family. The Keep. The March. Me.” {heir.He} has a page of notes, and has folded it so many times that it will not lie flat. “Nobody would bring it to the Senate today. But one day you won't be here, and somebody will be short of money. What am I supposed to say to them?”"
+        }
+      ]
+    },
+    {
+      "id": "would_i_have_been_good",
+      "title": "Would I Have Been Any Good?",
+      "body": "It is past midnight, there is a light in the hall, and {bastien.name} is sitting in the chair. He does not get up. He has one hand on the mended lion and is trying the weight of the room, the way you would try on a coat that had hung for years behind a door. “It's lower than I thought,” he says. Then, after a while: “You're the only one who could tell me. Not to be kind. Would I have been any good?” The fire is nearly out. He really does want to know.",
+      "choices": {
+        "better_at_some_of_it": "“Better than any of us at some of it. The money. The waiting.”",
+        "no_and_you_were_spared": "“No. You'd have been miserable, and so would we. I'm sorry.”",
+        "take_the_low_stool": "Say nothing. Pull up the low stool, and sit at his feet."
+      },
+      "replies": {
+        "better_at_some_of_it": {
+          "mood": "warm",
+          "says": "“The waiting,” he says. “Yes. I would have been superb at the waiting.” He laughs, and has to wipe his eyes. “Go to bed. I'll put the fire out. I shan't be long.”"
+        },
+        "no_and_you_were_spared": {
+          "mood": "calm",
+          "says": "He says nothing for so long that you think he has fallen asleep. “Thank you,” he says. “Sixty years, and you're the first one who would tell me.” He gets up, and pats the lion twice between the ears."
+        },
+        "take_the_low_stool": {
+          "mood": "warm",
+          "says": "You feel his hand come down on the top of your head, and stay there. “I used to sit just where you are,” he says. “And he sat here. I couldn't see his face from there, either.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "will_ruled",
+          "body": "It is past midnight, there is a light in the hall, and {bastien.name} is sitting in the chair. He does not get up. He has one hand on the mended lion and is trying the weight of the room, the way you would try on a coat that had hung for years behind a door. “It's lower than I thought,” he says. Then, after a while: “You're the only one who could tell me. Not to be kind. Would I have been any good?” The praetors' ruling hangs on the wall behind him. The fire is nearly out. He really does want to know."
+        },
+        {
+          "if": "will_signed",
+          "body": "It is past midnight, there is a light in the hall, and {bastien.name} is sitting in the chair. He does not get up. He has one hand on the mended lion and is trying the weight of the room, the way you would try on a coat that had hung for years behind a door. “It's lower than I thought,” he says. Then, after a while: “You're the only one who could tell me. Not to be kind. Would I have been any good?” The paper that he signed is in the deed box under the window. The fire is nearly out. He really does want to know."
+        }
+      ]
+    },
+    {
+      "id": "the_brothers_ledger",
+      "title": "The Book He Kept",
+      "body": "{bastien.name}'s rooms have been cleared, and the steward has kept one thing back for you. It is an account book. Down the left of every page he has entered what the head of the house did, year after year, and down the right what he would have done himself, and at the foot, in red, the difference in credits. He was right rather more often than you would like. The last page is dated the week he died. There is only one line on it, and no sum. “All the same,” it says, “I would not have been loved as well.”",
+      "choices": {
+        "put_it_with_the_deeds": "Put it with the house's deeds, where every head will read it.",
+        "carve_his_name_too": "Have his name cut into the chair, on the side he always sat.",
+        "bury_the_book_with_him": "Have the book buried with him. It was his."
+      }
+    }
+  ]
+}

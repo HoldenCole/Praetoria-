@@ -1,0 +1,253 @@
+{
+  "texts": [
+    {
+      "id": "the_naming_of_a_child",
+      "title": "The Naming of a Child",
+      "body": "{child.name} is a day old and has slept through most of it. The name is already written in the house's book; what is left is the giving of it, and whose family it is seen to come from. {spouse.Rel}, {spouse.first}, has the child on one arm and is not quite looking at you. “My grandmother had that name,” {spouse.he} says, to the child. “I only mention it.” Down in the hall the household is waiting to hear it said aloud.",
+      "versions": [
+        {
+          "body": "The book is open at the page, and the ink on {child.name} is dry. How the name is to be given is not settled. Your house will want to hear its own line in it. {spouse.first}'s family have written three times this week, each letter asking after the child's health and each one mentioning a great-aunt. “They mean well,” {spouse.first} says. “They also mean the great-aunt.” {spouse.He} would like them to have it, and has not quite said so."
+        },
+        {
+          "body": "The house has a new name to learn: {child.name}, born to you and {spouse.name}. For the naming the family is called in, and whose kin stand nearest the cradle will be talked of for a month. The steward has drawn up the order of standing twice and torn it up once. “Only don't put my people at the back again,” {spouse.first} says, “behind the cousins who came for the food.” The steward looks at you and waits, pen in hand."
+        }
+      ],
+      "replies": {
+        "a_name_from_their_side": {"by": "spouse", "mood": "warm", "says": "{spouse.first} still does not look at you, but {spouse.he} goes rather pink. “She'd have said that you were making a fuss,” {spouse.he} tells the child. “She'd have told the whole street.”"}
+      },
+      "choices": {
+        "a_naming_feast": "Open the hall and pay for a naming feast the city will talk of. {spouse.first} is glad of it.",
+        "a_name_from_their_side": "Give it as a name from {spouse.first}'s side, and say so in front of everyone.",
+        "a_name_of_your_line": "Give it as a name of your own line, as the house expects, whatever {spouse.first} hoped.",
+        "the_two_of_you_alone": "Send the household away, and say the name with nobody else in the room."
+      }
+    },
+    {
+      "id": "a_grandchild_is_born",
+      "title": "Your First Grandchild",
+      "body": "Word came before breakfast, by a runner told to stop for nothing: {parent.rel}, {parent.first}, has a child, {grandchild.name}, born in the night. The note is in {parent.his} own hand, short, with a smudge on it that might be anything. “Small, loud, and has your frown,” it says. “Come when you can.” Around the table the household is already talking of the line going on, which is true, and is not why {parent.first} wrote.",
+      "replies": {
+        "go_to_them": {"by": "parent", "mood": "warm", "says": "{parent.first} opens the door with one shoe on. “You came,” {parent.he} says. “I said when you can. I didn't think that you would run.” The small loud one is put into your arms, and frowns."},
+        "a_gift_from_the_house": {"by": "parent", "mood": "warm", "says": "“It's a beautiful cup,” {parent.first} writes. “It holds a good deal of milk. We've also used it to bang on the table when nobody is listening.”"},
+        "send_your_good_wishes": {"by": "parent", "mood": "calm", "says": "The answer is on the back of your own note, below the smudge. “Thank you. We are well.” There is no third line, though there is room for one."}
+      },
+      "choices": {
+        "go_to_them": "Leave the day's business where it lies and go to them yourself (1 clout).",
+        "a_gift_from_the_house": "Send a silver cup from the treasury, engraved, with the house's good wishes.",
+        "send_your_good_wishes": "Write your good wishes on the back of the note, and keep to your desk."
+      }
+    },
+    {
+      "id": "the_other_family_asks_for_the_child",
+      "title": "They Ask for the Child",
+      "body": "{child.Rel}, {child.first}, is six, and has told the table that the schoolroom is for babies. It begins this year regardless. A letter has come from {in_law.name} of {in_law.house}, head of {spouse.first}'s family, asking to raise the child in {in_law.his} house until sixteen, as the old families do. “I was fostered,” {spouse.first} says. “It did me no harm.” {spouse.He} reads the letter again. “I cried for a month, mind.” If {child.first} goes, you will see {child.him} at feasts and not otherwise for ten years.",
+      "replies": {
+        "let_them_go": {"by": "in_law", "mood": "warm", "says": "“The room is ready. It looks out on the horses,” {in_law.first} writes. “I'll send a letter every month, and I'll make sure that some of the spelling is {child.hers}.”"},
+        "keep_them_home": {"by": "in_law", "mood": "proud", "says": "“As you please,” {in_law.first} writes. “We had already bought the bed.”"},
+        "bring_the_tutor_here": {"by": "in_law", "mood": "warm", "says": "“He is deaf in one ear,” {in_law.first} writes of the tutor. “Sit the child on the left. It took your {spouse.rel} three years to find that out.”"},
+        "ask_something_in_return": {"by": "in_law", "mood": "warm", "says": "“I had thought I was doing you a kindness,” {in_law.first} answers, “but I do like a person who reads a thing twice. Very well. I owe you one. Is that how it's put?”"}
+      },
+      "choices": {
+        "let_them_go": "Let {child.first} go to {in_law.first} until sixteen, and pack the trunk yourself. {spouse.first} is glad.",
+        "keep_them_home": "Thank {in_law.first} for the offer, and keep {child.first} at home. {spouse.first} is not glad.",
+        "bring_the_tutor_here": "Keep {child.first} home, and pay for {in_law.first}'s tutor to come here instead. {spouse.first} is content.",
+        "ask_something_in_return": "Let {child.first} go, and make sure {in_law.first} knows {in_law.he} owes you for it."
+      }
+    },
+    {
+      "id": "the_fostered_child_comes_home",
+      "title": "Home from Fostering",
+      "body": "{child.Rel}, {child.first}, is sixteen and home again, ten years after going to be raised in another house. {child.He} came back taller than anyone had allowed for, with that house's manners and some of its opinions, and calls the steward by the wrong name. At dinner {child.he} says, “At home we always,” and stops, and goes red to the ears. Nobody laughs. The whole table waits to see what you make of it.",
+      "replies": {
+        "a_feast_for_the_homecoming": {"by": "child", "mood": "warm", "says": "{child.first} stands at the top of the hall, looking at all the lamps. “You did this for me?” {child.he} says. “At home we only had cake.” And then {child.he} laughs, because {child.he} has said it again."},
+        "at_your_side_from_the_first_day": {"by": "child", "mood": "warm", "says": "By the third day {child.he} has the steward's name right. By the fifth {child.he} is holding the door before you've stood up. “They taught me that there,” says {child.first}. “Is it wrong?”"},
+        "let_them_keep_both_houses": {"by": "child", "mood": "warm", "says": "{child.He} puts {child.his} fork down. “Nobody told me that you were allowed,” {child.first} says. “I've been practising which one to say.”"},
+        "this_house_is_yours_now": {"by": "child", "mood": "proud", "says": "“Yes,” says {child.first}, very correctly, in the way that they taught {child.him} there. {child.He} doesn't begin a sentence with ‘at home’ again. {child.He} doesn't begin many."}
+      },
+      "choices": {
+        "a_feast_for_the_homecoming": "Open the hall and give a feast to welcome {child.first} home.",
+        "at_your_side_from_the_first_day": "Keep {child.him} at your elbow from the first day, and teach {child.him} the house.",
+        "let_them_keep_both_houses": "“You may have two homes.” Let {child.him} keep both, and let the house talk.",
+        "this_house_is_yours_now": "Tell {child.him} plainly that this house is {child.hers} now, and only this one."
+      }
+    },
+    {
+      "id": "kin_left_behind",
+      "title": "Left Behind",
+      "body": "{winner.Rel}, {winner.first}, has what {winner.he} wanted, and the house has talked of nothing else all week. {other.Rel}, {other.first}, wanted as much and has nothing to show for it yet, and has stopped coming down to dinner. You find {other.him} in the library with a book {other.he} is not reading. “I'm glad for {winner.first},” {other.he} says. “Truly. Please stop asking me whether I'm glad.” Whatever you say next, {other.first} will hear it as said of {other.himself}.",
+      "replies": {
+        "stand_with_the_one_who_has_it": {"by": "other", "mood": "proud", "says": "“I said that I was glad,” says {other.first}. {other.He} turns a page that {other.he} has not read. “I said it twice. I only wanted one person not to need it.”"},
+        "something_for_the_other": {"by": "other", "mood": "warm", "says": "“You needn't have,” says {other.first}. “No, I mean it, you needn't.” But {other.he} comes down to dinner, and asks {winner.first} to pass the bread."},
+        "tell_them_to_stand_together": {"by": "other", "mood": "calm", "says": "They sit at opposite ends of the bench, like children outside a schoolroom. “Well, that was awful,” says {other.first}, when you have gone. You hear them both begin to laugh through the door."}
+      },
+      "choices": {
+        "stand_with_the_one_who_has_it": "Stand with {winner.first} before the house. {other.first} will take it as a slight.",
+        "something_for_the_other": "Find something from the house's purse for {other.first}, to be going on with.",
+        "tell_them_to_stand_together": "Sit the two of them down and tell them they are to stand by each other.",
+        "leave_them_to_it": "Close the library door, and leave them to it. {other.first} will think the worse of {winner.first}."
+      }
+    },
+    {
+      "id": "kin_stand_together",
+      "title": "Blood Stands by Blood",
+      "body": "Things have gone badly for {fallen.who}, and you heard of it late. By the time you did, {helper.who} was already there, sitting up with {fallen.him} over a cold supper and a worse bottle. You told the two of them once that they were to stand together. You had not entirely expected them to listen. {helper.first} meets you at the door, still holding the bottle. “We're managing,” {helper.he} says. “Mostly. Come in, if you like.”",
+      "replies": {
+        "let_them_carry_it_together": {"by": "helper", "mood": "calm", "says": "“Go to bed,” says {helper.first}. “You look worse than we do.” Behind {helper.him} somebody says something, and somebody snorts, and the door closes on it."},
+        "go_to_them_both": {"by": "fallen", "mood": "warm", "says": "“Oh no,” says {fallen.first}, seeing you with the chair. “Now it's a family dinner.” {fallen.He} moves {fallen.his} feet to make room."},
+        "mend_it_yourself": {"by": "fallen", "mood": "warm", "says": "“It's gone. Just like that,” says {fallen.first}. “Thank you. I am thankful.” {fallen.He} looks round for {helper.first}, who has taken the bottle and gone to bed."}
+      },
+      "choices": {
+        "let_them_carry_it_together": "Leave them to it. {helper.first} has this in hand, and they will be closer for it.",
+        "go_to_them_both": "Go in, pull up a chair, and spend the evening with them both.",
+        "mend_it_yourself": "Go over {helper.first}'s head and mend it yourself, where it counts."
+      }
+    },
+    {
+      "id": "the_wedding_remembered",
+      "title": "The Day Comes Round Again",
+      "body": "It is {years:wedding_years} since you were married to {spouse.name}, and the house remembers even when you do not: the steward has been asking the kitchen questions. {spouse.first} has not mentioned the day at all, which is how you know {spouse.he} has been counting. At breakfast {spouse.he} says, to the bread, “I suppose you have a great deal on this week.” Everyone else at the table is suddenly very busy with their plates.",
+      "choices": {
+        "a_feast_for_both_families": "Give a feast for both families, and let the Reach see it (800 credits). {spouse.first} is glad of it.",
+        "a_gift_between_the_two_of_you": "Buy {spouse.first} something fine, and keep the evening for the two of you.",
+        "a_day_like_any_other": "“Rather a lot, yes.” Let the day go by like any other.",
+        "say_what_has_gone_wrong": "Say out loud what has gone wrong between you, and listen to the answer."
+      }
+    },
+    {
+      "id": "a_spouses_ambition",
+      "title": "Who Was Promoted This Year",
+      "body": "{spouse.Rel}, {spouse.first}, has been {spouse.rankName} in {spouse.service} for six years and more, and has watched younger people go past. {spouse.He} has asked you for nothing. {spouse.He} has only mentioned, over dinner, who was promoted this year, and who spoke for them, and what they all wore to the ceremony. “Not that it matters,” {spouse.he} says, and passes the salt. It is the third time this month that it has not mattered.",
+      "replies": {
+        "speak_for_them": {"by": "spouse", "mood": "warm", "says": "“Who did you say it to?” says {spouse.first}. “What were they wearing? No. What did you say, exactly, and in what order?” {spouse.He} has you tell it three times."}
+      },
+      "choices": {
+        "speak_for_them": "Speak for {spouse.first} where it counts, and let {spouse.him} know you did.",
+        "put_your_own_name_to_it": "Put your own name to it {era:before the Senate|at court}, and let them call it favour.",
+        "their_own_house_should_speak": "Say it is for {spouse.his} own family to speak for {spouse.him}, not you.",
+        "the_house_needs_you_more": "“The house needs you more than {spouse.service} does.” Hand {spouse.him} some of your work."
+      }
+    },
+    {
+      "id": "between_two_families",
+      "title": "A Family Divided",
+      "body": "Your house is at war with {in_law.house}, the house {spouse.rel}, {spouse.first}, was born to. {spouse.He} has not said a word of it at table. The letters still come and go, though: the porter has counted four this month in {in_law.name}'s hand, and told the steward, who has told you. Tonight {spouse.first} lays the newest beside your plate, unopened. “Read it first, {self.first}, if you want,” {spouse.he} says. “I would rather that than have you wonder.”",
+      "choices": {
+        "let_them_write_home": "Hand the letter back unread, and let {spouse.him} write home. {spouse.He} is grateful, and people will talk.",
+        "no_letters_while_it_lasts": "Stop the letters until the war is over, and have the porter see to it. {spouse.first} will not forgive it soon.",
+        "ask_them_to_carry_a_peace": "Ask {spouse.first} to carry an offer of peace home: nothing given on either side."
+      }
+    },
+    {
+      "id": "a_life_of_their_own",
+      "title": "A Life of {kid.His} Own",
+      "body": "{kid.Rel}, {kid.first}, is sixteen, and has gone and had {kid.himself} entered on the rolls of {kid.service}, a service that neither of {kid.his} parents was in, without asking anyone. The letter of entry is on your desk: {kid.rankName} {kid.name}, from this year. {kid.first} stands in the doorway, very straight, in a borrowed coat. “I wanted it done before anybody could talk me out of it,” {kid.he} says. “So. What do you think?”",
+      "replies": {
+        "approve_it_before_the_house": {"by": "kid", "mood": "warm", "says": "{kid.first} had got ready to be shouted at, and has to put it all away again. “Oh,” {kid.he} says. “Good.” Then, “Can I keep the coat? It isn't mine.”"},
+        "write_to_someone_in_that_service": {"by": "kid", "mood": "warm", "says": "“They'll know that it was you,” says {kid.first}. {kid.He} thinks about it honestly. “I'll have to be so good that they forget.”"},
+        "learn_the_house_first": {"by": "kid", "mood": "proud", "says": "“A year,” {kid.first} says. {kid.He} takes the coat off and hangs it over the back of the chair, where {kid.he} can see it. “I'm going to count them, you know. The days.”"},
+        "the_wrong_road": {"by": "kid", "mood": "proud", "says": "“All right,” says {kid.first}. {kid.He} picks the letter up off your desk. “I thought you might say that. That's why I did it before I told you.”"}
+      },
+      "choices": {
+        "approve_it_before_the_house": "Tell {kid.him}, in front of the whole house, that you approve.",
+        "write_to_someone_in_that_service": "Write to someone you know in {kid.service}, and put {kid.him} a step ahead.",
+        "learn_the_house_first": "“A year at the house's books first. Then go.”",
+        "the_wrong_road": "Tell {kid.him} it is the wrong road. {kid.He} will take it anyway."
+      }
+    },
+    {
+      "id": "you_were_wrong_about_them",
+      "title": "You Were Wrong About {kid.Him}",
+      "body": "{kid.name} has what {kid.he} wanted, by the road you said was the wrong one. {kid.He} has come home to tell you {kid.himself}, in a better coat than {kid.he} left in, and has not said one word about what you said then. {kid.He} does not need to. {kid.He} sits across the table from you with a cup in {kid.his} hand. “Well,” {kid.he} says, and nothing more, and waits.",
+      "replies": {
+        "say_you_were_wrong": {"by": "kid", "mood": "warm", "says": "{kid.first} puts the cup down, because it has begun to shake. “I had an answer for everything else you might have said,” {kid.he} says. “I practised them on the way here. It's a long way.”"},
+        "raise_a_cup": {"by": "kid", "mood": "warm", "says": "{kid.He} looks at the cup, and at you, and touches {kid.hers} to it. “That's as near as we'll get, is it?” says {kid.first}. {kid.He} seems to find that funny. “It'll do.”"},
+        "say_they_were_lucky": {"by": "kid", "mood": "proud", "says": "“Lucky,” says {kid.first}. {kid.He} finishes {kid.his} drink and stands up. “Yes. I had a great deal of luck. I never once had to hear you say that you were proud of me.”"}
+      },
+      "choices": {
+        "say_you_were_wrong": "“I was wrong about you.” Say it in so many words.",
+        "raise_a_cup": "Raise your own cup to {kid.him}, and leave the old argument where it lies.",
+        "say_they_were_lucky": "Tell {kid.him} it was mostly luck."
+      }
+    },
+    {
+      "id": "while_you_were_ill",
+      "title": "While You Were Ill",
+      "body": "You have been ill since the spring, and the house has not stopped for it. {keeper.Rel}, {keeper.first}, has answered the letters, seen off the callers, kept the steward honest and signed what had to be signed. This morning the papers are back on your desk in neat piles, each with a note on top in {keeper.his} hand. The last says only: “I did my best with it. Tell me where I went wrong.”",
+      "replies": {
+        "leave_them_at_it": {"by": "keeper", "mood": "warm", "says": "“Then I'd better tell you about the roof,” says {keeper.first}. “I left that one off the pile. I thought it might make you ill again.”"},
+        "ask_what_they_would_change": {"by": "keeper", "mood": "warm", "says": "{keeper.He} has a list. {keeper.He} takes it out of a sleeve, and it is quite worn along the folds. “I didn't think that you'd ever ask,” says {keeper.first}. “Start at the kitchen?”"},
+        "take_it_all_back": {"by": "keeper", "mood": "proud", "says": "{keeper.first} stands by while you go through them. After the fourth {keeper.he} says, “I did put notes on them,” and after the ninth {keeper.he} goes away."}
+      },
+      "choices": {
+        "leave_them_at_it": "Thank {keeper.first} before the house, and leave {keeper.him} at the work.",
+        "ask_what_they_would_change": "Ask what {keeper.he} would change in the house, and change it.",
+        "take_it_all_back": "Take it all back, and go through every paper {keeper.he} signed."
+      }
+    },
+    {
+      "id": "they_ask_you_to_stand_aside",
+      "title": "Asked to Stand Aside",
+      "body": "{keeper.Rel}, {keeper.first}, has asked to see you alone, and has shut the door. {keeper.He} kept the house while you were ill, and kept it well. Now {keeper.he} says what the household has been saying more quietly. “You are not as strong as you were. I'm sorry, but you aren't. A house laid down in life is better kept than one taken from a deathbed.” {keeper.He} does not sit. “Lay it down to me. Not today, if you like. But lay it down.”",
+      "replies": {
+        "lay_the_house_down": {"by": "keeper", "mood": "warm", "says": "{keeper.first} sits down then, all at once, as if the floor had been pulled. “I thought we'd fight,” {keeper.he} says. “I didn't sleep.” {keeper.He} takes your hand. “You'll stay? You will stay?”"},
+        "name_a_day": {"by": "keeper", "mood": "warm", "says": "“A day,” says {keeper.first}. {keeper.He} goes to write it down, and then doesn't. “No. I'll trust you with it. You'd only hate me for the paper.”"},
+        "not_yet": {"by": "keeper", "mood": "proud", "says": "“No,” says {keeper.first}. “I didn't think so.” {keeper.He} opens the door that {keeper.he} had shut. “I'll ask the cook to stop sending up the broth, then, shall I? Since you're well.”"},
+        "not_while_you_live": {"by": "keeper", "mood": "stern", "says": "{keeper.He} looks at you for a moment as if you had turned into someone else. “I kept it for you,” says {keeper.first}. “All those months. I never even moved your chair.”"}
+      },
+      "choices": {
+        "lay_the_house_down": "Lay the house down to {keeper.first} from today, and stay on as its elder.",
+        "name_a_day": "Name a day for it, a day to come, but not this one.",
+        "not_yet": "“Not yet.” Promise {keeper.him} nothing more than that. {keeper.He} will be disappointed.",
+        "not_while_you_live": "“Not while I live.” Say it to {keeper.his} face. {keeper.He} will not forget it."
+      }
+    },
+    {
+      "id": "the_day_you_named",
+      "title": "The Day You Named",
+      "body": "You told {keeper.rel}, {keeper.first}, that you would stand aside on a day to come. {keeper.He} has not spoken of it since. {keeper.He} speaks of it now, at the foot of the stair, having watched you take it one step at a time. “You named a day,” {keeper.he} says. “You never said which. I think it is this one.” {keeper.He} holds out an arm for the last few steps, and waits.",
+      "replies": {
+        "keep_your_word": {"by": "keeper", "mood": "warm", "says": "“Mind the last one, it's loose,” says {keeper.first}. You both get down it. “That's my step now, I suppose. I'll have it seen to.” {keeper.He} does not let go of your arm."},
+        "one_more_year": {"by": "keeper", "mood": "proud", "says": "“One more,” {keeper.he} says. {keeper.He} gets you down to the bottom. “You said that to me when I was six, about the pony. I got the pony when I was eleven.”"},
+        "break_it": {"by": "keeper", "mood": "stern", "says": "{keeper.first} takes {keeper.his} arm away. {keeper.He} doesn't do it roughly. You are left with three steps still to go and nothing to hold but the wall."}
+      },
+      "choices": {
+        "keep_your_word": "Keep your word. The house is {keeper.first}'s from today, and you are its elder.",
+        "one_more_year": "Take the arm, and ask {keeper.him} for one more year.",
+        "break_it": "Break it. The seat is yours while you live, and {keeper.he} will not forget it."
+      }
+    },
+    {
+      "id": "the_reading_of_the_will",
+      "title": "The Reading of the Will",
+      "body": "The will has been read and the house is yours. The advocate folded it, said the usual words and left quickly. {sibling.Rel}, {sibling.first}, was in the room when the law gave it to you and not to {sibling.him}, and has not looked at you since. At the door {sibling.he} stops long enough to say, to nobody in particular, “Well. I hope you enjoy it.” Whatever you say to {sibling.him} in the next few days, the whole house will remember.",
+      "replies": {
+        "a_portion_for_them": {"by": "sibling", "mood": "warm", "says": "{sibling.first} reads the figure and has to sit down. “They never would have,” {sibling.he} says. “You know they never would have.” It is the first time {sibling.he} has looked at you all week."},
+        "a_seat_at_your_counsel": {"by": "sibling", "mood": "warm", "says": "“Advice,” says {sibling.first}. “You won't take it. You never have.” But the next morning {sibling.he} is there before you, with the ledgers open and {sibling.his} boots on your chair."},
+        "speak_to_them_alone": {"by": "sibling", "mood": "warm", "says": "“It isn't the house,” {sibling.first} says at last, to the door handle. “I didn't want the house. I wanted to be asked.” {sibling.He} wipes {sibling.his} nose on {sibling.his} cuff. “Don't tell anyone I said so.”"},
+        "the_house_is_yours": {"by": "sibling", "mood": "proud", "says": "“Then I'll need to know which room I'm to sleep in,” says {sibling.first}, clearly, so that all of them can hear it. “Since it's yours.”"}
+      },
+      "choices": {
+        "a_portion_for_them": "Give {sibling.first} a portion from the treasury, before {sibling.he} has to ask.",
+        "a_seat_at_your_counsel": "Keep {sibling.first} close and take {sibling.his} advice. The house will say it has two heads.",
+        "speak_to_them_alone": "Catch {sibling.first} at the door, and speak to {sibling.him} alone.",
+        "the_house_is_yours": "“The house is one, and it is mine.” Say it before the household."
+      }
+    },
+    {
+      "id": "a_household_scandal",
+      "title": "Two Years Unpaid",
+      "body": "{leaver.name} served in your house two years without pay, and has had enough of it. {leaver.He} has taken a room above a wine shop off the forum and is telling anyone who will buy {leaver.him} a drink how this house treats its people. “Ask them what they owe me,” {leaver.he} says, by the steward's account, most nights and louder each time. In the city, people have begun to ask.",
+      "replies": {
+        "pay_what_was_owed": {"by": "leaver", "mood": "warm", "says": "It is carried up the stair in a box. {leaver.first} counts it in front of the whole wine shop, and then buys the whole wine shop a drink. “Two years,” {leaver.he} says. “And a bit for the waiting. I take back the part about the soup.”"},
+        "go_to_them_yourself": {"by": "leaver", "mood": "warm", "says": "“You'll want to mind your head,” says {leaver.first}, and there is a beam. {leaver.He} has one chair, and gives it to you. “I never thought you knew my name,” {leaver.he} says. “You said it on the stairs.”"},
+        "let_go_for_cause": {"by": "leaver", "mood": "stern", "says": "“For cause?” says {leaver.first} that night, very quietly for once, to a room that has gone quiet too. “What cause? Go on. Did they say what it was?”"}
+      },
+      "choices": {
+        "pay_what_was_owed": "Pay what was owed and more, and have it carried to the wine shop (500 credits).",
+        "go_to_them_yourself": "Climb the stair over the wine shop yourself, where all the forum can see.",
+        "let_go_for_cause": "Have it put about that {leaver.first} was let go for cause. It is a lie.",
+        "let_them_talk": "Let {leaver.first} talk, and pay nothing."
+      }
+    }
+  ]
+}

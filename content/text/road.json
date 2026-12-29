@@ -1,0 +1,221 @@
+{
+  "texts": [
+    {
+      "id": "the_road_at_the_door",
+      "title": "The Road at the Door",
+      "body": "The harbour master of {fact:road_world|your harbour} has brought the year's count in person, because nobody answers the letters. Nine ships in ten that put in were only passing. They come off the Great Road, take on water, and go on to worlds your children could not name. “It runs from one end of everything to the other, and it fed this town before your name was on the gate,” the harbour master says. “I ask the house one question about it, and I have never had an answer. What are we to them? A door, a purse or a wall?”",
+      "choices": {
+        "a_door": "“A door.” Give water and a berth at cost to anyone who passes.",
+        "a_purse": "“A purse.” Charge them for the water, the berth and the waiting.",
+        "a_wall": "“A wall.” Put guns on the harbour and a watch on the Road."
+      }
+    },
+    {
+      "id": "a_hundred_and_four_ships",
+      "title": "A Hundred and Four Ships",
+      "body": "The convoy has been passing for two days and has not finished. A hundred and four ships, nose to tail along the Great Road, with washing hung in the ports. “We leave one end with seed and come to the other with glass,” the convoy master says over your wine. “Eleven years, there and back. Half my crew were born aboard.” There is a gap in the line, the length of one ship. It broke its back two stations ago, and the convoy will not close up over an empty place. Somebody has to fill it. The master is looking at your yard.",
+      "choices": {
+        "fill_the_gap": "Put a ship of yours in the gap, with a cargo and a crew.",
+        "feed_them": "Send water, bread and a band to play them past.",
+        "tax_them": "Take the toll on every ship, and on the gap as well."
+      }
+    },
+    {
+      "id": "what_the_ship_brought",
+      "title": "What the Ship Brought",
+      "body": "The ship you put in the long convoy is home. It is a different colour, it has a different captain, and there is a goat on the bridge. “The old captain married,” the new one says. “At the far end. They do it over a rope.” The hold is packed with glass, blue and green, each piece in straw. Under the glass is a sack of letters. They are addressed to your house, from people who heard at every station who had sent the ship, and who have not had a letter from this end of the Road in living memory. Some of them only say hello.",
+      "choices": {
+        "sell_the_glass": "Sell the glass at the Exchange, every piece of it.",
+        "share_it": "Give the crew a third of the price, and the captain the ship.",
+        "answer_the_letters": "Sell enough to pay for it, and answer every letter."
+      }
+    },
+    {
+      "id": "two_tolls_a_day",
+      "title": "Two Chits for One Hull",
+      "body": "A factor of the shipping lines has laid two chits side by side on your table. Both are from your gate at {fact:road_key|the narrows}, both are for the same hull, and they are a day apart. “It went through, turned round for a sick man, and went through again,” the factor says. “I am not here for the money. I am here because the captains talk, and what they say about a gate is what it earns in ten years.” Your toll-master, by the door, has gone red. The toll is lawful. It is also a good part of what the house lives on, and the factor knows how much.",
+      "choices": {
+        "the_light_toll": "Take the light toll from now on, and give back the second chit.",
+        "the_toll_stands": "“One passage, one chit. The second comes back.” The toll stays as it is.",
+        "the_heavy_toll": "Put the gates at the heavy toll. They have nowhere else to go."
+      }
+    },
+    {
+      "id": "ships_that_cannot_pass",
+      "title": "Forty-One Ships at Anchor",
+      "body": "Forty-one ships lie at anchor off {fact:road_world|your harbour}, and no captain will go first. The Great Road is {fact:road_cut|closed further on}. The oldest of the captains has been sent up to the house to say so, and stands with hat in hand on your good carpet. “The fruit went over the side yesterday,” the captain says. “The seed corn goes tomorrow. Then it is only people we are carrying, and they have begun to ask me things.” Down in the harbour every anchor light is lit. It is the prettiest your bay has ever looked.",
+      "choices": {
+        "send_an_escort": "Hire guards and see them through by the long way round.",
+        "buy_the_cargoes": "Buy what they carry, at what a captain with no road will take.",
+        "let_them_wait": "“Then wait.” Roads open again. They always have."
+      },
+      "versions": [
+        {
+          "title": "No Ships This Month",
+          "body": "The harbour bell at {fact:road_world|your harbour} is rung when a ship comes in off the Great Road. It has not been rung for a month, and this morning the steward found the ringer asleep under it. The Road is {fact:road_cut|closed further on}. The chandlers have shut, and there are children playing in the empty berths. “It is the quiet they mind,” the steward says. “My mother told me it was like this once in her time. She said you could hear the clocks.” The captains who are stuck here have sent up a paper with their names on it, and room at the foot for yours."
+        }
+      ]
+    },
+    {
+      "id": "closed_to_your_ships",
+      "title": "Closed to Your Ships",
+      "body": "Your captain has come back from the gate with the cargo still aboard, and a card. It is a good card, thick, with a crest. “{barrer.who} regrets that the Great Road is not at the disposal of your house,” the captain reads, and turns it over in case there is more. “They were civil about it. They gave the crew soup. Then they lowered the bar behind us and sent through a boat full of turnips, so we could see that it still went up.” The captain puts the card on the table. “I would sooner they had fired on us. You know what to do with that.”",
+      "choices": {
+        "go_and_ask": "Go there yourself, with a gift, and ask for the bar to be raised.",
+        "go_as_turnips": "Paint out the crest, and go through as somebody else's turnips.",
+        "bar_them_too": "Lower your own bar, and send back their card with your name on it."
+      }
+    },
+    {
+      "id": "a_host_at_the_gate",
+      "title": "A Host at the Gate",
+      "body": "The officer at your gate has sent the message by the fastest boat there is. A war fleet lies off {fact:road_key|the narrows} with its guns covered and its engines warm. {host.who} asks leave to bring it through by night, and will pay. {foe.name} is at the other end of that sentence. “If they go round it is half a year, and the war may be over,” your admiral says, with a finger on the chart. “If they go through it is six weeks, and nobody at the far end is awake. You are not being asked for a favour. You are being asked who wins.”",
+      "choices": {
+        "let_them_through": "Raise the bar, take the money, and put out the harbour lights.",
+        "the_bar_stays_down": "“The Road is for trade.” Keep the bar down to both of them.",
+        "send_word_ahead": "Let them through, and send a fast boat ahead to say they are coming."
+      }
+    },
+    {
+      "id": "the_walkers",
+      "title": "People with Doors",
+      "body": "They came off the last ship before the Great Road closed: six hundred people, and most of them are carrying doors. The steward asked why. “It is the first thing they burn,” an old woman told him. “If you have your door you can say you have a house. You just have to find the rest of it.” They have leaned the doors along the harbour wall, each with its number, in the order they stood in the street. The neighbours have already started using the numbers to say who is who. The harbour has bread for four days. It would not take long to build a street.",
+      "choices": {
+        "build_the_street": "Build them the street, in the order they have put it in.",
+        "send_them_on": "Feed them, and find them ships the other way.",
+        "no_room": "“We have a harbour, not a town.” Have them moved along."
+      }
+    },
+    {
+      "id": "the_keepers_book",
+      "title": "The Keeper's Book",
+      "body": "It takes two people to carry the Keeper's book, and it smells of lamp oil. Every house that has kept the Great Road has signed it, back to hands you cannot read. “It is only ever a year at a time,” says the clerk who came with it. “You hold the most of the Road, so you keep it. When you do not, I come for the book.” On the last page there is no name. There is a list, in small writing: every ship lost on the Road, and the year. “The Keepers do that part themselves,” the clerk says. “You are not obliged to. Most do.”",
+      "choices": {
+        "read_the_list": "Sign it, and read the whole of the list before you go to bed.",
+        "a_table_for_all": "Sign it, and call every house that trades on the Road to your table.",
+        "keep_for_yourself": "Sign it. The Road is yours now; let them learn it by the bill."
+      }
+    },
+    {
+      "id": "another_keeper",
+      "title": "The Keeper's Table",
+      "body": "Once a year the Keeper of the Great Road gives a dinner, and seats the guests in the order their worlds stand on it. You are between a grain factor and a draught. {keeper.who} has got up to speak. “Some of you think I do well out of this,” the Keeper says. “I do. I also paid for ninety lamps, and buried the crew of one lampship. Whoever wants the book may have the lamps with it.” People laugh. The glasses are filled. Then the Keeper looks down the whole length of the table, past the grain factor, and stops at you.",
+      "choices": {
+        "raise_a_glass": "Stand up, raise your glass, and pay for ten lamps.",
+        "i_will_take_both": "“I will take the book, and the lamps with it, when you are tired.”",
+        "ask_the_factor": "Look away first, and ask the grain factor what the lamps cost."
+      }
+    },
+    {
+      "id": "their_bread_comes_by_it",
+      "title": "Their Bread Comes by It",
+      "body": "The staff have been counting ships through a glass for a week. “Everything {enemy.first} eats comes down the Great Road,” your admiral says. “Bread, powder, letters from home. We have been trying to beat their fleet. We could just stop feeding it.” There are lamps at two stations that would leave the Road blind if somebody put them out. There are bread ships with one gun between them. The admiral has drawn a line across the Road in red pencil, and looks at it unhappily. “It is everybody's Road, of course. Ours too. Ours is the other half of the line.”",
+      "choices": {
+        "put_out_the_lamps": "Put out the lamps. Let nobody eat by it until this is over.",
+        "take_the_bread": "Leave the lamps lit, and take the bread ships one by one.",
+        "leave_the_road": "“We do not make war on a road.” Rub the line out."
+      }
+    },
+    {
+      "id": "turnips_under_a_flag",
+      "title": "Rather Heavy Turnips",
+      "body": "The officer of your gate has stopped a trader with a neutral flag and a manifest that says turnips. The officer grew up on a farm. “I asked which kind,” the officer says. “The captain said, the round kind.” Under the first layer of turnips there are shells for {enemy.house}, packed by somebody careful, in straw, with the fuses in a separate box. The captain has sat down on the quay. Behind the ship there are sixty more waiting for the gate, every one of them honest as far as you know, and all of them watching what you do to a ship with that flag.",
+      "choices": {
+        "take_it": "Take the shells, the ship and the turnips.",
+        "take_the_shells": "Take the shells, give back the ship, and pay for the turnips.",
+        "search_them_all": "Search all sixty. Nobody passes until you have looked under everything."
+      }
+    },
+    {
+      "id": "the_capital_goes_short",
+      "title": "The Capital Goes Short",
+      "body": "{fact:capital|The capital} has never grown its own bread. It comes in by the Great Road, and the Road is shut on both sides of it. The magistrate of the granaries has brought a loaf and put it on the rail. “This is the ration from tomorrow,” the magistrate says. It is not a large loaf. “{era:The Senate|The throne} can command every world in the Reach, as long as every world in the Reach can be got to. I would like to know which houses have grain, and what they want for it.” A number of people look at you.",
+      "choices": {
+        "give_the_grain": "Send grain by the long way round, and ask nothing for it.",
+        "sell_the_grain": "Sell them grain. Hunger is a price like any other.",
+        "ask_for_the_road": "“You do not need my grain. You need the Road.” Ask for a fleet."
+      }
+    },
+    {
+      "id": "a_share_for_the_lights",
+      "title": "A Share for the Lights",
+      "body": "The visitor wears a very good coat with somebody else's initials in it. “We are only a lighting company,” the visitor says. “We put lamps where there were none.” The lamps are on rocks. A ship on the Great Road steers for them, and what is left of it is sold by the pound. “Your ships will be told which lights to believe. The other houses' ships will not. We thought a seventh, paid quarterly.” The visitor has brought the first quarter, in a sea chest. There is a child's name burned into the lid, and the visitor sees you read it, and moves a hand over it.",
+      "choices": {
+        "take_the_chest": "Take the chest, and the list of which lights to believe.",
+        "hang_the_lamps": "Keep the visitor. Send people to put out every false light.",
+        "find_the_child": "Turn the visitor out, keep the lid, and find out whose child it was."
+      }
+    },
+    {
+      "id": "the_end_of_the_road_race",
+      "title": "From One End to the Other",
+      "body": "Every nine years somebody races the length of the Great Road, end to end, for a cup worth less than the paint on the ships. This year it is eleven captains, four of them under twenty. They came by {fact:road_world|your harbour} at dusk with every light burning, and the whole town stood on its roofs and roared. One has put in, smoking. “I only need a coil,” the pilot says. The pilot is seventeen, in odd boots. “I am second. I was second. Give me a coil and I will paint your crest on her, as big as you like. We go through nineteen stations. They will all see it.”",
+      "choices": {
+        "give_the_coil": "Give the pilot a coil, your best mechanic and some boots.",
+        "bet_on_the_first": "Wish the pilot luck, and put money on whoever is in front.",
+        "keep_the_pilot": "“Stay. A pilot who can come second in that can fly for me.”"
+      }
+    },
+    {
+      "id": "the_stone_at_the_station",
+      "title": "The Stone Behind the Lamp",
+      "body": "They were moving the lamp at {fact:road_world|your harbour} to paint behind it, and there is writing on the wall. It is a number, and an arrow, and under them a line of letters that nobody here can read. “The number is right,” the surveyor says. “It is how many stations there are to the end. I walked it out twice.” The surveyor holds the torch closer. “But this wall is older than the seven ships. There was nobody here. So who was it telling?” The arrow does not point along the Road. It points off to one side of it.",
+      "choices": {
+        "follow_the_arrow": "Fit out a boat, and see what is where the arrow points.",
+        "tell_the_scholars": "Have it copied, and send it to everyone who might read it.",
+        "put_the_lamp_back": "Put the lamp back in front of it, and say nothing."
+      }
+    },
+    {
+      "id": "the_lamp_at_the_end",
+      "title": "The Lamp at the End",
+      "body": "The pilot has run the Great Road for thirty years, and has come to your door sober, which your steward says is new. “The lamp at {fact:road_end|the last station} is out,” the pilot says. “Not broken. Out. I went in close. The glass was clean, the wick was trimmed, and somebody had hung the keys on the nail.” Nobody was there. There was a chair pulled up to the table, and a cup, washed. “There is a lamp at every station and there always has been. I have never seen one dark.” The pilot turns the hat round. “I did not like the chair.”",
+      "choices": {
+        "send_a_boat": "Send a boat to light it again, and ask who did this.",
+        "tell_the_capital": "Write to the capital. The lamps are {era:the Senate's|the throne's} to mind.",
+        "one_lamp": "“It is one lamp.” Give the pilot a drink, and forget the chair."
+      }
+    },
+    {
+      "id": "they_are_counting",
+      "title": "Somebody Is Counting",
+      "body": "Two more lamps are out, each a station nearer than the last. No wreck, no blood, nothing taken. At each there is a clean glass, a chair drawn up, a washed cup, and the keys on the nail. The pilot has laid a drawing of the doors on your desk. Someone has chalked a number on each: nineteen, eighteen, seventeen. “It is how many are left,” the pilot says. “Between there and the capital. They are putting out the Great Road one lamp at a time, and they are being tidy about it.” One of your captains has asked what happens at nought.",
+      "choices": {
+        "wait_in_the_dark": "Put people at the next lamp, in the dark, and wait.",
+        "chalk_an_answer": "Have a line chalked under the last number: “What do you want?”",
+        "call_it_war": "Call it an attack, and stand the fleet to arms."
+      }
+    },
+    {
+      "id": "the_people_with_the_keys",
+      "title": "The People with the Keys",
+      "body": "They are not raiders. They are eleven old people in their good coats, and each of them has a ring of keys. “We keep the lamps,” says the eldest. “The wage stopped sixty years ago. We wrote. We went on lighting them, because there were ships.” “Our children will not do it for nothing, and we will not ask them. So we put them out, properly, one by one, till somebody came to see who we were.” The eldest lays the keys on your table. “You are the first who did. That is the lot. It is quite a simple job.”",
+      "choices": {
+        "pay_what_is_owed": "Pay them every year they are owed, and light the Road.",
+        "make_the_house_pay": "Take them to the chamber, coats and keys and all, and let them say it there.",
+        "they_are_mine": "Pay them from now on, out of your own purse. Your lamps, your keys.",
+        "take_the_keys": "Take the keys, thank them, and send them home."
+      }
+    },
+    {
+      "id": "every_lamp_lit",
+      "title": "Every Lamp Lit",
+      "body": "Ships coming off the Great Road dip their lights as they pass {fact:road_world|your harbour}: once, for a moment, and on. No order was given. “They do it at every station,” the harbour master says. “It started with the lamp keepers. But they only do it twice for one house.” There is a girl at the door with a ring of keys too big for her. She is a granddaughter of the eldest, she is nineteen, and she has come to ask if there is a place in it. “The wage is good now,” she says. “And you can see everyone go by.”",
+      "choices": {
+        "give_her_the_lamp": "Give her the lamp here, and climb up to light it with her.",
+        "a_school_of_keepers": "Found a school, so there is always someone who knows how.",
+        "lights_for_trade": "Send out ships of yours under it, while they still dip their lights."
+      }
+    },
+    {
+      "id": "nobody_knew_how",
+      "title": "Nobody Knew How",
+      "body": "The ship was called the Patient Margery, and there were three hundred and twelve people aboard. She steered for a lamp at a station on the Great Road. It was lit. It had been lit by a clerk of yours, with the keys you took, from a page of instructions. “It was the wrong colour,” the harbour master says. “There is a thing you do with the shutter. It is not written down. They would have thought everyone knew.” The harbour master has a list of names. “The eldest of them is still living. I asked. The answer was that the door was open, and that you knew the way.”",
+      "choices": {
+        "go_to_the_door": "Go there yourself, alone, and ask them to come back.",
+        "write_it_down": "Pay for a new kind of lamp that needs no keeper.",
+        "the_clerks_fault": "It was the clerk. Say so, and shut the outer stations."
+      }
+    }
+  ]
+}

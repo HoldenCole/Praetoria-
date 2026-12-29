@@ -1,0 +1,430 @@
+{
+ "id": "nine_days_at_the_gallows",
+ "campaign": true,
+ "protagonist": "wray_ottoline",
+ "era": "fractured_stars",
+ "galaxy": "the_reach",
+ "came": "The Wrays have kept the Gallows for House Amory for four generations, at a wage of one ham every midwinter. It is an old fortress on a bad lane, named for the ship-cranes on its roof, which look like something else against the light. This summer House Amory lost its war to House Stroud. Everything that could fly went out past your guns in one night, and an order was left for you on the hook where the keys hang. You were the officer of engineers. By the third day you were the only officer.",
+ "houses": [
+  {
+   "id": "wray",
+   "name": "House Wray",
+   "accent": "#8A7A5C",
+   "treasury": {
+    "credits": 22,
+    "materials": 14,
+    "manpower": 12,
+    "influence": 4,
+    "exotics": 0
+   },
+   "title": "knight",
+   "legitimacy": 36
+  },
+  {
+   "id": "stroud",
+   "name": "House Stroud",
+   "accent": "#5E7391",
+   "treasury": {
+    "credits": 30,
+    "materials": 14,
+    "manpower": 14,
+    "influence": 6,
+    "exotics": 0
+   },
+   "title": "baron",
+   "legitimacy": 40
+  },
+  {
+   "id": "amory",
+   "name": "House Amory",
+   "accent": "#A98A4C",
+   "treasury": {
+    "credits": 40,
+    "materials": 10,
+    "manpower": 6,
+    "influence": 8,
+    "exotics": 0
+   },
+   "title": "baron",
+   "legitimacy": 30
+  }
+ ],
+ "characters": [
+  {
+   "id": "wray_ottoline",
+   "name": "Ottoline Wray",
+   "house": "wray",
+   "age": 34,
+   "sex": "female",
+   "careerTrack": "military",
+   "careerRank": 4,
+   "nature": [
+    "Loyal",
+    "Just"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 3,
+    "discipline": 3,
+    "leadership": 2,
+    "administration": 1
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_lead"
+   ],
+   "parentage": "last of the Wrays who have kept the Gallows",
+   "headSince": 1
+  },
+  {
+   "id": "wray_hob",
+   "name": "Hob Tansy",
+   "house": "wray",
+   "age": 55,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 2,
+   "nature": [
+    "Loyal",
+    "Honorable"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "gunnery": 4,
+    "discipline": 3
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_hob"
+   ],
+   "parentage": "master gunner at the Gallows, sworn to the house"
+  },
+  {
+   "id": "wray_davin",
+   "name": "Davin Coyle",
+   "house": "wray",
+   "age": 38,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 1,
+   "nature": [
+    "Just",
+    "Proud"
+   ],
+   "aptitude": [
+    "Brilliant"
+   ],
+   "skills": {
+    "administration": 2,
+    "diplomacy": 2
+   },
+   "ambition": "win_a_great_love",
+   "flags": [
+    "cast_davin"
+   ],
+   "parentage": "surgeon to the garrison, sworn to the house"
+  },
+  {
+   "id": "wray_nine",
+   "name": "Nine Tansy",
+   "house": "wray",
+   "age": 0,
+   "sex": "female",
+   "careerTrack": "law",
+   "careerRank": 0,
+   "nature": [
+    "Loyal"
+   ],
+   "aptitude": [],
+   "skills": {},
+   "ambition": "command_a_fleet",
+   "flags": [
+    "cast_nine"
+   ],
+   "parentage": "born in the ammunition hoist; Hob Tansy gave her his name"
+  },
+  {
+   "id": "wray_orla",
+   "name": "Orla Wray",
+   "house": "wray",
+   "age": 27,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Just"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 2,
+    "economics": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [],
+   "parentage": "Ottoline Wray's cousin, who has the stores and the keys to them"
+  },
+  {
+   "id": "stroud_emeric",
+   "name": "Emeric Stroud",
+   "house": "stroud",
+   "age": 51,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 5,
+   "nature": [
+    "Honorable",
+    "Just"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 4,
+    "leadership": 3,
+    "discipline": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_emeric"
+   ],
+   "parentage": "Marten Stroud's younger brother, who has his army"
+  },
+  {
+   "id": "stroud_marten",
+   "name": "Marten Stroud",
+   "house": "stroud",
+   "age": 60,
+   "sex": "male",
+   "careerTrack": "stewardship",
+   "careerRank": 4,
+   "nature": [
+    "Proud",
+    "Ruthless"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 3,
+    "economics": 2
+   },
+   "ambition": "outshine_all_rivals",
+   "flags": [],
+   "parentage": "head of House Stroud"
+  },
+  {
+   "id": "amory_evander",
+   "name": "Evander Amory",
+   "house": "amory",
+   "age": 44,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 3,
+   "nature": [
+    "Proud"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "charisma": 3,
+    "oratory": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_evander"
+   ],
+   "parentage": "head of House Amory, for whom the Gallows was kept"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "wray_ottoline",
+   "to": "wray_hob",
+   "disposition": 50,
+   "bond": "none",
+   "strength": 0,
+   "why": "He taught you to lay a gun when you were nine."
+  },
+  {
+   "from": "wray_hob",
+   "to": "wray_ottoline",
+   "disposition": 60,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her father's gunner, and hers."
+  },
+  {
+   "from": "wray_ottoline",
+   "to": "wray_davin",
+   "disposition": 20,
+   "bond": "none",
+   "strength": 0,
+   "why": "He came for one winter, for the money, and has been trapped here since."
+  },
+  {
+   "from": "wray_davin",
+   "to": "wray_ottoline",
+   "disposition": 25,
+   "bond": "none",
+   "strength": 0,
+   "why": "The only other person at the Gallows who reads."
+  },
+  {
+   "from": "wray_ottoline",
+   "to": "wray_nine",
+   "disposition": 30,
+   "bond": "none",
+   "strength": 0,
+   "why": "She was born on your last day."
+  },
+  {
+   "from": "wray_hob",
+   "to": "wray_nine",
+   "disposition": 70,
+   "bond": "none",
+   "strength": 0,
+   "why": "He has her in his helmet."
+  },
+  {
+   "from": "wray_ottoline",
+   "to": "wray_orla",
+   "disposition": 35,
+   "bond": "none",
+   "strength": 0,
+   "why": "Your cousin, who has the stores."
+  },
+  {
+   "from": "wray_orla",
+   "to": "wray_ottoline",
+   "disposition": 40,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her cousin gave her the keys, and has never once asked for them back."
+  },
+  {
+   "from": "wray_ottoline",
+   "to": "amory_evander",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "He signed your order."
+  },
+  {
+   "from": "amory_evander",
+   "to": "wray_ottoline",
+   "disposition": 5,
+   "bond": "none",
+   "strength": 0,
+   "why": "One of the Wrays. He is nearly sure of the name."
+  },
+  {
+   "from": "wray_ottoline",
+   "to": "stroud_emeric",
+   "disposition": -10,
+   "bond": "none",
+   "strength": 0,
+   "why": "His army is all round you."
+  },
+  {
+   "from": "stroud_emeric",
+   "to": "wray_ottoline",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "He has been watching you through a glass, and thinks you lay a neat gun."
+  },
+  {
+   "from": "stroud_emeric",
+   "to": "stroud_marten",
+   "disposition": -15,
+   "bond": "none",
+   "strength": 0,
+   "why": "His brother has the house, and spends his soldiers."
+  },
+  {
+   "from": "stroud_marten",
+   "to": "stroud_emeric",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "His brother is slow, but he is thorough."
+  }
+ ],
+ "holdings": [
+  {
+   "id": "wray_seat",
+   "owner": "wray",
+   "name": "The Gallows",
+   "specialization": "fortress",
+   "system": "the_gallows",
+   "population": 22,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  },
+  {
+   "id": "stroud_seat",
+   "owner": "stroud",
+   "name": "Stroud's Hollow",
+   "specialization": "mining_belt",
+   "system": "hollow_reach",
+   "population": 28,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  },
+  {
+   "id": "amory_seat",
+   "owner": "amory",
+   "name": "The Lake at Sorrow",
+   "specialization": "agri_world",
+   "system": "sorrow",
+   "population": 24,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  }
+ ],
+ "fleets": [
+  {
+   "id": "fleet_wray",
+   "name": "The Gallows Guard",
+   "owner": "wray",
+   "admiral": "wray_ottoline",
+   "system": "the_gallows",
+   "strength": 4
+  },
+  {
+   "id": "fleet_stroud",
+   "name": "The Stroud Line",
+   "owner": "stroud",
+   "admiral": "stroud_emeric",
+   "system": "hollow_reach",
+   "strength": 5
+  },
+  {
+   "id": "fleet_amory",
+   "name": "The Amory Colours",
+   "owner": "amory",
+   "system": "sorrow",
+   "strength": 3
+  }
+ ],
+ "wars": [
+  {
+   "by": "stroud",
+   "on": "wray"
+  }
+ ],
+ "//": "A campaign's start (docs/CAMPAIGNS.md): offered among the campaigns on the title, not among the open starts."
+}

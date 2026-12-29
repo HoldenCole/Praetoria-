@@ -1,0 +1,488 @@
+{
+ "texts": [
+  {
+   "id": "ruse_ready_signals",
+   "title": "The Rabbit on the Cover",
+   "body": "{lead.name} has a friend aboard the flagship of {fact:ruse_foe|the enemy}. The friend is nineteen, copies signals all night, and has begun to copy them twice. The second copy goes into a child's exercise book with a rabbit on it.\n“She wants to come away,” {lead.first} tells you. “When it's done. She has worked out that they will look for whoever was on the night watch, and that it was her.” {lead.He} turns the exercise book over. “If she goes, they'll wonder why she went. If she stays, they may not wonder at all. She did ask me to ask you.”",
+   "choices": {
+    "bring_her_away": "Bring her away, tonight, whatever they make of it.",
+    "leave_her_there": "Leave her at her desk. The book is worth more with her in it.",
+    "let_her_choose": "Send her the price of a passage, and let her choose the night (200 credits)."
+   },
+   "replies": {
+    "bring_her_away": {
+     "mood": "warm",
+     "says": "“I'll go myself,” says {lead.first}. {lead.He} is already looking for {lead.his} hat. “I had told her that you'd say so. I didn't know that you would.”",
+     "by": "lead"
+    },
+    "leave_her_there": {
+     "mood": "stern",
+     "says": "“I'll tell her that it's only for a little while,” {lead.first} says. “She'll believe it. She's nineteen.”",
+     "by": "lead"
+    },
+    "let_her_choose": {
+     "mood": "calm",
+     "says": "It is three weeks before the answer comes. It is one page out of the exercise book. She has drawn the rabbit with a suitcase, looking at a clock.",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_feint",
+   "title": "Running Away, With Marks",
+   "body": "All year your captains have been practising how to run away. {lead.name} gives them marks for it. Yesterday they did it for you, off the yards, forty minutes of blunders and bad language, and it was so good that the harbour master sent out two tugs.\nOne captain has asked to be excused. She is sixty, and has never shown an enemy her engines. “I know that it's a trick,” she says. “My crew know it. But some of theirs will get home, and tell it as they saw it, and that's how it'll be told.” {lead.first} would like her in. She is the best shot of them all.",
+   "choices": {
+    "excuse_her": "Excuse her. Let hers be the ship that does not turn.",
+    "she_leads_it": "Ask her to lead it. They would never believe it of her.",
+    "write_it_down": "Give her a letter to say that it was by your order."
+   },
+   "replies": {
+    "excuse_her": {
+     "mood": "proud",
+     "says": "“Then I'll stand where I am, and swear at them as they go past,” she says. {lead.first} writes that down. It is the best idea that anybody has had all year."
+    },
+    "she_leads_it": {
+     "mood": "stern",
+     "says": "She is quiet for a while. “No,” she says. “They wouldn't, would they?” She does it, too. But she has her portrait taken down from the wardroom until it is over."
+    },
+    "write_it_down": {
+     "mood": "warm",
+     "says": "She reads it, and asks for the date to be put in. Then she folds it very small, and sews it into the lining of her coat."
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_gate",
+   "title": "Thirty Years of Milk",
+   "body": "{lead.name} has been living in {fact:ruse_place|the place} for five months as a dealer in buttons. {lead.He} has a room, a cat, and a standing invitation to supper from the woman who keeps the milk gate.\n“She'll do it,” {lead.first} writes. “She thinks that it's for me. She thinks that I have a friend who must come in without papers. I haven't told her how many friends.” The next part has been crossed out, and written again. “There will be fighting in her street. She has a sister over the bakery. I should like to tell them to be somewhere else that night, but then two people know, and one of them talks.”",
+   "choices": {
+    "warn_them_both": "Tell them both to be out of the town that night.",
+    "say_nothing": "Say nothing to anybody until it is over.",
+    "a_lamp_in_the_window": "Have {lead.first} mark the house, and post a guard on it first."
+   },
+   "replies": {
+    "warn_them_both": {
+     "mood": "warm",
+     "says": "“They're packing,” {lead.first} writes. “They have packed the cat. I said that it was my cat, and she said that I clearly could not be trusted with it.”",
+     "by": "lead"
+    },
+    "say_nothing": {
+     "mood": "stern",
+     "says": "“Understood,” {lead.first} writes, and nothing else. It is the only letter of {lead.his} from that town which does not mention the supper.",
+     "by": "lead"
+    },
+    "a_lamp_in_the_window": {
+     "mood": "calm",
+     "says": "“I've chalked a cow on the door,” {lead.first} writes. “If anyone asks, it's about the milk.”",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_yard",
+   "title": "The Night Sweeper",
+   "body": "The paint is where it should be. So are the rags. {lead.name} has taken a room across the water from the moorings of {fact:ruse_foe|the enemy}, and has hired a night sweeper who does not ask what the lamp is for.\n“There's a watch of eleven aboard each ship, when they lie up,” {lead.first} tells you. “They play cards, mostly. They'd have time to get off, I think. The sweeper thinks so.” {lead.He} moves a button about on the table, as if it were a ship. “I could have somebody shout, first. They'd have more time to get off. They'd have more time to get at the hoses.”",
+   "choices": {
+    "have_him_shout": "Have him shout first. Burn the ships, not the watch.",
+    "no_warning": "No shouting. A fire with a warning is only a bonfire.",
+    "feast_day": "Wait for a feast day, when the watch is ashore (100 credits for the beer)."
+   },
+   "replies": {
+    "have_him_shout": {
+     "mood": "warm",
+     "says": "“He says that he has a very good shout,” {lead.first} reports. “He used to sell fish.”",
+     "by": "lead"
+    },
+    "no_warning": {
+     "mood": "stern",
+     "says": "{lead.first} picks up the button and puts it in {lead.his} pocket. “Eleven to a ship,” {lead.he} says. “I only mention it.”",
+     "by": "lead"
+    },
+    "feast_day": {
+     "mood": "calm",
+     "says": "“There's one a month,” says {lead.first}. “They take it very seriously.”",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_orders",
+   "title": "The Forger's Condition",
+   "body": "The forger is a retired schoolmaster. He has done the hand of the head of {fact:ruse_foe|the enemy} so well that {lead.name}, who has seen the real one, had to be told which was which. He has done the seal in soap. He has only one condition, and he has come himself to put it to you.\n“I should like to know what it's for,” he says. “I don't want to be told that it is for peace. Everybody who has ever come to me has said that it was for peace.” {lead.first}, behind him, is shaking {lead.his} head at you, very slightly.",
+   "choices": {
+    "tell_him": "Tell him all of it: which fleet, and where it will be sent.",
+    "tell_him_for_peace": "Tell him that it is for peace.",
+    "pay_him_double": "Pay him twice what he asked, and tell him nothing (300 credits)."
+   },
+   "replies": {
+    "tell_him": {
+     "mood": "calm",
+     "says": "He thinks it over. “An empty mooring,” he says. “Yes, I'd do it for that.” Then he asks for the letter back, and takes out a comma."
+    },
+    "tell_him_for_peace": {
+     "mood": "stern",
+     "says": "“Ah,” he says. He puts on his hat. He leaves the letter on your desk, but he takes the soap."
+    },
+    "pay_him_double": {
+     "mood": "proud",
+     "says": "“That much?” he says. He counts it, and then looks at you with real interest. “Then it's somebody's life,” he says, and signs for it in your handwriting."
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_colours",
+   "title": "Forty Gallons of Somebody Else",
+   "body": "{lead.name} has bought forty gallons of paint in the colours of {blamed.house}, a little at a time, from nine different shops. There are three ships in a cove, masked with paper, and their crews are learning to swear the way that the crews of {blamed.house} swear.\n“It will be believed,” {lead.first} tells you. “That's what I've come about. It'll be believed all the way up.” {lead.He} has met {blamed.name}, who was kind to {lead.him} once, over a lost bag. “They haven't done anything. I keep having to say it to myself. They really haven't done anything at all.”",
+   "choices": {
+    "go_on_with_it": "Go on with it. They would do the same to you.",
+    "no_blood": "Go on, but nobody on the convoy is to be hurt. Not one.",
+    "warn_the_blamed": "Send {blamed.name} a word, unsigned, to call their ships home that week."
+   },
+   "replies": {
+    "go_on_with_it": {
+     "mood": "stern",
+     "says": "“Would they?” says {lead.first}. {lead.He} seems to be really asking. Then {lead.he} goes down to see how the swearing is coming on.",
+     "by": "lead"
+    },
+    "no_blood": {
+     "mood": "warm",
+     "says": "“I'd thought of rope with a bit of padding on it,” says {lead.first}, much relieved. “I've got a drawing.”",
+     "by": "lead"
+    },
+    "warn_the_blamed": {
+     "mood": "calm",
+     "says": "Nothing comes back, naturally. But for that one week there is not a ship of {blamed.his} at sea, which makes it very hard to say where they all were."
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_lanterns",
+   "title": "Forty Lamps and a Pudding Basin",
+   "body": "There are forty rafts in the lee of the moon, with a ship's lamp screwed to each, and {lead.name} has been living on one of them. {lead.He} shows you the thing that makes the noise. It is an old tug's engine run through a pudding basin. On a listening set it is a battleship.\n“They only have to believe it for a quarter of an hour,” {lead.first} says. “People don't like to be the first to say that something isn't there.” {lead.He} has one question. Lamps alone will frighten them. If there were one real ship out in front, it would frighten them more, and it would be one ship, alone, in front of a fleet.",
+   "choices": {
+    "lamps_alone": "Lamps alone. Nobody goes out in front of a pudding basin.",
+    "a_real_ship": "Send one real ship out in front, with its captain told everything.",
+    "music": "Have a band play on the last raft, for the listening sets."
+   },
+   "replies": {
+    "lamps_alone": {
+     "mood": "warm",
+     "says": "“Quite right,” says {lead.first}. {lead.He} pats the engine. “She'd have been jealous.”",
+     "by": "lead"
+    },
+    "a_real_ship": {
+     "mood": "proud",
+     "says": "The captain asks how many are behind him. {lead.first} tells him. He laughs for some time, and then goes away to write to his wife."
+    },
+    "music": {
+     "mood": "warm",
+     "says": "“They want to know what the audience is like,” {lead.first} reports. “I said about four thousand, and nervous.”",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_purse",
+   "title": "What a Captain Reads",
+   "body": "{lead.name} has found out what the captain of {fact:ruse_place|the place} is afraid of. It took three dinners. It is not your guns.\n“There's a daughter,” {lead.first} tells you. “She's at school in a town of yours. She has been there two years, under her mother's name. The captain writes every week, and has never once said whose town it is.” {lead.He} has the address on a piece of card. {lead.He} has not put it on your desk. {lead.He} is holding it. “The purse will probably do on its own. I thought that you ought to know that there was something else.”",
+   "choices": {
+    "burn_the_card": "Have {lead.him} burn the card. The purse will do, or it will not.",
+    "a_kind_word": "Tell the captain that the girl is well, and is top in sums.",
+    "send_her_home": "Send the girl to her mother's people, with a coat and a guard, and say so."
+   },
+   "replies": {
+    "burn_the_card": {
+     "mood": "warm",
+     "says": "{lead.first} has the lamp out of its glass before you have finished speaking. “I never knew the number of the house,” {lead.he} says. “It's gone. I've a terrible memory.”",
+     "by": "lead"
+    },
+    "a_kind_word": {
+     "mood": "stern",
+     "says": "“That's all I'm to say?” says {lead.first}. “That she's well?” {lead.He} looks at the card. “Yes. I can see that it's all I'd need to.”",
+     "by": "lead"
+    },
+    "send_her_home": {
+     "mood": "warm",
+     "says": "The captain's answer is one line, and there is no greeting on it. “I am in your debt for the coat.”"
+    }
+   }
+  },
+  {
+   "id": "ruse_ready_lamp",
+   "title": "The Oldest Lamp in the House",
+   "body": "The table is laid, on a rock between the fleets. {lead.name} has been to ask, and they will come. All that is wanted now is the lamp, and your steward will not give {lead.him} the key to the cupboard.\n“It has been out nine times,” the steward says to you. “The first mistress of this house sat behind it with people who had killed two of her brothers. They all went home.” {lead.first} stands by the wall with {lead.his} hands behind {lead.him}. {lead.He} has said that {lead.he} will do it if you say so. {lead.He} has not said anything else since breakfast.",
+   "choices": {
+    "use_another_lamp": "Buy another lamp. This one stays in its cupboard.",
+    "the_real_lamp": "Take the old one. They will know it, and trust it.",
+    "think_better_of_it": "Put the chairs away. Send word that you cannot come after all."
+   },
+   "replies": {
+    "use_another_lamp": {
+     "mood": "stern",
+     "says": "The steward locks the cupboard again and gives you the key, which has never happened before. “You had better keep it,” the steward says. “I shouldn't like to be asked twice.”"
+    },
+    "the_real_lamp": {
+     "mood": "stern",
+     "says": "The steward trims the wick first, out of habit, and then stops, and puts down the scissors, and goes out of the room."
+    },
+    "think_better_of_it": {
+     "mood": "warm",
+     "says": "{lead.first} lets out a breath that {lead.he} seems to have been holding for a week. “I'll take the letter myself,” {lead.he} says. “I'd like to. I'd like to go there and come back.”",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_found_out",
+   "title": "A Parcel From the Other Side",
+   "body": "What you had laid against {mark.house} has been found. You know it because they have sent it back. It came this morning, in a parcel, by the ordinary post: the papers, the money, a false moustache which you had never been told about, and a receipt.\nThere is a card from {mark.name}. “Yours, I believe,” it says. “We have counted the money, and it is all there. My people would like to know who made the papers. They think them very good.” Everyone in the room is trying not to look at the moustache. The boy who brought it is waiting, because the parcel was not stamped.",
+   "choices": {
+    "pay_the_boy": "Pay the postage, and write back to say thank you.",
+    "deny_the_parcel": "Send it back. Say that it is not yours.",
+    "ask_who_told": "Send the boy away, and find out who told them."
+   },
+   "replies": {
+    "pay_the_boy": {
+     "mood": "warm",
+     "says": "“Not at all,” writes {mark.first}. “I laughed for the first time since the spring. It was the moustache.”",
+     "by": "mark"
+    },
+    "deny_the_parcel": {
+     "mood": "stern",
+     "says": "It comes back again on the next day, with a second card. “Please,” says {mark.first}. “It has your name sewn in the collar.”",
+     "by": "mark"
+    },
+    "ask_who_told": {
+     "mood": "calm",
+     "says": "It takes a month. Nobody told them. Somebody had ordered five months of rooms in advance, and paid for a view."
+    }
+   }
+  },
+  {
+   "id": "ruse_known",
+   "title": "It Was Extremely Well Done",
+   "body": "It worked, and it is known whose work it was. {mark.name} has not shouted. {mark.He} has had the whole of it printed, with a diagram, and has sent a copy to every house in the Reach. It is a very fair account. It gives you credit for the timing.\nAt a dinner, somebody whom you hardly know asks you to sign theirs. Two seats along a man puts his hand over his glass when you reach for the jug, not rudely, but as one would with a child. “Extremely well done,” the hostess says to you, at the door. “I do hope that you never have to visit us in any trouble.”",
+   "choices": {
+    "sign_it": "Sign it. They may as well know who they are dining with.",
+    "say_it_was_war": "Say that it was war, and that you are not proud of it.",
+    "send_a_correction": "Write to {mark.first}. There is a mistake in the diagram."
+   },
+   "replies": {
+    "sign_it": {
+     "mood": "proud",
+     "says": "The signed ones begin to change hands. By the end of the season they are fetching more than the ship did."
+    },
+    "say_it_was_war": {
+     "mood": "calm",
+     "says": "“No,” says the man with the glass, after a time. He takes away his hand, and lets you pour."
+    },
+    "send_a_correction": {
+     "mood": "warm",
+     "says": "“You're quite right,” {mark.he} writes back. “It should have been the left-hand door. I had wondered how you got it through. Thank you.”",
+     "by": "mark"
+    }
+   }
+  },
+  {
+   "id": "ruse_worked_quietly",
+   "title": "Nobody Is to Know",
+   "body": "It worked, and nobody can say who did it. That is the trouble. {lead.name} has come home, and has been given a room at the back and told that {lead.he} was never away. Your own cousins ask {lead.him} why {lead.he} did nothing in the war.\n“I said that I'd had a cold,” {lead.first} tells you. {lead.He} is being very cheerful about it. {lead.He} has brought you a button, or a key, or a scorched bit of rope: it is hard to say what it is, and {lead.he} does not explain. “I thought that somebody might like to have it. It's from the night. I can't very well put it on my own shelf.”",
+   "choices": {
+    "keep_it_in_view": "Put it on your own desk, where {lead.he} will see it.",
+    "tell_the_family": "Tell the family, at supper, with the doors shut.",
+    "burn_the_button": "Put it on the fire, and tell {lead.him} to forget it."
+   },
+   "replies": {
+    "keep_it_in_view": {
+     "mood": "warm",
+     "says": "People pick it up while they are talking to you. {lead.first} watches them do it. {lead.He} has never looked so pleased with anything.",
+     "by": "lead"
+    },
+    "tell_the_family": {
+     "mood": "proud",
+     "says": "Nobody says a word for some time. Then the smallest of the cousins gets down from the table, goes round it, and moves {lead.his} chair up next to yours."
+    },
+    "burn_the_button": {
+     "mood": "stern",
+     "says": "“Yes. Of course,” says {lead.first}. {lead.He} looks at the fire. “I had a cold,” {lead.he} says, trying it over.",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "ruse_failed_home",
+   "title": "How It Went Wrong",
+   "body": "{lead.name} wants to tell you how it went wrong. {lead.He} has written it all out, with the times. You have read it. There is nothing wrong with it except that it did not work.\n“It was four minutes,” {lead.first} says. “If I'd gone in by the other door it would have been four minutes sooner, and he would still have been at his supper. I walked past the other door. I remember thinking that it wanted painting.” {lead.He} has worn a line in your carpet, between the window and the desk. “I've been over it,” {lead.he} says. “I keep getting there in time.”",
+   "choices": {
+    "go_over_it_together": "Sit down with {lead.him}, and go over it once more, all the way.",
+    "tell_them_to_rest": "Take the pages away. It is over, and {lead.he} came home.",
+    "four_minutes": "Say that four minutes was what the thing was worth."
+   },
+   "replies": {
+    "go_over_it_together": {
+     "mood": "warm",
+     "says": "At four in the morning you find it. It was not the door at all. “Oh,” says {lead.first}. “Oh, the dog. There was a dog.” And {lead.he} begins to laugh.",
+     "by": "lead"
+    },
+    "tell_them_to_rest": {
+     "mood": "calm",
+     "says": "{lead.He} lets you have them. A week later the steward finds that {lead.he} has drawn the corridor on the back of a menu.",
+     "by": "lead"
+    },
+    "four_minutes": {
+     "mood": "stern",
+     "says": "“Yes,” says {lead.first}. {lead.He} squares up the pages. {lead.He} is never late for anything again. People remark on it.",
+     "by": "lead"
+    }
+   }
+  },
+  {
+   "id": "the_light_between",
+   "title": "The Keeper of the Light",
+   "body": "Between your ships and the ships of {foe.house} there is a rock, and on the rock there is a light, and in the light there is a woman called Wenna Tallow. Both fleets steer by her. She has come to see you in a rowing boat, and has already been to see them.\n“It's the oil,” she says. “It used to come on the packet, and the packet's stopped, on account of you.” She would like somebody to pay for it. She does not mind who. “I told the other one the same. If nobody does, it goes out on the last day of the month, and then I expect you'll all find each other quite easily.”",
+   "choices": {
+    "pay_for_the_oil": "Pay for the oil, for both fleets (100 credits).",
+    "move_the_light": "Ask her to move the light, half a mile, for one night.",
+    "let_it_go_out": "Let it go out. Your pilots know the way."
+   },
+   "replies": {
+    "pay_for_the_oil": {
+     "mood": "warm",
+     "says": "“That's you and them both, then,” she says. “They said the same. I shall have to get another tank.”"
+    },
+    "move_the_light": {
+     "mood": "stern",
+     "says": "She does it. She does it very exactly. In the morning she rows out to what is left on the rock, and begins to take people off, and she does not look towards your ships."
+    },
+    "let_it_go_out": {
+     "mood": "calm",
+     "says": "“Do they?” she says. She looks past you at your ships, one after another. “Which ones?”"
+    }
+   }
+  },
+  {
+   "id": "the_piano_tuner",
+   "title": "The Piano Tuner",
+   "body": "Your piano has been tuned eleven times this year, and it is worse. Your steward has at last asked the tuner to play something. He played one hand of a nursery tune, burst into tears, and said that he worked for {foe.name}.\nHe is sitting in the kitchen now with a blanket round him. He has sent off a letter every week, he says, about who came and what was said. “I can't tune them,” he says. “I told {foe.him} so. {foe.He} said that nobody ever listens.” He has a passage home on Thursday, and one more letter to write. Your steward has found him a pen, and is looking at you.",
+   "choices": {
+    "dictate_the_letter": "Dictate the last letter to him yourself.",
+    "send_him_home_whole": "Give him his fare, and let him write what he likes.",
+    "keep_him": "Keep him, on wages, and get the piano seen to."
+   },
+   "replies": {
+    "dictate_the_letter": {
+     "mood": "proud",
+     "says": "“Is it true, about the forty ships?” he asks, when he has blotted it. You tell him that it is a very good letter. He thinks about it. “I'll put that I heard it through the wall,” he says."
+    },
+    "send_him_home_whole": {
+     "mood": "warm",
+     "says": "“{foe.first} will want to know how you found me out,” he says at the door. “What shall I say?” Behind him the steward tries a chord, and shuts the lid."
+    },
+    "keep_him": {
+     "mood": "calm",
+     "says": "He turns out to have a beautiful hand, and knows everything that is wrong with the post in the capital. He knits. Nobody had ever asked him what he was good at."
+    }
+   }
+  },
+  {
+   "id": "a_ship_comes_over",
+   "title": "One Ship, With a Goat",
+   "body": "At first light there is a corvette of {foe.house} in the middle of your line. It has its guns run in, and a tablecloth on a pole. By the time anybody has thought to shoot at it, it has asked where it should tie up.\nThe crew have locked their captain in his cabin, and would like to change sides. They have not been paid in a year. They have written down what they want, on the back of a chart: their pay, a promise about their families, and that nobody is to touch the goat. “He's been with us longer than the captain has,” says the one who has been elected to talk. “I mean the goat.”",
+   "choices": {
+    "take_them_all": "Take them on: the pay, the families and the goat (300 credits).",
+    "send_them_back": "Send the ship back. You will not be served by mutineers.",
+    "keep_the_ship": "Keep the ship. Put the crew and their captain ashore."
+   },
+   "replies": {
+    "take_them_all": {
+     "mood": "warm",
+     "says": "They let the captain out, and he is offered a boat. He looks at the boat, and at the crew, and asks if there is any truth in what they were saying about the pay."
+    },
+    "send_them_back": {
+     "mood": "stern",
+     "says": "“I am obliged to you,” writes {foe.first}. “I have paid them. I ought to have done it sooner. The goat has bitten my flag lieutenant.”",
+     "by": "foe"
+    },
+    "keep_the_ship": {
+     "mood": "calm",
+     "says": "The one who was elected counts his people on to the beach. “We did ask,” he says to them. “I said that we ought to ask first, before.”"
+    }
+   }
+  },
+  {
+   "id": "their_white_lamp",
+   "title": "A Lamp on the Rock",
+   "body": "{foe.name} has asked you to a parley. There will be a rock, a table, a white lamp and two chairs, and nobody has broken that lamp in living memory. Your flag captain has looked at the rock through a glass for an hour.\n“There's a boat behind it,” the captain says. “It may be their lunch.” The note that came with the invitation is in {foe.first}'s own hand. “I am tired,” it says. “I expect that you are too. I should like to talk to somebody who knows what it's like.” It might be the truth. It is what you would write yourself, if it were not.",
+   "choices": {
+    "go_and_sit_down": "Go, alone, and sit down.",
+    "send_your_coat": "Send your coat, on a pole, sitting very upright.",
+    "look_behind_the_rock": "Send a cutter round behind the rock while they wait."
+   },
+   "replies": {
+    "go_and_sit_down": {
+     "mood": "warm",
+     "says": "It is lunch. There is a pie. {foe.first} cuts it in two, and lets you choose. You do not talk about the war at all until the lamp needs oil.",
+     "by": "foe"
+    },
+    "send_your_coat": {
+     "mood": "calm",
+     "says": "Your captain watches it through the glass. {foe.first} talks to it for some time. Then {foe.he} gets up, cuts a slice of something, and leaves it on a plate in front of the coat."
+    },
+    "look_behind_the_rock": {
+     "mood": "stern",
+     "says": "“It was my mother's recipe,” {foe.first} writes. There is nothing else in the letter. The boats were only boats.",
+     "by": "foe"
+    }
+   }
+  },
+  {
+   "id": "the_ship_with_both",
+   "title": "The Ship With Both Aboard",
+   "body": "The hospital ship Quietus has been taking in wounded from both sides for a year, whoever was nearest. Now her engine has gone. She is drifting, between your line and the line of {foe.house}, with three hundred aboard, and she is going to drift into a battle.\n“I need a tow,” says her surgeon, on the open channel, to anybody. She has said it so often that she has stopped using a voice for it. “I don't mind which way. I've a boy here who wants to know who is winning. I told him that I'd ask.” From where you are, a tug could reach her in an hour. It would have to go in front of their guns.",
+   "choices": {
+    "send_the_tug": "Send a tug, with every lamp lit, and hope.",
+    "ask_foe_to_do_it": "Signal {foe.first}, and ask {foe.him} to do it. They are nearer.",
+    "use_the_hour": "Leave her where she is. Their gunners will not fire past her."
+   },
+   "replies": {
+    "send_the_tug": {
+     "mood": "warm",
+     "says": "Nobody fires. Half way across a second tug comes out from the other side, with all its lamps lit too, and takes the other rope. “We'll go halves,” says a voice on the channel."
+    },
+    "ask_foe_to_do_it": {
+     "mood": "calm",
+     "says": "“Done,” {foe.first} signals, inside ten minutes. And then, an hour later: “A boy here asks me who is winning. I've told him that I would ask.”",
+     "by": "foe"
+    },
+    "use_the_hour": {
+     "mood": "stern",
+     "says": "It is quite true. They do not fire. The surgeon sees what you are doing after a while, and leaves off asking for a tow. The channel stays open. You can hear someone in it, counting."
+    }
+   }
+  },
+  {
+   "id": "the_same_grocer",
+   "title": "He Sells to Both of You",
+   "body": "The man who sells you your powder is called Osric Pell. This spring he opened a second shop, and {foe.name} buys from it. He sees no harm in that. He has brought you his books to prove that you have both been charged the same.\n“I'm in the middle,” he says. “It's where a shop should be.” He is a tidy man, with a pencil on a string. The books are tidy too. They have dates in them, and weights, and where each load was to be landed. He has let you look at the wrong page for quite a long time, before he coughs. “I would do the same for {foe.him},” he says. “I have, in fact. Yesterday.”",
+   "choices": {
+    "buy_both_shops": "Buy both shops from him, stock and all (600 credits).",
+    "thank_him_and_move": "Thank him, and move your own stores before tonight.",
+    "damp_powder": "Ask him what he would charge for damp powder."
+   },
+   "replies": {
+    "buy_both_shops": {
+     "mood": "proud",
+     "says": "He counts it twice, and unties the pencil from its string, and gives it to you. “You'll want that,” he says. “They pay on Fridays. Or they did.”"
+    },
+    "thank_him_and_move": {
+     "mood": "calm",
+     "says": "“I thought that you might,” says Osric Pell. “I've the boxes outside. I would have mentioned it, but it isn't my place.”"
+    },
+    "damp_powder": {
+     "mood": "stern",
+     "says": "“The same,” he says, after thinking about it. “It's the same weight.” He writes it down. Then he looks at your own last order, and turns the page over quickly, and it is a minute before you wonder why."
+    }
+   }
+  }
+ ]
+}

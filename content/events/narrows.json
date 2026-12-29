@@ -1,0 +1,795 @@
+{
+  "//": "THE NARROWS (docs/NARROWS.md): the reports of the one key of the lanes with a story of its own, and the first of the ships that do not come home.",
+  "events": [
+    {
+      "id": "the_keeper_of_the_keys",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 748,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_them_the_night",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat up all night with the forty keys of the Narrows, and gave them back in person. The gate talked of nothing else for a month."
+            }
+          ]
+        },
+        {
+          "id": "the_old_way",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} left the Narrows to be run as they had always been run, and its officers went home with their paper unread."
+            }
+          ]
+        },
+        {
+          "id": "the_officers_paper",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put its own officers over the gate at the Narrows. The tolls came in on time, and the keeper carried the keys home the same afternoon."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nine_days_in_the_dark",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 968,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_known",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "narrows_ours",
+          "value": false
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "write_to_the_keeper",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent oil and glass to the keeper of the Narrows, who held no office and had asked for nothing. A letter of thanks came back, with a plan of the channel drawn in the margin."
+            }
+          ]
+        },
+        {
+          "id": "study_the_spoons",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The officers of {self.house} fought for the Narrows on a dinner table until it was light. The side that held the channel won every time."
+            }
+          ]
+        },
+        {
+          "id": "send_them_to_bed",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent the children to bed. One of them had a spoon under the pillow, and a plan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_ship_that_will_not_say",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 660,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "board_it",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "The hold of the grey hauler was full of bells, taken down in a town that had been sold. One had come loose. {self.house} let it go on, with an apology."
+            }
+          ]
+        },
+        {
+          "id": "light_them_through",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} lit the Narrows from end to end for a ship with no name. It rang once, going through, and nobody at the gate could say how."
+            }
+          ]
+        },
+        {
+          "id": "turn_it_round",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "A ship that would not say what it carried was turned back from the Narrows, with its money kept. The captains heard of the money."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_post_nobody_relieved",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 616,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "relieve_them",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_post_relieved",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid nine people for nineteen years, and {self.name} met their boat. The corporal would not leave the rock until somebody had signed for it."
+            }
+          ]
+        },
+        {
+          "id": "send_the_boots",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 7
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent nine pairs of boots, two small pairs, and a teacher to the far post of the Narrows. The report that came back said that there was no sign of the enemy."
+            }
+          ]
+        },
+        {
+          "id": "make_it_a_post",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put guns on the rock at the far mouth of the Narrows. The nine who had held it were sent home, to a town that did not know them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_second_way_through",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 660,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "holder",
+              "flag": "holds_the_narrows",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_others",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_chart",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 8
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_chart_bought",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought a chart drawn on the back of a laundry list. The channel of the Narrows would shelter no enemy of the house again."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_holder",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {holder.name} of a second channel at the Narrows. The pilot was not in the lodging when they came for them."
+            }
+          ]
+        },
+        {
+          "id": "give_them_a_berth",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} would not buy the chart of the second channel, and found the pilot a ship. They were still aboard it a year later, which surprised them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forty_names_on_a_door",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 572,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "cut_them_again",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_names_cut",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} had the forty names on the door at the Narrows cut again. The keeper stood by the mason for six days, and said each one aloud."
+            }
+          ]
+        },
+        {
+          "id": "learn_them",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood at the door of the Narrows on the ninth day and said forty names without a paper. There was one mistake, and the keeper did not mention it until later."
+            }
+          ]
+        },
+        {
+          "id": "let_it_wear",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} let the names on the door of the Narrows go on wearing away. The keeper said that it was one way to look at it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_lies_in_the_channel",
+      "scene": "battle",
+      "tier": "situation",
+      "weight": 1320,
+      "repeatable": true,
+      "cooldown": 10,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_fought",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring_them_all_out",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} brought the dead of both sides out of the Narrows before it let anyone cut the steel. The other side sent back a coat hook, and no letter."
+            }
+          ]
+        },
+        {
+          "id": "sell_the_steel",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sold the wrecks in the Narrows to the breakers. The channel was clear in a month, and the crews that used it did not put their engines up for a year."
+            }
+          ]
+        },
+        {
+          "id": "leave_one",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} cleared the Narrows of wrecks, all but one. It was left at the mouth with a lamp in the cabin, and captains steered by it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_ship_that_came_in_alone",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 660,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "narrows_known",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_for_a_search",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_empty_ship",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent a ship back along the freighter's course. It found clean dark, and nothing at all. Its own lookout had stopped both ears with wax, and would not say why."
+            }
+          ]
+        },
+        {
+          "id": "read_it_out",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 7
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -7
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_empty_ship",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} had the log of the empty freighter read out in the ports. The outer runs lost a third of their crews in a week, and not one captain blamed them."
+            }
+          ]
+        },
+        {
+          "id": "say_it_was_fever",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 7
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "narrows_empty_ship",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} gave out that the freighter's crew had died of a fever. The owners were grateful. The log went into a drawer with a lock on it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "texts": [
+    {
+      "id": "the_last_world_lost",
+      "title": "The Last World Lost",
+      "body": "The last deed has gone from the strongbox, and {self.house} holds no world now. It keeps its name, its people, its friends and its debts; it has lost the thing that made it a house of land. The household's clerk has written the roads back on one sheet: a command by service, under Military; a marriage into a house with land, under Dynasty; a grant of a world petitioned for, under Worlds; or the money to buy one, under House, in Purses and the will. “Houses have come back from this,” the clerk says. “The household is waiting to hear what you say.”",
+      "choices": {
+        "swear_to_hold_land_again": "Swear before the household that the house will hold land again.",
+        "say_nothing_and_work": "Say nothing of it. Go back to work in the morning.",
+        "a_house_is_its_people": "Tell them a house is its people, not its worlds."
+      }
+    },
+    {
+      "id": "how_the_house_fell",
+      "title": "How the House Fell",
+      "body": "Three years ago a hull left the yard at Anvil's Rest unfinished, on an order nobody had signed. The yard's engine gave every order there, and had for twenty years; your father let it. It broke up on its first lane with two hundred aboard. Under the Signed Hand an order nobody signed is the head's own. House Harrow brought the charge; the praetors found it proved. The fines took the fleet and the treasury, and Harrow took Anvil's Rest for the house's debts. Your father died that winter. “Greywater,” the clerk reads from the inventory. “One tired squadron. Your sister, your wife. A rank the house cannot carry.”",
+      "choices": {
+        "sign_the_last_ledger": "Send for the yard's last ledger, and sign every order your father did not.",
+        "harrow_will_answer": "Swear before the household that Harrow will answer for Anvil's Rest.",
+        "let_the_fall_lie": "Let the fall lie. There is a world to run."
+      }
+    },
+    {
+      "id": "a_page_in_another_hand",
+      "title": "A Page in Another Hand",
+      "body": "The clerk copying the yard's last ledger for you stops at a page near the back and brings it to your desk without a word. It is the order for the hull that broke up, the one nobody signed. In the margin, in small careful ink, someone has corrected the hull's sealing figures and initialled the change. The initials are those of a clerk who has kept the books of {harrow.house} since before the fall. “It may be nothing,” your clerk says. “Anyone can buy a ledger.” {harrow.name} would pay a good deal to be told it is nothing.",
+      "replies": {
+        "lay_the_page_before_the_senate": {"by": "harrow", "mood": "stern", "says": "“A forgery,” says {harrow.first}, at once, before the clerk has finished reading it. It is a little too much at once. {harrow.He} hears it {harrow.himself}, and sits down."},
+        "sell_the_page_to_harrow": {"by": "harrow", "mood": "warm", "says": "The money comes the same night, by a rider who has been told to bring back the page and has been told to look at both sides of it. “With my thanks,” {harrow.first} writes. {harrow.He} hasn't said for what."}
+      },
+      "choices": {
+        "lay_the_page_before_the_senate": "Lay the page before the Senate, and ask for the case of Anvil's Rest to be heard again (2 clout).",
+        "sell_the_page_to_harrow": "Send the page to {harrow.first}, with a price on it (+1,000 credits).",
+        "keep_the_page": "Lock it away with the house's papers. A page like this keeps."
+      }
+    },
+    {
+      "id": "the_case_of_anvils_rest",
+      "title": "The Case of Anvil's Rest",
+      "body": "The praetors have read the page, and {harrow.name} has called it a forgery in every room that would listen. The clerk whose initials are in the margin has left {harrow.house} and the city both, which the praetors noticed. They will hear the case again this season. Your advocate sets out what the court can give you: some of the fine back, out of Harrow's treasury, or the record mended, which still says your father's yard killed two hundred people on an order nobody gave. Or there are the steps of the court, where {harrow.first} will be waiting before the praetors sit.",
+      "replies": {
+        "take_the_third_back": {"by": "harrow", "mood": "stern", "says": "“A third,” says {harrow.first}, on the steps, drawing on {harrow.his} gloves one finger at a time. “So your two hundred people had a price as well. I'd always wondered whether it was only me who thought so.”"},
+        "come_to_terms_with_harrow": {"by": "harrow", "mood": "warm", "says": "“Eight hundred, and we both go in to dinner,” says {harrow.first}. {harrow.He} has the purse on {harrow.him}. {harrow.He} had brought it. “You're wiser than your father was. I say that as someone who liked him.”"}
+      },
+      "choices": {
+        "take_the_third_back": "Ask for a third of the fine back, out of Harrow's treasury (+1,500 credits).",
+        "ask_only_for_the_name": "Ask for no money. Ask only that the record be put right.",
+        "come_to_terms_with_harrow": "Meet {harrow.first} on the steps, and settle before the praetors sit (+800 credits)."
+      }
+    },
+    {
+      "id": "what_the_oath_asks",
+      "title": "What the Oath Asks",
+      "body": "It is some years now since you swore before the household that House Harrow would answer for Anvil's Rest. The household has not forgotten, and has begun to ask in the way households ask, by not asking. {harrow.name} dines in the Senate's hall most weeks and is said to tell the story of the fall well. Your oldest hand at Greywater put it to you plainly this morning, over the accounts: an oath is kept in the Senate, or it is kept with hulls, or it is let go before it rots.",
+      "replies": {
+        "ask_it_every_sitting": {"by": "harrow", "mood": "stern", "says": "The first time, {harrow.first} smiles. By the fourth {harrow.he} is seen to look at the door when your friends stand up. By the ninth {harrow.his} seat is empty, and they ask it of the seat."}
+      },
+      "choices": {
+        "ask_it_every_sitting": "Have your friends ask the Senate about Anvil's Rest at every sitting (1 clout).",
+        "when_the_hulls_are_ready": "Tell the household the oath stands, and will be kept when the house has the hulls to keep it.",
+        "release_the_household": "Release the household from the oath."
+      }
+    },
+    {
+      "id": "the_hulls_are_ready",
+      "title": "The Count of Hulls",
+      "body": "Your captain brings the count of the house's hulls to your table and sets it down by your plate without being asked. There are enough. Never enough to be sure, but enough that the oath sworn at Greywater could be kept this year, if you meant it. {harrow.house} is at peace and does not expect you. The household is watching you read the count.",
+      "replies": {
+        "send_the_count": {"by": "harrow", "mood": "proud", "says": "It is paid by the next tide. “I read it twice,” {harrow.first} writes. “You've left out a frigate. She's in the dock at Greywater, with her stern off. I do hope that somebody is seeing to it.”"}
+      },
+      "choices": {
+        "keep_the_oath": "Keep the oath. Declare war on {harrow.house}.",
+        "send_the_count": "Send {harrow.first} the words of the oath and the count of your hulls, and let {harrow.him} pay for the peace (+1,200 credits).",
+        "not_yet": "Not yet."
+      }
+    },
+    {
+      "id": "an_offer_from_harrow",
+      "title": "A Letter from Harrow",
+      "body": "A letter under the Harrow seal, in {harrow.name}'s own hand. {harrow.He} writes that the yard at Anvil's Rest has more work than hands, that nobody living knew that yard better than House Voss, and that there is no reason old business should stand in the way of new. Contracts are enclosed, and they are generous. At the bottom {harrow.he} adds that {harrow.he} would be glad to take your hand in the Senate's hall, where the Reach could see it. The household waits to hear what you will send back.",
+      "replies": {
+        "take_the_yard_contracts": {"by": "harrow", "mood": "warm", "says": "“I'm so glad,” {harrow.first} writes. “The big crane still pulls to the left, they tell me. But then, you'd know that. You'd know it better than anyone.”"},
+        "take_his_hand": {"by": "harrow", "mood": "warm", "says": "The hand is dry and warm, and holds on for just as long as it takes for everybody to have seen. “There,” says {harrow.first}, not moving {harrow.his} lips. “That didn't hurt either of us nearly as much as it should have.”"},
+        "send_it_back_sealed": {"by": "harrow", "mood": "proud", "says": "“They didn't open it?” you are told that {harrow.first} said. {harrow.He} held it up to the lamp, to see how much showed through."}
+      },
+      "choices": {
+        "take_the_yard_contracts": "Take the contracts, and the money in them (+1,200 credits).",
+        "take_his_hand": "Take {harrow.his} hand in the Senate's hall, and nothing else.",
+        "send_it_back_sealed": "Send it back with the seal unbroken, and tell the household that Harrow will answer after all."
+      }
+    },
+    {
+      "id": "harrow_answers",
+      "title": "Harrow Answers",
+      "body": "For a season the friends of House Voss asked the Senate about Anvil's Rest at every sitting, and for a season {harrow.name} stayed away. Today {harrow.he} came, and rose, and asked leave to answer. The praetors found the charge proved, {harrow.he} said, and the Reach heard them. A house that could not keep its yard should not ask the Senate to keep its grief. And yet, out of pity, {harrow.he} would pay the house of Voss a sum, if only it would stop. The chamber is quiet, and every bench is looking at yours.",
+      "replies": {
+        "answer_him_from_the_floor": {"by": "harrow", "mood": "proud", "says": "{harrow.first} is still on {harrow.his} feet, with one hand out, as if the purse were in it. “Then what do you want?” {harrow.he} says. It isn't part of the speech. “What is it that you want?”"},
+        "walk_out": {"by": "harrow", "mood": "proud", "says": "Your boots are loud. Halfway to the doors there's a second pair behind you, and then some more. When you look round it is eight people, and {harrow.first} still standing there, being generous to an empty row."}
+      },
+      "choices": {
+        "take_the_sum": "Take the sum, and let the questions stop (+1,000 credits).",
+        "answer_him_from_the_floor": "Answer from the floor that the house never asked for money, and ask again (1 clout).",
+        "walk_out": "Get up, and walk out of the chamber without a word."
+      }
+    },
+    {
+      "id": "the_page_in_the_strongbox",
+      "title": "The Page in the Strongbox",
+      "body": "The page from the yard's last ledger has lain in the house's strongbox for years, under the deeds to Greywater, with a clerk's initials of {harrow.house} in its margin. {harrow.name} has done well in that time, and is spoken of in the Senate's hall as a coming man. Your clerk brings the page out to be aired, as old paper must be, and lays it on your desk without being asked. “It is worth more now than it was,” the clerk says. “Most things that keep are.”",
+      "replies": {
+        "lay_it_before_the_senate_now": {"by": "harrow", "mood": "stern", "says": "“How long have you had that?” says {harrow.first}. You tell {harrow.him}. {harrow.He} counts back, and you can see {harrow.him} going through the years, one dinner after another. “You passed me the salt,” {harrow.he} says."}
+      },
+      "choices": {
+        "lay_it_before_the_senate_now": "Lay it before the Senate now, when it will cost {harrow.first} the most (2 clout).",
+        "sell_it_dear": "Send it to {harrow.first}, at a price fit for a coming man (+2,000 credits).",
+        "burn_it": "Burn it. The house will rise without it."
+      }
+    }
+  ]
+}

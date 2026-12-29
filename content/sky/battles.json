@@ -1,0 +1,37 @@
+{
+  // Fleet battles by themselves, from the title page (docs/MILITARY.md, "A battle by itself"). Each is a question about ships: what beats what, and when. side 0 attacks and side 1 holds.
+  // ships: how many of each class. edges: "torpedoes" (one spread in store), "boarders". planet and belt make the ground it is fought on. blood is the ancestry a face is painted from.
+  // tilt: how the field leans to the attacker when it is fought ship by ship, measured by tests/SkyFightTests.cs (0 where the rule of thumb is right)
+  "battles": [
+    { "id": "salt_gate", "tilt": 0.25, "name": "The Salt Gate", "place": "Orrin's Gate", "planet": "frozen", "belt": false,
+      "when": "The war of the two dowries, in its second year",
+      "line": "Nine ships each, and the last open lane before winter. Whoever holds the gate eats.",
+      "sides": [
+        { "house": "House Tarrow", "colour": "#d28a4a", "blood": "northern", "admiral": "Ines Tarrow", "sex": "female", "age": 38, "tactics": 5, "nature": "Proud", "fleet": "The Lamplighters", "ships": { "cruiser": 3, "frigate": 4, "corvette": 2 }, "edges": ["boarders"] },
+        { "house": "House Vesk", "colour": "#5f9fb8", "blood": "southern", "admiral": "Odran Vesk", "sex": "male", "age": 51, "tactics": 5, "nature": "", "fleet": "The Winter Watch", "ships": { "cruiser": 3, "frigate": 3, "corvette": 3 }, "edges": ["torpedoes"] } ] },
+    { "id": "kettle", "tilt": -1.7, "name": "Wolves at the Kettle", "place": "Kettle Deep", "planet": "gas", "belt": false,
+      "when": "The free captains' rising",
+      "line": "Eighteen small quick ships have caught four great slow ones in the haze of a giant. Neither side chose the place.",
+      "sides": [
+        { "house": "The Free Captains", "colour": "#c4513f", "blood": "eastern", "admiral": "Sabe Orlo", "sex": "female", "age": 33, "tactics": 6, "nature": "Ruthless", "fleet": "The Ragged Company", "ships": { "corvette": 14, "frigate": 4 }, "edges": ["boarders"] },
+        { "house": "House Dunmarrow", "colour": "#3d8fb0", "blood": "western", "admiral": "Piers Dunmarrow", "sex": "male", "age": 62, "tactics": 4, "nature": "", "fleet": "The Old Walls", "ships": { "battleship": 3, "cruiser": 1 }, "edges": [] } ] },
+    { "id": "long_spread", "name": "The Long Spread", "place": "Tamarisk Deep", "planet": "barren", "belt": false,
+      "when": "The night the convoy sailed",
+      "line": "Three carriers with full racks, and a line that must get close to them before the racks are empty.",
+      "sides": [
+        { "house": "House Quillon", "colour": "#b7a04c", "blood": "western", "admiral": "Bren Quillon", "sex": "male", "age": 44, "tactics": 5, "nature": "Vengeful", "fleet": "The Second Line", "ships": { "cruiser": 5, "frigate": 2, "corvette": 3 }, "edges": ["boarders"] },
+        { "house": "House Ferrant", "colour": "#6fae8e", "blood": "southern", "admiral": "Lucan Ferrant", "sex": "male", "age": 47, "tactics": 6, "nature": "", "fleet": "The Convoy Guard", "ships": { "carrier": 3, "frigate": 2, "corvette": 2 }, "edges": ["torpedoes"] } ] },
+    { "id": "rubble", "name": "A Hundred Rocks", "place": "Cairn Belt", "planet": "barren", "belt": true,
+      "when": "The Cairn dispute, before the lawyers were sent for",
+      "line": "No line can keep its order among the rocks. The heavier of the two is trying to.",
+      "sides": [
+        { "house": "House Sorrel", "colour": "#9a7cc0", "blood": "eastern", "admiral": "Mara Sorrel", "sex": "female", "age": 41, "tactics": 6, "nature": "", "fleet": "The Stone Fleet", "ships": { "cruiser": 1, "frigate": 5, "corvette": 5 }, "edges": ["boarders"] },
+        { "house": "House Brandt", "colour": "#c9793f", "blood": "northern", "admiral": "Aldous Brandt", "sex": "male", "age": 55, "tactics": 4, "nature": "Arrogant", "fleet": "The Assessors", "ships": { "cruiser": 3, "frigate": 6, "corvette": 1 }, "edges": ["torpedoes"] } ] },
+    { "id": "last_muster", "name": "The Last Muster", "place": "Halcyon Reach", "planet": "terran", "belt": false,
+      "when": "The day both houses put everything they had into one sky",
+      "line": "Forty ships and five rounds. There is time here to be beaten, to dress the line, and to win.",
+      "sides": [
+        { "house": "House Averil", "colour": "#cf5f55", "blood": "southern", "admiral": "Corisande Averil", "sex": "female", "age": 49, "tactics": 7, "nature": "Proud", "fleet": "The Grand Fleet", "ships": { "battleship": 2, "carrier": 1, "cruiser": 5, "frigate": 6, "corvette": 6 }, "edges": ["torpedoes", "boarders"] },
+        { "house": "House Rook", "colour": "#3f74d8", "blood": "northern", "admiral": "Halden Rook", "sex": "male", "age": 58, "tactics": 7, "nature": "", "fleet": "The Home Line", "ships": { "battleship": 3, "cruiser": 4, "frigate": 7, "corvette": 6 }, "edges": ["torpedoes", "boarders"] } ] }
+  ]
+}

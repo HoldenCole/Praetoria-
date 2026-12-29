@@ -1,0 +1,2217 @@
+{
+ "//": "Ruses of war as they come ready and as they end (docs/MILITARY.md, \"Ruses of war\"), and strange things that happen in a war of the house's own.",
+ "events": [
+  {
+   "id": "ruse_ready_signals",
+   "scene": "intrigue",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:signals",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "bring_her_away",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -8,
+       "traced": 0
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "A signals clerk of nineteen did not come back from her leave, and was next heard of keeping the accounts of {self.name}."
+      }
+     ]
+    },
+    {
+     "id": "leave_her_there",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 12,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was asked whether a clerk might come home, and said not yet."
+      }
+     ]
+    },
+    {
+     "id": "let_her_choose",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 2
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "ruse",
+       "works": 4,
+       "traced": 0
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "A purse went to a signals clerk of the other side, with no letter in it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_feint",
+   "scene": "battle-3",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:feint",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "excuse_her",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -4,
+       "traced": 0
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "leadership",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "One captain of the fleet was excused from running away, and was heard to say that she would wait for the others to come back."
+      }
+     ]
+    },
+    {
+     "id": "she_leads_it",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 12,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "The oldest captain of the fleet was asked to run first."
+      }
+     ]
+    },
+    {
+     "id": "write_it_down",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 4,
+       "traced": 0
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} put it in writing that a retreat not yet made had been ordered."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_gate",
+   "scene": "night-door",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:gate",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "warn_them_both",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -10,
+       "traced": 0
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "Two sisters were advised to visit an aunt they did not have."
+      }
+     ]
+    },
+    {
+     "id": "say_nothing",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 8,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "Nobody in the town was told anything."
+      }
+     ]
+    },
+    {
+     "id": "a_lamp_in_the_window",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 0,
+       "traced": 6
+      },
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "manpower",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "Ten of the best were told off to stand in front of a bakery, and asked no questions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_yard",
+   "scene": "shipyard",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:yard",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "have_him_shout",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -8,
+       "traced": 3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "Before the fire a voice was heard along the moorings, telling everyone to get up."
+      }
+     ]
+    },
+    {
+     "id": "no_warning",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 8,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "No warning was given at the moorings. It was asked about afterwards."
+      }
+     ]
+    },
+    {
+     "id": "feast_day",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "ruse",
+       "works": 3,
+       "traced": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "Somebody stood the whole of a night watch their beer, and would not give a name."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_orders",
+   "scene": "dispatch",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:orders",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_him",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 8,
+       "traced": 8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "A schoolmaster was told a secret of the war, and thanked {self.name} for it."
+      }
+     ]
+    },
+    {
+     "id": "tell_him_for_peace",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -4,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "A forger was told that it was for peace."
+      }
+     ]
+    },
+    {
+     "id": "pay_him_double",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 3
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "ruse",
+       "works": 4,
+       "traced": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "A schoolmaster bought the house next to the school, for cash."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_colours",
+   "scene": "crate-ship",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "blamed",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "blamed",
+       "flag": "ruse_blamed",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:colours",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_on_with_it",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 6,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "Somebody bought a great deal of paint."
+      }
+     ]
+    },
+    {
+     "id": "no_blood",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -6,
+       "traced": 0
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "The robbers of the convoy were remarked on for their manners, which were very bad, and for their care, which was very great."
+      }
+     ]
+    },
+    {
+     "id": "warn_the_blamed",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 2,
+       "traced": 14
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "blamed",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{blamed.name} had a note that nobody had signed, and kept some ships in harbour for a week."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_lanterns",
+   "scene": "light-across",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:lanterns",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "lamps_alone",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 0,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "Forty lamps were hung in the dark, with nobody behind them."
+      }
+     ]
+    },
+    {
+     "id": "a_real_ship",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 12,
+       "traced": 0
+      },
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "One ship was sent to stand in front of forty that were not there."
+      }
+     ]
+    },
+    {
+     "id": "music",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 6,
+       "traced": 0
+      },
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "A band was hired to play in the dark, for people who would not be able to see it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_purse",
+   "scene": "folding-chairs",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:purse",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "burn_the_card",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 0,
+       "traced": 0
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was offered the address of a school, and had it put on the fire."
+      }
+     ]
+    },
+    {
+     "id": "a_kind_word",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 12,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "A captain in the enemy's pay had news of a daughter from an unexpected quarter."
+      }
+     ]
+    },
+    {
+     "id": "send_her_home",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 8,
+       "traced": 0
+      },
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "A schoolgirl was sent home from a town of {self.house} at the house's cost, with four soldiers and a new coat."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_ready_lamp",
+   "scene": "folding-chairs",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "mark",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "mark",
+       "flag": "ruse_mark",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ready:lamp",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "use_another_lamp",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": -6,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "A white lamp was bought new, from a shop, by somebody who would not wait for it to be wrapped."
+      }
+     ]
+    },
+    {
+     "id": "the_real_lamp",
+     "effects": [
+      {
+       "type": "ruse",
+       "works": 12,
+       "traced": 0
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "The lamp was taken out of its cupboard for the tenth time."
+      }
+     ]
+    },
+    {
+     "id": "think_better_of_it",
+     "effects": [
+      {
+       "type": "ruse",
+       "drop": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "mark",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was to have met an officer of the enemy under a white lamp, and at the last wrote to say that it was not convenient."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_found_out",
+   "scene": "dispatch",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": true,
+   "moment": true,
+   "roles": [
+    {
+     "name": "mark",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "mark",
+       "flag": "ruse_mark",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:found",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "pay_the_boy",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "mark",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} paid the postage on a parcel from the enemy, and sent a civil reply."
+      }
+     ]
+    },
+    {
+     "id": "deny_the_parcel",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "mark",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "A parcel went back to the enemy, marked not known at this address."
+      }
+     ]
+    },
+    {
+     "id": "ask_who_told",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} spent a month finding out how a secret had got out, and learned something by it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_known",
+   "scene": "senate",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": true,
+   "moment": true,
+   "roles": [
+    {
+     "name": "mark",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "mark",
+       "flag": "ruse_mark",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:known",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:worked",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "sign_it",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustCounter",
+       "key": "standing",
+       "delta": 1
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} signed a printed account of the house's own trick, at a dinner, with the date."
+      }
+     ]
+    },
+    {
+     "id": "say_it_was_war",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "mark",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} said at a dinner that it had been war, and that it was nothing to be proud of."
+      }
+     ]
+    },
+    {
+     "id": "send_a_correction",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "mark",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote to the enemy to correct a diagram."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_worked_quietly",
+   "scene": "own",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:worked",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:known",
+     "value": false
+    }
+   ],
+   "choices": [
+    {
+     "id": "keep_it_in_view",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} kept a small object on the desk, and did not say what it was to those who asked."
+      }
+     ]
+    },
+    {
+     "id": "tell_the_family",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustCounter",
+       "key": "standing",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "The doors were shut at supper, and a story was told. The cousins were very quiet afterwards."
+      }
+     ]
+    },
+    {
+     "id": "burn_the_button",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "Something small was put on the fire."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruse_failed_home",
+   "scene": "rain-window",
+   "tier": "situation",
+   "weight": 40,
+   "repeatable": true,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lead",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lead",
+       "flag": "ruse_lead",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "ruse_ended:failed",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_over_it_together",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustSkill",
+       "role": "lead",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {lead.name} sat up until four over a drawing of a corridor."
+      }
+     ]
+    },
+    {
+     "id": "tell_them_to_rest",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{lead.name} was sent to the country for a month, with no paper."
+      }
+     ]
+    },
+    {
+     "id": "four_minutes",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "lead",
+       "to": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustSkill",
+       "role": "lead",
+       "skill": "intrigue",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{lead.name} was told what four minutes had cost the house, and did not forget it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_light_between",
+   "scene": "light-asks",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "pay_for_the_oil",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} paid for the lamp oil on a rock that both fleets steered by."
+      }
+     ]
+    },
+    {
+     "id": "move_the_light",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "readiness",
+       "role": "foe",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "For one night a light in the dark was not where it had always been. Ships of {foe.house} found the rock."
+      }
+     ]
+    },
+    {
+     "id": "let_it_go_out",
+     "effects": [
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "The light between the fleets went out on the last day of the month."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_piano_tuner",
+   "scene": "theatre-box",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "dictate_the_letter",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "readiness",
+       "role": "foe",
+       "delta": -10
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "A piano tuner's last letter to {foe.name} was longer than the others, and much better spelled."
+      }
+     ]
+    },
+    {
+     "id": "send_him_home_whole",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "A spy was given his fare home, and a sandwich."
+      }
+     ]
+    },
+    {
+     "id": "keep_him",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "influence",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "The house of {self.name} took on a second clerk, who was not to go near the piano."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_ship_comes_over",
+   "scene": "bridge",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_them_all",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 3
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "hullComesOver",
+       "role": "foe"
+      },
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "A corvette of {foe.house} came over to {self.house} in the night, with its crew, its papers and a goat."
+      }
+     ]
+    },
+    {
+     "id": "send_them_back",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sent a ship back to the enemy, with its captain in command of it."
+      }
+     ]
+    },
+    {
+     "id": "keep_the_ship",
+     "effects": [
+      {
+       "type": "hullComesOver",
+       "role": "foe"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustCounter",
+       "key": "goodwill",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "A ship that had come over to {self.house} was kept, and its crew were landed on a beach with a goat."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "their_white_lamp",
+   "scene": "folding-chairs",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_and_sit_down",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 14
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "diplomacy",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {foe.name} sat for an hour on a rock between the fleets, and neither of them ever said what about."
+      }
+     ]
+    },
+    {
+     "id": "send_your_coat",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "A coat of {self.name} attended a parley, and is said to have held its own."
+      }
+     ]
+    },
+    {
+     "id": "look_behind_the_rock",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "While a white lamp was burning, a cutter of {self.house} looked behind the rock, and came back with two boats and a pie."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_ship_with_both",
+   "scene": "cold-hall",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_the_tug",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "A tug of {self.house} went out with all its lamps lit, in front of the guns of {foe.house}, and nobody fired."
+      }
+     ]
+    },
+    {
+     "id": "ask_foe_to_do_it",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked {foe.name} to take a hospital ship in tow, and {foe.he} did it."
+      }
+     ]
+    },
+    {
+     "id": "use_the_hour",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustCounter",
+       "key": "goodwill",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "For an hour the ships of {self.house} stood behind a hospital ship, and were not fired on."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_same_grocer",
+   "scene": "market",
+   "tier": "situation",
+   "weight": 14,
+   "repeatable": false,
+   "roles": [
+    {
+     "name": "foe",
+     "when": [
+      {
+       "type": "atWar",
+       "role": "foe",
+       "present": true
+      },
+      {
+       "type": "office",
+       "role": "foe",
+       "office": "head",
+       "present": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "at_war_own",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "buy_both_shops",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 6
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -6
+      },
+      {
+       "type": "adjustCounter",
+       "key": "war_score_bonus",
+       "delta": 1
+      },
+      {
+       "type": "readiness",
+       "role": "foe",
+       "delta": -20
+      },
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{self.name} bought two shops in the spring, and {foe.house} found that it was short of powder."
+      }
+     ]
+    },
+    {
+     "id": "thank_him_and_move",
+     "effects": [
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "intrigue",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "The magazines of {self.house} were moved in one night. Two days afterwards somebody came to look for them."
+      }
+     ]
+    },
+    {
+     "id": "damp_powder",
+     "requires": [
+      {
+       "type": "resource",
+       "role": "self",
+       "resource": "credits",
+       "op": "gte",
+       "value": 2
+      }
+     ],
+     "effects": [
+      {
+       "type": "adjustResource",
+       "role": "self",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "readiness",
+       "role": "foe",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "foe",
+       "to": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "{foe.house} had a bad year with its powder."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+  "texts": [
+    {
+      "id": "the_year_sends_for_its_first",
+      "title": "The Year Sends for Its First",
+      "body": "A letter from your old school, in the same cramped hand that used to cover your papers in red ink. “A new year has mustered,” it says. “Sixteen or near it, every one of them, and sure of everything. We should like them to hear from someone whose name is on the wall, and yours was the name we thought of. Come and stand where the instructors stand for an hour, and tell them what the place was. Or write, if you cannot.” Under the signature, smaller: “They will not listen. Come anyway.”",
+      "choices": {
+        "go_and_speak": "Go back, stand where the instructors stood, and tell them what it was.",
+        "send_a_letter": "Send a letter to be read out at muster, and stay where you are.",
+        "decline": "Write back that it was all a long time ago, and decline."
+      }
+    },
+    {
+      "id": "the_banner_you_took",
+      "title": "The Ship You Laid Up",
+      "body": "At a reception in the capital, {fallen.name} of {fallen.house} is across the room with a glass {fallen.he} has not touched. You were cadets together. It was your ship that did for {fallen.hers}, and {fallen.he} finished the year in your crew. {fallen.He} has risen a long way since. A guest at your elbow follows your look. “Wasn't that the one whose ship you had for parts?” the guest asks, not quietly. {fallen.first} has heard, and is watching to see what you say.",
+      "replies": {
+        "offer_a_hand": {"by": "fallen", "mood": "warm", "says": "{fallen.first} drinks from the glass at last. {fallen.He} crosses the room to you. “There was a third coil,” {fallen.he} says, close to your ear. “We'd hidden it in the bread oven. I've waited years for someone to ask.”"},
+        "remind_them": {"by": "fallen", "mood": "stern", "says": "{fallen.first} puts the glass down on a tray, still full. “That's right,” {fallen.he} says, in a clear voice, to your guest. “I carried her bell over myself. I remember what it weighed.”"},
+        "say_nothing": {"by": "fallen", "mood": "proud", "says": "{fallen.first} waits to the end of your sentence, which is about the price of ore. Then {fallen.he} turns {fallen.his} back, not at all rudely, and says something to a woman in grey, who looks round at you."}
+      },
+      "choices": {
+        "offer_a_hand": "Say, loud enough to carry, that she was a good ship and hard to beat.",
+        "remind_them": "“It was.” Let the room remember whose ship beat whose.",
+        "say_nothing": "Say nothing of it, and talk about something else."
+      }
+    },
+    {
+      "id": "the_ranks_that_won",
+      "title": "The Ranks That Won",
+      "body": "{comrade.name} of {comrade.house} was beside you in the engine room the day your ship came out of the ice. This year has gone badly for {comrade.him}, and the coat {comrade.he} is wearing was a good one some years ago. {comrade.He} sits in your study and talks about the Lyceum for an hour without coming to the point. “I was passing,” {comrade.he} says at last, which is not true. “I thought I'd see how you did.” {comrade.He} has not asked for anything. {comrade.He} is waiting to see whether {comrade.he} has to.",
+      "replies": {
+        "stand_by_them": {"by": "comrade", "mood": "warm", "says": "{comrade.first} reads what you've written and folds it up small. “I really was passing,” {comrade.he} says. {comrade.He} gets to the gate and comes all the way back. “I wasn't passing,” {comrade.he} says."},
+        "call_on_them": {"by": "comrade", "mood": "proud", "says": "“That's so,” says {comrade.first}. “You held the lamp.” {comrade.He} gets up, and looks round for a hat that {comrade.he} did not bring. “I haven't got much, just now. You can have it when I have.”"}
+      },
+      "choices": {
+        "stand_by_them": "Give {comrade.first} what is needed, and do not make {comrade.him} ask for it.",
+        "call_on_them": "Remind {comrade.first} who stood beside whom, and ask for something in return.",
+        "let_the_year_lie": "Talk about the Lyceum for another hour, and offer nothing."
+      }
+    },
+    {
+      "id": "second_of_the_year",
+      "title": "Second of the Year",
+      "body": "The order of merit put you first of your year and {second.name} of {second.house} second, by a margin nobody could afterwards explain. {second.first} has spent every year since proving the board wrong, and has come a long way doing it. Tonight you are at the same table, and your host, who knows the story, leans across. “Tell us honestly,” the host says, smiling. “Was it close?” {second.first} puts down {second.his} fork to hear the answer.",
+      "replies": {
+        "give_them_their_due": {"by": "second", "mood": "warm", "says": "Nobody speaks. “It was the map paper,” {second.first} says, after a bit. {second.He} has gone very pink. “I put the river on the wrong side. I've never told a soul. It was you, all right.”"},
+        "stay_first": {"by": "second", "mood": "proud", "says": "{second.first} picks up the fork again. “There,” {second.he} says to the host. “You did ask honestly.” {second.He} cuts everything on {second.his} plate into very small squares."}
+      },
+      "choices": {
+        "give_them_their_due": "“The board could as well have put {second.first} first.” Say it plainly.",
+        "stay_first": "“It was not close.” Make sure the measure still comes out your way."
+      }
+    },
+    {
+      "id": "the_captain_calls_the_year",
+      "title": "The Captain Calls the Year",
+      "body": "{captain.name} of {captain.house} took the first ship out of the ice at the Lyceum, and has never quite stopped being the year's captain. A letter has gone round to everyone who was a cadet with {captain.him}, in the same hand that used to post the watch lists. “I have a matter before the houses this year,” {captain.first} writes, “and I shall want the year behind me, as it was on the ice. I know I can count on you.” It is not phrased as a question.",
+      "replies": {
+        "answer": {"by": "captain", "mood": "warm", "says": "“Knew it,” {captain.first} writes back, on half a sheet. “You had the forward pump. You never once left it until I told you. Bring a coat.”"},
+        "refuse": {"by": "captain", "mood": "stern", "says": "“Did it?” {captain.first} writes. “I've got you down as absent, then.” It is the same small mark that {captain.he} used to put on the lists. You had forgotten how it made your stomach drop."}
+      },
+      "choices": {
+        "answer": "Write back that {captain.first} has your support. The year is the year.",
+        "refuse": "Write back that the Lyceum ended on the day you passed out of it."
+      }
+    },
+    {
+      "id": "where_you_passed_out",
+      "title": "Where You Passed Out",
+      "body": "{senior.name} of {senior.house} outranks you, and has taken the trouble to look up where you passed out in your year. It was near the bottom. {senior.He} mentions it at a crowded table, pleasantly, the way one mentions the weather. “I had the order of merit sent over,” {senior.he} says. “I like to know what I'm working with. Don't let it trouble you. I'm sure the board had a poor year.” Somebody further down the table laughs, and then stops.",
+      "replies": {
+        "prove_them_wrong": {"by": "senior", "mood": "warm", "says": "“I've sent for it again,” says {senior.first}, at the end of the year, holding out the sheet. {senior.He} looks embarrassed. “I thought that I must have had it upside down.”"},
+        "laugh": {"by": "senior", "mood": "warm", "says": "“Ha,” says {senior.first}, a little late. {senior.He} seems to have been left with something in {senior.his} hand. “Yes. Well. I was eleventh, myself. One never forgets, does one?”"},
+        "resent_it": {"by": "senior", "mood": "proud", "says": "{senior.first} catches you at it. “I shouldn't do that with your face,” {senior.he} says kindly, passing you the sauce. “It tells people where to press.”"}
+      },
+      "choices": {
+        "prove_them_wrong": "Spend the year making that place look like a clerk's mistake.",
+        "laugh": "Laugh, and agree that the board had a very poor year.",
+        "resent_it": "Smile, say nothing, and remember exactly who brought it up."
+      }
+    }
+  ]
+}

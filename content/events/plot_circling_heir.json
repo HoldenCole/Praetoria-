@@ -1,0 +1,968 @@
+{
+  "//": "THE CIRCLING HEIR'S PLOT, 'The Cup': a poisoned cup at Lucia's table was set for Castor, the cousin she fears, and the hand that set it was Vera's, the aunt she trusts; and it was not Vera's first. StartPlot deals it a step every other year as a moment of the year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "the_wrong_cup",
+      "scene": "feast",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "castor",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "castor",
+              "flag": "the_passed_over_cousin",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "castor",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "vera",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "vera",
+              "flag": "the_regent_aunt",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "vera",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_whose_cup_it_was",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "cup_said",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "A page fell ill from a cup at Highmarch. The household blamed {castor.name}, until {self.name} told them whose cup it had been."
+            }
+          ]
+        },
+        {
+          "id": "let_them_think_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "cup_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "A page fell ill from a cup at Highmarch, and the household blamed {castor.name}. {self.name} knew better, and did not say so."
+            }
+          ]
+        },
+        {
+          "id": "ask_vera_to_look_into_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "cup_asked",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "A page fell ill from a cup at Highmarch. {self.name} asked {vera.name} to find out who had poured it. {vera.He} said that {vera.he} would, and that these things were seldom found out."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_oren_carried",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "oren",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "oren",
+              "flag": "the_sworn_boy",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "vera",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "vera",
+              "flag": "the_regent_aunt",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "vera",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_wrong_cup",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_her_yourself",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "vera_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "oren",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{oren.name} told {self.name} something on the stairs at Highmarch. {self.first} went straight to {vera.name}'s rooms, and the door was shut for three hours."
+            }
+          ]
+        },
+        {
+          "id": "have_him_swear_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "oren_swore",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "oren",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{oren.name} swore a statement before an advocate at Highmarch. It was sealed, and nobody was told what was in it."
+            }
+          ]
+        },
+        {
+          "id": "tell_him_he_was_twelve",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "vera_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "oren",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat with {oren.name} on the stairs at Highmarch until it was light. In the morning {self.first} went to see {vera.name}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "veras_account",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "vera",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "vera",
+              "flag": "the_regent_aunt",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "vera",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_oren_carried",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_her_back_the_keys",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "vera_kept",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{vera.name} offered {self.name} the keys of Highmarch, and was given them back. Nobody was told why they had been offered."
+            }
+          ]
+        },
+        {
+          "id": "take_the_keys",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "vera_shut_out",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the keys of Highmarch from {vera.name}, who had carried them for longer than anyone could remember. {vera.He} kept {vera.his} rooms."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_household",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "vera_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} called the household together at Highmarch and told them how Aurek Serval had died, and what he had sold. {vera.name} stood beside {self.him} while it was said."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castors_price",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "castor",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "castor",
+              "flag": "the_passed_over_cousin",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "castor",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "veras_account",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "because_youre_family",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "castor_won",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 45
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{castor.name} left a paper on {self.name}'s desk at Highmarch, and stayed to dinner. It was the first time in years that {castor.he} had passed the wine to the left."
+            }
+          ]
+        },
+        {
+          "id": "buy_the_bill",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "castor_bought",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought an old physician's bill from {castor.name} for eight hundred credits. {castor.first} counted it."
+            }
+          ]
+        },
+        {
+          "id": "tell_him_to_take_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "castor_dared",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} offered to walk with {castor.name} to the praetors, bill in hand. They got as far as the gate, and {castor.first} started to laugh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_bill_of_sale",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "rowena",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "rowena",
+              "flag": "who_wants_highmarch",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "veras_account",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "castors_price",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "veras_account",
+              "value": true,
+              "years": 4
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_back_the_third",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "deed_paid",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -15
+            },
+            {
+              "type": "adjustResource",
+              "role": "rowena",
+              "resource": "credits",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rowena",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid {rowena.name} what Aurek Serval had taken for Highmarch, counted it out in front of the household, and burned the deed."
+            }
+          ]
+        },
+        {
+          "id": "read_it_to_the_market",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "deed_read",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "rowena",
+              "delta": -5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rowena",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read a deed of sale aloud in the market at Highmarch: one city, one daughter. {rowena.name} had to leave by the river gate."
+            }
+          ]
+        },
+        {
+          "id": "ask_who_signed_for_you",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "deed_void",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rowena",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "{rowena.name} brought a deed for Highmarch. {self.name} asked who had signed for the daughter in it, and the praetors, when they were asked, wanted to know the same."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "who_pours",
+      "scene": "feast",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "castor",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "castor",
+              "flag": "the_passed_over_cousin",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "castor",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "vera",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "vera",
+              "flag": "the_regent_aunt",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "vera",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "oren",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "oren",
+              "flag": "the_sworn_boy",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_bill_of_sale",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "vera_pours",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "At dinner at Highmarch {self.name} had the wine sent to {vera.name} to pour. {vera.He} filled {vera.his} own cup first, and drank it, and then did the rest."
+            }
+          ]
+        },
+        {
+          "id": "castor_pours",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 45
+            },
+            {
+              "type": "log",
+              "text": "At dinner at Highmarch {self.name} gave the jug to {castor.name}. {castor.His} hand shook, and nobody mentioned it."
+            }
+          ]
+        },
+        {
+          "id": "pour_it_yourself",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "castor",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "vera",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "oren",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "At dinner at Highmarch {self.name} got up and poured the wine for everyone at the table, the page last. It is still talked of in the kitchens."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_empty_place",
+      "scene": "feast",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_circling_heir",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "heir_of_highmarch",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_bill_of_sale",
+              "value": true,
+              "years": 4
+            },
+            {
+              "type": "eventFired",
+              "event": "veras_account",
+              "value": true,
+              "years": 8
+            }
+          ]
+        },
+        {
+          "type": "eventFired",
+          "event": "who_pours",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "fill_it_anyway",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "At dinner at Highmarch {self.name} had wine poured at an empty place, and drank to it. It has been done every year since."
+            }
+          ]
+        },
+        {
+          "id": "give_the_page_the_chair",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "At Highmarch a page who had once drunk the wrong cup was given a chair at the long table. He asked what was in the jug, and the whole room laughed."
+            }
+          ]
+        },
+        {
+          "id": "take_the_chair_away",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "An empty place was cleared from the table at Highmarch, and dinner went on."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

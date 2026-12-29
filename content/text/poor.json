@@ -1,0 +1,244 @@
+{
+  "texts": [
+    {
+      "id": "the_empty_berth",
+      "title": "The Empty Berth",
+      "body": "A fitter called Dell has walked eleven miles to see you, and has cleaned both boots on the way in. The house has a berth with nothing in it. Dell has a lathe, two cousins, and a drawing of a valve that does not stick.\nThe drawing is on the back of a dues notice. “I can't pay rent,” says Dell. “But if you put in three hundred for the tools, a third of it's yours. A third of what, I don't know. I'd be lying if I said I knew.”",
+      "choices": {
+        "put_in_three_hundred": "Put in the three hundred, and take the third.",
+        "rent_it_by_the_month": "Rent the berth by the month, and wish them luck.",
+        "keep_the_berth": "Keep it clear. A ship of yours will need it one day."
+      },
+      "replies": {
+        "put_in_three_hundred": {
+          "mood": "warm",
+          "says": "Dell looks at the money for some time. “I had a longer speech,” says Dell."
+        },
+        "rent_it_by_the_month": {
+          "mood": "calm",
+          "says": "“That's fair,” says Dell, and counts out the first month in very small coins."
+        },
+        "keep_the_berth": {
+          "mood": "calm",
+          "says": "“It's a good berth,” says Dell. The boots go eleven miles home again."
+        }
+      }
+    },
+    {
+      "id": "what_they_made_in_the_berth",
+      "title": "What They Made in the Berth",
+      "body": "The valve does not stick. It turns out that every pump in the district has one that does, and there is a line at the berth most mornings. Dell has taken on nine people and bought a second lathe, and is wearing the same boots.\n“That's your third,” says Dell, and puts a box on the table. It is heavier than you expected. “Or you can leave it in. There's a man from the Exchange who wants us to make four hundred a month. I told him I'd have to ask my partner.” It takes you a moment to understand who that is.",
+      "choices": {
+        "take_the_box": "Take your third in money, and shake hands on it.",
+        "leave_it_in": "Leave half of it in, and make the four hundred a month.",
+        "put_their_name_over_it": "Take a small share, and have Dell's name painted over the door."
+      },
+      "replies": {
+        "take_the_box": {
+          "mood": "calm",
+          "says": "“That's us square, then,” says Dell, and seems a little sorry about it."
+        },
+        "leave_it_in": {
+          "mood": "warm",
+          "says": "“Partner,” says Dell, trying it out. “I'll need another berth.”"
+        },
+        "put_their_name_over_it": {
+          "mood": "warm",
+          "says": "Dell reads the sign twice. “They've spelled it right,” says Dell, and has to go and look at something in the yard."
+        }
+      }
+    },
+    {
+      "id": "a_crate_with_no_name",
+      "title": "A Crate With No Name",
+      "body": "The captain of a very small freighter asks for the head of the house by name, and shuts the door. There is a crate in the hold. It has no name on it. It has to get past the customs post at the gate, and the post does not open anything that goes under a house's seal.\n“You have a seal,” says the captain, “and from what I hear you haven't much else. Five hundred. You put it on, you don't ask, and I was never here.” There are five hundred credits on the table already. You did not see them arrive.",
+      "choices": {
+        "put_the_seal_on": "Put the seal on it, and do not ask.",
+        "have_it_opened": "Ask what is in it, and have it opened.",
+        "show_the_captain_out": "Give back the money, and hold the door open."
+      },
+      "replies": {
+        "put_the_seal_on": {
+          "mood": "calm",
+          "says": "“A pleasure not to have met you,” says the captain."
+        },
+        "have_it_opened": {
+          "mood": "calm",
+          "says": "Shoes. Two hundred pairs, all small. “There's a school,” says the captain, who has gone red. “They tax them as leather goods.”"
+        },
+        "show_the_captain_out": {
+          "mood": "calm",
+          "says": "The captain counts it. “They said that you were poor,” says the captain. “They didn't say you were proud as well.”"
+        }
+      }
+    },
+    {
+      "id": "a_question_about_a_seal",
+      "title": "A Question About a Seal",
+      "body": "An officer of the customs has come, very young, with a folder. The officer will not take a chair. In the folder is a rubbing of a seal, and the seal is yours.\n“It was on a crate,” says the officer, “that turned out to be engine parts. For somebody the Republic would rather did not have engines. It may have been stolen, the seal. Seals are.” The officer looks at the wall over your head while saying this. It is a kindness, and it is probably against orders. The folder has not been closed yet.",
+      "choices": {
+        "say_it_was_stolen": "Agree that it must have been stolen.",
+        "say_you_sealed_it": "Say that you put it on yourself, and pay what is owed.",
+        "give_them_the_captain": "Give the officer the captain's name, and the berth."
+      },
+      "replies": {
+        "say_it_was_stolen": {
+          "mood": "calm",
+          "says": "“I thought so,” says the officer, and closes the folder quickly. “You'll want to report it. Last year, if you can.”"
+        },
+        "say_you_sealed_it": {
+          "mood": "warm",
+          "says": "The officer sits down after all. “Nobody has ever said that before,” says the officer. “I don't think that there is a form.”"
+        },
+        "give_them_the_captain": {
+          "mood": "calm",
+          "says": "The officer writes it down. “There's a reward,” says the officer, not looking up. “You'll have to sign for it.”"
+        }
+      }
+    },
+    {
+      "id": "an_old_toll",
+      "title": "An Old Toll",
+      "body": "Your steward has been reading old accounts, because there are no new ones to read. Twenty-six years ago {debtor.house} took ore through your gate for a whole season and never paid the toll. There is a letter saying that they would. It is signed.\nWith what it has grown to, it comes to nine hundred credits. {debtor.name} was not the head of anything then and has probably never heard of it. “It is quite good in law,” says the steward, holding the letter by its edges. “It is only very bad manners.”",
+      "choices": {
+        "send_the_whole_bill": "Send the whole bill, with the letter pinned to it.",
+        "ask_for_the_toll_alone": "Ask for the toll as it stood, and forget the years.",
+        "send_the_letter_as_a_gift": "Send {debtor.first} the letter as a curiosity, and ask for nothing."
+      },
+      "replies": {
+        "send_the_whole_bill": {
+          "mood": "stern",
+          "says": "{debtor.He} has paid it in full and in small coin, and a boy has had to carry it. The note says, “I trust that this is all of them.”"
+        },
+        "ask_for_the_toll_alone": {
+          "mood": "warm",
+          "says": "“My grandmother's hand,” {debtor.he} says, turning the letter over. “She never could pass a gate without an argument. Of course I'll pay it.”"
+        },
+        "send_the_letter_as_a_gift": {
+          "mood": "warm",
+          "says": "{debtor.He} has had it framed. “I know what you could have done with it,” {debtor.he} says. “So does everyone I've shown it to.”"
+        }
+      }
+    },
+    {
+      "id": "an_escort_for_a_barge",
+      "title": "An Escort for a Barge",
+      "body": "{patron.name} is sending a daughter of the house to be married, in a gilded barge with forty musicians, and the lanes are not safe for musicians. {patron.He} would like a warship to go in front. It need not be a large one. It need only look well.\nThe fee is six hundred credits. The letter is perfectly civil. In a last line, which somebody ought to have struck out, it asks that your captain keep the ship out of the pictures, since the guests will know whose it is.",
+      "choices": {
+        "take_the_six_hundred": "Take the six hundred, and keep out of the pictures.",
+        "go_as_a_guest": "Refuse the fee, and offer to come as a guest.",
+        "double_and_in_the_pictures": "Ask for a thousand, and stand in every picture."
+      },
+      "replies": {
+        "take_the_six_hundred": {
+          "mood": "calm",
+          "says": "“So obliging,” {patron.he} says to somebody, not quite out of your hearing."
+        },
+        "go_as_a_guest": {
+          "mood": "warm",
+          "says": "{patron.He} has read the letter again. “Oh, that line,” {patron.he} says. “I could sink through the floor. You will sit at my table.”"
+        },
+        "double_and_in_the_pictures": {
+          "mood": "stern",
+          "says": "{patron.He} pays. In the third picture {patron.he} can be seen looking at your ship, and not at the bride."
+        }
+      }
+    },
+    {
+      "id": "what_they_would_pay_to_know",
+      "title": "What They Would Pay to Know",
+      "body": "You dine out a good deal, since other people's dinners are free, and you hear things. {asker.name} has noticed it. {asker.He} would like to know how three houses mean to vote at the next sitting, and would give seven hundred credits to know it first.\n“It isn't spying,” {asker.he} says. “You would only be repeating yourself.” Two of the three have fed you this month. As it happens you do know. One of them told you over the pudding, and patted your hand.",
+      "choices": {
+        "tell_all_three": "Tell {asker.him} all three, and take the money.",
+        "tell_three_wrong_things": "Tell {asker.him} three things that are not true.",
+        "say_you_were_a_guest": "Say that you were a guest there."
+      },
+      "replies": {
+        "tell_all_three": {
+          "mood": "warm",
+          "says": "“You see?” {asker.he} says. “It didn't hurt a bit.” {asker.He} pushes the plate of cakes towards you."
+        },
+        "tell_three_wrong_things": {
+          "mood": "calm",
+          "says": "{asker.He} writes them down with great care, and underlines the second."
+        },
+        "say_you_were_a_guest": {
+          "mood": "proud",
+          "says": "“How very nice for them,” {asker.he} says, and puts the money away."
+        }
+      }
+    },
+    {
+      "id": "the_second_was_underlined",
+      "title": "The One That Was Underlined",
+      "body": "The vote has been and gone. Somebody in the hall built a whole season's plans on three houses that were going to vote one way, and then all three got up and voted the other.\nYou have had a parcel. In it there is a page out of a notebook, with three lines on it in somebody else's hand, and the second is underlined. Below that is written: “I should like my seven hundred back, or I should like to be taught how you kept your face so still. I have not decided which.”",
+      "choices": {
+        "send_back_the_money": "Send back the seven hundred, and say nothing at all.",
+        "offer_the_lesson": "Offer the lesson, over dinner, at their expense.",
+        "say_you_believed_it": "Write that you are astonished, and had believed every word."
+      },
+      "replies": {
+        "send_back_the_money": {
+          "mood": "calm",
+          "says": "The receipt comes back signed. Somebody has drawn a very small face on it, perfectly still."
+        },
+        "offer_the_lesson": {
+          "mood": "warm",
+          "says": "The dinner is excellent. You are asked eleven questions in the course of it, and you answer all of them, and by the end you are both laughing."
+        },
+        "say_you_believed_it": {
+          "mood": "calm",
+          "says": "The answer is one line long. “That,” it says, “is exactly the face I meant.”"
+        }
+      }
+    },
+    {
+      "id": "the_good_silver",
+      "title": "The Good Silver",
+      "body": "The steward has laid it all out on the long table, which has not been laid for anything else this year. There are forty places. There is a fish slice nobody has ever understood. Each piece has a dent or a name, and the steward knows them all, and is not saying them.\n“A dealer will be here at four,” says the steward. “Six hundred for the whole of it. He will melt it, I think. Or there is a woman at the Exchange who would lend us four, and keep it in a box for us, for three years.”",
+      "choices": {
+        "sell_it_at_four": "Sell it, all but the fish slice.",
+        "pawn_it_for_three_years": "Pawn it to the woman at the Exchange.",
+        "lay_the_table": "Send the dealer away, and have the table laid tonight."
+      },
+      "replies": {
+        "sell_it_at_four": {
+          "mood": "calm",
+          "says": "The steward wraps the slice in a cloth. “Somebody will work out what it's for,” says the steward."
+        },
+        "pawn_it_for_three_years": {
+          "mood": "calm",
+          "says": "The steward counts it into the box piece by piece, and then, after a moment, counts it again."
+        },
+        "lay_the_table": {
+          "mood": "warm",
+          "says": "There are five of you, and soup. The steward has lit every candle in the house, and does not mention what they cost."
+        }
+      }
+    },
+    {
+      "id": "three_years_in_a_box",
+      "title": "Three Years in a Box",
+      "body": "The woman at the Exchange is as good as her word. It is three years, or as near as makes no difference, and here is the box, and here is the key. With what the loan has grown to, it is five hundred credits.\nShe has cleaned it. Nobody asked her to. “I used to take a piece out in the evenings,” she says, “and wonder about the names. Who was Little Bear?” It is on the back of a christening spoon. You know who it was. You have not heard anybody say it for twenty years.",
+      "choices": {
+        "buy_it_back": "Pay the five hundred, and take it home.",
+        "take_the_spoon": "Let her sell it, and ask her for the one spoon.",
+        "ask_for_another_year": "Ask her for another year, and pay the interest."
+      },
+      "replies": {
+        "buy_it_back": {
+          "mood": "warm",
+          "says": "“Good,” she says, and then, since you have not answered, “You needn't tell me.” You tell her."
+        },
+        "take_the_spoon": {
+          "mood": "warm",
+          "says": "She has it in her pocket already. She holds it out to you without looking in the box."
+        },
+        "ask_for_another_year": {
+          "mood": "calm",
+          "says": "“I don't mind,” she says. “I've got as far as the fish slice.”"
+        }
+      }
+    }
+  ]
+}

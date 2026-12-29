@@ -1,0 +1,49 @@
+{
+ "room": "study",
+ "image": "study.webp",
+ "size": [
+  1280,
+  1056
+ ],
+ "floor": {
+  "y": [
+   0.79,
+   0.99
+  ],
+  "x": [
+   0.06,
+   0.94
+  ]
+ },
+ "desk": {
+  "x": [
+   0.371,
+   0.629
+  ],
+  "y": [
+   0.62,
+   0.635
+  ]
+ },
+ "window": {
+  "x": [
+   0.421,
+   0.579
+  ],
+  "y": [
+   0.276,
+   0.599
+  ]
+ },
+ "lamps": [
+  [
+   0.391,
+   0.586
+  ],
+  [
+   0.609,
+   0.586
+  ]
+ ],
+ "note": "fractions of the picture, x from the left and y from the top: floor is where visitors stand, desk the top where letters lie, window its glass, lamps where light breathes. Show the picture whole. Modelled, not painted by a machine: tools/art/sets/scenes.py"
+}

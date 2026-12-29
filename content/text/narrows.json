@@ -1,0 +1,84 @@
+{
+  "texts": [
+    {
+      "id": "the_keeper_of_the_keys",
+      "title": "The Keeper Brings the Keys",
+      "body": "{fact:narrows_keeper|The keeper} has kept the lamps at the Narrows for whoever held them, and has come to look at you. The keeper puts a ring of forty keys on your table. None of them opens anything. “They are for holding,” the keeper says. “Forty people kept that channel for nine days against a fleet. They passed these round in the dark, so that whoever had them stayed awake. Every holder keeps them for one night. Most send them back by a servant.” Behind the door your own officers are waiting. They have a paper for the keeper, on how the gate will be run from now on.",
+      "choices": {
+        "keep_them_the_night": "Take the keys, and sit up with them until it is light.",
+        "the_old_way": "“Run it as you always have.” Send your officers home.",
+        "the_officers_paper": "Give the keeper the paper. It is a gate, and will be run as one."
+      }
+    },
+    {
+      "id": "nine_days_in_the_dark",
+      "title": "Nine Days in the Dark",
+      "body": "There is a wall of dust at {fact:narrows|the gate}, days deep, with one way through it. They call it the Narrows. A captain at your table is telling the children how forty people once held it against a fleet. “Ships can only go in one behind another,” the captain says, and lines up the spoons. “So you shoot the first, and the rest must wait for it to stop burning. Nine days.” The children want to know who has it now. “Whoever has the world there,” the captain says, and looks at you over their heads. “The keeper lights the lamps for anyone.”",
+      "choices": {
+        "write_to_the_keeper": "Write to the keeper, and ask what the lamps need.",
+        "study_the_spoons": "Keep the captain up late, with the spoons and your officers.",
+        "send_them_to_bed": "Send the children to bed. It is only an old story."
+      }
+    },
+    {
+      "id": "a_ship_that_will_not_say",
+      "title": "A Ship That Will Not Say",
+      "body": "A grey hauler has lain at the mouth of the Narrows for six days. It has paid the toll twice over, in old coin, and it will not say what it carries. “They are very polite,” {fact:narrows_keeper|The keeper} writes. “They ask how long the channel is, and whether we light it all the way. They have painted out the name.” The gate's own instruments can hear something in the hold: a slow knock, twice a minute, like a hand on a door. Your gunners have been awake since it came. So, the keeper adds, has the ship.",
+      "choices": {
+        "board_it": "Send a boarding party across, and have the hold opened.",
+        "light_them_through": "Light every lamp in the channel, and let them go through.",
+        "turn_it_round": "Keep both tolls, and send it back the way it came."
+      }
+    },
+    {
+      "id": "the_post_nobody_relieved",
+      "title": "The Post Nobody Relieved",
+      "body": "There is a rock at the far mouth of the Narrows with nine people on it. They were put there to watch for a fleet, by an officer of a house that is gone, and nobody ever told them to stop. That was nineteen years ago. They have a garden under glass now, and two children. “They saluted me,” {fact:narrows_keeper|The keeper} writes. “They asked for the password, and then told me what it was, in case I had not been sent it.” With the letter is their report. There is no sign of the enemy. If it is no trouble, they would like boots.",
+      "choices": {
+        "relieve_them": "Relieve them with a band and nineteen years' pay, and meet the boat.",
+        "send_the_boots": "Send boots, seed and a teacher. Leave them to the watch they know.",
+        "make_it_a_post": "Put guns and a new crew on the rock, and send the nine home."
+      }
+    },
+    {
+      "id": "a_second_way_through",
+      "title": "A Second Way Through",
+      "body": "The pilot will not sit with a window behind them. They have run cargo past the Narrows at {fact:narrows|the gate} for years without once paying the toll. On your table they lay a chart drawn on the back of a laundry list. “There is another channel,” they say. “It is no wider than this room, and it moves. {holder.name} of {holder.house} thinks that there is one door, and has all the guns pointed at it.” They want money, and a berth a long way off. If you do not buy the chart, they say, somebody across the Reach will.",
+      "choices": {
+        "buy_the_chart": "Buy the chart, and have your own pilots learn it by heart.",
+        "tell_the_holder": "Send the chart and the pilot's name to those who hold the gate.",
+        "give_them_a_berth": "Leave the chart, and find the pilot an honest berth."
+      }
+    },
+    {
+      "id": "forty_names_on_a_door",
+      "title": "Forty Names on a Door",
+      "body": "The inner door of the gate at the Narrows has forty names cut in it, and you cannot read eleven of them. Every hand that goes through touches the steel for luck, and luck has worn it smooth. “I can say them,” says {fact:narrows_keeper|The keeper}. “I say them every year, on the ninth day, and there used to be a crowd.” This year there were four people and a dog. The keeper has not come to complain. The keeper is getting old, has said the names to nobody else, and thought that the house which holds the door might want to know that.",
+      "choices": {
+        "cut_them_again": "Have the names cut again, deep, while there is somebody to say them.",
+        "learn_them": "Go on the ninth day, and learn all forty by heart.",
+        "let_it_wear": "Let it wear. That many hands is a better thing than a list."
+      }
+    },
+    {
+      "id": "what_lies_in_the_channel",
+      "title": "What Lies in the Channel",
+      "body": "The wrecks from the fight at the Narrows are still in the channel. A freighter has to pass so close that its crew can see into the cabins. “I have lit the lamps round them,” says {fact:narrows_keeper|The keeper}, “and the ships go by with their engines low. Nobody asked them to.” Somebody aboard one of the wrecks had hung up a coat before the fighting, and it is on its hook yet. There are people to be brought out, theirs and yours. There is also a great deal of good steel, and the breakers have sent you an offer with the number underlined.",
+      "choices": {
+        "bring_them_all_out": "Bring out the dead of both sides, before any steel is cut.",
+        "sell_the_steel": "Take the breakers' offer. The channel must be cleared this month.",
+        "leave_one": "Clear the channel, and leave one wreck lit at the mouth."
+      }
+    },
+    {
+      "id": "the_ship_that_came_in_alone",
+      "title": "The Ship That Came Home Alone",
+      "body": "A freighter has come in through the Narrows from the dark outside, at the proper speed, with her lamps lit. She is eleven months late, and there is nobody aboard. “The tables are laid,” {fact:narrows_keeper|The keeper} writes. “Forty places. The boats are all on their hooks. The log is kept to the end of a day, in a good hand, and the last line says that the lookout has asked for the singing to stop.” The pilots will not set foot in her. At the bottom the keeper has added that she is the third in two years, and the only one to come home.",
+      "choices": {
+        "pay_for_a_search": "Pay for a ship to go back along her course and look.",
+        "read_it_out": "Have the log read out in every port, down to the last line.",
+        "say_it_was_fever": "Say that it was fever, seal the log, and give the ship back."
+      }
+    }
+  ]
+}

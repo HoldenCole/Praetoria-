@@ -1,0 +1,951 @@
+{
+  "//": "THE OLD LION'S PLOT, 'The Other Will': Teodor Castellan's last will, found in the lion's mouth on the arm of the chair, leaves the seat to Bastien. StartPlot deals it a step every other year as a moment of the year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "the_lions_mouth",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "bastien",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it_to_bastien",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "A carver mending {self.name}'s chair found a second will of Teodor's in the lion's mouth. {self.first} took it to {bastien.name} the same night."
+            }
+          ]
+        },
+        {
+          "id": "lock_it_away",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_hidden",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "A carver was paid a good deal for mending one arm of a chair at Castellan Keep."
+            }
+          ]
+        },
+        {
+          "id": "feed_it_to_the_lamp",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_hidden",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "will_burned",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a paper at Castellan Keep one evening and opened the window afterwards, though it was winter."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oriels_half",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "maren",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maren",
+              "flag": "the_marchs_heir",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "bastien",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "will_hidden",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_lions_mouth",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_desk",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_bought",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -20
+            },
+            {
+              "type": "adjustResource",
+              "role": "maren",
+              "resource": "credits",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought an old desk from {maren.name} for two thousand credits. It was not much of a desk."
+            }
+          ]
+        },
+        {
+          "id": "get_to_bastien_first",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "maren",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {bastien.name} of Teodor's second will before {maren.name} could. Whether it was soon enough is another matter."
+            }
+          ]
+        },
+        {
+          "id": "tell_her_to_print_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_public",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "maren",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{maren.name} published a will of Teodor Castellan's that nobody had read. {bastien.name} learned of it from the news-sheets, at breakfast."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "he_already_knew",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "bastien",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "maren",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "maren",
+              "flag": "the_marchs_heir",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "will_bought",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "oriels_half",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_him_now",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{bastien.name} had known of Teodor's second will for two years, and had been waiting to be told. {self.name} told him."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_he_wants",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_bitter",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {bastien.name} what he wanted for the matter of the will. He said that he had just had it, and left the room."
+            }
+          ]
+        },
+        {
+          "id": "say_you_were_ashamed",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {bastien.name} that it was shame that had kept the will from him. The two of them sat on a very expensive desk until the lamps were lit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sixty_years_right",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "bastien",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "will_told",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_lions_mouth",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "oriels_half",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "he_already_knew",
+              "value": true,
+              "years": 1
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_at_the_table",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_public",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 50
+            },
+            {
+              "type": "log",
+              "text": "At dinner at Castellan Keep {self.name} stood and told the household that Teodor's last will had left the seat to {bastien.name}. {bastien.first} thanked the table, and asked for the salt."
+            }
+          ]
+        },
+        {
+          "id": "give_him_the_books",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_shared",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{bastien.name} was given the keeping of the house's books, for reasons that were not announced. He found an error on the second page."
+            }
+          ]
+        },
+        {
+          "id": "ask_him_to_let_it_lie",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_bitter",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": -35
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {bastien.name} to let the matter of the will lie. He put it back in its case, and has eaten in his rooms since."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whose_seat_is_it",
+      "scene": "senate",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "heir",
+          "when": [
+            {
+              "type": "inLine",
+              "role": "heir",
+              "vsRole": "self",
+              "value": true,
+              "first": true
+            },
+            {
+              "type": "age",
+              "role": "heir",
+              "op": "gte",
+              "value": 16
+            },
+            {
+              "type": "charFlag",
+              "role": "heir",
+              "flag": "the_lions_brother",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "worldFlag",
+              "flag": "will_public",
+              "value": true
+            },
+            {
+              "type": "worldFlag",
+              "flag": "will_shared",
+              "value": true
+            },
+            {
+              "type": "worldFlag",
+              "flag": "will_bitter",
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "oriels_half",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "sixty_years_right",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "he_already_knew",
+              "value": true,
+              "years": 1
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "have_the_praetors_rule",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_ruled",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "heir",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put both of Teodor Castellan's wills before the praetors. They found that a seat held for so many years was held, and that the second will had been a letter to a son."
+            }
+          ]
+        },
+        {
+          "id": "have_it_signed_away",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_signed",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "heir",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "Both sides of House Castellan signed a paper giving up any claim under Teodor's second will. It took an afternoon, and two bottles of something old."
+            }
+          ]
+        },
+        {
+          "id": "say_what_a_seat_is",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "will_answered",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "heir",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{heir.name} asked {self.name} what made a seat anybody's. {heir.He} seemed to find the answer shorter than expected."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "would_i_have_been_good",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "bastien",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "worldFlag",
+              "flag": "will_ruled",
+              "value": true
+            },
+            {
+              "type": "worldFlag",
+              "flag": "will_signed",
+              "value": true
+            },
+            {
+              "type": "worldFlag",
+              "flag": "will_answered",
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "eventFired",
+          "event": "whose_seat_is_it",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "better_at_some_of_it",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{bastien.name} sat in the chair of House Castellan for part of a night. {self.name} found him there and brought a second glass."
+            }
+          ]
+        },
+        {
+          "id": "no_and_you_were_spared",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "{bastien.name} asked a question late one night at Castellan Keep and got a true answer. He laughed until he had to be helped up."
+            }
+          ]
+        },
+        {
+          "id": "take_the_low_stool",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bastien",
+              "to": "self",
+              "delta": 45
+            },
+            {
+              "type": "log",
+              "text": "The steward found two of the family asleep in the hall at Castellan Keep in the morning: {bastien.name} in the chair, and {self.name} on the stool beside it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_brothers_ledger",
+      "scene": "funeral",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "bastien",
+          "when": [
+            {
+              "type": "buried",
+              "role": "bastien",
+              "years": 3
+            },
+            {
+              "type": "charFlag",
+              "role": "bastien",
+              "flag": "the_lions_brother",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_old_lion",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_lions_mouth",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "would_i_have_been_good",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_it_with_the_deeds",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "An account book of {bastien.name}'s was put with the deeds of House Castellan. Every head of the house is to read it, and most will wish they had not."
+            }
+          ]
+        },
+        {
+          "id": "carve_his_name_too",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "The name of {bastien.name} was cut into the chair of House Castellan. It is on the right-hand side, where nobody but the head can see it."
+            }
+          ]
+        },
+        {
+          "id": "bury_the_book_with_him",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{bastien.name}'s account book was buried with him. {self.name} had read it first, and slept badly."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

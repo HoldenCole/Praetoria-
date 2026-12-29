@@ -1,0 +1,893 @@
+{
+  "//": "THE INSTITUTE'S PLOT, 'The Second Book': the Lyceum's clerk kept a second book, a line on what each cadet was afraid of and could be got to do. Livia Aurelian has bought it; Marius Valmont is in it, for a thing Cassian's father saw and never told; and the Emperor had it begun. StartPlot deals it a step every other year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "the_second_book",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_him_for_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "book_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid the Lyceum's old clerk for a single sheet of paper. The clerk left the city that night."
+            }
+          ]
+        },
+        {
+          "id": "give_it_back",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_why",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The Lyceum's old clerk sat in {self.name}'s kitchen until it was light, talking about thirty years of other people's children."
+            }
+          ]
+        },
+        {
+          "id": "burn_the_page",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_burned",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a page in front of the Lyceum's old clerk, who seemed relieved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_pages_she_offers",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "livia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "livia",
+              "flag": "who_bought_the_book",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_second_book",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_it_with_her",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_read",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was seen at the palace one evening a week that winter, and nobody was told what for."
+            }
+          ]
+        },
+        {
+          "id": "ask_about_her_thumb",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_thumb",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{livia.name} showed {self.name} a page in a grey book, and had it read aloud, and laughed at it rather too long."
+            }
+          ]
+        },
+        {
+          "id": "shut_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_refused",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left {livia.name}'s rooms after ten minutes. The guard on the door heard the word “children”."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_boy_on_the_ice",
+      "scene": "own",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "marius",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "marius",
+              "flag": "my_father_kept_quiet_for",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_pages_she_offers",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_him_you_never_knew",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ice_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{marius.name} called on {self.name} after dark, on foot and without a servant, and was let out by the garden."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_boys_name",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ice_named",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "House Valmont paid for a stone at the Lyceum, beside the reservoir. There is one name on it. The masons were told to ask no questions."
+            }
+          ]
+        },
+        {
+          "id": "name_a_price",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ice_sold",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 20
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -20,
+              "role": "marius"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "House Valmont paid {self.name} two thousand credits, and it was put down in both houses' books as a loan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_line_on_a_dead_man",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_pages_she_offers",
+          "value": true,
+          "years": 3
+        },
+        {
+          "type": "eventFired",
+          "event": "the_boy_on_the_ice",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_it_to_valmont",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ice_kept",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent an old leaf of paper to House Valmont. No answer came, but the insults stopped."
+            }
+          ]
+        },
+        {
+          "id": "have_a_stone_cut",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "ice_named",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid for a stone beside the reservoir at the Lyceum, with one name on it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_man_who_asked_for_it",
+      "scene": "own",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "octavian",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "octavian",
+              "flag": "who_had_the_book_begun",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_boy_on_the_ice",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "the_line_on_a_dead_man",
+              "value": true,
+              "years": 1
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_it_on_the_fire",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_on_the_fire",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "The Emperor burned a book with {self.name} beside him. It took an hour, because he read a line here and there before he let it go."
+            }
+          ]
+        },
+        {
+          "id": "send_them_their_pages",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "pages_sent",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "Nine hundred plain covers went out from the palace, and for a week the whole court was very quiet and very polite."
+            }
+          ]
+        },
+        {
+          "id": "keep_it_and_say_so",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "It was given out that the Lyceum's grey book was in the palace, and would stay there. Several people of rank went to the country for their health."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left_to_you",
+      "scene": "own",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_boy_on_the_ice",
+              "value": true,
+              "years": 3
+            },
+            {
+              "type": "eventFired",
+              "event": "the_line_on_a_dead_man",
+              "value": true,
+              "years": 3
+            }
+          ]
+        },
+        {
+          "type": "eventFired",
+          "event": "the_man_who_asked_for_it",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "burn_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_on_the_fire",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a book that an Emperor had left {self.him}. It took an hour."
+            }
+          ]
+        },
+        {
+          "id": "post_the_pages",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "pages_sent",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "Nine hundred plain covers went out from House Thorne, and for a week the whole court was very quiet and very polite."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_kept",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "It was given out that the Lyceum's grey book was at Lesser Marrow. Several people of rank went to the country for their health."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "your_page_again",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_man_who_asked_for_it",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "left_to_you",
+              "value": true,
+              "years": 2
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_them_yours",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was seen laughing at a reception with somebody from the Lyceum, over what neither would explain."
+            }
+          ]
+        },
+        {
+          "id": "say_it_was_wrong",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_wrong",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told an old enemy from the Lyceum that nobody is what they were at sixteen, unless they try to be."
+            }
+          ]
+        },
+        {
+          "id": "ask_them_home",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_supper",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took home to supper somebody who had once held {self.him} under in a horse trough. They have come every month since."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_empty_drawer",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "your_page_again",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "write_the_first_line",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "There is still a grey book in the drawer at the Lyceum. It has three words in it, in {self.name}'s hand, and each new clerk is shown them."
+            }
+          ]
+        },
+        {
+          "id": "take_the_drawer_out",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had a drawer taken out of a desk at the Lyceum. The board over the hole is of a slightly different wood."
+            }
+          ]
+        },
+        {
+          "id": "go_out_and_hear_the_names",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood at the back of the Lyceum's hall while the roll was called, and stayed until the last and least of the houses had been read."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

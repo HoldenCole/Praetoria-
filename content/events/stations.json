@@ -1,0 +1,2524 @@
+{
+  "//": "THE COUNCIL, THE ESTATES' PURSES, THE STATION AT THE EDGE OF THE DARK, AND A PLACE ABOARD SOMEBODY ELSE'S SHIP (docs/CABINET.md, ESTATES.md, PICKET.md, RANKS.md). Each is drawn on a flag that begins stirs_ (src/Core/Systems/Deeds.cs); a choice offers the same deed as the windows do.",
+  "events": [
+    {
+      "id": "one_lamp_two_people",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "first",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "first",
+              "flag": "stir_council_first",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "second",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "second",
+              "flag": "stir_council_second",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_council_row",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "one_job",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "together"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "together"
+            }
+          ]
+        },
+        {
+          "id": "the_first",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "first"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "first"
+            }
+          ]
+        },
+        {
+          "id": "the_second",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "second"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "second"
+            }
+          ]
+        },
+        {
+          "id": "two_rooms",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "apart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_minutes_of_the_meeting",
+      "scene": "treaty-room",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "first",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "first",
+              "flag": "stir_council_first",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "second",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "second",
+              "flag": "stir_council_second",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_council_row2",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_long_dinner",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "together"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "together"
+            }
+          ]
+        },
+        {
+          "id": "the_first",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "first"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "first"
+            }
+          ]
+        },
+        {
+          "id": "the_second",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "second"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "second"
+            }
+          ]
+        },
+        {
+          "id": "two_days",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "council",
+              "act": "apart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody_asked_the_clerk",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "first",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "first",
+              "flag": "stir_council_first",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "second",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "second",
+              "flag": "stir_council_second",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_council_fine",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_up_wine",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.house} had a council that worked, and drank to it."
+            }
+          ]
+        },
+        {
+          "id": "sit_in",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat in on {self.his} own council for a month, and hardly spoke."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_jar_on_every_counter",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:commons",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_price_of_rivets",
+      "scene": "dock-office",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:merchants",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_slowest_ship_in_the_fleet",
+      "scene": "quiet-yard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:officers",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinner_for_forty",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:old_blood",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eleven_small_suits",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:magistrates",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_crates_marked_tools",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_against:frontier",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "squeeze"
+            }
+          ]
+        },
+        {
+          "id": "let_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three_hundred_on_the_quay",
+      "scene": "ramp",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:commons",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_loan_they_have_forgotten",
+      "scene": "coin-piles",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:merchants",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_paint_was_a_present",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:officers",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_place_beside_the_portraits",
+      "scene": "gallery-moon",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:old_blood",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lower_archive",
+      "scene": "ambition",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:magistrates",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "something_in_a_feed_sack",
+      "scene": "steppe",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_estate_for:frontier",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_now",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ask"
+            }
+          ]
+        },
+        {
+          "id": "thank_them",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "ease"
+            }
+          ]
+        },
+        {
+          "id": "wait_for_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "estate",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_letter_from_the_edge",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "keeper",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "keeper",
+              "flag": "stir_picket",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_picket_asks",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_full_ship",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ]
+        },
+        {
+          "id": "a_crew",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "men"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "men"
+            }
+          ]
+        },
+        {
+          "id": "one_of_yours",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "send"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "send"
+            }
+          ]
+        },
+        {
+          "id": "stamp_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "singing_in_the_hull",
+      "scene": "lost-fleet",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "keeper",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "keeper",
+              "flag": "stir_picket",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_picket_warns",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_full_ship",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ]
+        },
+        {
+          "id": "a_crew",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "men"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "men"
+            }
+          ]
+        },
+        {
+          "id": "one_of_yours",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "send"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "send"
+            }
+          ]
+        },
+        {
+          "id": "the_address",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "leave"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nine_nights",
+      "scene": "hall-ring",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "keeper",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "keeper",
+              "flag": "stir_picket",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_picket_held",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_new_piano",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "stores"
+            }
+          ]
+        },
+        {
+          "id": "hang_the_log",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "leave"
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lamp_is_out",
+      "scene": "bed-row",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_picket_lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "light_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "relight"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "picket",
+              "act": "relight"
+            }
+          ]
+        },
+        {
+          "id": "write_the_names",
+          "effects": [
+            {
+              "type": "log",
+              "text": "{self.house} put up a stone to those who had kept the lamp at the edge of the dark."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_one_who_came_back",
+      "scene": "night-door",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "keeper",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "keeper",
+              "flag": "stir_picket",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_picket_home",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_quiet_room",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "keeper",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{keeper.name} came home from the edge of the dark, and was given a quiet room."
+            }
+          ]
+        },
+        {
+          "id": "work_to_do",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "keeper",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{keeper.name} came home from the edge of the dark, and was at work by the Monday."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four_in_the_morning",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:watch",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forty_boxes_that_are_not_there",
+      "scene": "dock-office",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:boxes",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it_was_the_helmsman",
+      "scene": "own",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:helmsman",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_second_boat",
+      "scene": "battle-3",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:second_boat",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ten_days_on_bread",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:bread",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behind_the_third_chair",
+      "scene": "treaty-room",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:table",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_pump_room",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:pumps",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_short_way",
+      "scene": "lost-fleet",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:short_cut",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_they_say_below",
+      "scene": "bed-row",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:below",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_light_to_starboard",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:light",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hold_the_line",
+      "scene": "battle-2",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:line",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_captains_door",
+      "scene": "night-door",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth:door",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "better",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "better"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "obey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_watch_of_your_own",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth_rung:2",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink_from_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "crew"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "crew"
+            }
+          ]
+        },
+        {
+          "id": "the_chart",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "captain"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "captain"
+            }
+          ]
+        },
+        {
+          "id": "sit_down",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood a watch in {self.his} own name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_only_to_one",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth_rung:3",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_towel",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "crew"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "crew"
+            }
+          ]
+        },
+        {
+          "id": "go_up",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "captain"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "captain"
+            }
+          ]
+        },
+        {
+          "id": "the_soup",
+          "effects": [
+            {
+              "type": "log",
+              "text": "{self.name} was first officer, and began with the soup."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_chair_is_empty",
+      "scene": "battle",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth_chair",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "take_chair"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "take_chair"
+            }
+          ]
+        },
+        {
+          "id": "send_below",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "send_below"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_ship_with_nobody_in_it",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": true,
+      "moment": true,
+      "roles": [
+        {
+          "name": "captain",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "captain",
+              "flag": "stir_captain",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "stirs_berth_offer",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "accept"
+            }
+          ],
+          "requires": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "accept"
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "effects": [
+            {
+              "type": "deed",
+              "of": "berth",
+              "act": "wait"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

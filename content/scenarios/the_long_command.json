@@ -1,0 +1,413 @@
+{
+ "id": "the_long_command",
+ "campaign": true,
+ "protagonist": "orrel_sabine",
+ "era": "fractured_stars",
+ "galaxy": "the_reach",
+ "came": "You are the elder child of a small house that has sent somebody to the fleet in every generation and never had an admiral. At the fleet school you were second in gunnery and first in fleet handling, which was Casimir Thalen's class. The year after you passed out, his house broke with the Republic over the tolls at Cinder Gate, and he went home to command its ships. The Republic sent forty-one to teach House Thalen a lesson. You were a lieutenant on the seventh. By noon the six in front of you were burning, and there was nobody left on the channel to ask. “Somebody say something,” said Dario Pell, on the ship behind. So you did.",
+ "houses": [
+  {
+   "id": "orrel",
+   "name": "House Orrel",
+   "accent": "#C98A2B",
+   "treasury": {
+    "credits": 16,
+    "materials": 10,
+    "manpower": 10,
+    "influence": 3,
+    "exotics": 0
+   },
+   "title": "knight",
+   "legitimacy": 22
+  },
+  {
+   "id": "thalen",
+   "name": "House Thalen",
+   "accent": "#3F6FA8",
+   "treasury": {
+    "credits": 24,
+    "materials": 14,
+    "manpower": 14,
+    "influence": 5,
+    "exotics": 0
+   },
+   "title": "count",
+   "legitimacy": 46
+  },
+  {
+   "id": "severin",
+   "name": "House Severin",
+   "accent": "#8A4B7A",
+   "treasury": {
+    "credits": 30,
+    "materials": 12,
+    "manpower": 12,
+    "influence": 9,
+    "exotics": 0
+   },
+   "title": "count",
+   "legitimacy": 60
+  }
+ ],
+ "characters": [
+  {
+   "id": "orrel_sabine",
+   "name": "Sabine Orrel",
+   "house": "orrel",
+   "age": 21,
+   "sex": "female",
+   "careerTrack": "military",
+   "careerRank": 2,
+   "nature": [
+    "Ambitious",
+    "Just"
+   ],
+   "aptitude": [
+    "Tactician",
+    "Brilliant"
+   ],
+   "skills": {
+    "tactics": 4,
+    "discipline": 2,
+    "leadership": 3,
+    "gunnery": 2,
+    "charisma": 2
+   },
+   "ambition": "earn_a_command",
+   "flags": [
+    "cast_lead"
+   ],
+   "parentage": "elder child of the late Captain Hugo Orrel",
+   "headSince": 1
+  },
+  {
+   "id": "orrel_augusta",
+   "name": "Augusta Orrel",
+   "house": "orrel",
+   "age": 47,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 2,
+   "nature": [
+    "Loyal",
+    "Proud"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 2,
+    "economics": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [],
+   "parentage": "Hugo Orrel's widow"
+  },
+  {
+   "id": "orrel_piers",
+   "name": "Piers Orrel",
+   "house": "orrel",
+   "age": 16,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 0,
+   "nature": [
+    "Ambitious"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "charisma": 2
+   },
+   "ambition": "outshine_all_rivals",
+   "flags": [],
+   "parentage": "Sabine Orrel's younger brother"
+  },
+  {
+   "id": "orrel_dario",
+   "name": "Dario Pell",
+   "house": "orrel",
+   "age": 24,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 2,
+   "nature": [
+    "Loyal",
+    "Just"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 2,
+    "discipline": 3,
+    "leadership": 2
+   },
+   "ambition": "earn_a_command",
+   "flags": [
+    "cast_dario"
+   ],
+   "parentage": "a plum-grower's son, sworn to the house"
+  },
+  {
+   "id": "thalen_casimir",
+   "name": "Casimir Thalen",
+   "house": "thalen",
+   "age": 55,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 4,
+   "nature": [
+    "Just",
+    "Honorable"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 4,
+    "discipline": 3,
+    "leadership": 3
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_casimir"
+   ]
+  },
+  {
+   "id": "thalen_ione",
+   "name": "Ione Thalen",
+   "house": "thalen",
+   "age": 27,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Loyal"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 2,
+    "economics": 1
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [],
+   "parentage": "Casimir Thalen's daughter"
+  },
+  {
+   "id": "severin_maxima",
+   "name": "Maxima Severin",
+   "house": "severin",
+   "age": 58,
+   "sex": "female",
+   "careerTrack": "law",
+   "careerRank": 5,
+   "nature": [
+    "Proud",
+    "Ambitious"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "diplomacy": 4,
+    "charisma": 3,
+    "administration": 2
+   },
+   "ambition": "outshine_all_rivals",
+   "flags": [
+    "cast_maxima"
+   ]
+  },
+  {
+   "id": "severin_titus",
+   "name": "Titus Severin",
+   "house": "severin",
+   "age": 25,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 2,
+   "nature": [
+    "Proud"
+   ],
+   "aptitude": [
+    "Duelist"
+   ],
+   "skills": {
+    "tactics": 1,
+    "discipline": 1,
+    "charisma": 2
+   },
+   "ambition": "earn_a_command",
+   "flags": [
+    "cast_titus"
+   ],
+   "parentage": "nephew of Maxima Severin"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "orrel_sabine",
+   "to": "orrel_dario",
+   "disposition": 60,
+   "bond": "sworn",
+   "strength": 70,
+   "why": "He flew the last ship out of Cinder Gate because you told him to."
+  },
+  {
+   "from": "orrel_dario",
+   "to": "orrel_sabine",
+   "disposition": 70,
+   "bond": "sworn",
+   "strength": 70,
+   "why": "You said two words on an open channel, and he has followed you since."
+  },
+  {
+   "from": "orrel_sabine",
+   "to": "thalen_casimir",
+   "disposition": 20,
+   "bond": "none",
+   "strength": 0,
+   "why": "He taught you fleet handling, and then he burned thirty-two ships in front of you."
+  },
+  {
+   "from": "thalen_casimir",
+   "to": "orrel_sabine",
+   "disposition": 25,
+   "bond": "none",
+   "strength": 0,
+   "why": "The best student he ever had, on the wrong side of the line."
+  },
+  {
+   "from": "orrel_sabine",
+   "to": "severin_maxima",
+   "disposition": 0,
+   "bond": "none",
+   "strength": 0,
+   "why": "She has asked you to dinner. Nobody of your house has been asked before."
+  },
+  {
+   "from": "severin_maxima",
+   "to": "orrel_sabine",
+   "disposition": 10,
+   "bond": "none",
+   "strength": 0,
+   "why": "Young, talented and alone, which is how she likes them."
+  },
+  {
+   "from": "severin_titus",
+   "to": "orrel_sabine",
+   "disposition": -15,
+   "bond": "none",
+   "strength": 0,
+   "why": "He was promised the command."
+  },
+  {
+   "from": "orrel_sabine",
+   "to": "orrel_augusta",
+   "disposition": 45,
+   "bond": "none",
+   "strength": 0,
+   "why": "Your mother, who has run Lanternfall since your father died."
+  },
+  {
+   "from": "orrel_augusta",
+   "to": "orrel_sabine",
+   "disposition": 60,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her elder child, who came back."
+  },
+  {
+   "from": "orrel_piers",
+   "to": "orrel_sabine",
+   "disposition": 40,
+   "bond": "none",
+   "strength": 0,
+   "why": "The one they put on a wall poster."
+  }
+ ],
+ "holdings": [
+  {
+   "id": "orrel_seat",
+   "owner": "orrel",
+   "name": "Lanternfall",
+   "specialization": "fortress",
+   "system": "lanternfall",
+   "population": 20,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  },
+  {
+   "id": "thalen_seat",
+   "owner": "thalen",
+   "name": "Cinder Gate Bastion",
+   "specialization": "fortress",
+   "system": "cinder_gate",
+   "population": 30,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  },
+  {
+   "id": "severin_seat",
+   "owner": "severin",
+   "name": "Castrum Garrison",
+   "specialization": "fortress",
+   "system": "castrum",
+   "population": 30,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  }
+ ],
+ "fleets": [
+  {
+   "id": "fleet_nine",
+   "name": "The Nine",
+   "owner": "orrel",
+   "admiral": "orrel_sabine",
+   "system": "lanternfall",
+   "strength": 9
+  },
+  {
+   "id": "fleet_thalen_first",
+   "name": "Thalen's First Squadron",
+   "owner": "thalen",
+   "system": "cinder_gate",
+   "strength": 8
+  },
+  {
+   "id": "fleet_thalen_second",
+   "name": "Thalen's Second Squadron",
+   "owner": "thalen",
+   "system": "cinder_gate",
+   "strength": 4
+  },
+  {
+   "id": "fleet_severin",
+   "name": "The Castrum Squadron",
+   "owner": "severin",
+   "system": "castrum",
+   "strength": 5
+  }
+ ],
+ "wars": [
+  {
+   "by": "thalen",
+   "on": "orrel"
+  },
+  {
+   "by": "severin",
+   "on": "thalen"
+  }
+ ],
+ "//": "A campaign's start (docs/CAMPAIGNS.md): offered among the campaigns on the title, not among the open starts."
+}

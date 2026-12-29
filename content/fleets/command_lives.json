@@ -1,0 +1,199 @@
+{
+  // Those who lead fleets, as the crews know them (docs/MILITARY.md, "The lives of commanders").
+  //
+  // by_name.<deed>: what the crews come to call somebody who has led a line in battle, once in a life, the first time one of the deeds is done.
+  //   Said in quotation marks after "whom the crews call". {place} is where they won twice.
+  // word.<case>: what the other commander sends across before the first shot, in their own voice, to whoever leads your line. {place} is where the
+  //   two of them last met: only in the cases beat_you and lost_to_you. One line a battle, by its place and year.
+  // after.<case>: what became of the one who led the other line, said with the result (killed, hurt, away with ships left, adrift with none; won, where they beat you).
+  "commanders": {
+    // side.with / side.against: the head of a house that takes a side in the player's war, in a letter ({foe} the enemy, {side} the one it joins).
+    "side.with": [
+      "I have waited nine years for somebody else to start on {foe}. You will not have to finish it alone.",
+      "My captains have been asking since spring why you should have all of it. I ran out of reasons.",
+      "{foe} once made me stand in a passage for an hour. Send me word of where you want my ships.",
+      "I do not do this for love of you. I do it because after you it would have been me.",
+      "My ships are fuelled and my son is angry. Tell us where to stand.",
+      "You will hear that I was paid for this. I was not. I would have paid."
+    ],
+    "side.against": [
+      "You have had your own way for too long. I thought somebody should tell you before the guns do.",
+      "I have nothing against your people. I have a good deal against you, and {side} asked at the right time.",
+      "Nobody here wanted a war. Then they counted your ships and thought about next year.",
+      "When you have finished with {side} you will look about for the next one. I would sooner be there now.",
+      "You did not answer my last two letters. I expect you will answer this one.",
+      "My mother said never to come late to a quarrel. So here I am, in good time."
+    ],
+    "after.killed": [
+      "{c} went down with the line. Your boats looked for {him} until their lamps gave out.",
+      "{c} was on the bridge when it went. The boat that should have taken {him} off had already been sent back for somebody else.",
+      "{c} is dead. The signalman sent it in clear, to everybody, and after a minute sent it again.",
+      "{c} did not come off. Your gunners had been cheering, and one after another they left off.",
+      "Your people brought {c} out of the wreck, and washed {his} face, and sent {him} home under a flag that was not yours.",
+      "They found {c} at the rail, with one glove on. {He} had been waving the last boat away.",
+      "{c} was found in the chart room, with the door jammed and the charts all rolled up and tied.",
+      "{c} had sent the rest of the bridge below on an errand. There was no errand. They found that out when they came back up.",
+      "Nobody can say for certain when {c} died. The orders went on coming, in {his} words, for a quarter of an hour.",
+      "{c} is dead. {His} steward came across to you in a boat, alone, to ask whether anybody had found {his} spectacles.",
+      "{c} was killed by the last shot of the day. The gunner who fired it has asked to be put to other work.",
+      "They have {c} lying in {his} own cabin, with a lamp. The crew will not let your surgeon in, and he has stopped asking.",
+      "“Somebody see to the wounded,” said {c}, and it was a little time before they saw that {he} was one.",
+      "{c} stayed to burn the signal books. All of them were burned."
+    ],
+    "after.hurt": [
+      "{c} was carried off the bridge, giving orders about who was to carry {him}.",
+      "{c} was hit, and got away. The surgeon says that {he} asked for the tally first, and the surgeon second.",
+      "{c} will live, they say. {He} will not salute with that arm again.",
+      "One of their boats went by with {c} in it, wrapped in a coat. Your gunners had the range, and nobody gave the word.",
+      "{c} was wounded, and went home on a door. {He} is said to have complained about the door.",
+      "They got {c} into a boat with a hole in {him}. {He} looked back at your ships the whole way.",
+      "{c} was dug out from under a beam. {He} told them that they were doing it wrong, and {he} was right.",
+      "{c} lost two fingers and a very good ring. The ring has been returned.",
+      "{c} was hurt early, and told nobody. They noticed when {he} asked for a chair.",
+      "A splinter took {c} across the face. The portraits at home will have to be done from the other side.",
+      "{c} went below on a stretcher. {He} had the bearers stop twice, so as to look at the damage.",
+      "{c} woke three days later, and asked who had won. Nobody in the room had been told what to say."
+    ],
+    "after.away": [
+      "{c} was the last to turn, and put {his} lamps out one by one as {he} went.",
+      "{c} got clear. Before {he} passed out of range {he} sent your flagship one word by lamp: “Next.”",
+      "{c} got off with what was left. Nobody has seen {him} come out of {his} cabin since.",
+      "{c} broke off in good order, which is the hardest thing there is. Your own captains said so.",
+      "{c} got away. {His} ships went out past the wrecks slowly, all of them, with the lamps down.",
+      "{c} got away, and wrote to you before the year was out. It was two lines, and quite polite.",
+      "{c} got away behind the smoke of {his} own ships. It was well done, and {he} will not thank anyone for saying so.",
+      "{c} went home by the long road, and stopped to pick up your boats along with {his} own.",
+      "{c} was seen on the bridge as they went, counting on {his} fingers.",
+      "{c} got clear. {He} left a buoy behind, with a lamp on it, where the first of {his} ships went down.",
+      "You could have had {c}, if the light had held. {He} must have known it. {He} did not hurry.",
+      "{c} is away. {His} rearguard was one gunboat, and it was the last thing that anybody saw."
+    ],
+    "after.adrift": [
+      "{c} was picked up by a trader nine days later, sharing out the last of the water.",
+      "{c} had no ship left to go home in, and went home as a passenger.",
+      "An ore tug brought {c} in. {He} had lost both boots, and thanked the skipper by name.",
+      "{c} was in the last boat. It was made for eight, and there were nineteen in it.",
+      "For a month nobody knew where {c} was. Then {he} walked in at {his} own gate, and asked what there was to eat.",
+      "{c} got home at last in a borrowed coat, and went round to every family before {he} went to bed.",
+      "{c} came down in a hill farmer's barley. {He} has paid for the barley.",
+      "They found {c} by the whistling. It was the only tune {he} knew, and {he} had been at it for two days.",
+      "{c} was four days in a boat with {his} own cook. Neither of them will say who did the rowing.",
+      "{c} came home on a grain barge, sitting on the sacks. Somebody had lent {him} a hat.",
+      "{c} has no ships now. {He} walked down to the empty berth all the same, at the usual hour, and stood there."
+    ],
+    "after.won": [
+      "{c} had {his} crews stand up straight while your boats went by.",
+      "{c} sent your wounded back with blankets, and has asked for the blankets.",
+      "“Tell them that they fought well,” said {c}. And then: “No. Tell them to stop.”",
+      "{c} had lamps lit for your dead as well as for {his} own. There were not enough lamps.",
+      "{c} has hung your pennant in {his} hall, beside a picture of {his} mother.",
+      "{c} asked who had commanded your line, and had the name written down.",
+      "{c} sent across to know whether you would like your anchor back.",
+      "{c} did not stay to watch you go. {He} had gone below to write to the families.",
+      "{c} was cheered by {his} whole line, and is said to have looked round to see who had come in.",
+      "{c} has let your officers keep their swords. {He} says there is nowhere to put them.",
+      "{c} fired one gun, at nothing, when the last of you had passed. It might have been a salute."
+    ],
+    "by_name.against_odds": [ "Short-Handed", "Half-a-Line", "Not-Enough", "Thin-on-the-Ground", "Make-Do" ],
+    "by_name.came_back": [ "Once-More", "Come-Again", "The-Second-Time", "Still-Here" ],
+    "by_name.all_home": [ "Count-Them-Twice", "All-Home", "Nobody-Missing", "The-Careful-One" ],
+    "by_name.dear": [ "Dear-Bought", "The-Long-List", "Empty-Bunks", "Letters-Home" ],
+    "by_name.beaten": [ "Home-Early", "The-Wrong-Way", "Last-Boat", "Next-Time" ],
+    "by_name.unbeaten": [ "Hold-Fast", "Stays-Put", "Not-an-Inch", "The-Doorstop" ],
+    "by_name.same_ground": [ "Old {place}", "The {place} Fixture" ],
+    "word.first": [
+      "We have not met. I would have preferred dinner.",
+      "You will see that we have kept good order. I should like that noted, whatever comes next.",
+      "I have your name on a card here. My officers wanted to know how to say it.",
+      "One of your ships is showing a light on the wrong side. Somebody should see to it before we begin.",
+      "My cook wishes you to know that there will be soup for your boats, afterwards. He always does this.",
+      "I was told a good deal about you. I expect you were told a good deal about me. Shall we find out?",
+      "I have a letter here for somebody aboard your third ship, from their mother. I will send it over when we have finished.",
+      "Good morning. I had hoped that they would send somebody I could dislike.",
+      "This is a poor place for it. I looked for a better one, and so, I think, did you.",
+      "It is my daughter's birthday. I do not say it so that you will stop. I only wanted to have told someone."
+    ],
+    "word.bold": [
+      "I am not going to talk for long. I never do.",
+      "Come in closer. I can't see your faces from there.",
+      "My captains have a bet on how long you stay. I would like to win it.",
+      "I have been sitting at anchor for months. You have no idea how pleased I am to see you.",
+      "You may start. I would only feel bad about it afterwards.",
+      "I have had my breakfast. Have you?",
+      "They told me to wait for the others. I did not hear them very well.",
+      "Keep your line straight, would you? It makes it so much easier.",
+      "I'll be coming up the middle. I thought it only fair to say."
+    ],
+    "word.careful": [
+      "I have counted you twice. I expect that you have done the same, and that one of us is wrong.",
+      "If you go now, nobody will be chased. I have put that in writing.",
+      "I have read everything that is written about you. There was less than I had hoped.",
+      "I would sooner have sent a letter. I did draft one.",
+      "I do not like this ground, and I do not think that you do either. Here we both are.",
+      "I have walked round this three times in my head, and you are in the way each time.",
+      "My surgeon has laid out forty beds. I have asked her to be wrong.",
+      "There is still time for one of us to be ill.",
+      "I would have you know that I advised against this, in writing, twice."
+    ],
+    "word.fewer": [
+      "Yes, I can count. We are staying.",
+      "There are more of you than I was told. I shall have a word with somebody about that.",
+      "You will win this, I think. I mean you to remember what it cost.",
+      "I asked whether anyone here would like to strike. Nobody put a hand up.",
+      "It will not look like much in the books. Be so good as to spell our names right.",
+      "I have one good ship and a bad temper. Come and see which gives out first.",
+      "We drew lots for who would have to leave, and everybody cheated.",
+      "I make it two to one. I have been out in worse weather than that.",
+      "My gunners have asked me to say that they can hardly miss.",
+      "I expect that they told you we would run. They told me so too.",
+      "There is nobody behind us, so you will understand that it has to be here."
+    ],
+    "word.more": [
+      "You have seen how many we are. Nobody would think the less of you.",
+      "I take no pleasure in sums like these. The road behind you is open.",
+      "Go home. Somebody there would be glad of it.",
+      "I'll wait while you count.",
+      "They said that you were brave. I had hoped they meant sensible.",
+      "I have more ships than I know what to do with. Please do not make me find out.",
+      "Nobody has written your names down yet. It could stay that way.",
+      "There is no trick to it. There are simply a great many of us.",
+      "I told my captains that you would turn round. I have money on it."
+    ],
+    "word.lost_to_you": [
+      "You will remember me from {place}. I have thought about it a good deal.",
+      "At {place} I was in too much of a hurry. I have all day.",
+      "They asked whether I wanted another command, after {place}. I said it depended who was coming.",
+      "I still have the list of names from {place}. I read it again this morning."
+    ],
+    "word.beat_you": [
+      "I know those ships. Some of them are newer than when we met at {place}.",
+      "I did wonder whether they would send you again. I am glad that you came through {place}.",
+      "You were slow to turn at {place}. I say it as a friend, or near enough.",
+      "We have done this before, at {place}. I have not thought of anything new. I did not need to."
+    ],
+    "word.feud": [
+      "I have nothing to say to your house. My gunners have.",
+      "You know what is owed. I have come for it.",
+      "There is an empty chair at our table. You know who used to sit in it.",
+      "I promised people at home that I would not speak to you. So that is all."
+    ],
+    "word.kin": [
+      "This will make the next family dinner a very quiet one.",
+      "Your people and mine danced at the same wedding. I have been trying not to think of it.",
+      "If I am asked, I shall say that you fought well. I would be glad of the same.",
+      "There is a family that belongs to both of us. Let us keep our guns off the boats."
+    ],
+    "word.hired": [
+      "There is nothing against you in this. We are paid to the end of the year.",
+      "If your purse is longer than theirs, you have left it late.",
+      "We shall do what we took money for, and not a great deal more. I thought that you might like to know.",
+      "I have fought for people like you before. The pay was about the same."
+    ],
+    "word.raiders": [
+      "Leave the cargo and keep the ships. That is the whole of the offer.",
+      "You will be the ones they have sent to make an example of us. We have met a few.",
+      "You have a house to go home to. We have this.",
+      "Nobody on this side has a pension. Think about that."
+    ]
+  }
+}

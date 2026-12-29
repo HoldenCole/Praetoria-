@@ -1,0 +1,481 @@
+{
+  "//": "THE LYCEUM'S FOUR SHIPS (docs/ACADEMY.md, imperium register): the crews drawn, a spare coil, short rations, the first ship out of the ice. The ids are older than the story. Counters: standard_captain (you lead your crew), standard_edge (what your choices win it this term; spent at the term's end).",
+  "events": [
+    {
+      "id": "the_sorting",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 40,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "cohort",
+              "role": "rival"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "academy",
+          "register": "imperium",
+          "termGte": 1,
+          "termLte": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "seize_the_standard",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_captain",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "setCharFlag",
+              "role": "rival",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "The Lyceum drew its year into the crews of four old ships and left them to choose their own captains. {self.name} did not wait for a vote: {rival.name} of {rival.house} was flat on the ice before the bosun had put the bucket away, and the ship had a captain."
+            }
+          ]
+        },
+        {
+          "id": "win_the_vote",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_captain",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "rival",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "The Lyceum drew its year into the crews of four old ships and left them to choose their own captains. {self.name} spoke last and shortest, and carried the count over {rival.name} of {rival.house} by three hands."
+            }
+          ]
+        },
+        {
+          "id": "serve_the_strong",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "The Lyceum drew its year into the crews of four old ships. {self.name} looked at who would win the captaincy, and stood beside {rival.name} of {rival.house} before anyone else did."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_banner_raid",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "enemy",
+          "when": [
+            {
+              "type": "cohort",
+              "role": "enemy"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "academy",
+          "register": "imperium",
+          "termGte": 2,
+          "termLte": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "storm_the_keep",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "setCharFlag",
+              "role": "enemy",
+              "flag": "wounded",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "enemy",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took thirty cadets up the side of the next ship in the dark, and came away with her spare coil. {enemy.name} of {enemy.house} held the ladder for longer than anyone should have, and was carried to the infirmary when it was over."
+            }
+          ]
+        },
+        {
+          "id": "take_it_by_guile",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent a week learning when the next ship changed her watch, and walked in through the galley behind the bread. {enemy.name} of {enemy.house} woke to find the spare coil gone."
+            }
+          ]
+        },
+        {
+          "id": "offer_an_alliance",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "enemy",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "enemy",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} walked over to the next ship by daylight and offered {enemy.name} of {enemy.house} a trade: “Meat for the coil, and we'll both keep warm.” It held, for as long as it suited both."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_captains_justice",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "offender",
+          "when": [
+            {
+              "type": "cohort",
+              "role": "offender"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "academy",
+          "register": "imperium",
+          "termGte": 2,
+          "termLte": 4
+        },
+        {
+          "type": "counter",
+          "key": "standard_captain",
+          "op": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_lash",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "offender",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} said so before the whole crew, and sent {offender.him} out to scrape ice for a month. The stealing stopped. So did a certain amount of talk round the stove."
+            }
+          ]
+        },
+        {
+          "id": "share_the_blame",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "offender",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "offender",
+              "delta": 20
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} said that a hungry crew was the captain's fault, and put the captain's ration on half for a month."
+            }
+          ]
+        },
+        {
+          "id": "cast_them_out",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "offender",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "setCharFlag",
+              "role": "offender",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{offender.name} of {offender.house} had been stealing from the ship's rations. {self.name} put {offender.him} off the ship with a kitbag. Another crew took {offender.him} in, and learned everything {offender.he} knew."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_last_banner",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "best",
+          "when": [
+            {
+              "type": "cohort",
+              "role": "best"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "academy",
+          "register": "imperium",
+          "termGte": 4,
+          "termLte": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "lead_the_assault",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "best",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "Two ships were left with a chance of getting out of the ice. {self.name} led a crew across in person to put out the other's fires, with {best.name} of {best.house} waiting for them with a hose. The instructors watched from the quay and wrote it all down."
+            }
+          ]
+        },
+        {
+          "id": "let_them_bleed",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {best.name} of {best.house} spend three days breaking the ice, and took the open water on the fourth. {best.first} called it cowardice. The instructors called it something else."
+            }
+          ]
+        },
+        {
+          "id": "strike_a_bargain",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standard_edge",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "best",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "best",
+              "delta": 20
+            },
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "best",
+              "bond": "sworn",
+              "strength": 25
+            },
+            {
+              "type": "addBond",
+              "from": "best",
+              "to": "self",
+              "bond": "sworn",
+              "strength": 25
+            },
+            {
+              "type": "log",
+              "text": "In the last week {self.name} went alone to {best.name} of {best.house} and proposed that they share one cable and take both ships out. Whatever the instructors made of it, the two of them left as something the Imperium would hear of again."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

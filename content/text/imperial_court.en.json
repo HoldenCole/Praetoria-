@@ -1,0 +1,160 @@
+{
+  "texts": [
+    {
+      "id": "the_emperors_favor",
+      "title": "The {sovereign.monarch}'s Eye",
+      "body": "The court turns around one person, and today it has brought you close. {sovereign.name}, {sovereign.monarch} of the Reach, is hearing petitions in the long hall, and has sent for you to stand at the throne's elbow and hand up the papers. For the length of the morning the most powerful person alive is looking at you and deciding what you are. A herald whispers the form as you take your place: “Speak when spoken to. Majesty first and last. Do not look at the clock.” Houses have been made in mornings like this. Others have learned in one how little they are.",
+      "replies": {
+        "serve_well": {"by": "sovereign", "mood": "warm", "says": "“You put them in order,” {sovereign.first} says, not looking round. “The long ones first, while I was still awake.” It is a moment before you see that this is praise. “Come back tomorrow.”"},
+        "flatter": {"by": "sovereign", "mood": "warm", "says": "“Again,” says {sovereign.first}, and shuts {sovereign.his} eyes to hear it. “I know quite well what it is. One can like sugar and know what it is.”"},
+        "keep_distance": {"by": "sovereign", "mood": "proud", "says": "{sovereign.first} holds out a hand for the last of the papers. “You don't say much,” {sovereign.he} says. “I shall have to ask somebody what you're thinking. That's a pity for you. They'll tell me.”"}
+      },
+      "choices": {
+        "serve_well": "Do the work in front of the throne, and do it without a fault.",
+        "flatter": "Find the words {sovereign.first} wants to hear, and say them beautifully.",
+        "keep_distance": "Hand up the papers and say nothing else. Leave the flattery to the crowd."
+      }
+    },
+    {
+      "id": "the_court_of_whispers",
+      "title": "The Corridors",
+      "body": "The court does its real business between the rooms. In a corridor off the long gallery {whisperer.who} catches your sleeve and walks you to a window, as if to admire the view. “A minister's debts,” {whisperer.first} says, low. “A duke's daughter's travels. The real reason a fleet was recalled last month.” Everything at court is known by somebody; the only question is what it costs to be the somebody. {whisperer.He} waits for you to ask the price.",
+      "replies": {
+        "repeat_it": {"by": "whisperer", "mood": "proud", "says": "“You sold it,” says {whisperer.first}, at the same window, a week later. {whisperer.He} seems more puzzled than angry. “All of it, and at once. Nobody told you that you only ever sell half?”"}
+      },
+      "choices": {
+        "listen": "Listen, remember all of it, and owe {whisperer.first} a little.",
+        "repeat_it": "Carry it to whoever pays best. {whisperer.first} will hear of it.",
+        "ignore_it": "Let it pass. There are a thousand a day."
+      }
+    },
+    {
+      "id": "the_imperial_levy",
+      "title": "The Levy",
+      "body": "{collector.who} arrives with the Imperial assessment, sealed and itemised on three long sheets, and the particular courtesy of someone who does not expect to be refused. The levy is lawful. It is also a fifth of what your fief will earn this year. “The throne regrets the sum,” {collector.first} says, “as it does every year. It has never seen your fields, of course. It has seen your ledgers, which it finds more persuasive.” {collector.He} uncaps a pen and holds it out.",
+      "replies": {
+        "haggle_it_down": {"by": "collector", "mood": "proud", "says": "{collector.first} puts the cap back on {collector.his} pen at the fortieth line. “That barn did burn,” {collector.he} admits. “I'll take off the barn. Not the cows. I've seen the cows.”"},
+        "refuse_the_levy": {"by": "collector", "mood": "stern", "says": "“A promise,” says {collector.first}. {collector.He} folds up the three long sheets. “I've a drawer of those. I'll put it in with the others. The throne does open the drawer, now and then.”"}
+      },
+      "choices": {
+        "pay_the_levy": "Pay it in full and on the day. A loyal house is seen to pay.",
+        "haggle_it_down": "Argue the assessment down, line by line, with ledgers and law.",
+        "refuse_the_levy": "Send {collector.first} away with a promise, and keep the money one more season."
+      }
+    },
+    {
+      "id": "an_audience",
+      "title": "An Audience",
+      "body": "The chamberlain reads your name at the third hour, and the doors of the throne room open on {sovereign.name}, {sovereign.monarch} of the Reach. {fact:court_consort|The dais is quiet}. {fact:court_regard|The throne has heard of you}. You have ten minutes, which the chamberlain has twice told you are the most expensive minutes in the Reach. {sovereign.first} looks up from a paper. “Well,” {sovereign.he} says. “What would {self.house} have of me?”",
+      "replies": {
+        "ask_a_favour": {"by": "sovereign", "mood": "calm", "says": "“One word, in one ministry,” {sovereign.first} says, and makes a note. “They always want a word. I've no idea what the ministries do with them all.” The doors are open again behind you."},
+        "speak_for_a_client": {"by": "sovereign", "mood": "calm", "says": "“That isn't your house,” says {sovereign.first}, and puts down the paper. {sovereign.He} looks at you properly for the first time. “Go on. You've eight minutes left, and I find that I'm listening.”"},
+        "ask_nothing": {"by": "sovereign", "mood": "warm", "says": "“Nothing?” {sovereign.first} looks at the chamberlain, who looks at the clock. “Then sit down. I've got nine whole minutes. Do you know anything about pears?”"}
+      },
+      "choices": {
+        "ask_a_favour": "Ask a favour for the house: a word in the right ministry.",
+        "speak_for_a_client": "Ask nothing for your own house, and speak for one that depends on it.",
+        "ask_nothing": "Ask for nothing at all, and thank {sovereign.him} for the time."
+      }
+    },
+    {
+      "id": "the_emperors_commission",
+      "title": "The {sovereign.monarch}'s Commission",
+      "body": "{fact:court_bearer|A letter under the throne's own seal, brought by a page who has been told to wait for the answer}: the throne has watched your service, and offers you {fact:court_place|a place at court}. It is the step your aim has climbed toward, and it will be given in the great hall, with the whole court there to see it given. {fact:court_next|There is no place above it but the throne}. {fact:court_wait|“The throne does not like to be kept waiting,” the page says, “and likes very much to be thanked.”}",
+      "replies": {
+        "take_the_place": {"by": "sovereign", "mood": "warm", "says": "“Mind the third step,” {sovereign.first} murmurs, bending to raise you, so that nobody else can hear. “Everyone catches a foot on it. There. Now turn round, and let them hate you.”"},
+        "decline_with_thanks": {"by": "sovereign", "mood": "calm", "says": "The page brings the answer to your answer. “‘Not yet,’” he reads. “The throne has underlined ‘yet’. It says that it's been a long while since anybody made it wait, and that it rather enjoyed it.”"}
+      },
+      "choices": {
+        "take_the_place": "Take the place, and kneel for it before the court.",
+        "decline_with_thanks": "Decline it with thanks: not yet, and not this way."
+      },
+      "versions": [
+        {
+          "title": "The Seals of Office",
+          "body": "The chamberlain comes in person this time, with two clerks and a lacquered box. In the box are the seals that would make you {fact:court_place|a minister of the throne}, and under them a ledger of the work, three years behind. “The last holder kept them in a drawer,” the chamberlain says. “{sovereign.first} would like them kept somewhere better.” The council has watched you sit at its table, say little and be right. {fact:court_next|There is no place above it but the throne}. The box stays open on your desk.",
+          "choices": {
+            "take_the_place": "Close the box, and sign for the seals before the clerks.",
+            "decline_with_thanks": "Send the box back: the council seat is enough for now."
+          }
+        },
+        {
+          "title": "A Voice in the Chamber",
+          "body": "You are called to the small audience room, where {sovereign.name} is reading petitions and does not look up for some time. “The Speaker of the Senate is mine, as every office is,” {sovereign.he} says at last. “The chamber does not hear me in it. It should hear someone who knows my mind.” The post is {fact:court_place|the throne's voice in the Senate}: a bench below the dais, and the right to say what the throne thinks before a count. {fact:court_next|There is no place above it but the throne}.",
+          "choices": {
+            "take_the_place": "“The chamber will hear it, Majesty.” Take the bench below the dais.",
+            "decline_with_thanks": "Ask to keep your seals and your quieter work."
+          }
+        },
+        {
+          "title": "The Chair at the Right Hand",
+          "body": "The chair at the throne's right hand has stood empty for a season, and the court has spent the season guessing whose it would be. The guessing ends at breakfast: a page with {sovereign.name}'s seal, and behind the page the chamberlain, who has never before come to your door. “It is the last chair before the throne,” the chamberlain says. “Those who sit in it are thanked by the throne and watched by everyone else.” {fact:court_next|There is no place above it but the throne}.",
+          "choices": {
+            "take_the_place": "Take the chair at the right hand, and let them watch.",
+            "decline_with_thanks": "Decline it with thanks: that chair draws knives."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a_rival_at_court",
+      "title": "A Rival at Court",
+      "body": "{rival.who} has the ear of {sovereign.name} this season, and is spending it on you: a remark at supper, a doubt raised in council about the accounts of {self.house}. A friend in the household has sent you the remark word for word. “Such a careful house,” {rival.first} said. “One does wonder what it is careful of.” {fact:court_rival|The court has noticed}. Nobody at court is ever accused of anything. They are only spoken of.",
+      "replies": {
+        "outshine_them": {"by": "rival", "mood": "stern", "says": "“Very good,” says {rival.first}, clapping with the rest, two fingers on a palm. {rival.He} goes on clapping until everyone else has stopped. “Very careful.”"},
+        "make_common_cause": {"by": "rival", "mood": "warm", "says": "“I was bored,” {rival.first} says, over the cheese. “That's the whole of it. You looked as though you'd be good at it.” {rival.He} fills your glass. “Now, who shall we do next?”"},
+        "let_it_pass": {"by": "rival", "mood": "calm", "says": "“You see?” {rival.first} says, at another supper. “Not one word about it. So very careful.”"}
+      },
+      "choices": {
+        "outshine_them": "Answer {rival.first} before the throne, and answer better.",
+        "make_common_cause": "Take {rival.first} to supper, and find out what you both want.",
+        "let_it_pass": "Let {rival.him} talk, and say nothing in answer."
+      }
+    },
+    {
+      "id": "the_consorts_request",
+      "title": "The Consort's Request",
+      "body": "{consort.name}, consort to {sovereign.name}, asks to see you in the small garden, without the chamberlain. {consort.He} wants something that cannot be asked of the throne: a loan to a cousin, quietly, with your name on it and not {consort.his}. “It is a small thing,” {consort.first} says, turning a leaf in {consort.his} fingers. “I would not ask anyone I did not trust.” {consort.He} does not say what {consort.he} will remember of the answer, and does not need to.",
+      "replies": {
+        "grant_it": {"by": "consort", "mood": "warm", "says": "{consort.first} doesn't thank you. {consort.He} breaks the leaf in two, and gives you half. “My cousin is a fool,” {consort.he} says, “but he's the only one here who knew me before.”"},
+        "offer_counsel": {"by": "consort", "mood": "warm", "says": "“Counsel,” says {consort.first}. {consort.He} thinks, and then to your surprise {consort.he} sits. “Nobody's offered me any in six years. What would you do about a fool that you were fond of?”"},
+        "decline_it": {"by": "consort", "mood": "stern", "says": "“Of course,” says {consort.first}. {consort.He} lets the leaf fall. “It was wrong of me to have asked. You'll find the way out by the wall. It's how the others went.”"}
+      },
+      "choices": {
+        "grant_it": "Lend it, quietly, in your own name (400 credits).",
+        "offer_counsel": "Offer your counsel in place of your money.",
+        "decline_it": "Decline, as kindly as it can be done."
+      }
+    },
+    {
+      "id": "a_petition_heard",
+      "title": "A Petition Heard",
+      "body": "The petitions of the houses are heard at the throne once a season, and today the herald reads the petition of {self.house} aloud before {sovereign.name}. The court listens as a court listens: to who asks, and how, and what it tells them about the house that asks. {fact:court_regard|The throne knows your name}. The herald rolls up the paper and turns to you. “The petitioner may state the request,” the herald says. “Briefly. The {sovereign.monarch} has others waiting.”",
+      "replies": {
+        "ask_remission": {"by": "sovereign", "mood": "proud", "says": "“A year,” says {sovereign.first}. Somewhere at the back a treasurer has made a small noise. “You'll have an answer. You'll have heard that one before, I expect. But you will have one.”"},
+        "ask_for_a_ruling": {"by": "sovereign", "mood": "calm", "says": "“On your rights,” says {sovereign.first}, and looks along the row of lawyers, who have all begun to lean forward. “Oh dear. You've made them happy.”"},
+        "withdraw_it": {"by": "sovereign", "mood": "warm", "says": "There's a stir. {sovereign.first} leans over the arm of the throne. “What was it going to be?” {sovereign.he} asks. “No. Don't. I'll lie awake and wonder. It'll be a change.”"}
+      },
+      "choices": {
+        "ask_remission": "Ask remission of a year's levy on your worlds.",
+        "ask_for_a_ruling": "Ask the throne to rule on a matter of your house's rights.",
+        "withdraw_it": "Withdraw it at the last, and thank the throne for the hearing."
+      }
+    },
+    {
+      "id": "a_name_on_the_list",
+      "title": "A Name on the List",
+      "body": "The lists against {fugitive.house} are posted in every port of the Reach. {fact:court_list|The list names its people}. Tonight {fugitive.name} is at your gate after dark, in a borrowed coat, asking to be let in. {fact:court_tie|You know the face}. “The officers are three streets away,” {fugitive.first} says, “asking at every door. I would not have come if there were another door to come to.” Behind you the porter waits to be told whether to open.",
+      "replies": {
+        "shelter_them": {"by": "fugitive", "mood": "warm", "says": "{fugitive.first} gets as far as the kitchen and stops, looking at the bread. “I can be out by first light,” {fugitive.he} says. Nobody answers. Your cook has already got a bowl down."},
+        "hand_them_over": {"by": "fugitive", "mood": "stern", "says": "{fugitive.first} doesn't run. {fugitive.He} sits down on your step, in the borrowed coat, to wait for them. “Would you see that this goes back?” {fugitive.he} says, about the coat. “It's only lent.”"},
+        "pay_their_way": {"by": "fugitive", "mood": "warm", "says": "“I never thanked you,” {fugitive.first} calls back from the cart, much too loudly, and claps both hands over {fugitive.his} mouth. The porter laughs. He puts out the lamp, and after that you can only hear the wheels."}
+      },
+      "choices": {
+        "shelter_them": "Let {fugitive.him} in, and hide {fugitive.him} where the officers will not look.",
+        "hand_them_over": "Send for the officers. The throne will hear who answered the door.",
+        "pay_their_way": "Pay for {fugitive.his} passage out of the Reach, tonight (500 credits)."
+      }
+    }
+  ]
+}

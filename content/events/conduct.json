@@ -1,0 +1,624 @@
+{
+  "events": [
+    {
+      "id": "called_honorable",
+      "scene": "coin-piles",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_honorable",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Honorable",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s word was good for any sum in the Reach by then, and people had begun to say so."
+            }
+          ]
+        },
+        {
+          "id": "send_the_paper",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a receipt after a carter who had not asked for one. {self.He} did not care to be trusted further than {self.he} could promise."
+            }
+          ]
+        },
+        {
+          "id": "borrow_on_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} found out what {self.his} good name was worth, and borrowed that much on it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_just",
+      "scene": "petition",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_just",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Just",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "People had begun to bring their quarrels to {self.name} and not to the magistrates. {self.He} had chairs brought out."
+            }
+          ]
+        },
+        {
+          "id": "send_them_on",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent eleven people on to the magistrate, and told them that {self.he} was not the law."
+            }
+          ]
+        },
+        {
+          "id": "hear_the_widow",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} settled a widow's boundary on {self.his} own front steps, and shared out a baker's loaf among the rest."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_loyal",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_loyal",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Loyal",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "A captain named a child after {self.name}, because it was known that {self.he} turned nobody out."
+            }
+          ]
+        },
+        {
+          "id": "send_compliments",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent {self.his} compliments to a captain, and began to count who could ruin {self.him}, and for how much."
+            }
+          ]
+        },
+        {
+          "id": "ask_two_to_dinner",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -7
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave a small dinner for two old servants of the house, and would not say what it was for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_proud",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_proud",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Proud",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The pages of the house played at being {self.name}, and {self.he} corrected them on a point of detail."
+            }
+          ]
+        },
+        {
+          "id": "go_back_up",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} saw {self.himself} played by a child in the tall chair, and said nothing about it to anyone."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_a_holiday",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was refused a holiday by a page of nine, in {self.his} own hall and from {self.his} own chair."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_ruthless",
+      "scene": "dock-office",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_ruthless",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Ruthless",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "People stopped talking when {self.name} came into a room, and {self.he} found that it saved time."
+            }
+          ]
+        },
+        {
+          "id": "ask_about_the_weather",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went down to the counting room and asked four clerks about the weather. It took them some time to believe it."
+            }
+          ]
+        },
+        {
+          "id": "let_it_be_told",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "It was told all over the capital that {self.name}'s own clerks were afraid of {self.him}. It was {self.he} who had told it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_schemer",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_schemer",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "A bridge fell down at Corrin Quay, and it was put down to {self.name}. {self.He} had never heard of it, and said nothing."
+            }
+          ]
+        },
+        {
+          "id": "build_it_again",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was blamed for a bridge that fell of its own accord. {self.He} paid for the new one, and was the first across."
+            }
+          ]
+        },
+        {
+          "id": "name_a_price",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was paid 500 credits for a bridge that {self.he} had not brought down, against another that {self.he} never would."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_greedy",
+      "scene": "hall-ring",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_greedy",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Greedy",
+              "kind": "aptitude"
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "economics",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The pages put a price on everything in the house, and on {self.name}. {self.He} told them that theirs was too low."
+            }
+          ]
+        },
+        {
+          "id": "give_something_away",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} walked through the house one evening taking the prices off things."
+            }
+          ]
+        },
+        {
+          "id": "sell_the_clock",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold the clock out of {self.his} own hall, at a price that a page of the house had put on it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "called_vengeful",
+      "scene": "night-door",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": true,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "called_vengeful",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wear_it",
+          "effects": [
+            {
+              "type": "addTrait",
+              "role": "self",
+              "trait": "Vengeful",
+              "kind": "nature"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept a list. By then there were people in the Reach who paid to know whether they were on it."
+            }
+          ]
+        },
+        {
+          "id": "burn_the_list",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a list of nine names that {self.he} had kept for years, and could not afterwards remember them all."
+            }
+          ]
+        },
+        {
+          "id": "write_and_ask",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to a stranger to ask what they had once done to {self.him}."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

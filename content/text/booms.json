@@ -1,0 +1,144 @@
+{
+  "texts": [
+    {
+      "id": "the_seller_of_blue_lamps",
+      "title": "The Seller of Blue Lamps",
+      "body": "A broker has set up in the hall of the Exchange with a tray of small blue lamps. One is given free with every share in the new wells at {fact:rush_place|the gas giant}. Helium-3 has stood dear for years, {leader.house} is drilling for more of it, and there is a queue out to the street. Your steward has brought you a lamp. “It burns what the wells will bring up,” your steward says. “When they bring it up. In three years, or four.” It gives a very good light. Half the houses in the Reach have one on the table this morning, and are looking at it.",
+      "choices": {
+        "a_modest_share": "Put 500 credits in, and keep the lamp.",
+        "a_great_share": "Put 2,000 credits in, before the queue does.",
+        "send_the_lamp_back": "Send the lamp back. You buy fuel, and not hopes of it."
+      }
+    },
+    {
+      "id": "a_town_in_a_week",
+      "title": "A Town in a Week",
+      "body": "Nobody lived at {fact:rush_place|the belt} last month. There are four thousand people there now, eleven taverns, and a street with a name. Ore has been dear for so long that {leader.house} has gone out to dig for more, and everyone who owns a drill has gone after it. A digger with a new hat has come to your door selling shares in the town. “In the ore, I should say,” the digger says. “But put it in the taverns, if you ask me.” The hat is expensive. Your factor has asked how much ore has come up so far, and the digger has said that it is early.",
+      "choices": {
+        "the_ore": "Put 500 credits into the ore, as offered.",
+        "the_taverns": "Leave the ore, and sell them beer and boots.",
+        "neither_of_them": "Wish the digger luck, and shut the door."
+      }
+    },
+    {
+      "id": "what_the_drill_brought_up",
+      "title": "What the Drill Brought Up",
+      "body": "It is a grey stone the size of a loaf, and it is on your table under a cloth. “Rare earths, eleven parts in the hundred,” says the assayer {leader.house} has sent round with it. “Out of the first hole at {fact:rush_place|the new ground}. The first.” The yards have been paying whatever they were asked for years now, and there is a list going round of the houses that are in. The assayer lets you hold it. It is heavier than it looks. There is another cloth in the bag, with another stone in it, and you are not shown that one.",
+      "choices": {
+        "in_on_the_stone": "Put 1,000 credits in, on the strength of the stone.",
+        "ask_for_the_other": "Ask to see the second stone before anything else.",
+        "keep_the_cloth": "Hand it back. Your yards will pay the price, as they have."
+      }
+    },
+    {
+      "id": "the_men_in_grey_aprons",
+      "title": "The Men in Grey Aprons",
+      "body": "They wear lead to dinner now, some of them, to show which money they are in. {leader.house} is opening ground at {fact:rush_place|the hot ground} for isotopes, which have never been so dear, and the shares are passed from hand to hand under the tablecloths because the Senate has not made up its mind. Your cousin has some to sell. “It is the safest thing in the Reach,” your cousin says. “Who ever wanted fewer of them?” Behind the cousin a waiter with burned hands is clearing the plates. He used to dig for them, he says, when you ask.",
+      "choices": {
+        "buy_the_cousins": "Buy 1,000 credits' worth, under the cloth.",
+        "hear_the_waiter": "Send the cousin off, and hear the waiter out.",
+        "neither": "Finish your dinner."
+      }
+    },
+    {
+      "id": "the_barber_is_in_it",
+      "title": "The Barber Is in It",
+      "body": "“I have borrowed on the shop,” your barber says, with the razor at your throat. “My wife does not know. Everybody is in it. The boy who sweeps up is in it.” The shares you bought in {fact:rush_mine|the rush} stand at {fact:rush_worth|a great deal more than you paid}, for every hundred they were first sold at. They have never once gone down. Your factor was here at breakfast and asked, very politely, whether anyone had seen what they are shares in. The barber wipes the blade and waits to be told that he has done the right thing.",
+      "choices": {
+        "sell_today": "“Sell, today.” And sell your own before he is out of the door.",
+        "say_nothing_to_him": "Say what you think of it to nobody, and sell your own.",
+        "hold_on": "“You have done the right thing.” Hold on to yours."
+      }
+    },
+    {
+      "id": "the_morning_the_bell_did_not_ring",
+      "title": "The Bell Did Not Ring",
+      "body": "They did not ring the bell at the Exchange this morning, because there was nobody who would open. Shares in {fact:broke_name|the rush} stood at {fact:broke_from|a fortune} last week. They were offered at {fact:broke_to|a third of it}, and then they were not offered. {ruined.house} had borrowed on every one it held. {ruined.name} is in your hall with a list of what the family owns, in a good hand, and has not sat down. “I am going round the houses in order,” {ruined.he} says. “You are the fourth. I would take a fair price, and I would take it from you sooner than from the bank.”",
+      "choices": {
+        "lend_it": "“Put the list away.” Lend 2,000 credits, and ask for no paper.",
+        "buy_from_the_list": "Buy the best thing on the list, at half its price.",
+        "the_fifth_house": "Say you are sorry, and that the fifth house may do better."
+      }
+    },
+    {
+      "id": "your_name_on_the_board",
+      "title": "Your Name Is on the Board",
+      "body": "Somebody has chalked a list on the wall outside the Exchange of the houses that were still in it when {fact:broke_name|the rush} broke, and yours is third. What you put in at a hundred stood last week at {fact:broke_from|a fortune} and came to {fact:broke_to|a third of it}. “It is rain,” your steward says at the window, of the people standing in the street. “They would be there anyway.” They are not looking at the rain. The factor has brought the books up, and stands beside them. There were eleven servants who had put their savings where you put yours.",
+      "choices": {
+        "make_them_whole": "Give the servants back every credit they put in.",
+        "go_out_to_them": "Go out into the street, and be seen to have lost it.",
+        "have_it_wiped": "Have the wall washed, and the matter not spoken of."
+      }
+    },
+    {
+      "id": "nobody_buys_the_ninth_ship",
+      "title": "Nobody Buys the Ninth Ship",
+      "body": "Eight ships of {fact:glut_good|ore} were sold off the quay this week, each for less than the one before, and nobody has made an offer for the ninth. The crew have started to burn the crates to keep warm. Everyone who opened new works while it was dear has them running now, and all at once. “We were told to dig as fast as we could,” says the foreman who has come in with the ship. “Nobody has told us to stop. There are three hundred at the diggings, and there is a pay day on the first.” Outside, the ninth ship's horn goes, for no reason.",
+      "choices": {
+        "buy_the_ninth": "Buy the ship's cargo at the price they are getting.",
+        "take_the_diggers": "Offer the three hundred work and a roof on your own world.",
+        "let_it_find_its_price": "Tell the foreman the first of the month will come, and be sorry."
+      }
+    },
+    {
+      "id": "the_empty_tanks",
+      "title": "The Tanks Were Empty",
+      "body": "{raider.house} has gone to war for a gas giant. There was no insult and no seat in it, and nobody has troubled to make one up. Helium-3 has been dear for four years, {raider.his} fleet had eleven days of it left, and there is plenty at {fact:fuel_place|the wells} under somebody else's flag. “It is the first honest war of my life,” says {raider.name}'s envoy, who has come to ask what you will do. “{raider.He} would have bought it, if anyone had been selling.” The envoy looks tired. The house those wells belong to has an envoy too, in your other room.",
+      "choices": {
+        "sell_them_fuel": "Sell the attackers fuel for the voyage home, if they turn back.",
+        "say_it_in_the_senate": "Say in the Senate what a war for fuel will do to the price of it.",
+        "wait_for_the_price": "Tell both envoys you are sorry, and see them to separate doors."
+      }
+    },
+    {
+      "id": "they_have_come_for_the_wells",
+      "title": "They Have Come for the Wells",
+      "body": "The letter declaring war on you has a schedule of quantities attached. {raider.house} wants the gas giants of {fact:fuel_place|your system}, and says so, and says how much it expects to raise from them in a year. “I would sooner have bought it,” {raider.name} has written at the foot, in ink, under the clerk's copy. “You were not selling, and my ships are cold.” Your captain of the watch has read it twice. The crews on the wells have asked whether they should drain the tanks into the clouds, so that there is nothing to come for. It would take them a night.",
+      "choices": {
+        "drain_the_tanks": "Drain the tanks tonight, and send word that you have.",
+        "offer_a_contract": "Offer {raider.first} fuel at the usual price, if the ships turn round.",
+        "man_the_wells": "Leave the tanks full, and arm the crews."
+      }
+    },
+    {
+      "id": "nothing_comes_in",
+      "title": "Nothing Comes In",
+      "body": "The market in the square opened at the usual hour with nothing on the tables. Nothing has come into {fact:home_region|the region} for weeks: {fact:home_why|the lanes are shut}. What was in the warehouses is being sold by the cup. “I have lamp oil at four times what I asked in the spring, and I am ashamed of it,” a trader tells you across a bare board. “I would sell it at the old price if you told me when there will be more.” A child is trying to buy one egg. The whole square is waiting to hear what you say.",
+      "choices": {
+        "open_the_stores": "Open the house's stores, and sell at the spring's prices.",
+        "fix_the_price": "Fix the price of everything by decree, from this morning.",
+        "tell_them_when": "Tell them the truth: you do not know when."
+      }
+    },
+    {
+      "id": "the_other_end_of_the_lane",
+      "title": "The Other End of the Lane",
+      "body": "Your factor has put two price lists on the table and weighed them down with two coins. One is ours. The other came in with a captain from {fact:gap_region|another region}, and it is for the same week. “Look at the {fact:gap_good|ore},” the factor says. “{fact:gap_here|One price} here. {fact:gap_there|Half as much again} there. We sell ours over the counter, and somebody else puts it on a ship.” The captain is downstairs, eating. There are raiders on some of the lanes, and it takes a year or more, and nobody has ever sent a convoy from this house. The captain would like to.",
+      "choices": {
+        "send_the_captain": "Give the captain a hold to fill, and money to fill it.",
+        "sell_the_list": "Sell the list to the merchants. They will pay for it.",
+        "over_the_counter": "Go on selling over the counter, as the house always has."
+      }
+    },
+    {
+      "id": "a_glove_from_the_convoy",
+      "title": "A Glove from the Convoy",
+      "body": "What has come back of your convoy is one glove and one deckhand, and the glove is not the deckhand's. They were nine days out. “We put the lamps out, and they were already alongside,” the deckhand says. “They were very polite. They asked for the manifest. They counted it, and they gave us a receipt.” The deckhand has it still. It is made out properly, with your house's name at the top, and signed with a drawing of a fish. The families of the others are in the yard, and none of them has asked about the cargo.",
+      "choices": {
+        "ransom_the_crew": "Send an answer to the fish, and buy the crew back.",
+        "arm_the_next": "Pay the families, and put guns on the next one.",
+        "file_the_receipt": "File the receipt. It is a cost of trade."
+      }
+    },
+    {
+      "id": "what_was_in_the_hold",
+      "title": "What Was in the Hold",
+      "body": "Your captain is pleased. The convoy gave up without a shot, the cargo is on its way to your stores, and there are forty sailors sitting on the deck of your flagship with their hands on their heads. They are carriers. They would have carried yours, if you had asked first. “There is one thing not on the manifest,” your captain says, less pleased. In the last hold, behind the cargo, there were letters: four thousand of them, for a town that is cut off, and most of them say the same few things. The enemy's post goes by whatever ship is going.",
+      "choices": {
+        "send_the_letters_on": "Send the letters on under a white lamp, and the forty with them.",
+        "read_them_first": "Have them read first. A cut-off town says what it is short of.",
+        "ask_the_forty": "Offer the forty a berth with you, at a better wage."
+      }
+    }
+  ]
+}

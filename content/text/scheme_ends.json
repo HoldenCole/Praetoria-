@@ -1,0 +1,220 @@
+{
+  "texts": [
+    {
+      "id": "a_friend_by_arrangement",
+      "title": "A Friend, by Arrangement",
+      "body": "It began as work. Your agents found out what {target.name} read, and whom {target.he} missed, and you were to happen to know about both. The plan is still in your drawer, with a figure beside it. Then {target.he} stayed to supper one night, and nobody looked at the clock. This evening {target.he} has carried a chair in from the next room, so as to sit nearer. “I don't have many people I can be dull with,” {target.he} says. {target.He} is not asking for anything. Your agent would like to know what to write in the book.",
+      "choices": {
+        "write_that_it_is_done": "Have it written down as done, and pour.",
+        "burn_the_plan": "Burn the plan, and be dull together.",
+        "say_how_it_began": "Tell {target.him} how it began."
+      },
+      "replies": {
+        "write_that_it_is_done": {
+          "mood": "warm",
+          "says": "“You've gone quiet,” {target.he} says, holding out a glass. “It's all right. That's what I meant about being dull.”"
+        },
+        "burn_the_plan": {
+          "mood": "warm",
+          "says": "“Was that important?” {target.he} asks, watching it curl. You say that it was, once. {target.He} moves the chair a little closer to the fire."
+        },
+        "say_how_it_began": {
+          "mood": "proud",
+          "says": "“Your agent asked my cook what I read,” {target.he} says. “I told my cook to say the long one, to see if you'd finish it.” {target.He} looks at you over the glass. “You did finish it.”"
+        }
+      }
+    },
+    {
+      "id": "the_porters_list",
+      "title": "The Porter's List",
+      "body": "There is a list at {target.name}'s door of people to be let in at any hour. {target.He} is showing it to you because there are two names on it, and the second one is yours. The first is a doctor. “I had to put what you were to me, for the porter,” {target.he} says. “There's a space for it. I put friend. I hope that's right.” You set agents on {target.him} for the better part of a year to get that word. It is in good ink, and somebody has blotted it with care. {target.He} is waiting to be told whether it is right.",
+      "choices": {
+        "say_that_it_is": "Say that it is right, and mean most of it.",
+        "ask_what_is_said_there": "Say yes, and ask what is said of you in that house.",
+        "put_theirs_on_yours": "Have {target.his} name put on your own porter's list."
+      },
+      "replies": {
+        "say_that_it_is": {
+          "mood": "warm",
+          "says": "“Good,” says {target.he}, and shuts the book rather quickly. “I'd have had to cross it out, and he's very particular, the porter.”"
+        },
+        "ask_what_is_said_there": {
+          "mood": "calm",
+          "says": "{target.He} tells you. It takes some time. At the end {target.he} looks at the word in the book again. “That's what friends ask, is it?” {target.he} says. “I wasn't sure.”"
+        },
+        "put_theirs_on_yours": {
+          "mood": "warm",
+          "says": "“You have a list too?” {target.he} says. You have one now. {target.He} wants to know who else is on it, and you find that you would have to go and look."
+        }
+      }
+    },
+    {
+      "id": "what_was_in_the_tin",
+      "title": "What Was in the Tin",
+      "body": "Your agent went away in the spring and has come back thinner, with a tin that used to have fish in it. The paper is in the tin. It is one sheet, and it says that {doer.name} of {doer.house} {fact:scheme_deed|did a thing that was never answered for}. A copy has gone on the record, where any court may read it. “This one's the original,” your agent says. “There isn't another. I could forget which tin it was in, if that's any use to anybody.” She would also like a bath, and to be told that it was worth it.",
+      "choices": {
+        "send_them_the_sheet": "Send {doer.first} the sheet, with no letter.",
+        "keep_the_tin": "Keep the tin, and let them wonder what else is in it.",
+        "let_the_tables_have_it": "See that three dinner tables have it by the end of the week."
+      },
+      "replies": {
+        "send_them_the_sheet": {
+          "mood": "calm",
+          "says": "Nothing comes back for a week. Then the tin does. It has been washed, and there is a very good cheese in it, and no letter either."
+        },
+        "keep_the_tin": {
+          "mood": "stern",
+          "says": "“I am told that you collect tins,” says {doer.first}, the next time you meet, and does not stop walking."
+        },
+        "let_the_tables_have_it": {
+          "mood": "stern",
+          "says": "“I could bear it being known,” writes {doer.first}. “I have been waiting for that. I did not think that it would be made funny.”"
+        }
+      }
+    },
+    {
+      "id": "marked_as_lamp_oil",
+      "title": "Marked as Lamp Oil",
+      "body": "It comes in at night, marked as lamp oil. Under the straw is {fact:scheme_loot|what your agents went for}, out of {target.house}'s own strongroom, with the seal still on the lid. The clerk who has to enter it has stopped with his pen in the air. “What shall I say that it's for?” he asks, and nobody in the room helps him. One of the carriers has found something else in the straw. It is a child's drawing of a ship with a face. It must have been pinned up over there, where somebody could see it from a desk.",
+      "choices": {
+        "enter_it_as_lamp_oil": "Enter it as lamp oil, and burn the lid.",
+        "give_the_carriers_a_share": "Give the carriers a share, and have them forget the road.",
+        "post_the_drawing_back": "Keep the rest, and post the drawing back."
+      },
+      "replies": {
+        "post_the_drawing_back": {
+          "mood": "calm",
+          "says": "The one who drew it is told that the ship has been on a voyage. By all accounts this is accepted without surprise."
+        }
+      }
+    },
+    {
+      "id": "a_letter_about_onions",
+      "title": "A Letter About Onions",
+      "body": "{target.house} has a new under-cook. She makes a very good sauce, and she writes to you once a month. The first letter has come. It is all about the price of onions, until you hold it up to a lamp. {target.name} is sleeping badly. {target.He} has the same dream every week and tells it to the cook, because one has to tell somebody. The under-cook has put it down between two sums. “They are kind to me here,” she has added at the foot, in plain ink that anyone could have read. “I thought that you ought to know that as well.”",
+      "choices": {
+        "tell_her_she_does_well": "Tell her that she does well, and to go on.",
+        "leave_the_dreams_out": "Tell her to leave the dreams out of it.",
+        "ask_for_the_dream": "Double her wages, and ask her to write down the dream."
+      },
+      "replies": {
+        "leave_the_dreams_out": {
+          "mood": "calm",
+          "says": "Her next letter is about leeks. There is nothing under the lamp but one line. “Thank you,” it says. “I was hoping that you would say so.”"
+        },
+        "ask_for_the_dream": {
+          "mood": "calm",
+          "says": "It is a long letter, and there is hardly an onion in it. There is a staircase, and a door, and somebody calling from the other side of it. You have had that one yourself."
+        }
+      }
+    },
+    {
+      "id": "as_far_as_the_barber",
+      "title": "As Far as the Barber",
+      "body": "Your barber has a story. Has it reached you yet? It is about {target.name}, and it is dreadful, and he tells it well. It has grown since you last saw it. There is a dog in it now, and a forged will. He had it from a man who was in the room. You made it up yourself, in an afternoon, with your feet on a stool. “They say that {target.he} doesn't go out any more,” says the barber, and wipes the razor. “Well, would you?” He tips your head back. He would like you to keep your chin still, and tell him if it is true.",
+      "choices": {
+        "say_you_heard_about_the_dog": "Say that you had heard about the dog.",
+        "say_you_do_not_believe_it": "Say that you've met {target.him}, and don't believe a word.",
+        "ask_who_tells_it_best": "Ask him who tells it best, and remember the name."
+      },
+      "replies": {
+        "say_you_do_not_believe_it": {
+          "mood": "warm",
+          "says": "{target.He} writes to you. It is a short letter, and has been started several times. “You are the only one who has said so,” it says. “I shall not forget it.” You put it in a drawer, face down."
+        }
+      }
+    },
+    {
+      "id": "nothing_to_report",
+      "title": "Nothing to Report",
+      "body": "Your agent would like it understood that nobody saw her. That is the good news, and she has put it first. The rest is a bill. It is for eleven weeks at an inn, two bribes to a man who turned out to be the wrong man, and a hat. {target.name} is just as {target.he} was, and has never heard of any of it. “It was a good plan,” your agent says. “It only didn't happen.” She has kept the hat on. You think that she would like to be shouted at, so as to have it over.",
+      "choices": {
+        "pay_it_all": "Pay it all, the hat too.",
+        "go_through_it_again": "Make her go through it again, week by week.",
+        "find_somebody_else": "Pay for the inn, and find somebody else."
+      }
+    },
+    {
+      "id": "the_house_next_door",
+      "title": "The House Next Door",
+      "body": "It went perfectly. They were in at two and out by three, and left no more trace than a draught does. The trouble is the address. It was next door to the right one. It belongs to a retired schoolmaster, who had nothing to hide and slept all through it. {target.name} was forty yards away the whole night with the lamps lit. Your people have brought back what they found, for form's sake. It is a drawer full of old examination papers. He has marked every one of them, in green, and has been very kind about the spelling.",
+      "choices": {
+        "put_every_one_back": "Have every paper put back before he wakes.",
+        "find_out_who_he_taught": "Look through the names. Find out whom he taught.",
+        "never_speak_of_it": "Say that nobody is to speak of this again."
+      }
+    },
+    {
+      "id": "returned_with_thanks",
+      "title": "Returned, With Thanks",
+      "body": "{target.name} has come in person, and has brought your agent back. {target.He} has fed her. She stands behind {target.him} in a borrowed coat and looks at the floor. “I believe that this is yours,” {target.he} says. “She was very good. It was the boots. You all buy them from the same shop.” Everyone in the hall is listening, and nobody has put down a cup. All of {target.house} knows it by now, and so does your own cook. {target.He} will not sit. {target.He} would like to hear it from you, {target.he} says, in whatever words you have ready.",
+      "choices": {
+        "own_to_it": "Own to it before them all, and say you are sorry.",
+        "say_you_never_saw_her": "Say that you have never seen her before.",
+        "ask_who_saw_the_boots": "Ask {target.him} who it was that noticed the boots."
+      },
+      "replies": {
+        "own_to_it": {
+          "mood": "calm",
+          "says": "“Well,” says {target.he}. {target.He} had plainly got ready for something else. “Well. She can keep the coat.”"
+        },
+        "say_you_never_saw_her": {
+          "mood": "stern",
+          "says": "The agent looks up at that, once. So does {target.he}. “I thought that you might say so,” {target.he} tells her, quite gently. “There's a place for you with us, if you like.”"
+        },
+        "ask_who_saw_the_boots": {
+          "mood": "proud",
+          "says": "“My daughter's nurse,” says {target.he}, before {target.he} can stop. “She sees everything. You can't have her.” It is very nearly a smile."
+        }
+      }
+    },
+    {
+      "id": "the_postscript",
+      "title": "The Postscript",
+      "body": "It is a dinner for thirty, and you are between an admiral and somebody's aunt. {target.name} taps a glass. {target.He} has a letter here, {target.he} says, that may amuse the company. It is yours. It is the one to your agent, about {target.him}, and you had thought it rather well put. {target.He} reads it aloud with no expression at all, and does the crossings-out as well. The aunt has moved her chair. “There is a postscript,” says {target.first}, and looks at you down the whole length of the table. “Would you care to do it? You would do it so much better.”",
+      "choices": {
+        "read_the_postscript": "Stand up, and read out the postscript.",
+        "fold_your_napkin": "Fold your napkin, thank your host, and go.",
+        "say_you_meant_it": "Say that you meant it, and would write it again."
+      },
+      "replies": {
+        "read_the_postscript": {
+          "mood": "proud",
+          "says": "Nobody breathes. Then {target.he} begins to clap, slowly, by {target.himself}. “I said that you'd do it better,” {target.he} says. “Do have some fish.”"
+        },
+        "fold_your_napkin": {
+          "mood": "calm",
+          "says": "{target.He} waits until you are at the door. “You've left your letter,” {target.he} says."
+        },
+        "say_you_meant_it": {
+          "mood": "stern",
+          "says": "“So I understood,” {target.he} says. {target.He} folds it along your folds. “I have had copies made. I thought that you'd like one for your grandchildren.”"
+        }
+      }
+    },
+    {
+      "id": "you_could_have_sent_a_card",
+      "title": "You Could Have Sent a Card",
+      "body": "{target.name} has been counting. There was the cousin who knew {target.his} favourite song, and the man on the stairs with the same book. There was you, by chance, at three dinners running. {target.He} has put it all down the side of a menu, and has drawn a line from each of them to your name. “I'm not angry,” {target.he} says, and seems to be thinking about whether that is so. “I was flattered, and then I was a fool, and now I am only tired. You could have sent a card. I would have come.” {target.He} gives you the menu to keep.",
+      "choices": {
+        "send_a_card": "Go home, and send {target.him} a card.",
+        "say_it_was_business": "Say that it was business, and nothing against {target.him}.",
+        "ask_which_was_best": "Ask which of them all {target.he} liked best."
+      },
+      "replies": {
+        "send_a_card": {
+          "mood": "warm",
+          "says": "{target.He} comes on the ninth. {target.He} has brought the song with {target.him}, so that you can find out whether you like it."
+        },
+        "say_it_was_business": {
+          "mood": "stern",
+          "says": "“No,” {target.he} says. “I can see that it was nothing to do with me.”"
+        },
+        "ask_which_was_best": {
+          "mood": "warm",
+          "says": "“The man on the stairs,” {target.he} says at once. {target.He} is trying not to laugh. “He'd really read it. We talked for an hour. Is he paid? You should pay him more.”"
+        }
+      }
+    }
+  ]
+}

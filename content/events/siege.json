@@ -1,0 +1,724 @@
+{
+  "//": "Scenes under the walls (docs/MILITARY.md): the siege the house presses, SiegeScenes; and the capital taken, CapitalFall. Written by hand; see text/siege.json.",
+  "events": [
+    {
+      "id": "an_hour_for_the_dead",
+      "scene": "funeral",
+      "tier": "situation",
+      "weight": 30,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "holder",
+              "flag": "holds_out_against_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "grant_the_hour",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "At {fact:siege_world|the siege} both sides came out to bury their dead, and {self.name} gave them the hour and an hour more."
+            }
+          ]
+        },
+        {
+          "id": "use_the_hour",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} granted an hour to bury the dead at {fact:siege_world|the siege}, and moved up the guns in it."
+            }
+          ]
+        },
+        {
+          "id": "refuse_the_hour",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} refused an hour to bury the dead at {fact:siege_world|the siege}. The white lamp burned until morning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_bakers_of_the_town",
+      "scene": "dead-ground",
+      "tier": "situation",
+      "weight": 30,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sell_them_the_flour",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": -1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold flour to the town that {self.he} was besieging. It was good flour. The siege was the longer for it."
+            }
+          ]
+        },
+        {
+          "id": "let_the_streets_come_out",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} fed whoever came out of {fact:siege_world|the besieged world}. By the end of the month the streets were very quiet, and the garrison had nobody to bake for it."
+            }
+          ]
+        },
+        {
+          "id": "send_them_back_empty",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "Nine bakers came out of {fact:siege_world|the besieged world} for flour, and went back without it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "under_the_north_wall",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 30,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "holder",
+              "flag": "holds_out_against_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "fire_the_mine",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "war_score_bonus",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The engineers of {self.house} brought down the north wall of {fact:siege_world|the besieged world}, and what was under it."
+            }
+          ]
+        },
+        {
+          "id": "send_a_warning_first",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} warned {fact:siege_world|the besieged world} a night before the wall came down. The cellar was empty when it did."
+            }
+          ]
+        },
+        {
+          "id": "dig_the_last_yard",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "tactics",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The engineers of {self.house} dug through into a cellar full of children, and filled in the hole again behind them. They would not say what they had been given."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_price_of_a_gate",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 30,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "holder",
+              "flag": "holds_out_against_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        },
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 8
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_gate",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "siegeClock",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought a gate of {fact:siege_world|the besieged world} for 800 credits and a farm. After that the outer town was theirs."
+            }
+          ]
+        },
+        {
+          "id": "send_him_home",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A lieutenant came out of {fact:siege_world|the besieged world} to sell a gate, and {self.name} sent him home again."
+            }
+          ]
+        },
+        {
+          "id": "return_him_with_his_price",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a traitor back to {holder.name} with his price pinned to him. It was the talk of both camps."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_second_winter",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_half_home",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent the crews home by halves from {fact:siege_world|the siege}. All of them came back."
+            }
+          ]
+        },
+        {
+          "id": "double_the_pay",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "war_score_bonus",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid its crews double at {fact:siege_world|the siege}, and got its money's worth."
+            }
+          ]
+        },
+        {
+          "id": "tell_them_the_truth",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went up to the crews over {fact:siege_world|the siege}, and told them that {self.he} did not know when it would end. They seemed to like it better than “soon”."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_word_across_the_ditch",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "holder",
+              "flag": "holds_out_against_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "siege_pressed",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "siege_near_its_end",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_your_word",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {holder.name} {self.his} word on a plank bridge that {fact:siege_world|the world} would not be sacked. The word was kept."
+            }
+          ]
+        },
+        {
+          "id": "offer_terms_for_the_gate",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} offered {holder.name} the honours of war on a plank bridge, and the garrison began that night to pack."
+            }
+          ]
+        },
+        {
+          "id": "promise_nothing",
+          "effects": [
+            {
+              "type": "siegeClock",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would promise nothing to {holder.name} on the bridge at {fact:siege_world|the siege}, and it was heard on both walls."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_keys_of_the_house",
+      "scene": "senate-dome",
+      "tier": "situation",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "capital_taken_by_us",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_the_keys_back",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "give"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the capital in the morning, and gave the Senate back its keys before dinner."
+            }
+          ]
+        },
+        {
+          "id": "hold_them_until_the_peace",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "hold"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "war_score_bonus",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the keys of the Senate house until there should be peace, and told the Senate to sit. It sat."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_capital",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "rule"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Senate whose city it was now. Half the great houses heard it before the ink was dry."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

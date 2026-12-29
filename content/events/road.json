@@ -1,0 +1,2139 @@
+{
+  "//": "THE GREAT ROAD (docs/GREAT_ROAD.md): the reports of the one lane from end to end of the galaxy: what a harbour is to it, trade, tolls, gates, war, the capital's bread, and the lamps, a story over four years.",
+  "events": [
+    {
+      "id": "the_road_at_the_door",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 1360,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_door",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had it cut over the harbour gate that water and a berth were at cost to any ship on the Great Road. Captains began to put in who had always gone by."
+            }
+          ]
+        },
+        {
+          "id": "a_purse",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} began to charge the ships of the Great Road for water, for a berth, and for the time they spent waiting for either."
+            }
+          ]
+        },
+        {
+          "id": "a_wall",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put guns over the harbour and a watch on the Great Road. The harbour master asked who the enemy was, and was told there would be one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_hundred_and_four_ships",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 350,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_open",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "fill_the_gap",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_ship_sent",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put a ship into the empty place in the long convoy, and watched it out of sight down the Great Road. It was not expected back for years."
+            }
+          ]
+        },
+        {
+          "id": "feed_them",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent bread and water out to the long convoy, and a band. The last ship in the line played something back."
+            }
+          ]
+        },
+        {
+          "id": "tax_them",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took a toll on each of the hundred and four ships of the long convoy, and one more for the place where a ship was missing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_ship_brought",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 1500,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_ship_sent",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_hundred_and_four_ships",
+          "value": true,
+          "years": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "sell_the_glass",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 14
+            },
+            {
+              "type": "log",
+              "text": "The ship {self.house} had sent down the Great Road came home full of glass, and the glass was sold in a morning."
+            }
+          ]
+        },
+        {
+          "id": "share_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the crew that had gone the length of the Great Road a third of the cargo, and gave the captain the ship. They went back the way they had come."
+            }
+          ]
+        },
+        {
+          "id": "answer_the_letters",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had every letter from the far stations of the Great Road answered. It took four clerks all winter, and the house was known in places it had never seen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_tolls_a_day",
+      "scene": "petition",
+      "tier": "situation",
+      "weight": 352,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_key_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_light_toll",
+          "effects": [
+            {
+              "type": "road",
+              "act": "rate",
+              "what": "light"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} cut the toll at the house's gates on the Great Road, and gave a factor back the price of one passage."
+            }
+          ]
+        },
+        {
+          "id": "the_toll_stands",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave back a toll charged twice on one hull at the gate on the Great Road, and left the rate where it was."
+            }
+          ]
+        },
+        {
+          "id": "the_heavy_toll",
+          "effects": [
+            {
+              "type": "road",
+              "act": "rate",
+              "what": "heavy"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put its gates on the Great Road at the heavy toll. The factor who had come to complain of the old one asked for a chair."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ships_that_cannot_pass",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 440,
+      "repeatable": true,
+      "cooldown": 7,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_cut",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_an_escort",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid for guards, and saw forty-one ships round the closed stretch of the Great Road by the long way."
+            }
+          ]
+        },
+        {
+          "id": "buy_the_cargoes",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "The Great Road was closed, and {self.house} bought the cargoes of the ships that were waiting on it for less than they had cost."
+            }
+          ]
+        },
+        {
+          "id": "let_them_wait",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "Forty-one ships waited at anchor for the Great Road to open. {self.name} could see the lights from the study."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closed_to_your_ships",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 660,
+      "repeatable": true,
+      "cooldown": 8,
+      "roles": [
+        {
+          "name": "barrer",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "barrer",
+              "flag": "bars_our_road",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_barred",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_and_ask",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "barrer",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "road",
+              "act": "let",
+              "role": "barrer"
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went to the gate in person, with a gift, and {barrer.name} had the bar on the Great Road raised to {self.house}."
+            }
+          ]
+        },
+        {
+          "id": "go_as_turnips",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "barrer",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "The gate on the Great Road was closed to {self.house}, and that year a remarkable quantity of turnips went through it."
+            }
+          ]
+        },
+        {
+          "id": "bar_them_too",
+          "requires": [
+            {
+              "type": "worldFlag",
+              "flag": "road_key_ours",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "road",
+              "act": "bar",
+              "role": "barrer"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} barred its own gates on the Great Road to {barrer.house}, and returned the card."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_host_at_the_gate",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 572,
+      "repeatable": true,
+      "cooldown": 10,
+      "roles": [
+        {
+          "name": "host",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "host",
+              "flag": "road_host",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "foe",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "foe",
+              "flag": "road_host_foe",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_key_ours",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_them_through",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "host",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe",
+              "to": "self",
+              "delta": -14
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the fleet of {host.house} through the gate on the Great Road by night, and was paid for it. {foe.house} learned which gate it had been."
+            }
+          ]
+        },
+        {
+          "id": "the_bar_stays_down",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "host",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not let a war through the gate on the Great Road, whoever was paying."
+            }
+          ]
+        },
+        {
+          "id": "send_word_ahead",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "foe",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "host",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took the money of {host.house} at the gate on the Great Road, and warned {foe.house}. Both of them were met by somebody they had not expected."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_walkers",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 330,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_cut",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "build_the_street",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} built a street behind the harbour to fit six hundred people's doors, and they were hung in their old order."
+            }
+          ]
+        },
+        {
+          "id": "send_them_on",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} fed the people who had come off the Great Road with their doors, and found them ships going the other way."
+            }
+          ]
+        },
+        {
+          "id": "no_room",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -7
+            },
+            {
+              "type": "log",
+              "text": "Six hundred people were moved along from {self.house}'s harbour. They left one door behind, and nobody would say whose it was."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_keepers_book",
+      "scene": "triumph",
+      "tier": "setpiece",
+      "weight": 1500,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_keeper_ours",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_the_list",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} signed the Keeper's book of the Great Road, and read the list of the lost ships to the end. It was light by then."
+            }
+          ]
+        },
+        {
+          "id": "a_table_for_all",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} became Keeper of the Great Road, and gave a dinner for everyone who lived by it. Some of them had not sat at one table for twenty years."
+            }
+          ]
+        },
+        {
+          "id": "keep_for_yourself",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} signed the Keeper's book of the Great Road, and the first thing the houses had from the new Keeper was a bill."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another_keeper",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 286,
+      "repeatable": true,
+      "cooldown": 12,
+      "roles": [
+        {
+          "name": "keeper",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "keeper",
+              "flag": "keeps_the_road",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_kept_by_other",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "raise_a_glass",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "keeper",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood up at the Keeper's dinner and paid for ten lamps on the Great Road. {keeper.name} had the chair moved out of the draught."
+            }
+          ]
+        },
+        {
+          "id": "i_will_take_both",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "keeper",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Keeper of the Great Road, at the Keeper's own table, that {self.house} would have the book. {keeper.name} said that it was heavy."
+            }
+          ]
+        },
+        {
+          "id": "ask_the_factor",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent the Keeper's dinner talking to a grain factor, and came home knowing the price of lamp oil at eleven stations."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "their_bread_comes_by_it",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 880,
+      "repeatable": true,
+      "cooldown": 9,
+      "roles": [
+        {
+          "name": "enemy",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "enemy",
+              "flag": "road_foe",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_war",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_out_the_lamps",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 2
+            },
+            {
+              "type": "readiness",
+              "role": "enemy",
+              "delta": -18
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the lamps put out at two stations of the Great Road. The fleets of {enemy.house} went hungry, and so did a number of other people."
+            }
+          ]
+        },
+        {
+          "id": "take_the_bread",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "readiness",
+              "role": "enemy",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.house} left the lamps of the Great Road lit, and took the bread ships of {enemy.house} by the light of them."
+            }
+          ]
+        },
+        {
+          "id": "leave_the_road",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not cut the Great Road to win a war, and said so where the captains could hear it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turnips_under_a_flag",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 660,
+      "repeatable": true,
+      "cooldown": 10,
+      "roles": [
+        {
+          "name": "enemy",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "enemy",
+              "flag": "road_foe",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_war",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "road_key_ours",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} opened a cargo of turnips at the gate on the Great Road, and found shells for {enemy.house} under them. The house kept both."
+            }
+          ]
+        },
+        {
+          "id": "take_the_shells",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 3
+            },
+            {
+              "type": "readiness",
+              "role": "enemy",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the shells out of a cargo of turnips, paid the captain for the turnips, and let the ship go. The story was at the far end of the Road before the ship was."
+            }
+          ]
+        },
+        {
+          "id": "search_them_all",
+          "effects": [
+            {
+              "type": "readiness",
+              "role": "enemy",
+              "delta": -12
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} searched every ship on the Great Road that month. It found shells in four of them, and the price of everything went up."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_capital_goes_short",
+      "scene": "senate",
+      "tier": "setpiece",
+      "weight": 360,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_capital_cut",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_the_grain",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 7
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "The Great Road was shut and the capital went short. {self.house} sent it grain by the long way round, and sent no bill."
+            }
+          ]
+        },
+        {
+          "id": "sell_the_grain",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sold grain to a hungry capital while the Great Road was shut, at a price people remembered."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_road",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the chamber that the capital did not need grain, it needed the Great Road, and that somebody ought to be sent to open it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_share_for_the_lights",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 528,
+      "repeatable": true,
+      "cooldown": 9,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_wrecked",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "road_dark",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_chest",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} had no ships lost on the Great Road that year. Nobody could account for it, and some people tried."
+            }
+          ]
+        },
+        {
+          "id": "hang_the_lamps",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the wreckers' messenger, sent out boats, and had every false light on the Great Road put out and every true one lit."
+            }
+          ]
+        },
+        {
+          "id": "find_the_child",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} turned a wrecker out of the house, and spent the winter finding out whose name was on the lid of a sea chest. There was a sister living. She was glad to have it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_end_of_the_road_race",
+      "scene": "feast",
+      "tier": "ambient",
+      "weight": 242,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_open",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_the_coil",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "A racer on the Great Road went out of {self.house}'s harbour with a new coil, new boots and the house's crest. It came in third. The crest was seen at nineteen stations."
+            }
+          ]
+        },
+        {
+          "id": "bet_on_the_first",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put money on the leader of the race down the Great Road, and won it, and did not mention the pilot who had asked for a coil."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_pilot",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "A pilot of seventeen gave up a race down the Great Road at {self.house}'s harbour, and took the house's pay. The odd boots went in a glass case."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_stone_at_the_station",
+      "scene": "world",
+      "tier": "ambient",
+      "weight": 242,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "on_road",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "follow_the_arrow",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "exotics",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a boat where an arrow pointed, off the side of the Great Road. It found a second lamp, cold, with nothing round it at all, and brought back the glass."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_scholars",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "A line of writing older than the seven ships was found at a station of the Great Road. {self.house} sent copies to every scholar in the Reach, and had eleven answers, all different."
+            }
+          ]
+        },
+        {
+          "id": "put_the_lamp_back",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The lamp was put back where it had been. {self.name} was seen to look at it sometimes, on the way past."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lamp_at_the_end",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 176,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_runs",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "road_dark",
+          "value": false
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_a_boat",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The lamp at the last station of the Great Road went out. {self.name} sent a boat to light it. The boat found the oil gone, too, and a receipt for it."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_capital",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 1
+            },
+            {
+              "type": "log",
+              "text": "The lamp at the last station of the Great Road went out. {self.name} wrote to the capital about it, and the letter was put with some others."
+            }
+          ]
+        },
+        {
+          "id": "one_lamp",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The lamp at the last station of the Great Road went out, and {self.name} said that it was one lamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "they_are_counting",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 2000,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "eventFired",
+          "event": "the_lamp_at_the_end",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait_in_the_dark",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamp_watched",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "More lamps went out along the Great Road, and there was a number chalked at each. {self.name} sent people to sit in the dark at the next one, and wait."
+            }
+          ]
+        },
+        {
+          "id": "chalk_an_answer",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamp_asked",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "More lamps went out along the Great Road, with a number chalked at each. {self.name} had a question written under the last of them."
+            }
+          ]
+        },
+        {
+          "id": "call_it_war",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 2
+            },
+            {
+              "type": "readiness",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} said that somebody was making war on the Great Road, and stood the fleet to arms. Nobody could say against whom."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_people_with_the_keys",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 2250,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "eventFired",
+          "event": "they_are_counting",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_what_is_owed",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 12
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -12
+            },
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 10
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamps_paid",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "The lamps of the Great Road had been kept for sixty years by people nobody was paying. {self.name} paid them, every year of it, and by the end of the month the Road was lit from one end to the other."
+            }
+          ]
+        },
+        {
+          "id": "make_the_house_pay",
+          "cost": {
+            "influence": 2
+          },
+          "effects": [
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:magistrates",
+              "delta": -4
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamps_paid",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took eleven old lamp keepers to the capital, and the eldest told the chamber what the Great Road had cost and who had paid it. The wage was voted before the eldest sat down."
+            }
+          ]
+        },
+        {
+          "id": "they_are_mine",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -5
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamps_paid",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} took the keepers of the Great Road's lamps into its own pay. The Road was lit again, and everybody on it knew by whom."
+            }
+          ]
+        },
+        {
+          "id": "take_the_keys",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "road_lamps_lost",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the keys of the Great Road from the people who had kept them, and thanked them. It was not quite a simple job."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "every_lamp_lit",
+      "scene": "triumph",
+      "tier": "setpiece",
+      "weight": 1500,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_lamps_paid",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_people_with_the_keys",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_her_the_lamp",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} climbed the lamp tower with a new keeper, who was nineteen, and was allowed to hold the match. The first ship by dipped its lights twice."
+            }
+          ]
+        },
+        {
+          "id": "a_school_of_keepers",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} founded a school for the keepers of the Great Road's lamps. It had eleven teachers, and none of them was under seventy."
+            }
+          ]
+        },
+        {
+          "id": "lights_for_trade",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "log",
+              "text": "The captains of the Great Road thought well of {self.house} that year, and {self.name} filled every hull the house had while it lasted."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody_knew_how",
+      "scene": "funeral",
+      "tier": "setpiece",
+      "weight": 2250,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "road_lamps_lost",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_people_with_the_keys",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_to_the_door",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -9
+            },
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went alone to the door of an old lamp keeper, and stayed an hour. The Great Road was lit again within the month, in the right colour. The list of names hung in the hall after that."
+            }
+          ]
+        },
+        {
+          "id": "write_it_down",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "road",
+              "act": "lit"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put new lamps on the Great Road, which needed nobody. They were very bright, and captains said that they could not get used to them."
+            }
+          ]
+        },
+        {
+          "id": "the_clerks_fault",
+          "effects": [
+            {
+              "type": "road",
+              "act": "dark",
+              "n": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "Three hundred and twelve people were lost on the Great Road, and {self.name} said that it was a clerk. The outer stations were shut. The clerk's own mother had been aboard."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

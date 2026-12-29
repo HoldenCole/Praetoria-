@@ -1,0 +1,1130 @@
+{
+  "//": "HOW A PLOT OF YOURS ENDED (docs/EVENTS.md, 'How a plot ends'). Drawn by SchemeEnds as the next year opens: scheme_end, scheme_end:<how it ended>, and the marks scheme_mark (whom it was set on) and scheme_doer (whom a secret is about).",
+  "events": [
+    {
+      "id": "a_friend_by_arrangement",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:befriend",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "write_that_it_is_done",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was often seen at supper with {target.name}. It was put down to a shared taste in books."
+            }
+          ]
+        },
+        {
+          "id": "burn_the_plan",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a sheet of paper after supper, and would not tell {target.name} what had been on it."
+            }
+          ]
+        },
+        {
+          "id": "say_how_it_began",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {target.name} something at supper that made {target.him} laugh until {target.he} had to put down {target.his} glass."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_porters_list",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:befriend",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_that_it_is",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s name went on the list at {target.name}'s door, second after the doctor."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_is_said_there",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} learned a good deal from {target.name} about how {self.he} was spoken of at {target.his} table."
+            }
+          ]
+        },
+        {
+          "id": "put_theirs_on_yours",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{target.name} was put on the list at {self.name}'s door. {self.His} porter had to be shown where the list was kept."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_was_in_the_tin",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "doer",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "doer",
+              "flag": "scheme_doer",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:secret",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_them_the_sheet",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "doer",
+              "to": "self",
+              "delta": 16
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{doer.name} had a tin by the morning post, with one sheet of paper in it, and sat over it for the whole of breakfast."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_tin",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "doer",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "It got about that {self.name} kept a tin in {self.his} desk with something of {doer.house}'s in it."
+            }
+          ]
+        },
+        {
+          "id": "let_the_tables_have_it",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "doer",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "doer",
+              "to": "self",
+              "delta": -14
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "What {doer.name} was said to have done was told at three dinners in one week, and each time a little better."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marked_as_lamp_oil",
+      "scene": "coin-piles",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:steal",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "enter_it_as_lamp_oil",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s house was found to have laid in a remarkable quantity of lamp oil that year."
+            }
+          ]
+        },
+        {
+          "id": "give_the_carriers_a_share",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "Four carriers left {self.name}'s service in the same week, and all of them bought boats."
+            }
+          ]
+        },
+        {
+          "id": "post_the_drawing_back",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A child's drawing came back to {target.house} by the ordinary post, and was pinned up again. It was some time before anyone thought to ask where it had been."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_letter_about_onions",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:spy",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_her_she_does_well",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was known for some years to be oddly well informed about the price of onions."
+            }
+          ]
+        },
+        {
+          "id": "leave_the_dreams_out",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to a cook, to say that there were some things {self.he} did not need to be told."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_dream",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent an evening over a letter from a cook, and was short with everyone the next day."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "as_far_as_the_barber",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:discredit",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_you_heard_about_the_dog",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "target",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The story about {target.name} had a second dog in it by the end of the year."
+            }
+          ]
+        },
+        {
+          "id": "say_you_do_not_believe_it",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was heard to say in a barber's chair that {self.he} did not believe a word of what was told of {target.name}."
+            }
+          ]
+        },
+        {
+          "id": "ask_who_tells_it_best",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took on a man that winter who was said to be the best teller of a story in four worlds."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing_to_report",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_it_all",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid a bill for eleven weeks at an inn, and was heard to say that it was a nice hat."
+            }
+          ]
+        },
+        {
+          "id": "go_through_it_again",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat up two nights with an account of eleven weeks in which nothing had happened, and found the day on which it might have."
+            }
+          ]
+        },
+        {
+          "id": "find_somebody_else",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "An agent left {self.name}'s service. She opened a shop, in the end, and did very well out of hats."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_house_next_door",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_every_one_back",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "Somebody broke into a schoolmaster's house in the night and put his papers in order. He told the watch that he would not be pressing charges."
+            }
+          ]
+        },
+        {
+          "id": "find_out_who_he_taught",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} came by a list of everyone who had been taught to spell by one old schoolmaster. Two of them were in the Senate."
+            }
+          ]
+        },
+        {
+          "id": "never_speak_of_it",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "There was something that {self.name}'s agents did not talk about that year. They were seen to laugh about it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "returned_with_thanks",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:traced",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "own_to_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} owned to it in {self.his} own hall, before {target.name} and thirty others, and asked for {self.his} agent back."
+            }
+          ]
+        },
+        {
+          "id": "say_you_never_saw_her",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 7
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the hall that {self.he} did not know the woman. She was given a passage home from a house that said it had never employed her."
+            }
+          ]
+        },
+        {
+          "id": "ask_who_saw_the_boots",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s people all had new boots by the end of the month, from eleven different shops."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_postscript",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:traced",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "read_the_postscript",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read out the end of {self.his} own letter at {target.name}'s table, standing, and sat down again to no sound at all."
+            }
+          ]
+        },
+        {
+          "id": "fold_your_napkin",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left a dinner at {target.name}'s before the fish. There was thought to be a letter in it."
+            }
+          ]
+        },
+        {
+          "id": "say_you_meant_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": -14
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told a table of thirty people what {self.he} thought of {target.name}. It was agreed that {self.he} had kept nothing back."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you_could_have_sent_a_card",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "target",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "target",
+              "flag": "scheme_mark",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "scheme_end:found_friend",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_a_card",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent {target.name} a card. It said that {self.he} would be at home on the ninth, and that nobody else had been asked."
+            }
+          ]
+        },
+        {
+          "id": "say_it_was_business",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} explained to {target.name} that it had been business. {target.He} was said to have taken it very well."
+            }
+          ]
+        },
+        {
+          "id": "ask_which_was_best",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "target",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was forgiven by {target.name} for something, on account of a man with a book."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "texts": [
+    {
+      "id": "the_patrons_match",
+      "title": "The Patron's Match",
+      "body": "The patron has asked you to dinner, and between the fish and the fruit comes to the point. “A house with no heir is a poor investment,” the patron says, peeling a pear. “I say it as a friend, and as the friend who has put the most into you. There is a young person of {match.house}, {match.name}, of good sense and the right age. The family owes me a courtesy. It could be done within the year.” The pear is finished. The patron waits.",
+      "replies": {
+        "accept_the_match": {"by": "match", "mood": "warm", "says": "“I'm told that it's all arranged,” writes {match.first}. “I had asked if I might at least choose the flowers, and they've said yes. So you see, we are both to have something.”"},
+        "ask_to_meet_first": {"by": "match", "mood": "warm", "says": "“You asked to meet me?” says {match.first}. {match.He} makes you repeat it. “They only sent me your income.” {match.He} pulls {match.his} chair round, away from the aunts. “Right. Quick. What are you frightened of?”"},
+        "decline_with_thanks": {"by": "match", "mood": "proud", "says": "“I believe that I'm to be sorry,” {match.first} writes, in a round, cheerful hand. “I was to have been told about you on Thursday.”"}
+      },
+      "choices": {
+        "accept_the_match": "Accept. The house needs a future, and the patron will expect your vote.",
+        "ask_to_meet_first": "Ask to meet {match.first} before anything is signed, and try the patron's patience.",
+        "decline_with_thanks": "Decline, with thanks, and say the house will find its own match."
+      }
+    },
+    {
+      "id": "the_patron_speaks_for_your_suit",
+      "title": "The Patron Speaks for You",
+      "body": "The patron has heard that you have been courting {match.name} of {match.house}, and that the family has not yet said yes. “Long courtships bore me,” the patron says. “And a house with no heir is a poor investment. {match.house} owes me a courtesy. One word over dinner, and you would have your yes within the year.” A pause, while the patron fills your glass. “Everyone would know who made the match, of course. I should want them to.”",
+      "replies": {
+        "let_the_patron_speak": {"by": "match", "mood": "warm", "says": "“My father came out of that dinner and said yes to everything,” {match.first} tells you. {match.He} takes your arm. “I'd been saying it for a year, you know. Nobody asked who was making the noise.”"}
+      },
+      "choices": {
+        "let_the_patron_speak": "Let the patron speak for you, and let everyone know who did.",
+        "win_it_yourself": "Thank the patron, and say the suit is yours to win or lose."
+      }
+    },
+    {
+      "id": "a_match_is_proposed",
+      "title": "A Match Is Proposed",
+      "body": "A go-between calls with a leather folder and a proposal: {match.name} of {match.house}. “The families can sit at one table,” the go-between says, laying out the papers. “The ages suit. There is no blood between you. I have drafted the contract. It runs to nine pages, but most of it is about money.” A glance up from the papers. “Forgive me. You are unmarried, and a house whose head has no heir is one illness from its end.”",
+      "replies": {
+        "marry": {"by": "match", "mood": "warm", "says": "“You read all nine?” says {match.first}, at the table, signing under you. “So did I. Page six is wicked. We'll have to be very careful never to fall out over a mill.”"},
+        "marry_for_affection": {"by": "match", "mood": "warm", "says": "It was to have been half an hour. The go-between looks in at the end of the third, and goes away again. “I'd made up my mind not to like you,” says {match.first}. “I'd told everybody. It's going to be so embarrassing.”"}
+      },
+      "choices": {
+        "marry": "Read the contract through, sign it, and marry {match.first}.",
+        "marry_for_affection": "Meet {match.first} first, and marry because the two of you wish to.",
+        "not_yet": "Let the proposal lie, and send the go-between away for now."
+      }
+    }
+  ]
+}

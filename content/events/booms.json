@@ -1,0 +1,1387 @@
+{
+  "//": "BOOMS, BREAKS AND THE TRADE BETWEEN REGIONS (docs/BOOMS.md, docs/REGIONS_TRADE.md): the reports of a rush and its end, a glut, a war for fuel, a region shut in, and the convoys.",
+  "events": [
+    {
+      "id": "the_seller_of_blue_lamps",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 2400,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "leader",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "leader",
+              "flag": "leads_a_rush",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_new:helium3",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_modest_share",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "stake",
+              "n": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} put money into the new wells at {fact:rush_place|the gas giant}, with half the Reach. A blue lamp stood on {self.name}'s table afterwards."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "a_great_share",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "stake",
+              "n": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went to the head of the queue at the Exchange and put a great sum into the new wells at {fact:rush_place|the gas giant}."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "send_the_lamp_back",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a blue lamp back to the broker who had given it. The wells at {fact:rush_place|the gas giant} were dug without {self.house}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_town_in_a_week",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 1800,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "leader",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "leader",
+              "flag": "leads_a_rush",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_new:materials",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_ore",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "stake",
+              "n": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought into the diggings at {fact:rush_place|the belt}, from a digger in a new hat."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "the_taverns",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 6
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "boots_and_beer",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent two shiploads of beer and boots to the diggings at {fact:rush_place|the belt}, and put no money in the ground."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "neither_of_them",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A digger sold shares at every door in the street but {self.house}'s."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_drill_brought_up",
+      "scene": "crate-ship",
+      "tier": "situation",
+      "weight": 1800,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "leader",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "leader",
+              "flag": "leads_a_rush",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_new:rare_earths",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "in_on_the_stone",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "stake",
+              "n": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was shown a stone from {fact:rush_place|the new ground}, and put money into the hole it had come from."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_other",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "leader",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "rush",
+              "act": "warn",
+              "n": 0
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked to see the second stone, and it was not worth the cloth. The story was round the Exchange by supper, and the shares fell on it."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_cloth",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "leader",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.house} gave an assayer back a stone, and stayed out of the diggings at {fact:rush_place|the new ground}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_men_in_grey_aprons",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 1800,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "leader",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "leader",
+              "flag": "leads_a_rush",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_new:isotopes",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_cousins",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "stake",
+              "n": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought shares in the hot ground at {fact:rush_place|the new diggings}, under a tablecloth."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "hear_the_waiter",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let a cousin's shares go by, and spent the evening with a waiter who had dug for isotopes and had the hands to prove it."
+            }
+          ]
+        },
+        {
+          "id": "neither",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "Shares in the hot ground went round a table at which {self.name} was dining, and went on to the next one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_barber_is_in_it",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 2200,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "rush_high",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_mine",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sell_today",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "sell",
+              "n": 0
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold out while the shares were still climbing, and told a barber to do the same. The barber did not."
+            }
+          ]
+        },
+        {
+          "id": "say_nothing_to_him",
+          "effects": [
+            {
+              "type": "rush",
+              "act": "sell",
+              "n": 0
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold out of the rush, and said nothing to anyone who was still in it."
+            }
+          ]
+        },
+        {
+          "id": "hold_on",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} held on to its shares, and so did its barber."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_morning_the_bell_did_not_ring",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "ruined",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "ruined",
+              "flag": "ruined_by_a_rush",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "rush_broke",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_ruin",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "rush_broke_mine",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "lend_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "ruined",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} lent {ruined.house} a great sum on the morning the Exchange did not open, and asked for no paper."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 20
+            }
+          ]
+        },
+        {
+          "id": "buy_from_the_list",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "adjustResource",
+              "resource": "exotics",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "ruined",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought the best of what {ruined.house} had to sell, at half its price. {ruined.first} did not argue."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "id": "the_fifth_house",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "ruined",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{ruined.first} was seen going from door to door that morning. {self.house}'s was the fourth."
+            }
+          ]
+        }
+      ],
+      "moment": true
+    },
+    {
+      "id": "your_name_on_the_board",
+      "scene": "rain-window",
+      "tier": "situation",
+      "weight": 2800,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "rush_broke_mine",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "make_them_whole",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} lost money when the rush broke, and gave the servants who had followed the house into it every credit of theirs back."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": "go_out_to_them",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood in the rain under a list of the houses that had lost, and read it with everyone else."
+            }
+          ]
+        },
+        {
+          "id": "have_it_wiped",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "The list outside the Exchange had been washed off by morning. Everyone had copied it."
+            }
+          ]
+        }
+      ],
+      "moment": true
+    },
+    {
+      "id": "nobody_buys_the_ninth_ship",
+      "scene": "unrest",
+      "tier": "situation",
+      "weight": 1500,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "goods_glut",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_ninth",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "rush",
+              "act": "cargo",
+              "n": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought the ninth ship when nobody else would, for what the eighth had fetched."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": "take_the_diggers",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "manpower",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent for three hundred diggers whose works were closing, and found them something else to do."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "let_it_find_its_price",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The works closed one after another. {self.house} had been asked for help with one of them, and had been sorry."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_empty_tanks",
+      "scene": "battle",
+      "tier": "situation",
+      "weight": 1700,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "raider",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "raider",
+              "flag": "went_for_fuel",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "fuel_war",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "fuel_war_on_me",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "sell_them_fuel",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 18
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "raider",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sold {raider.house} fuel for the voyage home. It bought the fuel, and did not go home."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "helium3",
+              "op": "gte",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "say_it_in_the_senate",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "raider",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Senate what a war over the wells would do to the price of what was in them, and was right within the year."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "influence",
+              "op": "gte",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "wait_for_the_price",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "raider",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} kept two envoys waiting in two rooms, and was sorry in both of them."
+            }
+          ]
+        }
+      ],
+      "moment": true
+    },
+    {
+      "id": "they_have_come_for_the_wells",
+      "scene": "battle",
+      "tier": "situation",
+      "weight": 2600,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "raider",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "raider",
+              "flag": "went_for_fuel",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "fuel_war_on_me",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "drain_the_tanks",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": -3
+            },
+            {
+              "type": "readiness",
+              "role": "raider",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "The crews at the wells drained the tanks into the clouds in one night, by {self.name}'s order. The fleet that was coming for them had counted on filling up."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "helium3",
+              "op": "gte",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "offer_a_contract",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": -6
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 20
+            },
+            {
+              "type": "makePeace",
+              "role": "raider"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold {raider.house} the fuel it had declared war for, at the usual price, and the war was over before the ink had dried."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "helium3",
+              "op": "gte",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": "man_the_wells",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 3
+            },
+            {
+              "type": "readiness",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.house} armed the crews at the wells, who had been promised it for years."
+            }
+          ]
+        }
+      ],
+      "moment": true
+    },
+    {
+      "id": "nothing_comes_in",
+      "scene": "unrest",
+      "tier": "situation",
+      "weight": 2000,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "home_shut",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "open_the_stores",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} opened the stores of {self.house} while the lanes were shut, and sold at the prices of the spring."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": "fix_the_price",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} fixed the price of everything in the square. By the evening there was nothing in the square to buy."
+            }
+          ]
+        },
+        {
+          "id": "tell_them_when",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood in an empty market and said that nobody knew when the lanes would open. It was not what the town had wanted, and it was believed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_other_end_of_the_lane",
+      "scene": "coin-piles",
+      "tier": "situation",
+      "weight": 1500,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "trade_gap",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_the_captain",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "rush",
+              "act": "captain",
+              "n": 0
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "house_sends_convoys",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} gave a captain from another region a hold and the money to fill it, and began to trade at the far end of the lanes."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "sell_the_list",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold a list of another region's prices to the merchants, who had not known there was one."
+            }
+          ]
+        },
+        {
+          "id": "over_the_counter",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} went on selling over the counter. The captain finished eating, and went next door."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_glove_from_the_convoy",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 1700,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "convoy_lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ransom_the_crew",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to a drawing of a fish and bought back the crew of the convoy, all but one."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": "arm_the_next",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 6
+            },
+            {
+              "type": "readiness",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.house} paid the families of the convoy's crew, and put guns on the ships that would follow it."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "file_the_receipt",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A receipt signed with a fish was entered in the books of {self.house}, under losses."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_was_in_the_hold",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 1700,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "convoy_taken",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_the_letters_on",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} kept the cargo of a convoy it had taken, and sent on the post."
+            }
+          ]
+        },
+        {
+          "id": "read_them_first",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "Four thousand letters from an enemy's town were read at {self.house}'s seat before any of them was delivered."
+            }
+          ]
+        },
+        {
+          "id": "ask_the_forty",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "manpower",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} offered forty of the enemy's carriers a better wage. Thirty-one took it, and nine asked to be let out at the next port."
+            }
+          ],
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "moment": true
+    }
+  ]
+}
