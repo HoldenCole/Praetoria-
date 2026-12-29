@@ -484,3 +484,5 @@ select.lw-sel option { background: #26111b; color: var(--ink); }
 .lp-it { color: var(--ink); cursor: help; border-bottom: 1px dotted rgba(255, 255, 255,.25); } .lp-row:not(.mine) .lp-it { color: var(--ink-dim); }
 .lp-go { display: grid; gap: .4rem; align-content: start; justify-items: end; white-space: nowrap; }
 @container lw (max-width: 39rem) { .lp-list > i { width: 100%; } }
+/* a law of four choices: its plates are narrower, so the cost, which keeps its word, stands on a line of its own under the marks */
+.laws-win .lw-lad:not(.ro)[style*="--n:4"] .lw-pl:not(.on) .lw-pc { flex: 1 0 100%; justify-content: flex-end; margin-top: .4rem; }

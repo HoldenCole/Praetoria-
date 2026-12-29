@@ -168,7 +168,7 @@
                                         else { <span class="lw-in" title="In force"><Icon Name="check" Tone="dark" Size="13" /></span> }
                                     }
                                     else if (l.CooldownLeft > 0) { <span class="lw-pc lock"><Icon Name="padlock" Tone="ivory" Size="13" /></span> }
-                                    else { <span class="lw-pc @(l.Cost > pool ? "short" : "")"><Icon Name="public-speaker" Tone="ivory" Size="14" />@l.Cost@if (l.Options.Count <= 3) { <i class="fw">influence</i> }</span> }
+                                    else { <span class="lw-pc @(l.Cost > pool ? "short" : "")"><Icon Name="public-speaker" Tone="ivory" Size="14" />@l.Cost<i class="fw">influence</i></span> }
                                 </button>
                                 </span>
                             }
