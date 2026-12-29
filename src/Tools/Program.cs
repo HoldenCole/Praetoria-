@@ -57,6 +57,7 @@ try
         "upstart"  => Scripted.RunUpstart(opts),
         "perf"     => Probes.PerfRun(opts),
         "unlit"    => UnlitProbe.Run(opts, args.Contains("--dark")),
+        "landscape" => LandscapeProbe.Run(opts),
         "survive"  => Probes.Survive(opts),
         "balance"  => Probes.Balance(opts),
         "econ"     => Probes.Econ(opts),
