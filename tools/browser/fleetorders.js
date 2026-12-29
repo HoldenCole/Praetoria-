@@ -48,6 +48,11 @@ require('fs').mkdirSync(shots, { recursive: true });
       await page.evaluate(i => document.querySelector('[data-move="' + i + '"] [data-pick="move-to"] .ui-select-btn')?.click(), id); await page.waitForTimeout(300);
       await page.evaluate(i => document.querySelector('[data-move="' + i + '"] [data-pick="move-to"] .ui-menu button[data-v]')?.click(), id); await page.waitForTimeout(500);
     };
+    // a course into the sky of another nation, without leave to be there, says so before it is sent (docs/PASSAGE.md)
+    const open = () => page.evaluate(i => { const m = document.querySelector('[data-move="' + i + '"] [data-pick="move-to"]'); if (m && !m.querySelector('.ui-menu')) m.querySelector('.ui-select-btn').click(); }, id);
+    await open(); await page.waitForTimeout(300);
+    const abroad = await page.evaluate(i => { const b = document.querySelector('[data-move="' + i + '"] [data-pick="move-to"] button[data-v="the_wardenry"]'); if (b) b.click(); return !!b; }, id); await page.waitForTimeout(700);
+    if (abroad) { const sky = await text('[data-move-sky]'); check(sky.length === 1 && /no leave/.test(sky[0]), "a course into a nation's sky says that there is no leave: " + (sky[0] || 'nothing')); }
     await pickFirst();
     let est = await text('[data-move-estimate]'); check(est.length > 0 && /Readiness \d+ now/.test(est[0]), 'the staff estimate the move: ' + (est[0] || 'nothing'));
     const stop = await page.$('[data-move="' + id + '"] [data-move-stop]'); check(!!stop, 'a destination can be made a stop');
