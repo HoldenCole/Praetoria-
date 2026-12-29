@@ -166,6 +166,7 @@ public static class CourtSystem
         if (house.Position(role) is { } held) return $"the position is filled: let {held.Name} go first";
         if (kin is not { Alive: true } || kin.HouseId != house.Id || kin.Id == head.Id) return "not someone of your house";
         if (kin.Age < DynastySystem.AgeOfMajority) return "not of age";
+        if (Deeds.Away(w, kin) is { } away) return away;
         if (role == Nurse && (kin.Sex != "female" || kin.Age > 45)) return "a wet nurse is a woman of an age to nurse";
         if (kin.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(kin.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return $"{Pronoun.He(kin)} will not serve you";
         if (house.Duties.Any(d => d.HolderId == kin.Id)) return $"{Pronoun.He(kin)} {Pronoun.Verb(kin, "hold", "holds")} a post of the council";

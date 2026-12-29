@@ -34,12 +34,12 @@ public static class CompanyHabits
     public static List<Character> Pupils(World w)
     {
         if (w.Protagonist is not { Alive: true } me) return new(); var list = new List<Character> { me };
-        list.AddRange(w.LivingCharacters().Where(c => c.HouseId == me.HouseId && c.Id != me.Id && c.Age is >= SchoolAge and < Away && (c.MotherId.Length > 0 || c.FatherId.Length > 0) && (c.MotherId == me.Id || c.FatherId == me.Id || c.Age < DynastySystem.AgeOfMajority)).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).Take(6)); return list;
+        list.AddRange(w.LivingCharacters().Where(c => c.HouseId == me.HouseId && c.Id != me.Id && c.Age is >= SchoolAge and < Away && Deeds.Away(w, c) == null && (c.MotherId.Length > 0 || c.FatherId.Length > 0) && (c.MotherId == me.Id || c.FatherId == me.Id || c.Age < DynastySystem.AgeOfMajority)).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).Take(6)); return list;
     }
     /// <summary>Who one of them lives with, how near, and what they are to them.</summary>
     public static List<(Character Who, int Near, string As)> Near(World w, Character c)
     {
-        var list = new List<(Character, int, string)>(); void Put(string id, int n, string how) { if (id != c.Id && w.Char(id) is { Alive: true } x && !list.Any(y => y.Item1.Id == id) && !ChargeSystem.Abroad(w, x)) list.Add((x, n, how)); }
+        var list = new List<(Character, int, string)>(); void Put(string id, int n, string how) { if (id != c.Id && w.Char(id) is { Alive: true } x && !list.Any(y => y.Item1.Id == id) && !ChargeSystem.Abroad(w, x) && Deeds.Away(w, x) == null) list.Add((x, n, how)); }
         if (w.Guest is { } g && g.BesideId == c.Id && g.Leaves.Length == 0) Put(g.PersonId, 4, "your guest");
         if (c.MotherId.Length > 0) Put(c.MotherId, 3, "mother"); if (c.FatherId.Length > 0) Put(c.FatherId, 3, "father");
         if (DynastySystem.Spouse(w, c) is { } sp) Put(sp.Id, 3, sp.Sex == "female" ? "wife" : sp.Sex == "male" ? "husband" : "married"); if (c.MentorId.Length > 0) Put(c.MentorId, 3, "mentor");
@@ -86,7 +86,7 @@ public static class CompanyHabits
         var cat = Deeds.Of(w)?.Content.Traits; if (c.Age < DynastySystem.AgeOfMajority || c.Id == w.ProtagonistId || cat == null || cat.Temperament.Count == 0 || c.NatureTraits.Any(cat.IsTemperament)) return;
         var free = cat.Temperament.Where(t => !Opposites(t.Id).Any(c.NatureTraits.Contains)).ToList(); if (free.Count > 0) c.NatureTraits.Add(free[(int)(Deeds.Hash("temper:" + c.Id + c.Name) % (uint)free.Count)].Id);
     }
-    private static void Clear(World w) { w.Habit = null; foreach (var c in w.Characters.Values) c.Flags.Remove(FromChar); Deeds.Lower(w, Flag); }
+    public static void Clear(World w) { w.Habit = null; foreach (var c in w.Characters.Values) c.Flags.Remove(FromChar); Deeds.Lower(w, Flag); }
 
     /// <summary>A habit of another's becomes theirs: what stands against it goes, and the attributes move with it.</summary>
     private static void Take(World w, Character c, string trait, Character from)

@@ -26,6 +26,8 @@ public static class VastSystem
     public static int YearsLeft(VastWork v) => (5 - v.Stage) * PerStage + PerStage - v.Done;
     public static string StageSays(World w) => w.Vast is { } v && PlanOf(w) is { } p ? p.Stages[Math.Clamp(v.Stage, 1, 5) - 1] : "";
     public static string FeelingSays(int f) => f switch { <= HaltsAt => "most of the Reach wants it stopped", < -10 => "more people are against it than for it", < 15 => "people are divided about it", < 45 => "more people are for it than against it", _ => "most of the Reach wants to see it finished" };
+    /// <summary>Whether the star it stands at is still held by somebody of the Reach: nobody builds in another's sky.</summary>
+    public static bool Held(World w) => w.Vast is { } v && w.PlanetHolder(v.SystemId) is { } id && w.OfTheReach(id) && PolitySystem.InReach(w, id);
     private static bool Mine(World w) => w.Vast is { } v && v.HouseId == w.Protagonist?.HouseId;
 
     public static void Tick(World w)
@@ -38,6 +40,10 @@ public static class VastSystem
         // the Reach changes hands, and so does the work
         bool gone = w.House(v.HouseId) is not { } holder || Economy.HeadOf(w, holder) is not { Alive: true } || !PolitySystem.InReach(w, holder.Id);
         if ((gone || w.Turn - v.Taken >= HandYears) && Deeds.Chair(w) is { } chair && chair.Id != v.HouseId && (gone || v.HouseId != mine.Id)) { Hand(w, v, chair); Deeds.Mark(w, "stirs_vast_hands"); }
+        bool held = Held(w); if (v.State == "building" && !held)
+        {
+            v.State = "halted"; v.Halted = w.Turn; v.Log.Add($"Year {w.Turn}: the star was lost, and the work with it."); Deeds.LowerAll(w, "stirs_vast"); string at = g.System(v.SystemId)?.Name ?? ""; w.Log($"{at} was no longer the Reach's, and the crews on {Counted.Mid(plan.Name)} came away in what they had on."); w.Tell("warn", $"The work on {Counted.Mid(plan.Name)} has stopped: {at} is not the Reach's now", "galaxy:" + v.SystemId); return;
+        }
         if (v.State == "building")
         {
             if (Mine(w)) v.Given += Keep;
@@ -50,7 +56,7 @@ public static class VastSystem
         else
         {
             v.Feeling += 3;
-            if (v.Feeling > GoesOnAt) { v.State = "building"; v.Log.Add($"Year {w.Turn}: the gate was unlocked."); w.Log($"The work on {Counted.Mid(plan.Name)} began again. It took them a month to find who had the key."); w.Tell("note", $"The work on {Counted.Mid(plan.Name)} goes on", "galaxy:" + v.SystemId); Deeds.LowerAll(w, "stirs_vast"); }
+            if (v.Feeling > GoesOnAt && held) { v.State = "building"; v.Log.Add($"Year {w.Turn}: the gate was unlocked."); w.Log($"The work on {Counted.Mid(plan.Name)} began again. It took them a month to find who had the key."); w.Tell("note", $"The work on {Counted.Mid(plan.Name)} goes on", "galaxy:" + v.SystemId); Deeds.LowerAll(w, "stirs_vast"); }
             else if (w.Turn - v.Halted >= RuinAfter) { v.State = "ruin"; v.Log.Add($"Year {w.Turn}: the last crane fell."); w.Log($"The last of the cranes at {g.System(v.SystemId)?.Name} fell down in the night. Nobody spoke again of finishing {Counted.Mid(plan.Name)}. On a clear evening one could see it from four worlds."); w.Tell("bad", $"{plan.Name} will not be finished", "galaxy:" + v.SystemId); Deeds.LowerAll(w, "stirs_vast"); Deeds.Mark(w, "stirs_vast_ruin"); if (Mine(w)) LegitimacyBook.Move(w, mine, -5, LegitimacyBook.Works, $"Left {Counted.Mid(plan.Name)} unfinished"); }
         }
     }
@@ -74,16 +80,16 @@ public static class VastSystem
     public static IEnumerable<(string Source, Resources Delta)> Lines(World w, string houseId) 
     {
         if (w.Vast is not { } v || v.HouseId != houseId || PlanOf(w) is not { } p) yield break;
-        if (v.State == "done") yield return (p.Name, p.Yield.Clone()); else if (v.State == "building" && houseId == w.Protagonist?.HouseId) yield return ($"the year's work on {Counted.Mid(p.Name)}", new Resources { Credits = -Keep });
+        if (v.State == "done" && Held(w)) yield return (p.Name, p.Yield.Clone()); else if (v.State == "building" && houseId == w.Protagonist?.HouseId) yield return ($"the year's work on {Counted.Mid(p.Name)}", new Resources { Credits = -Keep });
     }
 
     public static Doing? Deed(World w, string act, string target)
     {
-        if (w.Vast is not { } v || PlanOf(w) is not { } plan || Deeds.Mine(w) is not { } house || v.State is "done" or "ruin") return null; string name = Counted.Mid(plan.Name); var against = w.Char(v.AgainstId); string? twice = v.Acted == w.Turn && w.Turn > 0 ? "you have had your say about it this year" : null;
+        if (w.Vast is not { } v || PlanOf(w) is not { } plan || Deeds.Mine(w) is not { } house || v.State is "done" or "ruin") return null; string name = Counted.Mid(plan.Name); var against = w.Char(v.AgainstId); string? twice = !Held(w) ? $"{w.Galaxy?.System(v.SystemId)?.Name} is not the Reach's now, and nobody can build there" : v.Acted == w.Turn && w.Turn > 0 ? "you have had your say about it this year" : null;
         void Done(int by) { v.Acted = w.Turn; v.Feeling = Math.Clamp(v.Feeling + by, -100, 100); Deeds.LowerAll(w, "stirs_vast"); }
         switch (act)
         {
-            case "pay": return new Doing { Label = "Pay towards it", Icon = "coins-pile", Credits = PayCost, Words = $"the Reach warms to it by {PayWarms}{(v.State == "building" ? ", and a year is saved" : "")}", Chip = $"+{PayWarms} for it", Said = $"pay towards {name}", No = twice,
+            case "pay": return new Doing { Label = "Pay towards it", Icon = "coins-pile", Credits = PayCost, Words = $"the Reach warms to it by {PayWarms}{(v.State == "building" && v.Done < PerStage - 1 ? ", and a year is saved" : "")}", Chip = $"+{PayWarms} for it", Said = $"pay towards {name}", No = twice,
                     Act = () => { v.Given += PayCost; if (v.State == "building" && v.Done < PerStage - 1) v.Done++; Done(PayWarms); if (against != null) RegardBook.Move(w, against.Id, w.ProtagonistId, -10, RegardBook.Office); w.Log($"{house.Name} paid {Money.Credits(PayCost)} towards {name}."); } };
             case "against": return new Doing { Label = $"Stand with {Deeds.First(against)}", Icon = "public-speaker", Good = false, Influence = 1, Words = $"the Reach cools to it by 15; at {Counted.Signed(HaltsAt)} the work stops", Chip = "−15 against it", Said = $"speak against {name}", No = twice ?? (Mine(w) ? "it is yours: you would be speaking against yourself" : null),
                     Act = () => { Done(-15); if (against != null) RegardBook.Move(w, against.Id, w.ProtagonistId, 15, RegardBook.Office); if (w.House(v.HouseId) is { } h && Economy.HeadOf(w, h) is { } head) RegardBook.Move(w, head.Id, w.ProtagonistId, -10, RegardBook.Office); w.Log($"{house.Name} stood with {against?.Name}, and said that {name} should stop."); } };
@@ -92,7 +98,7 @@ public static class VastSystem
             case "take":
                 if (Mine(w)) return null; bool chair = Deeds.InTheChair(w);
                 return new Doing { Label = "Take it on yourself", Icon = "castle", Influence = 3, Credits = TakeCost, Words = $"it is your house's, with its cost of {Money.Credits(Keep)} a year, and what it brings when it is finished", Chip = "It is yours", Said = $"take on {name}",
-                    No = !chair && v.State != "halted" ? $"{w.House(v.HouseId)?.Name} has it, and will not give it up while the work goes on" : null, Act = () => { Hand(w, v, house); v.Given += TakeCost; Done(10); LegitimacyBook.Move(w, house, 2, LegitimacyBook.Works, $"Took on {name}"); } };
+                    No = !Held(w) ? twice : !chair && v.State != "halted" ? $"{w.House(v.HouseId)?.Name} has it, and will not give it up while the work goes on" : null, Act = () => { Hand(w, v, house); v.Given += TakeCost; Done(10); LegitimacyBook.Move(w, house, 2, LegitimacyBook.Works, $"Took on {name}"); } };
             case "leave": return new Doing { Label = "Let them argue", Icon = "hourglass", Good = false, Words = "nothing is said for your house", Chip = "Nothing said", Said = "let them argue", Act = () => Deeds.LowerAll(w, "stirs_vast") };
         }
         return null;

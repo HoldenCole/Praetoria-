@@ -87,8 +87,8 @@ public sealed class ChargeSystem
         !Abroad(w, c) ? null : (you ? "you are" : c!.Name + " is") + " in exile " + WhereSays(ExileOf(w, c!.Id)) + " until the Senate votes " + (you ? "you" : Pronoun.Him(c!)) + " home";
     /// <summary>A command laid down at a court's order bars another until this year (as the Senate's recall does, <see cref="CaesarSystem.BarredKey"/>).</summary>
     public static string CourtBarKey(string characterId) => "court_no_command:" + characterId;
-    /// <summary>Why this person may hold no command now, or null: they are in exile, or a court had them lay one down.</summary>
-    public static string? NoCommandSays(World w, Character? c, bool you = false) => AbroadSays(w, c, you)
+    /// <summary>Why this person may hold no command now, or null: they are in exile, or far away on other business (<see cref="Deeds.Away"/>), or a court had them lay one down.</summary>
+    public static string? NoCommandSays(World w, Character? c, bool you = false) => AbroadSays(w, c, you) ?? Deeds.Away(w, c)
         ?? (c != null && w.Counter(CourtBarKey(c.Id)) > w.Turn ? $"a court had {(you ? "you" : c.Name)} lay a command down, and {(you ? "you" : c.Name)} may hold none until year {w.Counter(CourtBarKey(c.Id))}" : null);
     /// <summary>Is the head of this house abroad? Then the house moves nothing in the Senate but its exile's return.</summary>
     public static bool HeadAbroad(World w, House? h) => h != null && Abroad(w, Economy.HeadOf(w, h));

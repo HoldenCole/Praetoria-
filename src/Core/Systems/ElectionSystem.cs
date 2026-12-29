@@ -305,7 +305,8 @@ public static class ElectionSystem
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("stands_for_consul:") || f.StartsWith(OfficeSystem.SuffectPrefix, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f);   // a chair a suffect was owed is filled by the count
         OrderSystem.SweepCanvass(w);
         w.WorldCounters["elections"] = w.Counter("elections") + 1; w.WorldFlags.Add("election_held"); w.WorldCounters["mark:election_held"] = w.Turn;   // marked, so the year's reports of it come in its year (docs/events/votes.md)
-        w.Log($"The Senate elected its consuls: {string.Join(", ", winners.Select((kv, i) => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value}) as {consuls[Math.Min(i, consuls.Count - 1)].Name}"))}.{(nominees.Count > winners.Count ? " Also standing: " + string.Join(", ", tally.Where(kv => winners.All(x => x.Key != kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value})")) + "." : "")}");
+        if (winners.Count == 0) w.Log("The Senate sat to elect its consuls, and nobody was standing whom it could elect.");
+        else w.Log($"The Senate elected its consuls: {string.Join(", ", winners.Select((kv, i) => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value}) as {consuls[Math.Min(i, consuls.Count - 1)].Name}"))}.{(nominees.Count > winners.Count ? " Also standing: " + string.Join(", ", tally.Where(kv => winners.All(x => x.Key != kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value})")) + "." : "")}");
     }
 
     // ---------------- the suffect consul (persona playtest, round 2, D-02) ----------------

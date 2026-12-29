@@ -439,7 +439,7 @@ public sealed class CaesarSystem
             if (f.AdmiralId == g.Id && f.Devotion >= DevotedAt) f.Loyalty = Math.Max(f.Loyalty, 85);
             else f.Loyalty = Math.Max(0, f.Loyalty - 15);
         }
-        w.Log($"{g.Name} of {house.Name} CROSSED THE LINE. {cause} The fleets that were {g.Name}'s turned toward {w.Galaxy?.System(w.Galaxy.Capital)?.Name ?? "the capital"}.");
+        w.Log($"{g.Name} of {house.Name} CROSSED THE LINE. {(cause.Length > 0 ? cause + " " : "")}The fleets that were {g.Name}'s turned toward {w.Galaxy?.System(w.Galaxy.Capital)?.Name ?? "the capital"}.");
         foreach (var (id, side) in Sides(w, house, g)) cw.Declared[id] = side;
         List<string> Strongest(string side, int take) => cw.Declared.Where(kv => kv.Value == side && FleetSystem.StrengthOf(w, kv.Key) > 0)
             .OrderByDescending(kv => FleetSystem.StrengthOf(w, kv.Key)).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(take).Select(kv => kv.Key).ToList();

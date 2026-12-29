@@ -720,7 +720,7 @@ public static class ProvinceSystem
         foreach (var (sender, idx) in groups)
         {
             string senderId = sender.Id, id = LevyPrefix + Target(planet.Id, idx[0]); var over = w.House(planet.OwnerId);
-            var officer = w.Characters.Values.Where(c => c.HouseId == senderId && c.Alive && c.Age >= 18 && c.Id != Economy.HeadOf(w, sender)?.Id && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !CaesarSystem.Barred(w, c) && !FleetSystem.Captive(c))   // not one in exile, barred from command, or a prisoner of war
+            var officer = w.Characters.Values.Where(c => c.HouseId == senderId && c.Alive && c.Age >= 18 && c.Id != Economy.HeadOf(w, sender)?.Id && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !CaesarSystem.Barred(w, c) && ChargeSystem.NoCommandSays(w, c) == null && !FleetSystem.Captive(c))   // not one in exile or far away, barred from command, or a prisoner of war
                 .OrderByDescending(c => c.Skill("tactics") + c.Skill("leadership")).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             string of = sender.Name.StartsWith("House ", StringComparison.Ordinal) ? sender.Name[6..] : sender.Name;
             int hulls = idx.Sum(i => rules.LevySquadron * Math.Max(1, planet.Provinces[i].Level));

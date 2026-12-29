@@ -37,7 +37,8 @@ public static class TownSystem
     public static void Tick(World w)
     {
         if (w.Galaxy is not { } g || w.Unlit == null) return; var mine = Deeds.Mine(w); if (mine == null) return;
-        w.Towns.RemoveAll(t => g.System(t.SystemId) == null || w.PlanetOf(t.SystemId) != null || !NationSystem.Wild(w, t.SystemId));
+        // a world that somebody holds stands where it was (a colony takes it in as it is planted: Joined); a nation come to live near by does not unmake a town
+        foreach (var t in w.Towns.Where(t => g.System(t.SystemId) == null || w.PlanetOf(t.SystemId) != null).ToList()) { if (w.PlanetOf(t.SystemId) is { } over) Joined(w, t, over, false); else w.Towns.Remove(t); }
         if (w.Counter("town_first") == 0) { w.WorldCounters["town_first"] = w.Turn; for (int i = 0; i < Seeds; i++) if (Found(w) is { } s) { s.Since = s.StageSince = w.Turn - 2 * i - 1; s.People += 2 * i; } }
         else if (w.Towns.Count < Most && w.Turn - w.Counter("town_last") >= NewEvery && Found(w) is { } n && Known(w, n)) w.Log($"Somebody had lit a stove at {g.System(n.SystemId)!.Name}. It was a camp of {People(n).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}, it lived by {n.Trade}, and it called itself {n.Name}.");
         foreach (var t in w.Towns)
@@ -58,7 +59,7 @@ public static class TownSystem
     {
         var g = w.Galaxy!; var used = w.Towns.Select(t => t.SystemId).ToHashSet(); var names = w.Towns.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
         // where somebody could have got to, and it could be heard of: a star of the wilds on the house's charts, not next door to a settled one
-        var at = NationSystem.Wilds(w).Where(s => !used.Contains(s) && w.PlanetOf(s) == null && !UnlitSystem.IsDark(w, s) && UnlitSystem.PlaceAt(w, s) == null).OrderBy(s => g.Neighbors(s).Any(used.Contains) ? 1 : 0).ThenBy(s => Deeds.Hash(Deeds.Salt(w) + "town" + s)).FirstOrDefault();
+        var at = NationSystem.Wilds(w).Where(s => !used.Contains(s) && w.PlanetOf(s) == null && s != w.Picket?.SystemId && !UnlitSystem.IsDark(w, s) && UnlitSystem.PlaceAt(w, s) == null).OrderBy(s => g.Neighbors(s).Any(used.Contains) ? 1 : 0).ThenBy(s => Deeds.Hash(Deeds.Salt(w) + "town" + s)).FirstOrDefault();
         var p = Places.Where(p => !names.Contains(p.Name) && w.Counter("town_had:" + p.Name) == 0).OrderBy(p => Deeds.Hash(Deeds.Salt(w) + p.Name)).FirstOrDefault(); if (at == null || p.Name == null) return null;
         int n = w.Counter("towns") + 1; w.WorldCounters["towns"] = n; w.WorldCounters["town_last"] = w.Turn; w.WorldCounters["town_had:" + p.Name] = 1; var t = new Town { Id = "town_" + n, SystemId = at, Name = p.Name, Trade = p.Trade, People = 4 + (int)(Deeds.Hash(at) % 6), Since = w.Turn, StageSince = w.Turn }; w.Towns.Add(t); return t;
     }
@@ -110,7 +111,13 @@ public static class TownSystem
     /// <summary>A town that has asked to come in, or been asked: it is a world of the house from that day, under its own name.</summary>
     private static Holding? BringIn(World w, Town t, House by)
     {
-        var cat = Deeds.Of(w)?.Content.Holdings; if (cat == null) return null; var h = SystemWorks.Settle(w, cat, by, t.SystemId); if (h == null) return null; h.Name = t.Name; h.Prosperity = 50; w.Towns.Remove(t); return h;
+        var cat = Deeds.Of(w)?.Content.Holdings; if (cat == null) return null; var h = SystemWorks.Settle(w, cat, by, t.SystemId, asked: true); if (h != null) ProvinceSystem.Seed(w, cat); return h;
+    }
+    /// <summary>A town is part of a world that somebody holds: the world has its name, and what it paid in trade and in tribute is paid no more. Unless they asked for it, it is told.</summary>
+    public static void Joined(World w, Town t, Holding h, bool asked)
+    {
+        w.Towns.Remove(t); if (h.Name.EndsWith(" Colony", StringComparison.Ordinal)) h.Name = t.Name; h.Prosperity = Math.Max(h.Prosperity, 50); if (asked || !Known(w, t)) return; bool ours = h.OwnerId == w.Protagonist?.HouseId; string by = w.House(h.OwnerId)?.Name ?? "Somebody";
+        w.Log($"{by} planted its flag at {w.Galaxy?.System(t.SystemId)?.Name}, where {t.Name} had been getting on without one. {t.Name} was part of a world of {by}'s from that day, and was not asked."); w.Tell(ours ? "good" : "warn", $"{t.Name}, in the far country, is part of a world of {(ours ? "yours" : by + "'s")} now{(t.Trades && !ours ? ", and your trade with it is over" : "")}", "galaxy:" + t.SystemId);
     }
 
     public static Doing? Deed(World w, string act, string target)

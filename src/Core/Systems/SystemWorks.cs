@@ -550,7 +550,7 @@ public static class SystemWorks
     }
 
     /// <summary>The colony lands: the system's world is a holding of the house, small and loyal, governed by its head.</summary>
-    public static Holding? Settle(World w, HoldingCatalog cat, House house, string systemId)
+    public static Holding? Settle(World w, HoldingCatalog cat, House house, string systemId, bool asked = false)
     {
         var g = w.Galaxy; var sys = g?.System(systemId); if (g == null || sys == null || w.PlanetOf(systemId) != null) return null;
         string spec = sys.PlanetClass == Body.Belt && cat.Spec("mining_belt") != null ? "mining_belt" : cat.Colony.Specialization; if (cat.Spec(spec) == null) spec = cat.Specs.OrderBy(s => s.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? spec;
@@ -559,7 +559,8 @@ public static class SystemWorks
         var h = new Holding { Id = id, OwnerId = house.Id, Name = $"{bare} Colony", Specialization = spec, SystemId = systemId, Population = cat.Colony.Population, Culture = house.Culture, GovernorId = Economy.HeadOf(w, house)?.Id ?? "", Prosperity = 40 };
         w.Holdings[id] = h; w.HoldingsChanged(); w.Development[systemId] = Math.Min(cat.Rules.DevSeed, DevelopmentCeiling(w, cat, systemId));
         w.WorldCounters[ColoniesCounter] = w.Counter(ColoniesCounter) + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add(ColonyFlag);
-        w.Log($"{house.Name} planted a colony at {sys.Name}: a world nobody held was held.");
+        // people may have been living there already (docs/STIRRINGS.md, "The far country wakes up")
+        if (w.Towns.FirstOrDefault(t => t.SystemId == systemId) is { } town) TownSystem.Joined(w, town, h, asked); else w.Log($"{house.Name} planted a colony at {sys.Name}: a world nobody held was held.");
         MapMarks.Add(w, MapMarks.Colony, systemId, MapMarks.Sometime(w, systemId), house.Id, "", $"{house.Name} plants a colony at {sys.Name}");
         return h;
     }

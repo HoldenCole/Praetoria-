@@ -65,6 +65,7 @@ try
         "navies"   => NavyProbe.Run(opts),
         "laws"     => LawsProbe.Run(opts),
         "stirrings" => StirringsProbe.Run(opts),
+        "stirsoak" => StirSoak.Run(opts),
         "edicts"   => EdictsProbe.Run(opts),
         "caesar"   => Probes.Caesar(opts),
         "charges"  => ChargeProbe.Run(opts),

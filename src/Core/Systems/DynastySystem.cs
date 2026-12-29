@@ -642,6 +642,7 @@ public sealed class DynastySystem
         InheritedRegard.Pass(world, previous, heir);   // the old head's friends and enemies come with the house (docs/LIFE.md)
         DisownSystem.SeatPassed(world, previous, heir);   // a child struck out with no cause may sue that the will was undutiful (docs/HOUSEHOLD.md)
         ServiceSystem.SeatPassed(world, previous);   // what was asked of the old head by name is not put to the heir (docs/MILITARY.md)
+        Deeds.NewHead(world, heir);   // a habit half caught, a meeting agreed to, a post at the edge of the dark: the old head's, or no head's (docs/STIRRINGS.md)
         Vacancies.HandedOver(world, heir);   // a head holds no seat of the council and no place at court: the heir's lapse, for whoever is named
     }
 

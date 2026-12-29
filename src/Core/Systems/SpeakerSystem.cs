@@ -38,7 +38,14 @@ public static class SpeakerSystem
             if (at == null) return; at.Since = w.Turn; w.Speaker = at; Send(w, at); Next(w, at); Deeds.Mark(w, "stirs_speaker_comes");
             w.Log($"{Counted.Cap(Deeds.List(Worlds(w, at).Take(4).Select(h => h.Name)))} put their names to one letter, and sent {Person(w)!.Name} to the capital with it, to speak for all of {RegionName(w, at)}."); w.Tell("note", $"{RegionName(w, at)} has sent somebody to speak for it", "senate:chamber"); return;
         }
-        var sp = w.Speaker; if (Person(w) == null) { Send(w, sp); w.Log($"{Counted.Cap(RegionName(w, sp))} sent {Person(w)!.Name} to speak for it, in place of the last."); }
+        var sp = w.Speaker;
+        if (Worlds(w, sp).Count == 0)   // the region has gone out of the Reach, or been taken from it: there is nobody left to speak for
+        {
+            w.Log($"{Person(w)?.Name ?? "Whoever spoke for it"} was called home to {RegionName(w, sp)}, which had no world left in the Reach to be spoken for. {Counted.Cap(RegionName(w, sp))}'s seat was carried out of the chamber the same day."); w.Tell("note", $"Nobody speaks for {RegionName(w, sp)} any longer: it has no world left in the Reach", "senate:chamber");
+            foreach (var x in w.Characters.Values) x.Flags.Remove(SpeakerChar); Deeds.LowerAll(w, "stirs_speaker"); w.Speaker = null; return;
+        }
+        if (sp.SeatWith.Length > 0 && (w.House(sp.SeatWith) == null || !PolitySystem.InReach(w, sp.SeatWith))) sp.SeatWith = Deeds.Chair(w)?.Id ?? "";
+        if (Person(w) == null) { Send(w, sp); w.Log($"{Counted.Cap(RegionName(w, sp))} sent {Person(w)!.Name} to speak for it, in place of the last."); }
         if (sp.Promised > 0 && w.Turn > sp.Promised)
         {
             sp.Promised = 0; sp.Regard = Math.Max(0, sp.Regard - 25); LegitimacyBook.Move(w, mine, -3, LegitimacyBook.Land, $"A promise to {RegionName(w, sp)}, not kept"); w.Log($"{Person(w)!.Name} stood up in the public gallery and read out a promise of {mine.Name}'s, with the date."); Deeds.LowerAll(w, "stirs_speaker"); Deeds.Mark(w, "stirs_speaker_broken"); return;
@@ -48,7 +55,7 @@ public static class SpeakerSystem
         {
             if (sp.Promised > 0 || w.Turn - sp.AskedIn < 2) return;
             // nobody has answered: the one who leads the Reach does, by its own lights, and says no as often as yes
-            if (Deeds.Chair(w) is { } chair && chair.Id != mine.Id) { if (Deeds.Roll(w, "chair_answers") % 2 == 0) Give(w, sp, chair, false); else No(w, sp, null); } else No(w, sp, mine);
+            if (Deeds.Chair(w) is { } chair && chair.Id != mine.Id) { if (Deeds.Roll(w, "chair_answers") % 2 == 0) Give(w, sp, chair, false); else No(w, sp, null); } else No(w, sp, Deeds.InTheChair(w) ? mine : null);
         }
         else if (w.Turn - sp.AskedIn >= Every && Asks.Any(a => !sp.Got.Contains(a))) { Next(w, sp); Deeds.Mark(w, "stirs_speaker_asks:" + sp.Ask); }
     }
@@ -75,6 +82,7 @@ public static class SpeakerSystem
     }
     private static void No(World w, Speaker s, House? by)
     {
+        if (by != null && by.Id == w.Protagonist?.HouseId && s.Promised > 0) { s.Regard = Math.Max(0, s.Regard - 13); LegitimacyBook.Move(w, by, -3, LegitimacyBook.Land, $"Took back a promise to {RegionName(w, s)}"); }   // no cheaper than letting it lapse
         string ask = s.Ask; s.Ask = ""; s.AskedIn = w.Turn; s.Promised = 0; s.Refused++; var region = RegionSystem.StateOf(w, s.RegionId); region.Allegiance = Math.Max(0, region.Allegiance - 6); if (by != null && by.Id == w.Protagonist?.HouseId) s.Regard = Math.Max(0, s.Regard - 12);
         w.Log($"{Counted.Cap(RegionName(w, s))} asked for {GotSays(ask)}, and was told {(by == null ? "that it would be looked into" : "no")}."); Deeds.LowerAll(w, "stirs_speaker");
         if (s.Refused < Patience || s.Shut) return;
@@ -96,7 +104,7 @@ public static class SpeakerSystem
                     No = none ?? (w.Counter("speaker_spoke") == w.Turn && w.Turn > 0 ? "you have spoken for them this year" : null), Act = () => { w.WorldCounters["speaker_spoke"] = w.Turn; if (Deeds.Roll(w, "speak" + s.Ask) % 100 < chance) Give(w, s, house, true); else { s.Regard = Math.Min(100, s.Regard + 8); s.AskedIn = w.Turn; Deeds.LowerAll(w, "stirs_speaker"); w.Log($"{house.Name} spoke for {where} in the Senate, and the Senate listened, and then had lunch."); } } };
             case "promise": return new Doing { Label = "Promise it, and mean it", Icon = "tied-scroll", Words = $"they think the better of you by 10; if they have not got it by the end of year {w.Turn + Promise}, 3 legitimacy and 25 of that is lost", Chip = $"By year {w.Turn + Promise}", Said = $"promise {where} what it asks",
                     No = none ?? (s.Promised > 0 ? $"you have promised it already, by year {s.Promised}" : null), Act = () => { s.Promised = w.Turn + Promise; s.Regard = Math.Min(100, s.Regard + 10); Deeds.LowerAll(w, "stirs_speaker"); w.Log($"{house.Name} promised {where} {ask}. {c.Name} wrote down the date."); } };
-            case "refuse": return new Doing { Label = "Tell them no", Icon = "padlock", Good = false, Words = $"6 allegiance lost in {where}, and they think the less of you by 12{(s.Refused + 1 >= Patience && !s.Shut ? "; they have been told so twice, and will shut their doors" : "")}", Chip = "−6 allegiance", Said = $"tell {where} no", No = none, Act = () => No(w, s, house) };
+            case "refuse": return new Doing { Label = "Tell them no", Icon = "padlock", Good = false, Words = $"6 allegiance lost in {where}, and they think the less of you by {(s.Promised > 0 ? "25, and 3 legitimacy with it, because you promised" : "12")}{(s.Refused + 1 >= Patience && !s.Shut ? "; they have been told so twice, and will shut their doors" : "")}", Chip = "−6 allegiance", Said = $"tell {where} no", No = none, Act = () => No(w, s, house) };
             case "dine": return new Doing { Label = $"Have {Deeds.First(c)} to dinner", Icon = "wooden-chair", Influence = 1, Words = "they think the better of you by 6", Chip = "+6 regard", Said = $"have {Deeds.First(c)} to dinner", No = w.Counter("speaker_dined") is > 0 and var d && w.Turn - d < 2 ? "you have dined together very lately" : null,
                     Act = () => { w.WorldCounters["speaker_dined"] = w.Turn; s.Regard = Math.Min(100, s.Regard + 6); RegardBook.Move(w, c.Id, w.ProtagonistId, 5, RegardBook.Visit); w.Log($"{c.Name} dined with {house.Name}, and ate everything, and talked about home."); } };
         }

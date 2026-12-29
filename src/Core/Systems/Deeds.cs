@@ -65,7 +65,7 @@ public static class Deeds
     {
         if (w.InAcademy || w.Protagonist is not { Alive: true }) return;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith(MomentPrefix, StringComparison.Ordinal)).ToList()) if (w.Counter(ToldKey + f) > 0 || w.Turn - w.Counter("mark:" + f) >= Keeps) Lower(w, f);
-        GuestSystem.Tick(w); HunterSystem.Tick(w); TownSystem.Tick(w); PicketSystem.Tick(w); BerthSystem.BeginYear(w); WorldKinds.Tick(w); HallSystem.Tick(w); SpeakerSystem.Tick(w); VastSystem.Tick(w);
+        MurmurSystem.Tidy(w); GuestSystem.Tick(w); HunterSystem.Tick(w); TownSystem.Tick(w); PicketSystem.Tick(w); BerthSystem.BeginYear(w); WorldKinds.Tick(w); HallSystem.Tick(w); SpeakerSystem.Tick(w); VastSystem.Tick(w);
     }
     public static void End(World w)
     {
@@ -109,6 +109,22 @@ public static class Deeds
         w.Characters[id] = c; w.Pools[id] = ActionPools.ForNpc(); c.Flags.Add(MadeChar); if (flag.Length > 0) c.Flags.Add(flag); return c;
     }
     private static readonly string[] Surnames = { "Hask", "Orrendale", "Vey", "Tamber", "Colquin", "Drace", "Marl", "Sevrin", "Ostry", "Pellow", "Garrane", "Ibbet", "Corvane", "Lusk", "Thane", "Wex", "Ardry", "Moss", "Keld", "Farrow", "Jessamy", "Rook" };
+    /// <summary>Where one of the house is, when they are nowhere near it: keeping the far station, or with a company of honour. Whoever is away holds no post here, stands for nothing and sits at nobody's table; the
+    /// refusals of the older posts all ask this. Null for anybody at home.</summary>
+    public static string? Away(World w, Character? c, bool you = false)
+    {
+        if (c == null) return null; if (PicketSystem.Serves(w, c)) return $"{c.Name} is away, keeping {Counted.Mid(w.Picket!.Name)}";
+        return w.Halls.FirstOrDefault(h => h.PupilId == c.Id) is { } hall ? $"{c.Name} is away with {Counted.Mid(HallSystem.OrderOf(hall.Id)!.Name)} until year {hall.PupilSince + HallSystem.Term}" : null;
+    }
+    /// <summary>Whether nothing holds somebody where they are: no fleet, no world, no seat of the council or the court, no office, no command by service or laid down for a triumph, and at home and at liberty. Who may be sent away is asked of these.</summary>
+    public static bool Free(World w, Character c) => Away(w, c) == null && !ChargeSystem.Abroad(w, c) && !FleetSystem.Captive(c) && !c.Flags.Contains(DynastySystem.HiddenFlag) && TriumphSystem.HomeRefusal(w, c) == null && !TriumphSystem.StandingHome(w, c) && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id || f.CaptainId == c.Id)
+        && !w.Holdings.Values.Any(h => h.GovernorId == c.Id) && !w.Magistrates.Any(m => m.CharacterId == c.Id) && !w.Offices.Any(m => m.CharacterId == c.Id) && !w.Service.Any(s => s.CommanderId == c.Id)
+        && (w.House(c.HouseId) is not { } h || !h.Duties.Any(d => d.HolderId == c.Id) && !h.Court.Any(r => r.KinId == c.Id));
+    /// <summary>The seat has passed (<see cref="DynastySystem.HandOver"/>): what was the old head's own goes with them, and a new head who was far away comes home to be it.</summary>
+    public static void NewHead(World w, Character heir)
+    {
+        CompanyHabits.Clear(w); HunterSystem.NoDuel(w); PicketSystem.Recall(w, heir); HallSystem.Recall(w, heir); if (w.Guest is { } g) g.BesideId = heir.Id;
+    }
     public static House? Mine(World w) => w.Protagonist is { } p ? w.House(p.HouseId) : null;
     public static IEnumerable<House> Reach(World w) => w.Houses.Values.Where(h => w.OfTheReach(h.Id) && PolitySystem.InReach(w, h.Id) && Economy.HeadOf(w, h) is { Alive: true } && w.HoldingsOf(h.Id).Any()).OrderBy(h => h.Id, StringComparer.Ordinal);
     /// <summary>The house at the head of the Reach: the throne's, the senior consul's, or the capital's holder.</summary>

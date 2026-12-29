@@ -82,6 +82,7 @@ public sealed class ProposeMarriageCommand : ICommand
         if (actor?.Alive != true || s?.Alive != true || t?.Alive != true) return "no such person";
         if (s.HouseId != actor.HouseId) return "not of your house";
         if (DynastySystem.AreKin(w, s, t)) return "too close in blood";
+        if (s.HouseId.Length == 0 || t.HouseId.Length == 0) return "of no house, and not to be asked for through one";   // a guest, a hired captain, the master of a hall (Deeds.Make)
         if (s.Id == t.Id || s.HouseId == t.HouseId) return "too close";
         if (s.Age < DynastySystem.AgeOfMajority || t.Age < DynastySystem.AgeOfMajority) return "too young";
         if (s.Sex == "" || t.Sex == "" || s.Sex == t.Sex) return "no heirs could come of it";

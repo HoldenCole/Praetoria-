@@ -35,18 +35,19 @@ public static class PicketSystem
         if (w.Unlit == null || w.Galaxy is not { } g || Deeds.Mine(w) is not { } mine) return;
         if (w.Picket == null) { if (w.Turn < First) return; Open(w); if (w.Picket == null) return; }
         var p = w.Picket; if (p.State == "dark") return; var k = Keeper(w);
+        if (k != null && k.HouseId.Length > 0 && (k.HouseId != mine.Id || k.Id == w.ProtagonistId || ChargeSystem.Abroad(w, k))) { Home(w, p, k, $"{k.Name} left {Counted.Mid(p.Name)} to whoever was sent next, having other business now."); k = Keeper(w); }
         if (k == null || k.HouseId.Length > 0 && w.House(k.HouseId) == null) { if (p.KeeperId.Length > 0) p.Log.Add($"Year {w.Turn}: the keeper died, and the clerk wrote it down."); k = Post(w, p); }
         p.Crew = Math.Max(5, p.Crew - CrewFalls); p.Stores = Math.Max(0, p.Stores - StoresFall);
         if (Ours(w))
         {
             if ((w.Turn - p.KeeperSince) % 2 == 0) k.Skills["discipline"] = Math.Min(10, k.Skill("discipline") + 1);
-            if (w.Turn - p.KeeperSince >= Term) { Home(w, p, k, $"{k.Name} had served {Counted.Of(Term, "year")} at {p.Name}, and was sent home, thinner, with a habit of listening before speaking."); Deeds.Mark(w, HomeFlag); k.Flags.Add(KeeperChar); return; }
+            if (w.Turn - p.KeeperSince >= Term) { Home(w, p, k, $"{k.Name} had served {Counted.Of(Term, "year")} at {p.Name}, and was sent home, thinner, with a habit of listening before speaking."); Named(w, k); Deeds.Mark(w, HomeFlag); return; }
         }
         // somebody who leads the Reach remembers it, now and then
         else if (p.Stores < 25 && Deeds.Roll(w, "picket_sent") % 4 == 0) { p.Stores += 20; p.Log.Add($"Year {w.Turn}: a ship came, with half of what was asked for."); }
         if (w.Turn >= p.Due) { Night(w, p, k, mine); return; }
-        if (w.Turn == p.Due - 1 && !p.Warned) { p.Warned = true; p.Log.Add($"Year {w.Turn}: the lamp flickers, and there is singing in the hull. Wrote to everybody."); Deeds.LowerAll(w, "stirs_picket"); Deeds.Mark(w, WarnFlag); w.Tell("warn", $"The keeper of {p.Name} writes that something is coming in from the dark", "galaxy:" + p.SystemId); return; }
-        if (w.Turn - p.Acted >= 6 && p.Due - w.Turn > 1 && !Ours(w) && Strength(w) < 60 && w.Turn - w.Counter("picket_asked") >= 6) { w.WorldCounters["picket_asked"] = w.Turn; Deeds.Mark(w, AskedFlag); }
+        if (w.Turn == p.Due - 1 && !p.Warned) { p.Warned = true; p.Log.Add($"Year {w.Turn}: the lamp flickers, and there is singing in the hull. Wrote to everybody."); Deeds.LowerAll(w, "stirs_picket"); Named(w, k); Deeds.Mark(w, WarnFlag); w.Tell("warn", $"The keeper of {p.Name} writes that something is coming in from the dark", "galaxy:" + p.SystemId); return; }
+        if (w.Turn - p.Acted >= 6 && p.Due - w.Turn > 1 && !Ours(w) && Strength(w) < 60 && w.Turn - w.Counter("picket_asked") >= 6) { w.WorldCounters["picket_asked"] = w.Turn; Named(w, k); Deeds.Mark(w, AskedFlag); }
     }
     private static void Open(World w)
     {
@@ -56,6 +57,10 @@ public static class PicketSystem
         var p = w.Picket = new Picket { SystemId = at, Name = Names[Deeds.Hash(Deeds.Salt(w) + "picket") % (uint)Names.Length], Crew = 45, Stores = 40, Due = w.Turn + Soonest + (int)(Deeds.Hash(Deeds.Salt(w) + "picket_due") % Spread) }; Post(w, p);
         w.Log($"A clerk in the capital found that the station at {g.System(at)!.Name} was still on the books. It was called {p.Name}. Nobody could say who had built it, or when it had last been paid.");
     }
+    /// <summary>Whom the reports of the station are about: one person at a time, whoever keeps it or, for the year, whoever has come home from it.</summary>
+    private static void Named(World w, Character c) { foreach (var x in w.Characters.Values) x.Flags.Remove(KeeperChar); c.Flags.Add(KeeperChar); }
+    /// <summary>The keeper is wanted at home, to be the head of it.</summary>
+    public static void Recall(World w, Character c) { if (w.Picket is { } p && Serves(w, c)) Home(w, p, c, $"{c.Name} was fetched home from {Counted.Mid(p.Name)}, having a house to lead."); }
     private static Character Post(World w, Picket p)
     {
         foreach (var x in w.Characters.Values) x.Flags.Remove(KeeperChar); int n = w.Counter("picket_keepers") + 1; w.WorldCounters["picket_keepers"] = n; uint r = Deeds.Hash(Deeds.Salt(w) + "keeper" + n);
@@ -67,7 +72,7 @@ public static class PicketSystem
     /// <summary>The year it is for.</summary>
     private static void Night(World w, Picket p, Character k, House mine)
     {
-        int has = Strength(w), need = Need(p); string at = At(w); Deeds.LowerAll(w, "stirs_picket"); p.Warned = false; bool ours = Ours(w); var g = w.Galaxy!;
+        Named(w, k); int has = Strength(w), need = Need(p); string at = At(w); Deeds.LowerAll(w, "stirs_picket"); p.Warned = false; bool ours = Ours(w); var g = w.Galaxy!;
         if (has >= need)
         {
             p.Held++; p.Crew = Math.Max(10, p.Crew - 30); p.Stores = Math.Max(0, p.Stores - 30); p.Due = w.Turn + Soonest + 4 + (int)(Deeds.Hash(Deeds.Salt(w) + "due" + p.Held) % Spread); p.Log.Add($"Year {w.Turn}: it came. The lamp stayed lit.");
@@ -82,7 +87,7 @@ public static class PicketSystem
     }
 
     /// <summary>Who of the house could be sent: grown, not its head, with nothing else that holds them here.</summary>
-    public static List<Character> CouldGo(World w) => Deeds.Mine(w) is not { } h ? new() : w.LivingCharacters().Where(c => c.HouseId == h.Id && c.Id != w.ProtagonistId && c.Age is >= DynastySystem.AgeOfMajority and <= 60 && !ChargeSystem.Abroad(w, c) && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !h.Duties.Any(d => d.HolderId == c.Id)).OrderByDescending(Skill).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+    public static List<Character> CouldGo(World w) => Deeds.Mine(w) is not { } h ? new() : w.LivingCharacters().Where(c => c.HouseId == h.Id && c.Id != w.ProtagonistId && c.Age is >= DynastySystem.AgeOfMajority and <= 60 && Deeds.Free(w, c)).OrderByDescending(Skill).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
 
     public static Doing? Deed(World w, string act, string target)
     {
@@ -95,7 +100,7 @@ public static class PicketSystem
                 Act = () => { p.Crew = Math.Min(100, p.Crew + MenGive); p.Log.Add($"Year {w.Turn}: two hundred new faces, from {house.Name}. Showed them the lamp."); Done(); w.Log($"{house.Name} sent two hundred of its people to {p.Name}. Some of them had volunteered."); } };
             case "send":
                 var go = CouldGo(w); var who = target.Length > 0 ? go.FirstOrDefault(c => c.Id == target) : go.FirstOrDefault(); if (!stands || who == null && target.Length > 0) return null;
-                return new Doing { Label = who == null ? "Send one of yours" : $"Send {Deeds.First(who)}", Icon = "spyglass", No = who == null ? "nobody of your house is free to go" : Ours(w) ? $"{k!.Name} is there already" : null, Words = who == null ? "" : $"{who.Name} keeps it for {Counted.Of(Term, "year")}, learns discipline there, and is on the station if the night comes", Chip = who == null ? "" : $"{Deeds.First(who)} keeps it", Said = who == null ? "" : $"send {Deeds.First(who)} to {p.Name}",
+                return new Doing { Label = who == null ? "Send one of yours" : $"Send {Deeds.First(who)}", Icon = "spyglass", No = who == null ? "nobody of your house is free to go" : Ours(w) ? $"{k!.Name} is there already" : null, Words = who == null ? "" : $"{who.Name} keeps it for {Counted.Of(Term, "year")}, learns discipline there, and is on the station if the night comes", Chip = who == null ? "" : $"{Deeds.First(who)} keeps it", Said = who == null ? "send one of yours" : $"send {Deeds.First(who)} to {p.Name}",
                     Act = () => { if (who == null) return; k?.Flags.Remove(KeeperChar); p.KeeperId = who.Id; p.KeeperSince = w.Turn; p.For = "been asked to by you"; who.Flags.Add(KeeperChar); p.Log.Add($"Year {w.Turn}: {who.Name} of {house.Name} came to keep it, and had not been sent for anything."); RegardBook.Move(w, who.Id, me.Id, who.NatureTraits.Any(t => t is "Brave" or "Diligent" or "Honorable") ? 5 : -10, RegardBook.Office, "Sent me to the edge of the dark"); Done(); LifeSystem.Note(w, who, "picket", $"Went to keep {p.Name}."); w.Log($"{who.Name} of {house.Name} went to keep {p.Name}, which nobody could remember anyone doing on purpose."); } };
             case "home": return !stands || !Ours(w) ? null : new Doing { Label = $"Bring {Deeds.First(k)} home", Icon = "castle", Words = "somebody in disgrace is sent instead", Chip = $"{Deeds.First(k)} comes home", Said = $"bring {Deeds.First(k)} home", Act = () => { RegardBook.Move(w, k!.Id, me.Id, p.Warned ? -10 : 5, RegardBook.Office, "Called me home"); Home(w, p, k, $"{k.Name} was called home from {p.Name}{(p.Warned ? ", with the lamp flickering, and did not speak for a week" : "")}."); } };
             case "relight": return stands ? null : new Doing { Label = "Light it again", Icon = "candle-light", Credits = RelightCost, Manpower = RelightMen, Words = "the station stands again, with a new keeper, and your house is thought the better of", Chip = "The lamp is lit", Said = $"light {p.Name} again",

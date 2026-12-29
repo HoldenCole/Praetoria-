@@ -161,6 +161,7 @@ public sealed class AppointGovernorCommand : ICommand
         if (g.Age < Systems.DynastySystem.AgeOfMajority) return "too young";
         if (g.Flags.Contains(Systems.DynastySystem.HiddenFlag)) return "fostered away";
         if (h.GovernorId == g.Id) return "already governs it";
+        if (Systems.Deeds.Away(w, g) is { } away) return away;
         return ctx.PoolsOf(ActorId).Short(CostMap);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;

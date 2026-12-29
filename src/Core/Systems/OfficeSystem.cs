@@ -53,7 +53,7 @@ public static class OfficeSystem
     public static Character? Candidate(World w, OfficeDef def, string houseId, bool evenAway = false) =>
         w.LivingCharacters().Where(c => c.HouseId == houseId && (def.Track.Length == 0 || c.CareerTrack == def.Track) && c.CareerRank >= def.MinRank
                 && c.Age >= AgeAsked(w, def, c) && HasRung(def, c)   // the ladder: an age, and a rung already held, but less of one of great merit (docs/LADDER.md)
-                && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c)
+                && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c) && Deeds.Away(w, c) == null
                 && (!def.Elected || w.Counter(ChargeSystem.CourtBarKey(c.Id)) <= w.Turn)   // one a court convicted is not elected to the chair that commands the office hulls while the bar runs (round 2, F-09)
                 && (!def.Elected || !w.Counts.Any(r => r.Turn == w.Turn && r.CharacterId == c.Id)))   // one who stood at this year's count of the ladder does not stand for consul as well (persona playtest, round 2, D-03: "elected both Junior Consul and praetor")   // nor one in exile (docs/LADDER.md, "A charge against the powerful")   // one removed from office for taking money holds no office of the Reach until the bar is out (docs/PLAYTHROUGH.md: a convicted man was elected consul, a banned man commissioned)
             .OrderByDescending(c => c.Id == w.ProtagonistId).ThenByDescending(c => c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();

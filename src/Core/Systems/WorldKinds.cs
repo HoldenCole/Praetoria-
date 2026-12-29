@@ -40,9 +40,11 @@ public static class WorldKinds
     {
         uint h = Deeds.Hash("kind:" + s.Id); if (h % 100 >= InHundred) return null; var fit = All.Where(k => k.Classes.Contains(s.PlanetClass)).ToArray(); return fit.Length == 0 ? null : fit[h / 100 % (uint)fit.Length];
     }
-    public static WorldTrouble? Trouble(World w, string holdingId) => w.WorldTroubles.FirstOrDefault(t => t.HoldingId == holdingId);
+    public static WorldTrouble? Trouble(World w, string holdingId) => w.WorldTroubles.FirstOrDefault(t => t.HoldingId == holdingId && Ours(w, t));
+    /// <summary>A world sold or lost since is somebody else's trouble.</summary>
+    private static bool Ours(World w, WorldTrouble t) => w.Protagonist is { } p && w.Holding(t.HoldingId)?.OwnerId == p.HouseId;
     /// <summary>The trouble a report is of: the newest of the player's.</summary>
-    private static WorldTrouble? Asked(World w, string target = "") => target.Length > 0 ? Trouble(w, target) : w.WorldTroubles.OrderByDescending(t => t.Since).ThenBy(t => t.HoldingId, StringComparer.Ordinal).FirstOrDefault();
+    private static WorldTrouble? Asked(World w, string target = "") => target.Length > 0 ? Trouble(w, target) : w.WorldTroubles.Where(t => Ours(w, t)).OrderByDescending(t => t.Since).ThenBy(t => t.HoldingId, StringComparer.Ordinal).FirstOrDefault();
 
     public static void Tick(World w)
     {

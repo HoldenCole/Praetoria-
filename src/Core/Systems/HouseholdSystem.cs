@@ -356,7 +356,7 @@ public sealed partial class HouseholdSystem
     };
 
     public static List<Character> Eligible(World w, House house) =>
-        w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != w.ProtagonistId && c.Age >= Adult && !c.Flags.Contains(DynastySystem.HiddenFlag))
+        w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != w.ProtagonistId && c.Age >= Adult && !c.Flags.Contains(DynastySystem.HiddenFlag) && Deeds.Away(w, c) == null)
             .OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
 
     public static string? AssignRefusal(World w, Character? head, string role, Character? holder)
@@ -366,6 +366,7 @@ public sealed partial class HouseholdSystem
         if (holder == null) return house.Duty(role) != null ? null : "nobody holds it";
         if (holder.HouseId != house.Id || !holder.Alive || holder.Id == head.Id) return "not someone of your house";
         if (holder.Age < Adult) return "not of age";
+        if (Deeds.Away(w, holder) is { } away) return away;
         if (holder.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(holder.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return $"{Pronoun.He(holder)} will not serve you";
         return house.Duties.Any(d => d.HolderId == holder.Id && d.Role != role) ? $"{Pronoun.He(holder)} {Pronoun.Verb(holder, "hold", "holds")} a duty already" : null;
     }

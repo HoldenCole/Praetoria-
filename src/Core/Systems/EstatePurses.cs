@@ -52,12 +52,14 @@ public static class EstatePurses
         if (w.Turn < First || w.Counter(LastKey) > 0 && w.Turn - w.Counter(LastKey) < Every) return;
         // whoever feels most strongly and can pay for it; one that feels nothing builds something for itself, and says so
         var next = cat.Estates.Where(e => w.EstatePurses[e.Id].Money >= Enough).Select(e => (e, a: PolicySystem.Approval(w, house.Id, e.Id), last: w.EstatePurses[e.Id].Spent)).OrderByDescending(x => Math.Abs(x.a) + (w.Turn - x.last) * 3).ThenBy(x => x.e.Id, StringComparer.Ordinal).FirstOrDefault(); if (next.e == null) return;
-        string way = next.a >= Warm ? "for" : next.a <= Cold ? "against" : "self";
+        string way = NoUse(w, house, next.e.Id) != null ? "self" : next.a >= Warm ? "for" : next.a <= Cold ? "against" : "self";
         if (way == "self") { Do(w, house, cat, new EstateIntent { Estate = next.e.Id, Way = way }); w.WorldCounters[LastKey] = w.Turn; return; }
         w.EstateMeans = new EstateIntent { Estate = next.e.Id, Way = way, Since = w.Turn }; Deeds.Mark(w, $"stirs_estate_{way}:{next.e.Id}");
         w.Tell(way == "for" ? "info" : "warn", $"{next.e.Name} have {Money.Credits(w.EstatePurses[next.e.Id].Money)} put by, and mean to spend it {(way == "for" ? "for" : "against")} you", "laws:estates");
     }
 
+    /// <summary>Why there is nothing for an estate to spend its money on for the house, or against it: no ships to refit, no worlds at all. Null where there is.</summary>
+    private static string? NoUse(World w, House house, string id) => !w.HoldingsOf(house.Id).Any(h => h.IsPlanet) ? "you have no world for them to do anything on" : id == "officers" && !w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.Strength > 0) ? "you have no ships for them to refit" : null;
     /// <summary>What an estate buys with its money when it is for the house and when it is against it, in the middle of a sentence.</summary>
     public static string Buys(string id, string way) => (id, way) switch
     {
@@ -76,7 +78,7 @@ public static class EstatePurses
     {
         var e = cat.Estate(m.Estate); if (e == null || !w.EstatePurses.TryGetValue(m.Estate, out var p) || p.Money < Spends) return; var t = house.Treasury; var worlds = w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Prosperity).ThenBy(h => h.Id, StringComparer.Ordinal).ToList(); if (worlds.Count == 0) return;
         var ships = w.Fleets.Values.Where(f => f.OwnerId == house.Id).ToList(); p.Money -= Spends; p.Spent = w.Turn; string did;
-        switch (m.Estate + ":" + m.Way)
+        switch (m.Estate + ":" + (NoUse(w, house, m.Estate) != null ? "self" : m.Way))   // the ships there were when they made up their minds may be gone
         {
             case "commons:for": t.Manpower += 3; did = "sent three hundred of their own to crew its ships"; break;
             case "commons:against": worlds[0].Unrest = Math.Min(100, worlds[0].Unrest + 15); worlds[0].Prosperity = Math.Max(0, worlds[0].Prosperity - 6); did = $"kept {worlds[0].Name} out on strike for a month, and paid every striker"; break;
@@ -111,7 +113,7 @@ public static class EstatePurses
                 return new Doing { Label = "Lean on them", Icon = "coins-pile", Good = false, No = once ?? (w.Counter(SqueezedKey) == w.Turn && w.Turn > 0 ? "you have leaned on one of the estates this year already" : take < 5 ? "there is hardly anything in their purse" : null), Words = $"{Money.Credits(take)} out of their purse and into your treasury, and {who} think {-SqueezeRegard} the worse of you", Chip = $"+{Money.Show(take)}, {e.Name} −{-SqueezeRegard}", Said = $"lean on {who}",
                     Act = () => { w.WorldCounters[SqueezedKey] = w.Turn; p.Money -= take; house.Treasury.Credits += take; TurnStages.Note(w, house, $"Taken from {who}", take); PolicySystem.Sway(w, house.Id, id, SqueezeRegard); Done(); if (means && p.Money < Spends) { w.EstateMeans = null; w.WorldCounters[LastKey] = w.Turn; } Deeds.LowerAll(w, "stirs_estate"); w.Log($"{house.Name} sent for the books of {who}, and kept them until it had been paid {Money.Credits(take)}."); } };
             case "ask":
-                return new Doing { Label = "Call on them", Icon = "public-speaker", Influence = 1, No = once ?? (a < AskAt ? $"they think {Counted.Signed(a)} of you, and want {Counted.Signed(AskAt)} before they put a hand in their pocket" : p.Money < Spends ? $"they have {Money.Credits(p.Money)}, and it would take {Money.Credits(Spends)}" : null), Words = $"they {Buys(id, "for")}, and think {-AskRegard} the less of you for asking", Chip = "They spend it for you", Said = $"call on {who}",
+                return new Doing { Label = "Call on them", Icon = "public-speaker", Influence = 1, No = once ?? NoUse(w, house, id) ?? (a < AskAt ? $"they think {Counted.Signed(a)} of you, and want {Counted.Signed(AskAt)} before they put a hand in their pocket" : p.Money < Spends ? $"they have {Money.Credits(p.Money)}, and it would take {Money.Credits(Spends)}" : null), Words = $"they {Buys(id, "for")}, and think {-AskRegard} the less of you for asking", Chip = "They spend it for you", Said = $"call on {who}",
                     Act = () => { Do(w, house, Cat(w)!, new EstateIntent { Estate = id, Way = "for" }); PolicySystem.Sway(w, house.Id, id, AskRegard); Done(); if (means) w.EstateMeans = null; w.WorldCounters[LastKey] = w.Turn; Deeds.LowerAll(w, "stirs_estate"); } };
             case "leave": return !means ? null : new Doing { Label = "Let them", Icon = "hourglass", Good = w.EstateMeans!.Way == "for", Words = $"at the year's end they {Buys(id, w.EstateMeans.Way)}", Chip = w.EstateMeans.Way == "for" ? "They spend it for you" : "They spend it against you", Said = $"let {who} do as they mean to", Act = () => Deeds.LowerAll(w, "stirs_estate") };
         }

@@ -86,7 +86,7 @@ public static class UnlitSystem
                 foreach (var p in u.Places) if (p.Found == 0 && (p.SystemId == at || g.Neighbors(at).Contains(p.SystemId))) {   // one lane off is near enough to see there is something there, and a boat goes over
                      p.Found = w.Turn; w.Tell("good", $"{f.Name} found something at {g.System(p.SystemId)!.Name}: {p.Name}", "galaxy:" + p.SystemId); w.Log($"{f.Name} came on {Counted.Mid(p.Name)} at {g.System(p.SystemId)!.Name}, where no chart had anything."); }
             }
-        int charted = before - u.Dark.Count; if (charted > 0) w.Tell("good", $"{Counted.Of(charted, "star")} of the empty country {(charted == 1 ? "is" : "are")} on your charts that {(charted == 1 ? "was" : "were")} not", "galaxy:" + ours.First(f => wild.Contains(f.SystemId) || f.Track.Any(t => wild.Contains(t.SystemId))).SystemId);
+        int charted = before - u.Dark.Count; if (charted > 0) w.Tell("good", $"{Counted.Of(charted, "star")} of the empty country {(charted == 1 ? "is" : "are")} on your charts that {(charted == 1 ? "was" : "were")} not", "galaxy:" + (ours.FirstOrDefault(f => wild.Contains(f.SystemId) || f.Track.Any(t => wild.Contains(t.SystemId))) ?? ours[0]).SystemId);   // a fleet at the edge sees two lanes in, and need not have been in the wilds itself
         foreach (var f in ours) if (f.Dark && !wild.Contains(f.SystemId) && !(f.Moving && wild.Contains(f.DestinationId))) { f.Dark = false; w.Tell("good", $"{f.Name} is out of the dark, and has lit its fires again", "galaxy:" + f.SystemId); }
         Sail(w, u, ours, charted); Roam(w, u, g, wild, ours); Ledger(w, u);
         // one report a year of it, the most pressing: they have found you, then what was found, then the ship that is home, then word from inside

@@ -63,3 +63,13 @@ charts, and no colony may be sent on top of one.
 `STIR_VERBOSE=1` and `STIR_SAVE=path` (one save with all six under way) change what it does. On the full map, in 35 years: 7 or 8
 guests, 2 to 4 sheets, up to 2 murmurs, up to one civil war, one or two captains, 9 towns with 5 or 6 free, and a league in most games.
 Tests: `tests/StirringsTests.cs`.
+
+## How it is checked
+
+`praetoria stirsoak` plays every start with random answers and random orders: posts handed about, fleets sent anywhere, and every deed that is on offer done sooner or later. After each year it looks
+for what must never be so (one person in two places, a head of the house at a far station, a house sworn against itself, a sentence with a hole in it, a save that plays on differently from the
+game it was made from) and says the start and the year. `SOAK_YEARS`, `SOAK_STARTS`, `SOAK_SEEDS` and `SOAK_FROM` choose the games; it fails if it finds anything. What it found once is kept fixed by
+`tests/StirringsMeetTests.cs`.
+
+**Where the new meets the old.** Whether somebody may be given a post asks `Deeds.Away` (they are at a far station or with a company of honour), and whether somebody may be sent asks `Deeds.Free` (they
+hold nothing at home). When the seat passes, `Deeds.NewHead` ends what was the old head's own. Anything new that sends people away or belongs to the head goes through these three.

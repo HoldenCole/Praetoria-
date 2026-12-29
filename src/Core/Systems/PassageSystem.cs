@@ -37,10 +37,16 @@ public static class PassageSystem
     {
         w.Passages.RemoveAll(p => p.Until < w.Turn || w.Nation(p.NationId) is not { } n || n.Fallen);
         if (w.Galaxy is not { } g || Deeds.Mine(w) is not { } mine) return;
-        // an insult: one report a year, of the nation most often insulted
-        foreach (var n in Skies(w).Where(n => !May(w, n)).OrderByDescending(n => Times(w, n)))
+        // leave that ran out this year, by its term or with a peace: the ships that lay there by right are told of it, and have the year to come away in
+        foreach (var n in Skies(w).ToList())
         {
-            if (w.Fleets.Values.Where(f => f.OwnerId == mine.Id && !f.IsAway && f.Strength > 0 && f.Company.Length == 0 && Over(w, f.SystemId)?.Id == n.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is not { } fleet) continue;
+            if (May(w, n)) { w.WorldCounters["pass_may:" + n.Id] = w.Turn; continue; }
+            if (w.Counter("pass_may:" + n.Id) is var had && had > 0 && had == w.Turn - 1 && Lies(w, mine, n) is { } late) w.Tell("warn", $"Your ships have no leave now to be in the sky of {Name(w, n)}, and {late.Name} is at {g.System(late.SystemId)?.Name}: bring it out within the year, or it is an insult", "galaxy:" + late.SystemId);
+        }
+        // an insult: one report a year, of the nation most often insulted
+        foreach (var n in Skies(w).Where(n => !May(w, n) && w.Counter("pass_may:" + n.Id) is var had && (had == 0 || had < w.Turn - 1)).OrderByDescending(n => Times(w, n)))
+        {
+            if (Lies(w, mine, n) is not { } fleet) continue;
             int t = w.WorldCounters["pass_insults:" + n.Id] = Times(w, n) + 1; n.Disposition = Math.Max(-100, n.Disposition - (t == 1 ? First : After)); w.WorldCounters["pass_asked"] = Index(w, n);
             Deeds.LowerAll(w, "stirs_pass"); Deeds.Mark(w, t == 1 ? "stirs_pass_insult" : "stirs_pass_again"); w.Log($"{fleet.Name} lay in the sky of {Name(w, n)} at {g.System(fleet.SystemId)?.Name}, and had not asked."); w.Tell("warn", $"{Counted.Cap(Name(w, n))} say that your ships are in their sky without leave", "galaxy:" + fleet.SystemId);
             return;
@@ -56,6 +62,8 @@ public static class PassageSystem
             w.WorldCounters["pass_last"] = w.Turn; w.WorldCounters["pass_offer:" + n.Id] = w.Turn; w.WorldCounters["pass_asked"] = Index(w, n); Deeds.Mark(w, "stirs_pass_offer"); return;
         }
     }
+    /// <summary>A fleet of the house's in a nation's sky, and not over a holding of the house's own, or null.</summary>
+    private static Fleet? Lies(World w, House mine, Nation n) => w.Fleets.Values.Where(f => f.OwnerId == mine.Id && !f.IsAway && f.Strength > 0 && f.Company.Length == 0 && Over(w, f.SystemId)?.Id == n.Id && !w.HoldingsOf(mine.Id).Any(h => h.SystemId == f.SystemId)).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
     private static int Index(World w, Nation n) => w.Nations.IndexOf(n) + 1;
     private static Nation? Asked(World w, string target) => target.Length > 0 ? w.Nation(target) is { OnMap: true, Fallen: false } t ? t : null : w.Counter("pass_asked") is > 0 and var i && i <= w.Nations.Count && w.Nations[i - 1] is { OnMap: true, Fallen: false } n ? n : null;
 

@@ -43,6 +43,7 @@ public static class GuestSystem
         if (w.Guest is { } g)
         {
             if (Of(w) is not { } who || g.Leaves.Length > 0) { Gone(w); return; }
+            if (!Table(w).Any(c => c.Id == g.BesideId)) g.BesideId = w.ProtagonistId;   // whoever sat there is dead, wed into another house or gone away
             if (w.Turn <= g.Since) return;
             int s = Score(w); g.Leaves = s >= 2 ? "warm" : s < 0 ? "cold" : "cool"; var k = KindOf(w)!; Deeds.LowerAll(w, ComesFlag);
             if (g.Leaves == "warm") Taught(w, who, k, 4);
@@ -81,7 +82,7 @@ public static class GuestSystem
     }
     public static int Score(World w) => Causes(w).Sum(c => c.By);
     /// <summary>Who may sit beside them: anybody of the household old enough for the table.</summary>
-    public static List<Character> Table(World w) => w.LivingCharacters().Where(c => c.HouseId == w.Protagonist?.HouseId && c.Age >= 7 && !ChargeSystem.Abroad(w, c)).OrderByDescending(c => c.Id == w.ProtagonistId).ThenBy(c => c.Age < DynastySystem.AgeOfMajority).ThenByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+    public static List<Character> Table(World w) => w.LivingCharacters().Where(c => c.HouseId == w.Protagonist?.HouseId && c.Age >= 7 && !ChargeSystem.Abroad(w, c) && Deeds.Away(w, c) == null).OrderByDescending(c => c.Id == w.ProtagonistId).ThenBy(c => c.Age < DynastySystem.AgeOfMajority).ThenByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
 
     private static void Taught(World w, Character who, Kind k, int rub)
     {

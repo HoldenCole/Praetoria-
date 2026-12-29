@@ -75,9 +75,13 @@ public static class MurmurSystem
         if (chair.Legitimacy >= 70) list.Add(($"{chair.Name} stands high in the Reach", -5)); else if (chair.Legitimacy < 35) list.Add(($"{chair.Name} stands low in the Reach", 4)); if (m.Friends.Count > 0) list.Add(($"{Counted.Cap(Counted.Word(m.Friends.Count))} {(m.Friends.Count == 1 ? "house writes" : "houses write")} back", m.Friends.Count * 2));
         if (c.NatureTraits.Any(x => x is "Loyal" or "Calm" or "Humble")) list.Add(($"{Deeds.First(c)} has little stomach for it", -4)); return list;
     }
+    /// <summary>Nobody marches on themselves: a friend who has come to lead the Reach since, or has left it, is a friend of it no longer.</summary>
+    public static void Tidy(World w) { if (w.Murmur is not { } m) return; string leads = Deeds.Chair(w)?.Id ?? ""; m.Friends.RemoveAll(id => id == leads || w.House(id) == null || !PolitySystem.InReach(w, id)); }
     private static void Go(World w, Murmur m)
     {
         if (Who(w) is not { } c || w.House(m.HouseId) is not { } h) { End(w, "The one it had gathered round was dead, and nobody else would stand in the place."); return; }
+        if (c.HouseId != m.HouseId) { End(w, "The one it had gathered round was of another house now, and had other things to think about."); return; }
+        Tidy(w);
         if (!Can(w, h, m.Kind, m.RegionId)) { var k = KindFor(w, h); if (k.kind.Length == 0) { End(w, "Things had moved on, and what it had wanted to break was already broken."); return; } (m.Kind, m.RegionId) = k; }
         if (Deeds.Chair(w) is { } chair && chair.Id != w.Protagonist?.HouseId && m.Stage >= 2 && w.Turn > m.StageSince && Deeds.Roll(w, "chair") % 4 == 0 && chair.Treasury.Credits >= 40)
         { chair.Treasury.Credits -= 8; h.Treasury.Credits += 8; TurnStages.Note(w, chair, "Paid to a house that was restless", -8); m.Heat -= BuyHeat; w.Log($"{chair.Name} sent {c.Name} a long letter and a large draft on the treasury."); }
@@ -101,7 +105,7 @@ public static class MurmurSystem
     }
     private static void Break(World w, Murmur m, House h, Character c)
     {
-        var friends = m.Friends.Select(id => w.House(id)).OfType<House>().Where(x => PolitySystem.InReach(w, x.Id)).ToList(); var mine = w.Protagonist?.HouseId; w.WorldCounters[LastKey] = w.Turn; Deeds.LowerAll(w, "stirs_murmur"); w.Murmur = null; c.Flags.Remove(WhoChar);
+        var friends = m.Friends.Select(id => w.House(id)).OfType<House>().Where(x => PolitySystem.InReach(w, x.Id) && x.Id != Deeds.Chair(w)?.Id).ToList(); var mine = w.Protagonist?.HouseId; w.WorldCounters[LastKey] = w.Turn; Deeds.LowerAll(w, "stirs_murmur"); w.Murmur = null; c.Flags.Remove(WhoChar);
         w.Tell("bad", $"What gathered round {c.Name} has broken: {(m.Kind == "sword" ? "the fleets are on the move" : Named(w, m) + " is going its own way")}", "senate:orders", c.Id);
         foreach (var x in friends) if (Economy.HeadOf(w, x) is { } a && Economy.HeadOf(w, h) is { } b) RegardBook.Move(w, a.Id, b.Id, 10, RegardBook.War, "Swore the same oath");
         if (m.Kind == "sword" && Caesar(w) is { } caesar && CaesarSystem.GeneralOf(w, h) != null) { caesar.Cross(w, h); foreach (var x in friends) if (w.CivilWar != null && caesar.JoinRefusal(w, x, CaesarSystem.General) == null) caesar.Join(w, x, CaesarSystem.General); }

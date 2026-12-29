@@ -41,7 +41,7 @@ public static class HallSystem
             h.Members.RemoveAll(id => w.Char(id) is not { Alive: true });
             if (h.With > 0 && !With(w, h)) { h.With = 0; w.Log($"{o.Name} went home, and would not be thanked."); }
             if (h.PupilId.Length == 0) continue;
-            if (w.Char(h.PupilId) is not { Alive: true } c || c.HouseId != mine.Id || c.Id == w.ProtagonistId) { if (w.Char(h.PupilId) is { } gone) gone.Flags.Remove(PupilChar); h.PupilId = ""; continue; }
+            if (w.Char(h.PupilId) is not { Alive: true } c || c.HouseId != mine.Id || c.Id == w.ProtagonistId || ChargeSystem.Abroad(w, c)) { if (w.Char(h.PupilId) is { } gone) gone.Flags.Remove(PupilChar); h.PupilId = ""; continue; }
             if (w.Turn > h.PupilSince) c.Skills[o.Skill] = Math.Min(10, c.Skill(o.Skill) + 1);
             if (w.Turn - h.PupilSince >= Term) Test(w, h, o, c, mine);
         }
@@ -52,6 +52,11 @@ public static class HallSystem
         if (w.Turn < 5 || w.Counter("hall_asked") is > 0 and var last && w.Turn - last < 9 || w.Halls.Any(h => h.PupilId.Length > 0) || CouldGo(w).Count == 0 || Deeds.Roll(w, "hall") % 4 != 0) return;
         var ask = w.Halls.Where(h => h.Members.Count == 0).OrderBy(h => Deeds.Roll(w, "hall" + h.Id)).FirstOrDefault(); if (ask == null) return;
         w.WorldCounters["hall_asked"] = w.Turn; w.WorldCounters["hall_of"] = w.Halls.IndexOf(ask) + 1; Flag(w, "stir_hall_young", CouldGo(w)[0]); Flag(w, MasterChar, w.Char(ask.MasterId)); Deeds.Mark(w, "stirs_hall_asks:" + ask.Id);
+    }
+    /// <summary>A pupil who is wanted at home, to be the head of it: the company lets them go, and thinks none the worse.</summary>
+    public static void Recall(World w, Character c)
+    {
+        if (w.Halls.FirstOrDefault(h => h.PupilId == c.Id) is not { } h) return; h.PupilId = ""; c.Flags.Remove(PupilChar); w.Log($"{c.Name} was let go from {Counted.Mid(OrderOf(h.Id)!.Name)} before the test, having a house to lead.");
     }
     private static void Flag(World w, string flag, Character? c) { foreach (var x in w.Characters.Values) x.Flags.Remove(flag); c?.Flags.Add(flag); }
     private static void Open(World w, Praetoria.Core.Galaxy.Galaxy g)
@@ -65,8 +70,7 @@ public static class HallSystem
         }
     }
     private static Character Master(World w, Hall h, Order o) { int n = w.Counter("hall_masters") + 1; w.WorldCounters["hall_masters"] = n; return Deeds.Make(w, "hall_master_" + n, "", 52, "military", 4, new() { [o.Skill] = 7, [o.Second] = 6 }, new[] { "Honorable", o.Id == "table" ? "Proud" : "Just" }); }
-    public static List<Character> CouldGo(World w) => Deeds.Mine(w) is not { } m ? new() : w.LivingCharacters().Where(c => c.HouseId == m.Id && c.Id != w.ProtagonistId && c.Age is >= Youngest and <= Oldest && !c.Flags.Contains(PupilChar) && !c.Flags.Contains(MemberChar) && !PicketSystem.Serves(w, c) && !ChargeSystem.Abroad(w, c)
-        && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id || f.CaptainId == c.Id)).OrderBy(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+    public static List<Character> CouldGo(World w) => Deeds.Mine(w) is not { } m ? new() : w.LivingCharacters().Where(c => c.HouseId == m.Id && c.Id != w.ProtagonistId && c.Age is >= Youngest and <= Oldest && !c.Flags.Contains(PupilChar) && !c.Flags.Contains(MemberChar) && Deeds.Free(w, c)).OrderBy(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
 
     private static void Test(World w, Hall h, Order o, Character c, House mine)
     {
@@ -92,7 +96,7 @@ public static class HallSystem
         {
             case "send":
                 var go = CouldGo(w); var who = t.Length > 1 ? go.FirstOrDefault(c => c.Id == t[1]) : go.FirstOrDefault(c => c.Flags.Contains("stir_hall_young")) ?? go.FirstOrDefault(); if (who == null && t.Length > 1) return null;
-                return new Doing { Label = who == null ? "Send one of yours" : $"Send {Deeds.First(who)}", Icon = "stairs-goal", Words = who == null ? "" : $"{who.Name} is with {name} for {Counted.Of(Term, "year")}, learns {o.Skill}, and is tested at the end of it", Chip = Counted.Of(Term, "year") + " away", Said = $"send {Deeds.First(who)} to {name}",
+                return new Doing { Label = who == null ? "Send one of yours" : $"Send {Deeds.First(who)}", Icon = "stairs-goal", Words = who == null ? "" : $"{who.Name} is with {name} for {Counted.Of(Term, "year")}, learns {o.Skill}, and is tested at the end of it", Chip = Counted.Of(Term, "year") + " away", Said = $"send {(who == null ? "one of yours" : Deeds.First(who))} to {name}",
                     No = who == null ? $"nobody of your house is between {Youngest} and {Oldest} and free to go" : h.PupilId.Length > 0 ? $"{w.Char(h.PupilId)?.Name} is there already" : w.Halls.Any(x => x.PupilId.Length > 0) ? "one of yours is with another of the companies" : null,
                     Act = () => { if (who == null) return; h.PupilId = who.Id; h.PupilSince = w.Turn; who.Flags.Add(PupilChar); Done(); w.Log($"{who.Name} went to {name} at {w.Galaxy?.System(h.SystemId)?.Name}, with one bag, which was the most that {Pronoun.He(who)} was allowed."); } };
             case "gift": return new Doing { Label = o.Id == "stair" ? "Send blankets, not money" : o.Id == "bell" ? "Send rope for the bell" : "Send wine for the table", Icon = "trade", Credits = GiftCost, Words = $"{name} think the better of you by {GiftBrings}", Chip = $"+{GiftBrings} regard", Said = $"send a present to {name}",

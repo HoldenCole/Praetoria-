@@ -1048,6 +1048,7 @@ public static class CourtshipSystem
     public static bool Intercept(World w, Character s, Character t)
     {
         string? mine = w.Protagonist?.HouseId; if (mine == null || s.HouseId == mine) return false;
+        if (s.HouseId.Length == 0 || t.HouseId.Length == 0) return true;   // a guest or a hired captain is nobody's rival, and nobody is asked for through a house they have not got
         if (Promised(w, s.Id) || Promised(w, t.Id)) return true;
         foreach (var c in w.Courtships.Where(c => !c.Incoming))
         {
