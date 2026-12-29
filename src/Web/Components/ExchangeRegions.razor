@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject GameClient G
 @using Praetoria.Core.Presentation
 @* The Exchange's Regions tab (docs/REGIONS_TRADE.md): what each good costs in each region, the regions down the side and the goods
@@ -81,6 +82,10 @@ else
     </Section>
 }
 @code {
+    // no parameter of this panel changes with the year, so it draws itself again when the game does
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     private string? _good, _region; private int _units = 8;
     private static readonly string HowItWorks = string.Join("\n", new[]
     {

@@ -182,3 +182,9 @@
 .ex-regions td.ex-cell { cursor: pointer; font-variant-numeric: tabular-nums; }
 .ex-regions td.ex-cell:hover { background: rgba(110, 177, 156, .14); }
 .ex-regions td.ex-cell.pick { box-shadow: inset 0 0 0 1px var(--brass-hi); }
+/* the Regions table keeps every good at every width, and its order bar stays in sight under it while the regions are scrolled */
+.ex-goods .ex-regions .ui-table th:nth-child(5), .ex-goods .ex-regions .ui-table td:nth-child(5) { display: table-cell; }
+.ex-regions .ui-order { position: sticky; bottom: 0; z-index: 3; background: var(--ui-order-bg, #2a1722); }
+.ex-regions .ui-order-sp { display: none; }
+.ex-regions .ui-order-nm { margin-right: auto; }
+.ex-regions .ui-order { gap: .4rem; } .ex-regions .ui-order .ui-btn { padding: 0 .5333rem; }

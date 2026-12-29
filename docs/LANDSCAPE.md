@@ -27,6 +27,8 @@ One plain fault besides: a good held down by its **ceiling** can be explained as
 
 ## The plan
 
+Steps 2, 3 and 4 are built (docs/BOOMS.md, docs/REGIONS_TRADE.md). Steps 1 and 5 wait for the owner's word.
+
 1. **Parties that rise and fall.** Each party has a standing in the Reach, moved by what happens: dear bread lifts the Populares, raids and a won
    war lift the Sword, a boom lifts the Factors, a scandal sinks whoever is caught. Houses cross the floor for reasons you can read and use: a
    grudge, a marriage, a favour, a side that is winning. Consuls are elected every five years, and each election has an issue of its own.

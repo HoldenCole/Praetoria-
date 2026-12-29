@@ -7,7 +7,9 @@ below. Update this page at the end of every cycle.
 **What is being worked on** (the owner, 2026-12-28): small things that give the map a character of its own. The Great Road and the
 Narrows are built (docs/GREAT_ROAD.md, docs/NARROWS.md), and so are the first four steps of **the Unlit** (docs/UNLIT.md): at least half of every new map is
 now nobody's and dark until a ship goes there, with places to find, animals that come to heat, and voyages told by letter. The fifth step, in which they come inward, is shelved until the owner asks for it.
-The political and economic landscape has been looked at, and a plan in five steps waits for the owner's word (docs/LANDSCAPE.md).
+The political and economic landscape has been looked at, and a plan in five steps drawn up (docs/LANDSCAPE.md). Built: booms, breaks
+and wars for fuel (docs/BOOMS.md), prices by region and convoys (docs/REGIONS_TRADE.md), the parties and trade on the map, and the State of the Reach.
+Waiting for the owner's word: parties that rise and fall, and where money meets power.
 Sections 4 to 6 are a store of ideas, not a plan being worked through.
 
 The owner expects to list the game at about $20 in 2027. There is no paid DLC planned: what the design document once called

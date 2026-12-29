@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject GameClient G
 @using Praetoria.Core.Presentation
 @* The rushes (docs/BOOMS.md): money going into new diggings for a good that has stood dear. What a share stands at, who leads it, what
@@ -40,6 +41,10 @@
     </div>
 }
 @code {
+    // no parameter of this panel changes with the year, so it draws itself again when the game does
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     private int _lot = 5;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

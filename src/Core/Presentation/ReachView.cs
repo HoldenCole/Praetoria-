@@ -103,7 +103,7 @@ public static class ReachView
     public static (string accent, string says) PartyOf(World w, string? holder)
     {
         if (holder == null || w.House(holder) is not { } h || World.Outsider(holder)) return ("", ""); if (!PolitySystem.InReach(w, holder)) return ("", $"{h.Name} has left the Reach, and its parties with it");
-        return FactionSystem.Of(w, holder) is { } f ? (f.Accent, f.LeaderHouseId == holder ? $"{Counted.Mid(f.Name)}, which {h.Name} leads" : Counted.Mid(f.Name)) : ("#8b8f9b", $"{h.Name} sits with no party");
+        return FactionSystem.Of(w, holder) is { } f ? (f.Accent, f.LeaderHouseId == holder ? $"{Counted.Mid(f.Name)}, which {h.Name} leads" : Counted.Mid(f.Name)) : ("#4d4f58", $"{h.Name} sits with no party");
     }
 
     /// <summary>What a map of trade says of a region for one good: its price there against the Reach's, in the hundred, what it digs and what it uses.</summary>

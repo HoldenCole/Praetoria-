@@ -30,7 +30,7 @@
                 <div class="rs-bar" role="img" aria-label="The Senate's seats by party">@foreach (var p in parties) { <i style="width:@(p.SeatsPct)%;background:@p.Party.Accent" title="@($"{p.Party.Name}: {p.SeatsPct}% of the seats")"></i> }</div>
                 @foreach (var p in parties)
                 {
-                    <Row Name="@p.Party.Name" SubText="@($"{(p.Leader == null ? "Nobody leads it" : p.Leader.Id == mine ? "You lead it" : $"{p.Head?.Name ?? p.Leader.Name} leads it")}; {Counted.Houses(p.Houses)}")" data-party="@p.Party.Id" OnClick='() => OnGo.InvokeAsync("senate:factions")'>
+                    <Row Name="@p.Party.Name" SubText="@($"{(p.Leader == null ? "Nobody leads it" : p.Leader.Id == mine ? "You lead it" : $"{p.Head?.Name ?? p.Leader.Name} leads it")}; {Counted.Houses(p.Houses)}")" data-party="@p.Party.Id" OnClick='() => OnGo.InvokeAsync("senate:offices")'>
                         <Picture>@if (p.Head != null) { <Portrait Id="@p.Head.Id" Name="@p.Head.Name" Sex="@p.Head.Sex" Age="@p.Head.Age" Accent="@p.Party.Accent" Size="46" Height="56" /> } else { <span class="ui-medal hs-medal"><Icon Name="columns" Tone="ivory" Size="20" /></span> }</Picture>
                         <NameExtra><i class="sw rs-sw" style="background:@p.Party.Accent"></i>@if (p.Mine) { <span class="hs-tag gold">yours</span> }</NameExtra>
                         <Cells><span class="ui-cell">@p.SeatsPct%<small>&nbsp;of the seats</small></span><span class="ui-cell">@p.Worlds<small>&nbsp;@(p.Worlds == 1 ? "world" : "worlds")</small></span></Cells>

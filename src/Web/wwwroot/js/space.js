@@ -1075,7 +1075,7 @@ export class Galaxy {
       let c = [0, 0, 0, 0];
       if (this.overlay === 'hostile') c = STANCE[s.dip] || c;
       else if (this.overlay === 'deposits' && s.rich > 0) { const k = (s.dep || []).slice().sort((a, b) => (s.depRich?.[b] || 0) - (s.depRich?.[a] || 0))[0]; const col = DEP[k] || [0.8, 0.8, 0.8]; c = [...col, Math.min(.62, .16 + .1 * s.rich)]; }
-      else if (this.overlay === 'parties' && s.party) { const p = rgb01(s.party); c = [p[0], p[1], p[2], s.party === '#8b8f9b' ? .5 : .68]; }   // the Parties mode (docs/LANDSCAPE.md): whose worlds follow whom
+      else if (this.overlay === 'parties' && s.party) { const p = rgb01(s.party); c = [p[0], p[1], p[2], s.party === '#4d4f58' ? .3 : .68]; }   // the Parties mode (docs/LANDSCAPE.md): whose worlds follow whom
       else if (this.overlay === 'trade') { const t = this.tradeOf(s); if (t) { const k = Math.max(-1, Math.min(1, Math.log2(t.pct / 100) / .6)); const to = k > 0 ? [.95, .42, .18] : [.25, .8, .52], n = [.46, .48, .54], m = Math.sqrt(Math.abs(k)); c = [...n.map((v, j) => v + (to[j] - v) * m), .6 + .1 * m]; } }   // the Trade mode: dear in ember, cheap in green
       else if (this.overlay === 'military' && MIL[s.milK]) { const k = s.mil || 0; c = [...MIL[s.milK], s.milK === 'siege' || s.milK === 'foe' ? .3 + .34 * k : s.milK === 'front' ? .44 : s.milK === 'supply' ? .22 : .06 + .2 * k]; }
       else if (this.overlay === 'lawless' && LAW[s.lawK]) { const l = Math.max(0, Math.min(100, s.law || 0)) / 100; c = [...LAW[s.lawK], s.lawK === 'kept' ? .3 - .12 * l / .3 : s.lawK === 'unsettled' ? .32 + .14 * (l - .3) / .3 : .48 + .2 * (l - .6) / .4]; }   // kept fades as it nears unsettled; raided deepens toward 100

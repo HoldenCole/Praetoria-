@@ -423,7 +423,7 @@ else
         "deposits" => new[] { ("#73b8fa", "Helium-3"), ("#e6d68f", "Rare earths"), ("#fa753d", "Isotopes"), ("#3a3f4a", "None: the brighter, the richer") },
         "prosperity" => MapModes.GrownKinds.Select(k => (k switch { MapModes.Thriving => "#66cc75", MapModes.Lean => "#bd664d", _ => "#dbc275" }, Cap(MapModes.SayGrown(k)))),
         "lawless" => MapModes.LawKinds.Select(k => (k switch { MapModes.Raided => "#d9473a", MapModes.Unsettled => "#e0a040", _ => "#66bf8c" }, Cap(MapModes.SayLawless(k)))),
-        "parties" => (w?.Factions ?? new()).OrderByDescending(f => f.Members.Count).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => (f.Accent, f.Name)).Append(("#8b8f9b", "No party")),
+        "parties" => (w?.Factions ?? new()).OrderByDescending(f => f.Members.Count).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => (f.Accent, f.Name)).Append(("#4d4f58", "No party")),
         "trade" => new[] { ("#eb8b40", "Dear"), ("#57bd90", "Cheap"), ("#e9b949", "Your convoys"), ("#d7ede5", "Merchants'") },
         "military" => MapModes.MilitaryKinds.Select(k => (k switch { MapModes.Siege => "#f2402f", MapModes.Foe => "#ee7333", MapModes.Front => "#d9342e", MapModes.Supplied => "#5cc76b", _ => "#73b8fa" }, Cap(MapModes.SayMilitary(k)))).Append(("#e6c77a", "Your fleets' routes: dashed gold")).Append(("#d9806e", "A host bound for a world: an arrow, with its hulls")),
         _ => new[] { ("#66bf61", "Quiet"), ("#e6b33a", "Restless"), ("#e6352e", "Near revolt, or in rebellion") },
