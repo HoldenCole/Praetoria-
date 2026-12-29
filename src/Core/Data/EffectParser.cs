@@ -62,6 +62,7 @@ public static class EffectParser
                 return new HullComesOverEffect(ConditionParser.OptStr(el, "role", "foe"));
             case "road":
                 return new RoadEffect(Systems.RoadSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("road: no such act as " + S(el, "act")), I(el, "n", 1), ConditionParser.OptStr(el, "what", ""), ConditionParser.OptStr(el, "role", ""));
+            case "law": return new LawEffect(Systems.LawLife.Answers.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("law: no such answer as " + S(el, "act")));   // the answer to a law defied (docs/LAW_AND_OFFICE.md)
             case "rush":
                 return new RushEffect(Systems.RushSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("rush: no such act as " + S(el, "act")), I(el, "n", 0));
             case "unlit":

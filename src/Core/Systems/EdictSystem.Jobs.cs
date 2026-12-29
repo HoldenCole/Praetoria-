@@ -177,7 +177,7 @@ public static partial class EdictSystem
                     "region_unrest" => worlds.Any(h => h.Unrest >= 25) ? $"the worlds of {RegionName(w, r)} were restless" : null,
                     "region_lawless" => lawless >= 40 ? $"raiders worked the lanes of {RegionName(w, r)}" : null,
                     "region_quiet" => lawless < 30 && worlds.All(h => h.Unrest < 25) && house.Treasury.Credits >= 40 ? $"{RegionName(w, r)} was quiet, and there was money for it" : null,
-                    "region_poor" => worlds.Count > 0 && worlds.Average(h => h.Prosperity) < 45 ? $"trade was slack in {RegionName(w, r)}" : null,
+                    "region_poor" => worlds.Count > 0 && worlds.Average(h => h.Prosperity) < 55 ? $"trade was slack in {RegionName(w, r)}" : null,
                     "region_war" => War() ? "the house was at war, and short of men" : null, _ => null
                 };
                 if (why != null) return why;
@@ -188,6 +188,7 @@ public static partial class EdictSystem
         {
             "bench_slack" => (w.Factions.FirstOrDefault(f => f.LeaderHouseId == house.Id)?.Members.Count ?? 0) >= 3 ? "the bench had grown slack" : null,
             "bench_rich" => house.Treasury.Credits >= 60 ? "the bench wanted feeding, and its leader could afford it" : null,
+            "region_war" => War() ? "the house was at war" : null,
             "reach_war" => NationSystem.AtWar(w) != null || w.Wars.Count > 0 ? "there was war in the Reach" : null,
             "reach_peace" => NationSystem.AtWar(w) == null && w.Wars.Count == 0 ? "the fleets had lain idle" : null,
             "reach_lawless" => w.Galaxy is { } g && g.ReachRegions.Any(r => RegionSystem.StateOf(w, r.Id).Lawlessness >= 40) ? "convoys were being lost" : null,

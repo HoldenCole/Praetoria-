@@ -26,7 +26,7 @@ public class PolicyTests
     [Fact]
     public void Scopes_ArePositions_AndEnactingCostsInfluence_AndSettles()
     {
-        var w = Rings(0); w.Turn = 5; var ctx = new CommandContext(w, TestContent.Rng()); var ex = new CommandExecutor(); w.Pools["self"].Influence = 6;
+        var w = Rings(0); w.Turn = 5; w.House("vega")!.Legitimacy = 100; var ctx = new CommandContext(w, TestContent.Rng()); var ex = new CommandExecutor(); w.Pools["self"].Influence = 6;   // a house whose laws are kept (LawLifeTests has the ones that are not)
         Assert.Equal("only the chair may set this", new EnactLawCommand("self", "reach_tolls", "heavy", Cat).Refusal(ctx));
         Assert.Equal("only the Emperor may set this", new EnactLawCommand("self", "imperial_edict", "clemency", Cat).Refusal(ctx));
         Assert.Null(new EnactLawCommand("self", "march_law", "martial_law", Cat).Refusal(ctx));                 // Vega holds Tessaly, the rim's only world: dominant there
@@ -41,7 +41,7 @@ public class PolicyTests
     [Fact]
     public void Laws_ChangeTheLedger_TheUnrest_TheLanes_TheFleet_AndTheChamber()
     {
-        var w = Rings(0); w.Turn = 5; var eco = new Economy(TestContent.EconomyCatalog(), BusinessCatalog.Empty, Cat);
+        var w = Rings(0); w.Turn = 5; w.House("vega")!.Legitimacy = 100; var eco = new Economy(TestContent.EconomyCatalog(), BusinessCatalog.Empty, Cat);
         int before = eco.Compute(w, "vega").Net.Credits;
         PolicySystem.Enact(w, Cat, "vega", "labour", "bonded");                                            // +1 credit, +1 materials a world
         var lg = eco.Compute(w, "vega"); Assert.Equal(before + 1, lg.Net.Credits); Assert.True(lg.Net.Materials >= 1);
@@ -67,7 +67,7 @@ public class PolicyTests
     [Fact]
     public void TheEstates_DriftTowardWhatTheLawsSay_AndTheirMoodHasEffects()
     {
-        var w = Rings(0); w.Turn = 5;
+        var w = Rings(0); w.Turn = 5; w.House("vega")!.Legitimacy = 100;
         PolicySystem.Enact(w, Cat, "vega", "tithe", "harsh"); PolicySystem.Enact(w, Cat, "vega", "labour", "bonded"); PolicySystem.Enact(w, Cat, "vega", "levies", "conscription");
         Assert.Equal(-70, PolicySystem.LawOpinion(w, Cat, "vega", "commons"));
         for (int i = 0; i < 12; i++) { w.Turn++; PolicySystem.Tick(w, Cat); }
@@ -114,8 +114,8 @@ public class RivalPolicyTests
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_fallen_house"), 1); var tc = new TurnController(w, Content);
         var spirean = w.Houses.Values.FirstOrDefault(h => h.Culture == "spirean") ?? w.Houses.Values.First(h => h.Id != w.Protagonist!.HouseId && h.Id != "pirates");
-        PolicySystem.Enact(w, Content.Policies, spirean.Id, "tithe", "harsh"); PolicySystem.Enact(w, Content.Policies, spirean.Id, "labour", "bonded");
-        for (int i = 0; i < 12; i++) { w.Turn++; PolicySystem.Tick(w, Content.Policies); }
+        spirean.Legitimacy = 100; PolicySystem.Enact(w, Content.Policies, spirean.Id, "tithe", "harsh"); PolicySystem.Enact(w, Content.Policies, spirean.Id, "labour", "bonded");
+        for (int i = 0; i < 12; i++) { w.Turn++; foreach (var id in new[] { "tithe", "labour" }) w.WorldCounters[LawLife.SinceKey(spirean.Id, id)] = w.Turn; PolicySystem.Tick(w, Content.Policies); }   // as if lately made: a law ten years old is minded half as much
         Assert.True(PolicySystem.Approval(w, spirean.Id, "commons") <= PolicySystem.Hostile, $"commons {PolicySystem.Approval(w, spirean.Id, "commons")}");
         Assert.Equal(2 + 2, PolicySystem.Modifier(w, Content.Policies, spirean.Id, "unrest_drift"));   // bonded labour and the commons' hostility, for a rival too
         Assert.True(w.Counter("rivals_with_hostile_commons") >= 1);

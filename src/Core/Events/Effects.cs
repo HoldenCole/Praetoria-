@@ -542,6 +542,28 @@ public sealed class UnlitEffect : IEffect
     };
 }
 
+/// <summary>What the answer to a report of a law defied does (docs/LAW_AND_OFFICE.md). JSON: { "type": "law", "act": "force" }, "bargain" or
+/// "strike": the same three answers as in the Laws window, at the same price, or at what the house has where that is less.</summary>
+public sealed class LawEffect : IEffect
+{
+    public string Act { get; }
+    public LawEffect(string act) => Act = act;
+    public void Apply(EvalContext ctx) { var cat = Systems.SenateActs.Of(ctx.World); if (Systems.LawLife.Pressing(ctx.World, cat) is { } law) Systems.LawLife.Answer(ctx.World, cat, ctx.World.Protagonist!.HouseId, law.Id, Act, true); }
+    /// <summary>What it does, for the choice's chips, or empty where nothing is defied.</summary>
+    public (string words, string chip, string icon, bool good) Says(EvalContext ctx)
+    {
+        var w = ctx.World; var cat = Systems.SenateActs.Of(w); if (Systems.LawLife.Pressing(w, cat) is not { } law || w.House(w.Protagonist!.HouseId) is not { } house) return ("", "", "", true); string named = Systems.LawLife.Named(law);
+        int men = Math.Min(Systems.LawLife.ForceManpower(w, house.Id), house.Treasury.Manpower), coin = Math.Min(Systems.LawLife.BargainCredits(w, cat, house.Id, law), Math.Max(0, house.Treasury.Credits));
+        return Act switch
+        {
+            Systems.LawLife.Force => ($"{named} is kept, for {men} manpower and {Systems.LawLife.ForceUnrest} unrest on every world of yours", $"Kept, −{men} manpower", "crossed-sabres", false),
+            Systems.LawLife.Bargain => ($"{named} is kept, for {Money.Credits(coin)}", $"Kept, −{Money.Show(coin)}", "shaking-hands", true),
+            Systems.LawLife.Strike => ($"{named} goes back to the custom, and {Systems.LawLife.StrikeLegitimacy} legitimacy with it", "The law is struck", "anticlockwise-rotation", false),
+            _ => ("", "", "", true)
+        };
+    }
+}
+
 /// <summary>What the answer to a report of a rush or of trade does (docs/BOOMS.md). JSON: { "type": "rush", "act": "stake", "n": 5 } (hundreds of credits into the newest), or "sell" (out of every one the
 /// house is in), "warn" (the newest falls a tenth), "cargo" (n of what there is a glut of), "captain" (a first convoy of what is dearest elsewhere).</summary>
 public sealed class RushEffect : IEffect

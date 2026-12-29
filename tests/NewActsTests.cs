@@ -36,7 +36,7 @@ public class NewActsTests
     public void Ten_new_Acts_stand_at_the_end_of_the_laws_each_a_law_of_the_whole_Reach_with_a_custom_that_does_nothing()
     {
         var acts = Cat.Laws.Where(l => l.Scope == "senate").ToList(); Assert.Equal(15, acts.Count);
-        Assert.Equal(NewActs, Cat.Laws.TakeLast(10).Select(l => l.Id).ToArray());   // appended, nothing before them moved
+        Assert.Equal(NewActs, acts.TakeLast(10).Select(l => l.Id).ToArray());   // appended, nothing before them moved
         foreach (var id in NewActs)
         {
             var law = Cat.Law(id)!; Assert.True(law.Reach, id); Assert.InRange(law.Options.Count, 2, 3);

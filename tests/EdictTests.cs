@@ -38,6 +38,40 @@ public class EdictTests
     private static Character Kin(World w, House mine, Character me) => w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Id != me.Id && c.Age >= 18).OrderBy(c => c.Id, StringComparer.Ordinal).First();
     private static House Other(World w, House mine, int skip = 0) => w.Houses.Values.Where(h => h.Id != mine.Id && w.OfTheReach(h.Id) && Economy.HeadOf(w, h) != null && w.HoldingsOf(h.Id).Any(x => x.IsPlanet)).OrderBy(h => h.Id, StringComparer.Ordinal).Skip(skip).First();
     private static void Seat(World w, Character c, string rung) { w.Magistrates.RemoveAll(m => m.CharacterId == c.Id); w.Magistrates.Add(new OfficeHolding { OfficeId = rung, HouseId = c.HouseId, CharacterId = c.Id, SinceTurn = w.Turn }); }
+    /// <summary>Put a person of a house in any position a decree hangs on.</summary>
+    private static void Give(World w, House h, Character c, string issuer)
+    {
+        if (issuer is EdictSystem.Praetor or EdictSystem.Aedile or EdictSystem.Quaestor) Seat(w, c, issuer);
+        else if (issuer == EdictSystem.State) Consul(w, h, c); else if (issuer == EdictSystem.Powers) { Consul(w, h, c); Powers(w, h, c); }
+        else if (issuer is EdictSystem.Admiral or EdictSystem.Treasurer or EdictSystem.Speaker) { w.Offices.RemoveAll(o => o.OfficeId == issuer); w.Offices.Add(new OfficeHolding { OfficeId = issuer, HouseId = h.Id, CharacterId = c.Id, SinceTurn = w.Turn }); }
+        else if (issuer is EdictSystem.Judge or EdictSystem.Governor or EdictSystem.Officer) { c.CareerTrack = issuer == EdictSystem.Judge ? "law" : issuer == EdictSystem.Governor ? "stewardship" : "military"; c.CareerRank = 3; c.Flags.Remove(LifeSystem.RetiredChar); }
+        else if (issuer == EdictSystem.Region) { var seat = w.HoldingsOf(h.Id).First(x => x.IsPlanet); string r = w.Galaxy!.System(seat.SystemId)!.RegionId; foreach (var x in w.Holdings.Values.Where(x => w.Galaxy.System(x.SystemId)?.RegionId == r).ToList()) x.OwnerId = h.Id; w.HoldingsChanged(); Assert.Contains(r, PolicySystem.RegionsDominated(w, h.Id)); }
+        else if (issuer == EdictSystem.Bench) { foreach (var x in w.Factions) x.Members.Remove(h.Id); var f = w.Factions.OrderByDescending(x => x.Members.Count).First(); f.Members.Add(h.Id); f.LeaderHouseId = h.Id; }
+        else if (issuer == EdictSystem.Throne) { foreach (var x in w.Houses.Values) if (x.Title == Praetoria.Core.Progression.Title.Emperor) x.Title = Praetoria.Core.Progression.Title.RankOf(h.Title) > 0 ? h.Title : ""; h.Title = Praetoria.Core.Progression.Title.Emperor; w.Era = World.EraImperium; }
+        else if (EdictSystem.OfAPost(issuer)) { string role = issuer[EdictSystem.PostPrefix.Length..]; h.Duties.RemoveAll(x => x.Role == role); h.Duties.Add(new Duty { Role = role, HolderId = w.LivingCharacters().First(x => x.HouseId == h.Id && x.Age >= 18).Id, Since = w.Turn }); }
+        Assert.True(EdictSystem.PositionOf(w, c, issuer) != null, $"{c.Name} was given {issuer} and does not hold it");
+    }
+    /// <summary>And see that what the decree asks beside its price is so.</summary>
+    private static void Meet(World w, House h, Character who, EdictDef d)
+    {
+        var usury = Content.Policies.Law("usury")!;
+        foreach (var (k, n) in d.Needs)
+            switch (k)
+            {
+                case "legitimacy": h.Legitimacy = Math.Max(h.Legitimacy, n + 10); break;
+                case "unrest": foreach (var x in w.Holdings.Values) x.Unrest = n + 5; break;
+                case "calm": foreach (var x in w.Holdings.Values) x.Unrest = 0; break;
+                case "lawless": foreach (var r in w.Galaxy!.ReachRegions) RegionSystem.StateOf(w, r.Id).Lawlessness = n + 10; break;
+                case "orderly": foreach (var r in w.Galaxy!.ReachRegions) RegionSystem.StateOf(w, r.Id).Lawlessness = 5; break;
+                case "at_war": w.Wars.Add(new War { HouseA = h.Id, HouseB = Other(w, h).Id, Since = w.Turn }); break;
+                case "at_peace": w.Wars.Clear(); break;
+                case "ships": if (!w.Fleets.Values.Any(f => f.OwnerId == h.Id && f.Strength > 0)) w.Fleets["given"] = new Fleet { Id = "given", Name = "Given", OwnerId = h.Id, SystemId = w.HoldingsOf(h.Id).First().SystemId, Strength = 3, Readiness = 50 }; break;
+                case "manpower": h.Treasury.Manpower = Math.Max(h.Treasury.Manpower, n); break;
+                case "court": while (h.Court.Count < n) h.Court.Add(new Retainer { Loyalty = 50 }); break;
+                case "act": PolicySystem.Enact(w, Content.Policies, PolicySystem.SenateHolder, "usury", usury.Options.First(o => !o.Default).Id); LawLife.SetBreaking(w, Other(w, h, 1).Id, "usury", true); break;
+            }
+        Assert.All(EdictSystem.Asks(w, Content, who, d), a => Assert.True(a.met, $"{d.Id} asks for {a.what}"));
+    }
     private static void Consul(World w, House h, Character c) { c.Age = Math.Max(c.Age, 45); OfficeSystem.Grant(w, ElectionSystem.ConsulOffices(Content.Offices).First(), h.Id, c); }
     private static void Powers(World w, House h, Character c) => w.Emergency = new EmergencyPowers { HolderId = c.Id, HouseId = h.Id, Cause = "a test", Since = w.Turn, Until = w.Turn + 3 };
     private static void Short(World w, string good = "helium3") { var d = Content.Market.Good(good)!; foreach (var g in w.Market!.Goods.Values) g.Price = Content.Market.Good(g.Id)!.Base; w.Market.Goods[good].Price = d.Base * 2.5; }
@@ -48,28 +82,31 @@ public class EdictTests
     private static bool Plain(string s) => !s.Contains('—') && !s.Contains('!') && !s.Contains("(s)");
 
     [Fact]
-    public void There_are_about_sixteen_edicts_across_every_position_each_modelled_on_a_real_one_and_each_with_a_reason()
+    public void There_are_about_fifty_edicts_across_every_position_each_modelled_on_a_real_one_and_each_with_a_reason()
     {
-        Assert.InRange(Cat.Defs.Count, 16, 20);
+        Assert.InRange(Cat.Defs.Count, 50, 60); Assert.Equal(Cat.Defs.Count, Cat.Defs.Select(d => d.Id).Distinct().Count()); Assert.Equal(Cat.Defs.Count, Cat.Defs.Select(d => d.Name).Distinct().Count());
         foreach (var kind in EdictSystem.Issuers) Assert.Contains(Cat.Defs, d => d.Issuer == kind);
         var (tc, w, me, mine) = Start();
         foreach (var d in Cat.Defs)
         {
             Assert.True(d.Model.Length > 10, d.Id + " says what it is modelled on"); Assert.True(d.Description.Length > 40, d.Id);
             Assert.True(Plain(d.Name) && Plain(d.Description) && Plain(d.Model), d.Id + " is written plainly");
-            Assert.True(d.Years >= 1 && d.Again >= 1, d.Id); Assert.True(d.Influence > 0, d.Id + " costs something");
+            Assert.True(d.Years >= 0 && d.Again >= 1, d.Id); Assert.True(d.Years > 0 || d.Effects.Count == 0, d.Id + ": a decision leaves nothing standing"); Assert.True(d.Influence > 0, d.Id + " costs something");
             Assert.True(d.Opinions.Values.Any(v => v < 0) && d.Opinions.Values.Any(v => v > 0), d.Id + ": somebody minds and somebody is pleased");
             Assert.True(d.Now.Count + d.Effects.Count > 0, d.Id + " does something");
             if (!d.Reach) Assert.False(d.Annullable, d.Id + ": the Senate does not rule a house's own worlds");
             if (d.Issuer == EdictSystem.Powers) Assert.False(d.Annullable, d.Id + ": there is no annulment under the powers");
             // a reason that some state of the world answers: Reason does not fall through to nothing for a word it does not know
-            Assert.Contains(d.When, new[] { "unrest", "war", "red", "unrest_rich", "pinched", "unrest_coin", "reach_unrest", "danger", "debts", "dear", "dear_some", "lawless", "peace", "upright", "exposed", "enemy", "struck_at", "grave" });
+            Assert.Contains(d.When, new[] { "unrest", "war", "red", "unrest_rich", "pinched", "unrest_coin", "reach_unrest", "danger", "debts", "dear", "dear_some", "lawless", "peace", "upright", "exposed", "enemy", "struck_at", "grave",
+                "region_unrest", "region_lawless", "region_quiet", "region_poor", "region_war", "bench_slack", "bench_rich", "reach_war", "reach_peace", "reach_lawless", "broken", "trust_low", "docket", "court_sour", "slack" });
             Assert.True(EdictSystem.Does(d, Content.Policies).StartsWith("Costs ", StringComparison.Ordinal)); Assert.True(Plain(EdictSystem.Does(d, Content.Policies)), d.Id);
         }
         // every lasting effect is one a rule reads where the edict puts it: a house's own law for its own worlds, the Reach's for the Reach
-        var own = new HashSet<string> { "credits_per_world", "materials_per_world", "manpower_per_world", "unrest_drift", "prosperity_drift", "pop_growth", "lawlessness_drift", "allegiance_drift", "venture_yield_pct", "charter_pct", "market_price_pct", "fleet_upkeep_pct", "readiness", "senate_weight", "legitimacy_per_5", "court_wage", "court_loyalty" };
-        var reach = new HashSet<string> { "unrest_drift", "lawlessness_drift", "market_price_pct", "tolls_bonus", "motion_cost", "exchange_levy_pct", "manpower_per_world", "venture_yield_pct", EdictSystem.DebtsStayed, EdictSystem.CourtProof, EdictSystem.PriceCeiling, EdictSystem.SenateCowed };
-        foreach (var d in Cat.Defs) foreach (var k in d.Effects.Keys) Assert.True((d.Reach ? reach : own).Contains(k), $"{d.Id}: {k} is read by no rule {(d.Reach ? "for the whole Reach" : "for a house's own worlds")}");
+        var own = new HashSet<string> { "credits_per_world", "materials_per_world", "manpower_per_world", "unrest_drift", "prosperity_drift", "pop_growth", "lawlessness_drift", "allegiance_drift", "venture_yield_pct", "charter_pct", "market_price_pct", "fleet_upkeep_pct", "readiness", "senate_weight", "legitimacy_per_5", "court_wage", "court_loyalty",
+            "siege_years", "bench_follow", "informers_reach", "informers_cost", "envoy_gain", "envoy_cost", "counsel_edge", "counsel_cost" };
+        var region = new HashSet<string> { "credits_per_world", "unrest_drift", "prosperity_drift", "lawlessness_drift", "allegiance_drift" };
+        var reach = new HashSet<string> { "unrest_drift", "lawlessness_drift", "market_price_pct", "tolls_bonus", "motion_cost", "exchange_levy_pct", "manpower_per_world", "venture_yield_pct", "fleet_upkeep_pct", EdictSystem.ConvoySafety, EdictSystem.DebtsStayed, EdictSystem.CourtProof, EdictSystem.PriceCeiling, EdictSystem.SenateCowed };
+        foreach (var d in Cat.Defs) foreach (var k in d.Effects.Keys) Assert.True((d.Reach ? reach : d.Regional ? region : own).Contains(k), $"{d.Id}: {k} is read by no rule {(d.Reach ? "for the whole Reach" : "for a house's own worlds")}");
         var motion = Content.Motions.Def(EdictSystem.AnnulKind)!; Assert.Equal("edict", motion.Target); Assert.Equal("Annulment of an edict", motion.Name);
     }
 
@@ -79,8 +116,11 @@ public class EdictTests
         var (tc, w, me, mine) = Start(); var kin = Kin(w, mine, me); Rich(w, me); Rich(w, kin); Short(w);
         var target = Other(w, mine).Id;
         string Only(EdictDef d) => $"only {EdictSystem.PositionName(d.Issuer)} may issue it";
+        foreach (var c in new[] { me, kin }) c.CareerTrack = ""; mine.Duties.Clear(); foreach (var f in w.Factions) if (f.LeaderHouseId == mine.Id) f.LeaderHouseId = f.Members.First(m => m != mine.Id);   // nothing but what the test gives them
+        var first = PolicySystem.RegionsDominated(w, mine.Id).Any() ? new[] { EdictSystem.Region } : Array.Empty<string>();
         void Holds(Character c, params string[] kinds)
         {
+            if (c.Id == me.Id) kinds = kinds.Concat(first).ToArray();
             foreach (var d in Cat.Defs)
             {
                 var no = No(w, Issue(c, d.Id, d.Target == "house" ? target : ""));
@@ -101,20 +141,18 @@ public class EdictTests
         Consul(w, Other(w, mine, 1), Economy.HeadOf(w, Other(w, mine, 1))!); Assert.Null(EdictSystem.PositionOf(w, chairHead, EdictSystem.State)); w.Offices.Clear();
         // under a throne the Emperor decrees for the Reach and with the powers, and there is no ladder
         Seat(w, kin, LadderSystem.Praetor); mine.Title = Praetoria.Core.Progression.Title.Emperor; w.Era = World.EraImperium;
-        Holds(me, EdictSystem.Head, EdictSystem.State, EdictSystem.Powers); Holds(kin);
+        Holds(me, EdictSystem.Head, EdictSystem.State, EdictSystem.Powers, EdictSystem.Throne); Holds(kin);
         Assert.Equal("the Emperor", EdictSystem.PositionOf(w, me, EdictSystem.Powers));
 
         // and each is issued from that position: one at a time, in a fresh Reach
         foreach (var d in Cat.Defs)
         {
             var (_, w2, me2, mine2) = Start(); var kin2 = Kin(w2, mine2, me2); Rich(w2, me2); Rich(w2, kin2); Short(w2);
-            Character who = me2;
-            if (d.Issuer is EdictSystem.Praetor or EdictSystem.Aedile) { Seat(w2, kin2, d.Issuer); who = kin2; }
-            if (d.Issuer == EdictSystem.State) Consul(w2, mine2, me2);
-            if (d.Issuer == EdictSystem.Powers) { Consul(w2, mine2, me2); Powers(w2, mine2, me2); }
+            Character who = d.Issuer is EdictSystem.Praetor or EdictSystem.Aedile or EdictSystem.Quaestor ? kin2 : me2; Give(w2, mine2, who, d.Issuer); Meet(w2, mine2, who, d);
             if (d.When == "exposed") { }   // a reason is the other houses' business: the player needs none
             Assert.True(Do(w2, Issue(who, d.Id, d.Target == "house" ? Other(w2, mine2).Id : "")), $"{d.Id}: {No(w2, Issue(who, d.Id, d.Target == "house" ? Other(w2, mine2).Id : ""))}");
-            var e = InForce(w2, d.Id); Assert.Equal(d.Issuer, e.Issuer); Assert.Equal(who.Id, e.IssuerId); Assert.Equal(d.Reach ? "" : mine2.Id, e.Domain); Assert.Equal(w2.Turn + d.Years, e.Until);
+            if (d.Years > 0) { var e = InForce(w2, d.Id); Assert.Equal(d.Issuer, e.Issuer); Assert.Equal(who.Id, e.IssuerId); if (d.Regional) Assert.StartsWith(EdictSystem.RegionPrefix, e.Domain); else Assert.Equal(d.Reach ? "" : mine2.Id, e.Domain); Assert.Equal(w2.Turn + d.Years, e.Until); }
+            else { Assert.DoesNotContain(w2.Edicts, x => x.DefId == d.Id); Assert.Contains("was proclaimed lately", No(w2, Issue(who, d.Id))); }   // a decision: done, and not again for years
             Assert.Contains(w2.History, h => h.Text.Contains("proclaimed " + EdictSystem.Lower(d.Name)));
         }
     }
@@ -350,7 +388,7 @@ public class EdictTests
         Assert.Equal($"an amnesty is in force already on the house's worlds, until year {w.Turn + 3}", No(w, Issue(me, "amnesty")));
         Assert.True(Do(w, Issue(head, "amnesty")));   // one of a kind over the same worlds: another house's are its own
         Assert.True(Do(w, Issue(me, "muster")));
-        Assert.Equal($"you have 2 edicts in force, and {EdictSystem.MaxPerIssuer} is the most one person may have", No(w, Issue(me, "games")));
+        Assert.Equal($"you have 2 edicts in force from this position, and {EdictSystem.MaxPerIssuer} is the most one person may have", No(w, Issue(me, "games")));
         // taken back: what has been given cannot be, and only by the one who issued it
         Assert.Equal("an amnesty has been given and cannot be taken back", No(w, new WithdrawEdictCommand(me.Id, w.Edicts.Single(e => e.DefId == "amnesty" && e.Domain == mine.Id).Id)));
         var muster = w.Edicts.Single(e => e.DefId == "muster");
@@ -513,7 +551,8 @@ public class EdictTests
         {
             var (tc, w, me, mine) = Start(); var other = Other(w, mine); var head = Economy.HeadOf(w, other)!; Rich(w, head);
             Character who = head;
-            if (d.Issuer is EdictSystem.Praetor or EdictSystem.Aedile) { var m = w.Magistrates.FirstOrDefault(x => x.OfficeId == d.Issuer && x.HouseId != mine.Id); if (m != null) who = w.Char(m.CharacterId)!; else Seat(w, head, d.Issuer); Rich(w, who); }
+            if (d.Issuer is not (EdictSystem.Head or EdictSystem.State or EdictSystem.Powers)) { Give(w, other, head, d.Issuer); Meet(w, other, head, d); }
+            else if (d.Issuer is EdictSystem.Praetor or EdictSystem.Aedile) { var m = w.Magistrates.FirstOrDefault(x => x.OfficeId == d.Issuer && x.HouseId != mine.Id); if (m != null) who = w.Char(m.CharacterId)!; else Seat(w, head, d.Issuer); Rich(w, who); }
             if (d.Issuer == EdictSystem.State) Consul(w, other, head);
             if (d.Issuer == EdictSystem.Powers) { Consul(w, other, head); Powers(w, other, head); }
             var house = w.House(who.HouseId)!;
@@ -534,6 +573,15 @@ public class EdictTests
                 case "exposed": w.OfficeRecord.Add(new OfficeDeed { Id = "deed_reason", CharacterId = who.Id, HouseId = house.Id, RungId = LadderSystem.Quaestor, What = LadderSystem.TookAccounts }); break;
                 case "enemy": w.Relationship(Economy.HeadOf(w, mine)!.Id, who.Id).Disposition = -60; break;
                 case "struck_at": w.WorldCounters[CaesarSystem.CensuredKey(house.Id)] = w.Turn; break;
+                case "region_unrest": foreach (var h in w.Holdings.Values) h.Unrest = 30; break;
+                case "region_lawless": case "reach_lawless": foreach (var r in w.Galaxy!.ReachRegions) RegionSystem.StateOf(w, r.Id).Lawlessness = 60; break;
+                case "region_quiet": foreach (var r in w.Galaxy!.ReachRegions) RegionSystem.StateOf(w, r.Id).Lawlessness = 10; foreach (var h in w.Holdings.Values) h.Unrest = 0; break;
+                case "region_poor": foreach (var h in w.Holdings.Values) h.Prosperity = 20; break;
+                case "region_war": case "reach_war": if (w.Wars.Count == 0) w.Wars.Add(new War { HouseA = house.Id, HouseB = mine.Id, Since = w.Turn }); break;
+                case "reach_peace": case "slack": w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false; break;
+                case "trust_low": w.WorldCounters[LadderSystem.TrustKey] = 30; break;
+                case "court_sour": foreach (var r in house.Court) r.Loyalty = 20; break;
+                case "docket": while (w.Motions.Count(m => m.Open) < 3) w.Motions.Add(new Motion { Id = "m_" + w.Motions.Count, Kind = "relief", ProposerHouseId = mine.Id }); break;
                 case "grave": w.Rising = new ThroneRising(); break;
             }
             Assert.True(EdictSystem.Reason(w, Content, d, who, out var target) != null, $"{d.Id}: the reason '{d.When}' never holds");

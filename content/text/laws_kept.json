@@ -1,0 +1,56 @@
+{
+  "texts": [
+    {
+      "id": "the_notice_with_no_reader",
+      "title": "The Notice With No Reader",
+      "body": "It has been on the wall of the square for nineteen days, with your seal at the foot of it. It says: {fact:law_says|the new law}. Nobody has torn it down. People have simply stopped walking on that side of the square, and nobody on your worlds keeps {fact:law_defied|the law}. “They are perfectly polite,” your steward says, looking down from the hall window. “They ask after your health.” It is {fact:law_by|the estates} who began it, and there are too many of them to arrest and too few of anybody else to care. A boy goes across below with a pail, reaches the notice, and walks round it.",
+      "choices": {
+        "send_the_guard": "Post soldiers at the wall until every line of it is kept.",
+        "send_for_them": "Have chairs carried out, and ask them what it would take.",
+        "take_it_down": "Take the notice down tonight, and go back to the custom.",
+        "leave_it_up": "Leave it where it is, and see who tires of this first."
+      }
+    },
+    {
+      "id": "the_clerk_who_would_not_write",
+      "title": "The Clerk Who Would Not Write",
+      "body": "The register is open at the right page and ruled in red, and there is nothing on it. This is the desk where {fact:law_defied|the law} is supposed to be kept. The clerk behind it has worked for your house for thirty-one years and has never been late. “I can write down whoever comes,” the clerk says. “Nobody comes. {fact:law_by|The people it is meant for} have asked each other, and they are not coming.” The pen is lying exactly parallel to the book. “I could put some names in, if you wanted names. I thought I would ask you first whether you did.”",
+      "choices": {
+        "find_another_clerk": "Find another clerk, and put a company of men behind the desk.",
+        "ask_the_clerk": "Sit down, and ask the clerk what they would come for.",
+        "put_down_the_pen": "Take the pen, and put a line through the law yourself.",
+        "let_the_page_stand": "Tell the clerk to leave the page as it is for now."
+      }
+    },
+    {
+      "id": "two_sets_of_books",
+      "title": "Two Sets of Books",
+      "body": "The clerks from the capital were very quiet about it. They asked for the books, were given the books, and thanked your steward. Then the younger one asked for the other books. They are both on your table now, side by side, with a slip of paper in each at the place where they stop agreeing, and what lies between them is {fact:act_broken|an Act of the Senate}. The fine has been paid. “It was the ink,” your steward says. “Ten years of entries, all in the one ink.” By the week's end every house on the benches will have heard about the ink.",
+      "choices": {
+        "own_it": "Stand up in the Senate and say what your house did.",
+        "blame_the_steward": "Let it be understood that a steward misread the Act.",
+        "thank_the_clerks": "Send the two clerks a good supper, and ask how they knew."
+      }
+    },
+    {
+      "id": "they_queue_before_it_is_light",
+      "title": "They Queue Before It Is Light",
+      "body": "There were eleven of them the first morning, standing well apart, as if each had happened to stop there. This morning the line goes round the corner past the baker's. Nobody was sent for. {fact:law_gave_way|The law} is being kept, on every world you have, by the same people who swore in the spring that they would see your roof burn first. “Somebody had to be the first,” says an old man near the front, not to you in particular. “Then it was just a line.” The baker has started coming out with a tray. It is still dark, and the desk does not open for an hour.",
+      "choices": {
+        "go_and_stand_in_it": "Go down and stand in the line with everybody else.",
+        "open_a_second_desk": "Open a second desk, so they can get to their work.",
+        "say_nothing_of_it": "Say nothing about having won, to anyone, at any time."
+      }
+    },
+    {
+      "id": "the_child_who_asked_when",
+      "title": "The Child Who Asked When",
+      "body": "The schoolroom door is open, and one of the household's children has a question the tutor cannot answer. The lesson is on {fact:law_settled|the law}. The child has understood it, and copied it out, and would like to know what people did before. “Before what?” says the tutor. “Before it was the law.” There is a pause. You remember it well: the letters, the empty square, the friend who did not speak to you for a year. It was ten years ago. There is not a child on your worlds who can remember it being any other way. They have both noticed you in the doorway.",
+      "choices": {
+        "tell_it_straight": "Sit down and tell the child how it was really done.",
+        "say_it_was_always_so": "Say that it has always been so, and go on down the passage.",
+        "have_it_cut_in_stone": "Have it cut in stone over the door, with the year."
+      }
+    }
+  ]
+}

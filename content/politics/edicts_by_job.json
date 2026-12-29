@@ -53,7 +53,7 @@
       "description": "One night in the year the family carries the plates, and the people who carry the plates sit down. The chancellor makes the list and gets the wine right. There are speeches, some of them about the family, and nobody is held to them in the morning.",
       "model": "The Saturnalia, when masters waited on their slaves.",
       "cost": { "influence": 1, "credits": 3 }, "needs": { "court": 1 }, "now": { "court_loyalty": 10 }, "opinions": { "commons": 3, "old_blood": -4 } },
-    { "id": "every_door_listened_at", "name": "Every door listened at", "issuer": "post:spymaster", "years": 2, "again": 6, "when": "bench_slack",
+    { "id": "every_door_listened_at", "name": "Every door listened at", "issuer": "post:spymaster", "years": 2, "again": 6, "when": "slack",
       "description": "For two years the spymaster puts someone at every door that matters: the porter, the barber, the woman who does the lamps. The house hears a great deal, and pays for all of it by the week. It gets about, as these things do.",
       "model": "The frumentarii, grain-buyers who became the ears of the emperors.",
       "cost": { "influence": 1 }, "effects": { "informers_reach": 3, "informers_cost": 2, "court_loyalty": -1 }, "opinions": { "officers": 2, "magistrates": -5, "commons": -4 } },

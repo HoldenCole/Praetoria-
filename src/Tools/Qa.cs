@@ -452,6 +452,8 @@ internal static class Qa
             var ed = content.Edicts.Defs[decisions.NextInt(0, content.Edicts.Defs.Count)];
             cands.Add(new IssueEdictCommand(p.Id, ed.Id, content, others.Count > 0 ? others[decisions.NextInt(0, others.Count)].Id : ""));
             var mine = w.Edicts.Where(e => e.IssuerId == p.Id).OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
+            foreach (var l in LawLife.DefiedLaws(w, content.Policies, p.HouseId)) cands.Add(new AnswerDefianceCommand(p.Id, l.Id, LawLife.Answers[decisions.NextInt(0, 3)], content.Policies));   // a law defied, and an Act kept or broken (docs/LAW_AND_OFFICE.md)
+            var acts = content.Policies.Laws.Where(LawLife.CanBeBroken).ToList(); if (acts.Count > 0) { var act = acts[decisions.NextInt(0, acts.Count)]; cands.Add(new BreakActCommand(p.Id, act.Id, !LawLife.Breaks(w, p.HouseId, act.Id), content.Policies)); }
             if (mine.Count > 0) cands.Add(new WithdrawEdictCommand(p.Id, mine[decisions.NextInt(0, mine.Count)].Id));
         }
         if (w.InAcademy)   // the Academy's own business; the bus refuses the rest, which the soak still offers to prove it

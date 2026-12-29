@@ -96,7 +96,7 @@ public class LawsAuditTests
         // The audit's finding was of this kind: an Act named an effect that was only ever read from a house's own laws. This is the
         // list of effects the rules read through PolicySystem.ReachModifier (or, for a licence, by its name); a new Reach-wide law that
         // names another fails here until a rule reads it.
-        var read = new HashSet<string> { "unrest_drift", "lawlessness_drift", "market_price_pct", "tolls_bonus", "motion_cost", "exchange_levy_pct", "manpower_per_world", "venture_yield_pct", "legitimacy_per_5" };
+        var read = new HashSet<string> { "unrest_drift", "lawlessness_drift", "market_price_pct", "tolls_bonus", "motion_cost", "exchange_levy_pct", "manpower_per_world", "venture_yield_pct", "legitimacy_per_5", EdictSystem.ConvoySafety };
         foreach (var g in Content.Market.Goods.Where(g => g.License.Length > 0)) read.Add(g.License);
         foreach (var x in ReachRead.Also) read.Add(x);
         var unread = Cat.Laws.Where(l => l.Reach).SelectMany(l => l.Options.SelectMany(o => o.Effects.Keys.Select(k => (law: l.Id, option: o.Id, key: k)))).Where(x => !read.Contains(x.key)).ToList();

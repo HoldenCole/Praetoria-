@@ -19,7 +19,7 @@
     if (PolicySystem.HoldsScope(w, house.Id, "chair")) positions.Add(("office-chair", "The chair")); if (PolicySystem.HoldsScope(w, house.Id, "emperor")) positions.Add(("throne-king", "The throne")); if (PolicySystem.HoldsScope(w, house.Id, "bench")) positions.Add(("columns", "Leader of a bench"));
     foreach (var o in OfficeSystem.HeldBy(w, house.Id)) positions.Add(("podium", c.Offices.Def(o.OfficeId)?.Name ?? o.OfficeId));
     var cat = c.Policies; int grip = LawLife.GripOf(w, cat, house.Id), byWord = PolicySystem.Modifier(w, cat, house.Id, LawLife.Grip); var defied = LawLife.DefiedLaws(w, cat, house.Id);
-    string gripTip = $"[throne-king] Your grip, {grip}\nHow firmly the laws of your house, your worlds and your regions are kept. An estate that hates one of them by more than this will not keep it.\n* {LawLife.BaseGrip}, as any house\n* {Signed(house.Legitimacy / LawLife.PerLegitimacy)}, from {house.Legitimacy} legitimacy{(byWord != 0 ? $"\n* {Signed(byWord)}, from the law on the head's word" : "")}";
+    string gripTip = $"[throne-king] Your grip, {grip}\nHow firmly the laws of your house, your worlds and your regions are kept. An estate that hates one of them by more than this will not keep it.\n* {LawLife.BaseGrip}, as any house\n* {Signed(house.Legitimacy / LawLife.PerLegitimacy)}, from {house.Legitimacy} legitimacy" + (byWord != 0 ? $"\n* {Signed(byWord)}, from the law on the head's word" : "");
     int offCustom = w.Laws.TryGetValue(house.Id, out var set) ? set.Count(kv => c.Policies.Law(kv.Key) is { } ld && ld.DefaultOption.Id != kv.Value) : 0;
 
     // The picture (docs/DASHBOARDS.md): which estates are with the house and which against, where the laws are taking them, and what can be changed.

@@ -250,7 +250,7 @@ public sealed class TurnController
     }
 
     /// <summary>The market's news that is told in its own year, the nearest to the house first.</summary>
-    private static readonly string[] MarketMoments = { FuelWar.MineFlag, RushSystem.BrokeMineFlag, ConvoySystem.TakenFlag, FuelWar.Flag, RushSystem.BrokeFlag };
+    private static readonly string[] MarketMoments = { FuelWar.MineFlag, RushSystem.BrokeMineFlag, ConvoySystem.TakenFlag, FuelWar.Flag, RushSystem.BrokeFlag, LawLife.DefiedFlag, LawLife.FoundFlag, LawLife.GaveWayFlag, LawLife.SettledFlag };
     public ActionPools PlayerPools => World.PoolsFor(World.ProtagonistId);
     /// <summary>Whether the player's house has anything a treasury action pays for: a fleet of its own to sail, lay up, recommission
     /// or send abroad, which is also what seizing a rank or the throne needs. Building and the market never spend one.</summary>

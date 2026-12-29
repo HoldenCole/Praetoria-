@@ -15,7 +15,7 @@ namespace Praetoria.Core.Systems;
 public static class LawLife
 {
     /// <summary>A house's grip: this, and one for every <see cref="PerLegitimacy"/> of its legitimacy, and what the law on the head's word gives.</summary>
-    public const int BaseGrip = 15, PerLegitimacy = 5;
+    public const int BaseGrip = 20, PerLegitimacy = 5;
     /// <summary>An estate that minds a law less than this never defies it; a law moved two steps at once is minded this much more.</summary>
     public const int Minds = 10, TwoSteps = 10;
     /// <summary>A law in force that was kept is defied only when the estate is this much stronger than the grip: a house does not swing in and out of it.</summary>
@@ -36,10 +36,15 @@ public static class LawLife
     private static string ForcedKey(string house, string law) => $"law_forced:{house}:{law}";
     private static string BreaksKey(string house, string law) => $"act_broken:{house}:{law}";
     private static string BarredKey(string house, string law) => $"act_barred:{house}:{law}";
-    private const string Defying = "laws_defied_now", Breaking = "acts_broken_now", LastLaw = "law_defied_last";
+    private const string Defying = "laws_defied_now", Breaking = "acts_broken_now";
     private static uint Hash(string key) { uint h = 2166136261; foreach (var ch in key) h = (h ^ ch) * 16777619; return h; }
     private static void Bump(World w, string key, int by = 1) => w.WorldCounters[key] = w.Counter(key) + by;
-    private static string Named(LawDef law) => SenateActs.InASentence(law.Name);
+    /// <summary>A law in the middle of a sentence: "the Usury Law"; "the law on the dues" for one of the house's own.</summary>
+    public static string Named(LawDef law) => law.Scope == "senate" ? SenateActs.InASentence(law.Name) : law.Id == "march_law" ? "march law" : "the law on " + Counted.Lower(law.Name);
+    /// <summary>The player's deed about a law, and which law it was, for the year's reports.</summary>
+    private static void Mark(World w, PolicyCatalog cat, string flag, LawDef law) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; w.WorldCounters["law_last:" + flag] = 1 + cat.Laws.ToList().FindIndex(l => l.Id == law.Id); }
+    /// <summary>The law one of those deeds was last about.</summary>
+    public static LawDef? Last(World w, PolicyCatalog cat, string flag) => w.Counter("law_last:" + flag) is var n && n > 0 && n <= cat.Laws.Count ? cat.Laws[n - 1] : null;
     public static string EstateName(PolicyCatalog cat, string id) => cat.Estate(id)?.Name ?? id;
     private static string Mid(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
 
@@ -54,7 +59,7 @@ public static class LawLife
     public sealed record Weighed(string Estate, int Against, int Grip, IReadOnlyList<(string what, int by)> Why) { public bool Defied => Against > Grip; }
     public static Weighed? Weigh(World w, PolicyCatalog cat, string houseId, LawDef law, LawOptionDef option, LawOptionDef? from = null)
     {
-        if (!CanBeDefied(law) || option.Id == law.DefaultOption.Id) return null; Weighed? worst = null; int grip = GripOf(w, cat, houseId);
+        if (!CanBeDefied(law) || option.Id == law.DefaultOption.Id || Worlds(w, houseId) == 0) return null; Weighed? worst = null; int grip = GripOf(w, cat, houseId);
         bool leap = from != null && Math.Abs(Place(law, option) - Place(law, from)) >= 2;
         foreach (var e in cat.Estates)
         {
@@ -101,12 +106,13 @@ public static class LawLife
         var house = w.House(houseId); if (house == null) return; if (law.TaxPolicy) house.TaxPolicy = law.DefaultOption.Id;
         string who = Mid(EstateName(cat, x.Estate)); w.Log($"{char.ToUpperInvariant(who[0])}{who[1..]} of {house.Name}'s worlds would not keep {Named(law)} as it was read out to them, and it went undone.");
         if (houseId != w.Protagonist?.HouseId) return;
-        w.WorldFlags.Add(DefiedFlag); w.WorldCounters["mark:" + DefiedFlag] = w.Turn;
+        Mark(w, cat, DefiedFlag, law);
         w.Tell("warn", $"{char.ToUpperInvariant(who[0])}{who[1..]} defy {Named(law)}: {Counted.Lower(option.Name)} is on the books, and nobody on your worlds keeps it. Force it, strike a bargain, or strike the law, from Laws", "laws:yours", law.Id);
     }
     private static void Clear(World w, PolicyCatalog cat, string houseId, LawDef law)
     {
         if (w.Counter(DefiedKey(houseId, law.Id)) <= 0) return; w.WorldCounters.Remove(DefiedKey(houseId, law.Id)); w.WorldCounters.Remove(ByKey(houseId, law.Id)); Bump(w, Defying, -1);
+        if (houseId == w.Protagonist?.HouseId && DefiedLaws(w, cat, houseId).Count == 0) { w.WorldFlags.Remove(DefiedFlag); w.WorldCounters.Remove("mark:" + DefiedFlag); }   // answered: no report asks what to do about it
         if (law.TaxPolicy && w.House(houseId) is { } h) h.TaxPolicy = PolicySystem.OptionId(w, cat, houseId, law.Id);
     }
 
@@ -127,10 +133,11 @@ public static class LawLife
         if (how == Bargain && BargainCredits(w, cat, houseId, law) is var c && house.Treasury.Credits < c) return $"needs {Money.Credits(c)}, and the house has {Money.Show(Math.Max(0, house.Treasury.Credits))}";
         return null;
     }
-    public static void Answer(World w, PolicyCatalog cat, string houseId, string lawId, string how)
+    /// <param name="withWhatThereIs">A report's answer: what the house has, where that is less than the price.</param>
+    public static void Answer(World w, PolicyCatalog cat, string houseId, string lawId, string how, bool withWhatThereIs = false)
     {
-        if (AnswerRefusal(w, cat, houseId, lawId, how) != null) return; var law = cat.Law(lawId)!; var house = w.House(houseId)!; string estate = DefiedBy(w, cat, houseId, lawId) ?? "commons", who = Mid(EstateName(cat, estate)), named = Named(law);
-        int price = how == Bargain ? BargainCredits(w, cat, houseId, law) : 0;
+        if (withWhatThereIs ? !Defied(w, houseId, lawId) || cat.Law(lawId) == null || w.House(houseId) == null : AnswerRefusal(w, cat, houseId, lawId, how) != null) return; var law = cat.Law(lawId)!; var house = w.House(houseId)!; string estate = DefiedBy(w, cat, houseId, lawId) ?? "commons", who = Mid(EstateName(cat, estate)), named = Named(law);
+        int price = how == Bargain ? Math.Min(BargainCredits(w, cat, houseId, law), Math.Max(0, house.Treasury.Credits)) : 0;
         if (how == Strike)
         {
             PolicySystem.Enact(w, cat, houseId, lawId, law.DefaultOption.Id); LegitimacyBook.Move(w, house, -StrikeLegitimacy, LegitimacyBook.Laws, law.Name + ", struck down when it was defied"); PolicySystem.Sway(w, houseId, estate, StrikeSway);
@@ -139,7 +146,7 @@ public static class LawLife
         Clear(w, cat, houseId, law); w.WorldCounters[ForcedKey(houseId, lawId)] = w.Turn + ForcedFor;
         if (how == Force)
         {
-            house.Treasury.Manpower -= ForceManpower(w, houseId); foreach (var h in w.HoldingsOf(houseId).Where(h => h.IsPlanet)) h.Unrest = Math.Clamp(h.Unrest + ForceUnrest, 0, 100);
+            house.Treasury.Manpower -= Math.Min(ForceManpower(w, houseId), house.Treasury.Manpower); foreach (var h in w.HoldingsOf(houseId).Where(h => h.IsPlanet)) h.Unrest = Math.Clamp(h.Unrest + ForceUnrest, 0, 100);
             PolicySystem.Sway(w, houseId, estate, ForceSway); Bump(w, ForcedCounter); w.Log($"{house.Name} put men in the squares of its worlds to see {named} kept, and it was kept. {char.ToUpperInvariant(who[0])}{who[1..]} did not forgive it soon.");
         }
         else
@@ -195,12 +202,12 @@ public static class LawLife
         w.Log($"{by} found that {house.Name} had been breaking {Named(law)}. It paid {Money.Credits(fine)}, and was thought the less of.");
         if (houseId == w.Protagonist?.HouseId)
         {
-            w.WorldFlags.Add(FoundFlag); w.WorldCounters["mark:" + FoundFlag] = w.Turn; w.WorldCounters[LastLaw] = 1 + cat.Laws.ToList().FindIndex(l => l.Id == law.Id);
+            Mark(w, cat, FoundFlag, law);
             w.Tell("bad", $"{by} found your house breaking {Named(law)}: a fine of {Money.Credits(fine)}, and {FoundLegitimacy} legitimacy lost", "laws:reach", law.Id);
         }
     }
     /// <summary>The Act the player's house was last found breaking, for its report.</summary>
-    public static LawDef? LastFound(World w, PolicyCatalog cat) => w.Counter(LastLaw) is var n && n > 0 && n <= cat.Laws.Count ? cat.Laws[n - 1] : null;
+    public static LawDef? LastFound(World w, PolicyCatalog cat) => Last(w, cat, FoundFlag);
     /// <summary>Every house that breaks an Act now, and which.</summary>
     public static List<(House house, LawDef law)> Breakers(World w, PolicyCatalog cat) =>
         w.Counter(Breaking) <= 0 ? new() : w.Houses.Values.OrderBy(h => h.Id, StringComparer.Ordinal).SelectMany(h => cat.Laws.Where(l => l.Breaking.Length > 0 && Breaks(w, h.Id, l.Id)).Select(l => (h, l))).ToList();
@@ -223,12 +230,12 @@ public static class LawLife
                     if (x == null || !x.Defied)
                     {
                         Clear(w, cat, h.Id, law); w.Log($"{h.Name} waited, and {Named(law)} came to be kept on its worlds after all.");
-                        if (h.Id == mine) { w.WorldFlags.Add(GaveWayFlag); w.WorldCounters["mark:" + GaveWayFlag] = w.Turn; w.Tell("good", $"{EstateName(cat, x?.Estate ?? "commons")} keep {Named(law)} now: your house's grip is the stronger", "laws:yours", law.Id); }
+                        if (h.Id == mine) { Mark(w, cat, GaveWayFlag, law); w.Tell("good", $"{EstateName(cat, x?.Estate ?? "commons")} keep {Named(law)} now: your house's grip is the stronger", "laws:yours", law.Id); }
                     }
                     else if (h.Id != mine && DefiedYears(w, h.Id, law.Id) >= 1) Reply(w, cat, h, law);
                 }
                 else if (x is { } y && y.Against > y.Grip + Slack && !Settled(w, h.Id, law.Id) && w.Counter(ForcedKey(h.Id, law.Id)) <= w.Turn && w.Counter(SinceKey(h.Id, law.Id)) > 0) Begin(w, cat, h.Id, law, o, y);
-                else if (h.Id == mine && YearsKept(w, h.Id, law.Id) == SettledAfter && w.Counter(SinceKey(h.Id, law.Id)) > 0) { w.WorldFlags.Add(SettledFlag); w.WorldCounters["mark:" + SettledFlag] = w.Turn; w.Tell("good", $"{law.Name}: {Counted.Lower(o.Name)}, ten years kept, is the custom of your worlds now. Whoever minded it minds it half as much", "laws:yours", law.Id); }
+                else if (h.Id == mine && YearsKept(w, h.Id, law.Id) == SettledAfter && w.Counter(SinceKey(h.Id, law.Id)) > 0) { Mark(w, cat, SettledFlag, law); w.Tell("good", $"{law.Name}: {Counted.Lower(o.Name)}, ten years kept, is the custom of your worlds now. Whoever minded it minds it half as much", "laws:yours", law.Id); }
             }
         foreach (var law in cat.Laws.Where(CanBeBroken))
         {

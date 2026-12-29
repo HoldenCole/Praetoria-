@@ -868,7 +868,7 @@ public sealed partial class NpcAi
         var cat = Policies; if (cat == null || cat.IsEmpty) return; var world = ctx.World;
         uint hash = 2166136261; foreach (var ch in house.Id + ":law:" + world.Turn) hash = (hash ^ ch) * 16777619;
         if (hash % 8 != 0) return;
-        bool Try(string law, string option) => cat.Law(law)?.Option(option) is { } o && LawLife.Weigh(world, cat, house.Id, cat.Law(law)!, o, PolicySystem.Option(world, cat, house.Id, law)) is not { Defied: true } && PolicySystem.OptionId(world, cat, house.Id, law) != option && executor.TryExecute(new EnactLawCommand(steward.Id, law, option, cat), ctx);
+        bool Try(string law, string option) => cat.Law(law)?.Option(option) is { } o && LawLife.Weigh(world, cat, house.Id, cat.Law(law)!, o, PolicySystem.Option(world, cat, house.Id, law)) is var weighed && (weighed is not { Defied: true } || hash / 8 % 3 == 0) && PolicySystem.OptionId(world, cat, house.Id, law) != option && executor.TryExecute(new EnactLawCommand(steward.Id, law, option, cat), ctx);
         // 1. a hostile estate: relax the law of ours it hates most (house and world laws only — the cheap ones)
         foreach (var e in cat.Estates.Where(e => PolicySystem.Approval(world, house.Id, e.Id) <= PolicySystem.Hostile).OrderBy(e => PolicySystem.Approval(world, house.Id, e.Id)))
         {

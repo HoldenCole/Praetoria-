@@ -44,6 +44,8 @@ public static class Said
     public const string UnlitFleet = "unlit_fleet", UnlitCaptain = "unlit_captain", UnlitStar = "unlit_star", UnlitHulls = "unlit_hulls", UnlitYears = "unlit_years", UnlitShip = "unlit_ship", UnlitLost = "unlit_lost", UnlitBack = "unlit_back";
     /// <summary>Booms and the trade between regions (docs/BOOMS.md, docs/REGIONS_TRADE.md): where the newest rush is; the rush the house has money in and what its shares stand at; the rush that broke last, and from
     /// what to what; a good there is a glut of; the wells a war for fuel is over; the house's region and what shuts it in; a good it holds that is dearer elsewhere, where, and the two prices.</summary>
+    /// <summary>A law the house's worlds defy, what it says and who defies it; the law that gave way, settled, or was found broken (docs/LAW_AND_OFFICE.md).</summary>
+    public const string LawDefied = "law_defied", LawSays = "law_says", LawBy = "law_by", LawGaveWay = "law_gave_way", LawSettled = "law_settled", ActBroken = "act_broken";
     public const string RushPlace = "rush_place", RushMine = "rush_mine", RushWorth = "rush_worth", BrokeName = "broke_name", BrokeFrom = "broke_from", BrokeTo = "broke_to", GlutGood = "glut_good", FuelPlace = "fuel_place",
         HomeRegion = "home_region", HomeWhy = "home_why", GapGood = "gap_good", GapRegion = "gap_region", GapHere = "gap_here", GapThere = "gap_there";
     private static State.Rush? Last(EvalContext x) => x.World.Market?.Rushes.Where(r => r.Broke).OrderByDescending(r => r.Ended).ThenBy(r => r.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -66,7 +68,8 @@ public static class Said
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
           HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, UnlitFleet, UnlitCaptain, UnlitStar, UnlitHulls, UnlitYears, UnlitShip, UnlitLost, UnlitBack, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved,
-          RushPlace, RushMine, RushWorth, BrokeName, BrokeFrom, BrokeTo, GlutGood, FuelPlace, HomeRegion, HomeWhy, GapGood, GapRegion, GapHere, GapThere };
+          RushPlace, RushMine, RushWorth, BrokeName, BrokeFrom, BrokeTo, GlutGood, FuelPlace, HomeRegion, HomeWhy, GapGood, GapRegion, GapHere, GapThere,
+          LawDefied, LawSays, LawBy, LawGaveWay, LawSettled, ActBroken };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -86,9 +89,15 @@ public static class Said
         return pool[h % (uint)pool.Length];
     }
 
+    private static Data.LawDef? Pressed(EvalContext x) => Systems.LawLife.Pressing(x.World, Systems.SenateActs.Of(x.World));
+    private static string Told(EvalContext x, string flag) => Systems.LawLife.Last(x.World, Systems.SenateActs.Of(x.World), flag) is { } l ? Systems.LawLife.Named(l) : "";
     private static string Mine(EvalContext x) => x.World.Protagonist?.HouseId ?? "";
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
+        [LawDefied] = (x, _) => Pressed(x) is { } l ? Systems.LawLife.Named(l) : "",
+        [LawSays] = (x, _) => Pressed(x) is { } l && Systems.PolicySystem.Option(x.World, Systems.SenateActs.Of(x.World), Mine(x), l.Id) is { } o ? Counted.Lower(o.Name) : "",
+        [LawBy] = (x, _) => Pressed(x) is { } l && Systems.LawLife.DefiedBy(x.World, Systems.SenateActs.Of(x.World), Mine(x), l.Id) is { } e ? Counted.Mid(Systems.LawLife.EstateName(Systems.SenateActs.Of(x.World), e)) : "",
+        [LawGaveWay] = (x, _) => Told(x, Systems.LawLife.GaveWayFlag), [LawSettled] = (x, _) => Told(x, Systems.LawLife.SettledFlag), [ActBroken] = (x, _) => Told(x, Systems.LawLife.FoundFlag),
         [RushPlace] = (x, _) => Systems.RushSystem.Newest(x.World) is { } r ? Systems.RushSystem.PlaceOf(x.World, r) : "",
         [RushMine] = (x, _) => Held(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [RushWorth] = (x, _) => Held(x) is { } r ? $"{Money.Exact((int)Math.Round(100 * r.Worth))} credits" : "",
         [BrokeName] = (x, _) => Last(x) is { } r ? Systems.RushSystem.NameOf(x.World, r) : "", [BrokeFrom] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Peak):0}" : "", [BrokeTo] = (x, _) => Last(x) is { } r ? $"{Math.Round(100 * r.Worth):0}" : "",
