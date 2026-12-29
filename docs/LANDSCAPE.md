@@ -52,3 +52,13 @@ The same thirty games, after steps 1 to 3:
 - No good stands at its ceiling for more than five years together, and each of them has a boom and a glut.
 - The index falls by a quarter at least once in most games.
 - Votes stay as contested as they are, and money stays as tight.
+
+## What steps 2 to 4 changed
+
+Nine games of forty years with `praetoria.dll landscape`, six while tuning and three on the finished build:
+
+- Materials, rare earths, isotopes and helium-3 each rise to about twice their usual price or more and fall to well under it, in every game. Exotics
+  still sit low (66 to 101), and are not part of any rush.
+- Six to nine rushes a game, two to five of them breaking and ruining the house that led them.
+- The Reach's law still changes about eleven times a game. Houses begin about fifty wars on each other, against forty-two before.
+- Parties barely move: one or two houses cross the floor, and the Populares are still the largest in nearly every year. That is step 1.
