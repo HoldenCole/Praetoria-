@@ -8,8 +8,8 @@
 @if (d != null && !(HideShut && Deeds.Refusal(w, Of, Act, Target) != null))
 {
     string? no = Deeds.Refusal(w, Of, Act, Target);
-    <span data-deed="@($"{Of}:{Act}")"><Plate Label="@(Label.Length > 0 ? Label : d.Label)" Icon="@d.Icon" Small="true" CostIcon="@(d.Credits > 0 ? "credits" : d.Influence > 0 ? "public-speaker" : "")"
-           CostText="@(d.Credits > 0 ? Money.Show(d.Credits) : d.Influence > 0 ? d.Influence.ToString() : "")" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@LifePanel.Say(no)" Tip="@Tip(d)"
+    <span data-deed="@($"{Of}:{Act}")"><Plate Label="@(Label.Length > 0 ? Label : d.Label)" Icon="@d.Icon" Small="true" CostIcon="@(d.Credits > 0 ? "credits" : d.Influence > 0 ? "public-speaker" : d.Manpower > 0 ? "manpower" : "")"
+           CostText="@(d.Credits > 0 ? Money.Show(d.Credits) : d.Influence > 0 ? d.Influence.ToString() : d.Manpower > 0 ? d.Manpower.ToString() : "")" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@LifePanel.Say(no)" Tip="@Tip(d)"
            OnClick="() => G.Execute(new DeedCommand(w.ProtagonistId, Of, Act, Target))" /></span>
 }
 @code {

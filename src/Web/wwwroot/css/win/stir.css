@@ -49,5 +49,4 @@
 .st-vast { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 1.3333rem; padding: .8rem 1.3333rem 1rem 2rem; align-items: start; }
 .st-vast-p { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid rgba(255, 255, 255, .12); } .st-vast-p.building { filter: saturate(.75) brightness(.9); } .st-vast-p.halted, .st-vast-p.ruin { filter: saturate(.25) brightness(.65); }
 .st-steps.st-five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .st-steps.st-five li { font-size: .8667rem; padding: .3rem .4rem; }
-.st-place .st-steps.st-five { grid-template-columns: 1fr; }
 @media (max-width: 900px) { .st-vast { grid-template-columns: 1fr; } .st-steps.st-five { grid-template-columns: 1fr; } }

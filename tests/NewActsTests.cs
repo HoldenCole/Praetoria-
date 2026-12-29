@@ -35,8 +35,8 @@ public class NewActsTests
     [Fact]
     public void Ten_new_Acts_stand_at_the_end_of_the_laws_each_a_law_of_the_whole_Reach_with_a_custom_that_does_nothing()
     {
-        var acts = Cat.Laws.Where(l => l.Scope == "senate").ToList(); Assert.Equal(15, acts.Count);
-        Assert.Equal(NewActs, acts.TakeLast(10).Select(l => l.Id).ToArray());   // appended, nothing before them moved
+        var acts = Cat.Laws.Where(l => l.Scope == "senate").ToList(); Assert.Equal(16, acts.Count); Assert.Equal(PassageSystem.LawId, acts[^1].Id);
+        Assert.Equal(NewActs, acts.SkipLast(1).TakeLast(10).Select(l => l.Id).ToArray());   // appended, nothing before them moved
         foreach (var id in NewActs)
         {
             var law = Cat.Law(id)!; Assert.True(law.Reach, id); Assert.InRange(law.Options.Count, 2, 3);
@@ -472,7 +472,7 @@ public class NewActsTests
     public void The_player_is_shown_in_figures_what_an_Act_would_do_to_the_house()
     {
         var (tc, w, mine, _) = Start(); var model = CourtProjection.Build(tc, Content);
-        var act = model.Senate!.Proposals.Single(p => p.KindId == "act"); Assert.Equal(15, act.Laws!.Count);
+        var act = model.Senate!.Proposals.Single(p => p.KindId == "act"); Assert.Equal(16, act.Laws!.Count);
         Assert.All(act.Laws, l => Assert.False(string.IsNullOrEmpty(l.Category)));
         int worlds = w.HoldingsOf(mine.Id).Count(x => x.IsPlanet && !x.InRebellion);
         var corn = act.Laws.Single(l => l.Id == "corn_law").Options.Single(o => o.Id == "cheap_corn");

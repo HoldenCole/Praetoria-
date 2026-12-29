@@ -292,9 +292,9 @@
       "breaking": "the house buys its leave at the back door, as everybody used to",
       "description": "A nation's sky is its own, and a ship of the Reach that crosses it without leave gives offence. By custom leave is not for sale, or not so that anybody would admit it. The Senate may make an ordinary thing of it: a price on a board, at a counter, to any house that asks. It may have the nations open their skies to the whole Reach, where they think well of it. Or it may forbid a house to deal with a foreign clerk at all.",
       "options": [
-        { "id": "forbidden", "name": "No house may buy leave", "effects": { "passage_forbidden": 1 }, "opinions": { "old_blood": 10, "officers": 5, "merchants": -15, "frontier": -5 } },
+        { "id": "forbidden", "name": "Forbidden", "effects": { "passage_forbidden": 1 }, "opinions": { "old_blood": 10, "officers": 5, "merchants": -15, "frontier": -5 } },
         { "id": "customary", "name": "The customary silence", "default": true },
-        { "id": "sold", "name": "Leave sold over the counter", "effects": { "passage_sold": 1 }, "opinions": { "merchants": 12, "magistrates": 5, "old_blood": -10 } },
+        { "id": "sold", "name": "For sale", "effects": { "passage_sold": 1 }, "opinions": { "merchants": 12, "magistrates": 5, "old_blood": -10 } },
         { "id": "open", "name": "Open skies", "effects": { "passage_open": 1 }, "opinions": { "merchants": 15, "frontier": 10, "officers": -12, "old_blood": -8 } }
       ] },
 
