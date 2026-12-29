@@ -1307,15 +1307,15 @@ public static class CourtProjection
             var options = l.Options.Select(o => new LawOptionCard(o.Id, o.Name, o.Id == inForce, Effects(OptionEffects(l, o, holdings)),
                 o.Opinions.OrderByDescending(kv => Math.Abs(kv.Value)).Select(kv => (kv.Key, cat.Estate(kv.Key)?.Name ?? kv.Key, kv.Value)).ToList(),
                 new EnactLawCommand(p.Id, l.Id, o.Id, cat).Refusal(ctx))).ToList();
-            return new LawCard(l.Id, l.Name, l.Category, l.Description, l.Scope, PolicySystem.ScopeName(l.Scope), PolicySystem.HoldsScope(w, house.Id, l.Scope), l.Cost, Math.Max(0, w.Counter($"law_cd:{house.Id}:{l.Id}") - w.Turn), options);
+            return new LawCard(l.Id, l.Name, l.Category, l.Description, l.Scope, PolicySystem.ScopeName(l.Scope), PolicySystem.HoldsScope(w, house.Id, l.Scope), LawLife.CostOf(w, cat, house.Id, l), Math.Max(0, w.Counter($"law_cd:{house.Id}:{l.Id}") - w.Turn), options);
         }).OrderByDescending(l => l.Held).ThenBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).ToList();
         var estates = cat.Estates.Select(e =>
         {
             int a = w.Counter("estate:" + e.Id); int target = Math.Clamp(PolicySystem.LawOpinion(w, cat, house.Id, e.Id) + w.Counter("estate_offset:" + e.Id) + LateSinks.FoundationMarkOf(w, house.Id, e.Id), -100, 100);
             string mood = a >= PolicySystem.Loyal ? "loyal" : a <= PolicySystem.Hostile ? "hostile" : a >= 10 ? "warm" : a <= -10 ? "cool" : "indifferent";
             string fx = a >= PolicySystem.Loyal ? Effects(e.Loyal) : a <= PolicySystem.Hostile ? Effects(e.Hostile) : $"loyal would give {Effects(e.Loyal)}; hostile would cost {Effects(e.Hostile)}";
-            var says = cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)).Select(l => (l, o: PolicySystem.Option(w, cat, house.Id, l.Id))).Where(x => x.o != null && x.o.Opinions.GetValueOrDefault(e.Id) != 0)
-                .Select(x => $"{x.o!.Name.ToLowerInvariant()} {Counted.Signed(x.o.Opinions[e.Id])}").ToList();
+            var says = cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)).Select(l => (l, o: PolicySystem.Option(w, cat, house.Id, l.Id))).Select(x => (x.l, x.o, says: LawLife.Opinion(w, house.Id, x.l, x.o, e.Id))).Where(x => x.says != 0)
+                .Select(x => $"{x.o!.Name.ToLowerInvariant()}{(x.says != x.o.Opinions[e.Id] ? ", settled," : "")} {Counted.Signed(x.says)}").ToList();
             var reachSays = cat.Laws.Where(l => l.Reach).Select(l => (l, o: PolicySystem.ReachOption(w, cat, l))).Where(x => x.o != null && x.o.Opinions.GetValueOrDefault(e.Id) != 0)
                 .Select(x => $"the Reach's {x.o!.Name.ToLowerInvariant()} {Counted.Signed(x.o.Opinions[e.Id])}").ToList();
             if (!bound) { if (reachSays.Count > 0) says.Add("the law of the Reach counts for nothing: your house has broken away, and is bound only by its own laws"); }
@@ -1334,7 +1334,7 @@ public static class CourtProjection
             foreach (var l in cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)))
             {
                 var cur = PolicySystem.Option(w, cat, house.Id, l.Id); if (cur == null) continue;
-                foreach (var o in l.Options) { int gain = o.Opinions.GetValueOrDefault(e.Id) - cur.Opinions.GetValueOrDefault(e.Id); if (gain > bestGain) { bestGain = gain; wants = $"{Counted.Lower(l.Name)} set to {Counted.Lower(o.Name)} (+{gain}, {l.Cost} influence{(PolicySystem.OnCooldown(w, house.Id, l.Id) ? ", on cooldown" : "")})"; } }
+                foreach (var o in l.Options) { int gain = o.Opinions.GetValueOrDefault(e.Id) - LawLife.Opinion(w, house.Id, l, cur, e.Id); if (gain > bestGain) { bestGain = gain; wants = $"{Counted.Lower(l.Name)} set to {Counted.Lower(o.Name)} (+{gain}, {LawLife.CostOf(w, cat, house.Id, l)} influence{(PolicySystem.OnCooldown(w, house.Id, l.Id) ? ", on cooldown" : "")})"; } }
             }
             return new EstateCard(e.Id, e.Name, e.Description, a, target, mood, fx, says.Count == 0 ? "no law moves them" : string.Join(" · ", says), petition, hostileIn, wants);
         }).ToList();

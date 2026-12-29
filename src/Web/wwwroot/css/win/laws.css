@@ -454,3 +454,33 @@ select.lw-sel option { background: #26111b; color: var(--ink); }
 .lw-row.fixed .lw-standing { grid-column: 2; white-space: normal; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; }
 .lw-row.fixed .lw-standing b { color: var(--ink); font-weight: 600; }
 .lw-issue .ui-cost .icon ~ .icon ~ .fw, .lw-issue .ui-cost .fw:has(~ .icon) { display: none; }   /* two costs on one plate: the icons say which */
+
+/* ---- a law defied, its answers, and the plate that would be (docs/LAW_AND_OFFICE.md) ---- */
+.lw-row.defied { grid-template-rows: 1.1333rem 2rem auto; }
+.lw-row.defied .lw-ic { box-shadow: inset 0 1px 3px rgba(0, 0, 0,.9), inset 0 0 0 1px rgba(0, 0, 0,.8), 0 0 0 1px rgba(224, 85, 63,.75); }
+.lw-row.defied .lw-pl.on { filter: saturate(.35) brightness(.8); }
+.lw-st.defy { color: #ef8a74; display: inline-flex; align-items: center; gap: .3rem; }
+.lw-st.defy .icon { width: .9333rem; height: .9333rem; }
+.lw-wont { flex: none; display: inline-grid; place-items: center; }
+.lw-wont .icon { width: 1rem; height: 1rem; }
+.lw-answers { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem; padding: .3333rem 0 .4667rem; }
+.lw-ansq { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink-dim); margin-right: .2667rem; }
+.lw-pool + .lw-pool { margin-left: 1rem; }
+.lw-row > .lw-go.breaking { color: #ef8a74; } .lw-row > .lw-go:disabled { color: var(--ink-mute); cursor: help; }
+/* the decrees, a position at a time */
+.lw-as-h { display: flex; align-items: center; gap: .5333rem; padding: .8rem var(--lw-gut-r) .3333rem var(--lw-gut-l); font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
+.lw-as-h span { margin-left: auto; font-weight: 400; color: var(--ink-mute); }
+.lw-once { font: 500 .9333rem/1 var(--f-ui); font-style: normal; color: var(--ink-dim); }
+/* ---- the positions: one row each, the player's own lit ---- */
+.lp-row { display: grid; grid-template-columns: var(--lw-ic) minmax(0, 1fr) auto; column-gap: .8rem; padding: .7333rem var(--lw-gut-r) .8rem var(--lw-gut-l); border-bottom: 1px solid rgba(255, 255, 255,.05); }
+.lp-row .lw-ic { grid-row: auto; align-self: start; }
+.lp-row:not(.mine) { color: var(--ink-dim); } .lp-row:not(.mine) .lw-ic { filter: saturate(.4) brightness(.85); }
+.lp-body { min-width: 0; display: grid; gap: .2667rem; }
+.lp-hd { display: flex; align-items: baseline; gap: .6rem; } .lp-hd b { font: 600 1rem/1.25 var(--f-ui); color: var(--ink); } .lp-row.mine .lp-hd b { color: var(--brass-hi); }
+.lp-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 .9333rem/1.25 var(--f-ui); color: var(--ink-mute); } .lp-row.mine .lp-who { color: var(--brass-ink); }
+.lp-does { font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); } .lp-how { margin-left: .4rem; color: var(--ink-mute); }
+.lp-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2667rem .8rem; font: 500 .9333rem/1.4 var(--f-ui); }
+.lp-list > i { flex: none; width: 4.2667rem; font-style: normal; font-weight: 400; color: var(--ink-mute); }
+.lp-it { color: var(--ink); cursor: help; border-bottom: 1px dotted rgba(255, 255, 255,.25); } .lp-row:not(.mine) .lp-it { color: var(--ink-dim); }
+.lp-go { display: grid; gap: .4rem; align-content: start; justify-items: end; white-space: nowrap; }
+@container lw (max-width: 39rem) { .lp-list > i { width: 100%; } }

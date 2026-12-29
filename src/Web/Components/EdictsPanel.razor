@@ -1,6 +1,7 @@
 @using Praetoria.Core.Systems
 @using Praetoria.Core.Data
 @using Praetoria.Core.State
+@using Praetoria.Core.Presentation
 @inject GameClient G
 @implements IDisposable
 @* Edicts (docs/EDICTS.md): what whoever holds an executive position decrees on their own authority. The Laws window's Edicts tab, as
@@ -11,12 +12,13 @@
    tooltips. An annulment is moved from the Senate, where it is offered with its target. *@
 @{
     var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var mine = p.HouseId;
-    var inForce = w.Edicts.Where(e => EdictSystem.Touches(e, mine)).OrderBy(e => e.Until).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
+    var inForce = w.Edicts.Where(e => EdictSystem.Touches(w, e, mine)).OrderBy(e => e.Until).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
     var held = EdictSystem.Issuers.Select(k => EdictSystem.PositionOf(w, p, k)).Where(x => x != null).Distinct().ToList();
     var mayIssue = c.Edicts.Defs.Where(d => EdictSystem.PositionOf(w, p, d.Issuer) != null).ToList();
     var others = w.Houses.Values.Where(h => h.Id != mine && w.OfTheReach(h.Id)).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
-    int elsewhere = w.Edicts.Count(e => !EdictSystem.Touches(e, mine));
-    int free = mayIssue.Count(d => new IssueEdictCommand(pid, d.Id, c, d.Target == "house" ? _target : string.Empty).Refusal(G.Ctx) == null);
+    int elsewhere = w.Edicts.Count(e => !EdictSystem.Touches(w, e, mine));
+    int free = mayIssue.Count(d => new IssueEdictCommand(pid, d.Id, c, Target(d)).Refusal(G.Ctx) == null);
+    var firstIn = EdictSystem.RegionsOf(w, p, EdictSystem.Region); bool pickRegion = firstIn.Count > 1 && EdictSystem.PositionOf(w, p, EdictSystem.Region) != null;
 }
 <div class="edicts lw-edicts" data-edicts>
     <p class="ui-lede lw-lede">@LawsScreen.Bold("Decrees of those who hold an executive position: they bite at once, run their years and lapse, and the Senate may strike some down." + (held.Count == 0 ? " You hold no position an edict is issued from." : ""))</p>
@@ -27,8 +29,8 @@
         @foreach (var e in inForce)
         {
             var eid = e.Id; var wno = new WithdrawEdictCommand(pid, eid).Refusal(G.Ctx); var by = w.Char(e.IssuerId);
-            string says = Cap(EdictSystem.EffectsSay(e.Effects, e.Domain.Length == 0, e.Domain.Length == 0 ? "every world" : "its worlds", GoodName(e)));
-            string where = e.Domain.Length > 0 ? "on the worlds of " + (w.House(e.Domain)?.Name ?? e.Domain) : "the whole Reach";
+            string says = Cap(EdictSystem.EffectsSay(e.Effects, e.Domain.Length == 0, e.Domain.Length == 0 ? "every world" : EdictSystem.RegionIn(e) != null ? "every world of the region" : "its worlds", GoodName(e)));
+            string where = EdictSystem.Over(w, e);
             <div class="ui-row lw-ed" data-edict-in-force="@e.DefId" title="@($"[{Glyph(e.DefId, e.Issuer)}] {e.Name}{Named(e)}\n{says}.\n{Who(e)}, over {where}.\n{Model(e)}")">
                 <div>
                     @if (by != null) { <Portrait Id="@by.Id" Name="@by.Name" Sex="@by.Sex" Age="@by.Age" Alive="@by.Alive" Accent="@(w.House(by.HouseId)?.AccentColor ?? "#888888")" Size="40" Height="48" /> }
@@ -54,9 +56,9 @@
         </ChildContent>
     </Section>
     <Section Title="What you may decree" Count="@(mayIssue.Count > 0 ? $"{free} of {mayIssue.Count}" : "")"
-             Info="@(held.Count == 0 ? "You hold no position an edict is issued from." : "You may issue edicts as " + string.Join(", and as ", held) + ". Two at a time at most; none of a kind already in force, and none lately ended.")"
+             Info="@(held.Count == 0 ? "You hold no position an edict is issued from." : "You may issue edicts as " + string.Join(", and as ", held) + ". From each position two at a time at most; none of a kind already in force, and none lately ended.")"
              IsEmpty="@(mayIssue.Count == 0)" EmptyIcon="scroll-quill" EmptyLine="You hold no position an edict is issued from.">
-        <Right><span class="lw-as">@("As " + string.Join(", ", held))</span></Right>
+        <Right><span class="lw-as">@($"From {Counted.Of(held.Count, "position")}")</span></Right>
         <ChildContent>
         @if (mayIssue.Any(d => d.Target == "house"))
         {
@@ -67,19 +69,30 @@
                 <span class="lw-selwrap" data-edict-target><Select Value="@_target" Class="lw-target-sel" Placeholder="Choose a house" Tip="The house the edict names" Options="@others.Select(h => new Select.Option(h.Id, h.Name, c.Titles.NameOf(h.Title, w.Era))).ToList()" OnChange="v => _target = v" /></span>
             </div>
         }
-        @foreach (var d in mayIssue)
+        @if (pickRegion)
         {
-            var def = d; string target = d.Target == "house" ? _target : string.Empty; var no = new IssueEdictCommand(pid, d.Id, c, target).Refusal(G.Ctx);
+            <div class="lw-target">
+                <span class="ui-seg-l">The region it is for</span>
+                <span class="lw-selwrap" data-edict-region><Select Value="@(firstIn.Contains(_region) ? _region : firstIn[0])" Class="lw-target-sel" Tip="The region a decree of its first house falls on" Options="@firstIn.Select(r => new Select.Option(r, w.Galaxy?.Region(r)?.Name ?? r, "")).ToList()" OnChange="v => _region = v" /></span>
+            </div>
+        }
+        @foreach (var g in mayIssue.GroupBy(d => d.Issuer).OrderBy(g => Array.IndexOf(EdictSystem.Issuers, g.Key)))
+        {
+        int inHand = w.Edicts.Count(e => e.IssuerId == pid && e.Issuer == g.Key), most = EdictSystem.MostFor(w, p, g.Key);
+        <div class="lw-as-h" data-edicts-as="@g.Key"><Icon Name="@(Positions.All.FirstOrDefault(x => x.Issuer == g.Key)?.Icon ?? "scroll-quill")" Tone="ivory" Size="16" /><b>@("As " + EdictSystem.PositionOf(w, p, g.Key))</b><span>@($"{inHand} of {most} in force")</span></div>
+        @foreach (var d in g)
+        {
+            var def = d; string target = Target(d); var no = new IssueEdictCommand(pid, d.Id, c, target).Refusal(G.Ctx);
             <div class="ui-row lw-ed may @(no != null ? "no" : "")" data-edict-row="@d.Id">
                 <div><span class="lw-edic"><Icon Name="@Glyph(d.Id, d.Issuer)" Tone="@(no == null ? "brass" : "ivory")" Size="22" /></span></div>
-                <div style="min-width:0" title="@($"[{Glyph(d.Id, d.Issuer)}] {d.Name}\n{d.Description}\n{LawsScreen.Prose(Does(def))}{(no != null ? $"\nYou cannot issue it now. {Cap(no)}." : "")}\nModelled on {d.Model}")">
+                <div style="min-width:0" title="@($"[{Glyph(d.Id, d.Issuer)}] {d.Name}\n{d.Description}\n{LawsScreen.Prose(Does(def))}{Needs(def)}{(no != null ? $"\nYou cannot issue it now. {Cap(no)}." : "")}\nModelled on {d.Model}")">
                     <div class="ui-row-nm">@d.Name</div>
                     @if (no != null) { <div class="ui-row-sub lw-no"><Icon Name="padlock" Tone="ivory" Size="14" /><span>@ShortNo(no)</span></div> }
                     else { <div class="lw-fxline">@FxLine(Chips(d.Now, true, null), Chips(d.Effects, false, d.Target == "good" ? Dear() : null))</div> }
                 </div>
-                <div class="ui-cols"><span class="lw-term" title="@($"It runs {Counted.Years(d.Years)}, then lapses")"><Icon Name="hourglass" Tone="brass" Size="14" /><b>@d.Years</b><span class="lw-long lw-unit">@(d.Years == 1 ? "year" : "years")</span><span class="lw-short lw-unit">yr</span></span></div>
+                <div class="ui-cols">@if (d.Years == 0) { <span class="lw-term" title="It is done once, and nothing stands"><i class="lw-once">once</i></span> } else { <span class="lw-term" title="@($"It runs {Counted.Years(d.Years)}, then lapses")"><Icon Name="hourglass" Tone="brass" Size="14" /><b>@d.Years</b><span class="lw-long lw-unit">@(d.Years == 1 ? "year" : "years")</span><span class="lw-short lw-unit">yr</span></span> }</div>
                 <div>
-                    @{ string itip = no != null ? $"[padlock] {d.Name}\nYou cannot issue it now. {Cap(no)}." : $"[{Glyph(d.Id, d.Issuer)}] {d.Name}\n{LawsScreen.Prose(Does(def))}\nkey: Click to issue it; you are asked first"; }
+                    @{ string itip = no != null ? $"[padlock] {d.Name}\nYou cannot issue it now. {Cap(no)}." : $"[{Glyph(d.Id, d.Issuer)}] {d.Name}\n{LawsScreen.Prose(Does(def))}{Needs(def)}\nkey: Click to issue it; you are asked first"; }
                     <span class="lw-tipwrap" title="@itip">
                     <button class="ui-btn sm lw-issue @(no != null ? "off" : "")" data-edict="@d.Id" disabled="@(no != null)" title="@itip" @onclick="() => Ask(def, target)">
                         @if (no != null) { <Icon Name="padlock" Tone="ivory" Size="15" Class="lw-iss-ic" /> } else { <Icon Name="scroll-quill" Tone="ivory" Size="15" Class="lw-iss-ic" /> }
@@ -90,6 +103,7 @@
                 </div>
             </div>
         }
+        }
         </ChildContent>
     </Section>
 </div>
@@ -99,7 +113,10 @@
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
-    private string _target = string.Empty;
+    private string _target = string.Empty, _region = string.Empty;
+    private string Target(EdictDef d) => d.Target == "house" ? _target : d.Issuer == EdictSystem.Region ? _region : string.Empty;
+    /// <summary>What a decree asks beside its price, each part met or not.</summary>
+    private string Needs(EdictDef d) => EdictSystem.Asks(G.World!, G.Content!, G.World!.Protagonist!, d, Target(d)) is { Count: > 0 } asks ? "\nIt asks for " + string.Join(", ", asks.Select(a => a.what + (a.met ? " (you have it)" : " (not yet)"))) + "." : "";
     private string Who(Edict e) => (G.World!.Char(e.IssuerId)?.Name ?? G.World.House(e.IssuerHouseId)?.Name ?? "a magistrate") + ", " + e.Position;
     private string Named(Edict e) => G.World!.House(e.TargetId) is { } t ? " against " + t.Name : GoodName(e) is { } g ? " on " + g : string.Empty;
     private string? GoodName(Edict e) => e.TargetId.Length > 0 && G.Content!.Market.Good(e.TargetId) is { } g ? g.Name.ToLowerInvariant() : null;
@@ -113,6 +130,11 @@
         "amnesty" => "dove", "muster" => "rally-the-troops", "forced_loan" => "coins-pile", "jubilee" => "receive-money", "sumptuary" => "swap-bag", "games" => "laurels",
         "corn_dole" => "agri_world", "requisition" => "manpower", "moratorium" => "hourglass", "price_edict" => "trade", "close_lanes" => "spaceship", "public_holiday" => "sun",
         "strict_letter" => "scales", "equity" => "open-book", "market_edict" => "abacus", "proscription" => "plain-dagger", "rule_by_decree" => "throne-king", "levy_in_mass" => "eagle-emblem",
+        "region_progress" => "sun", "region_cordon" => "ship", "region_fair" => "trade_hub", "region_levy" => "rally-the-troops", "bench_purse" => "receive-money", "bench_oath" => "wax-seal", "bench_open_house" => "candle-light",
+        "books_called_in" => "abacus", "full_granaries" => "agri_world", "war_games" => "target-arrows", "watch_on_the_walls" => "fortress", "letter_to_every_house" => "tied-scroll", "household_feast" => "candle-light",
+        "every_door_listened_at" => "cowled", "a_house_kept_open" => "family-house", "record_defended" => "checked-shield", "a_circuit" => "compass", "gaols_heard" => "padlock", "a_census" => "population", "works_begun" => "build",
+        "patrols_doubled" => "spyglass", "recruiting_round" => "manpower", "accounts_nailed_up" => "scroll-unfurled", "collectors_early" => "receive-money", "breakers_summoned" => "scales", "weights_tested" => "scales",
+        "grand_review" => "fleet", "convoy_orders" => "spaceship", "impressment" => "manpower", "fresh_coinage" => "coins-pile", "stores_opened" => "cargo-crate", "night_sitting" => "hourglass", "galleries_cleared" => "columns", "donative" => "swap-bag", "thrones_tour" => "throne-king",
         _ => issuer switch { "state" => "columns", "praetor" => "scales", "aedile" => "coins-pile", "powers" => "crown", _ => "scroll-quill" }
     };
     /// <summary>One effect as a chip: a glyph, its tone, a signed figure, and whether it is good (1), bad (−1) or neither (0) for the house;
@@ -153,6 +175,23 @@
                 (EdictSystem.CourtProof) => new("scales", "ivory", S(v) + "%", 0, "charges found proved", "charges proved"),
                 (EdictSystem.PriceCeiling) => new("trade", "brass", "≤" + v + "%", 0, (good ?? "the dearest good") + ", of its usual price", "price"),
                 (EdictSystem.SenateCowed) => new("columns", "ember", "motions barred", 0, "no other house may move a motion"),
+                ("credits") => new("credits", "brass", Cr(v), v > 0 ? 1 : -1, "credits to the house", "credits"),
+                ("manpower") => new("manpower", "ivory", S(v), v > 0 ? 1 : -1, "manpower to the house", "manpower"),
+                ("readiness") => new("fleet", "ivory", S(v), v > 0 ? 1 : -1, "readiness of the house's fleets", "readiness", yr),
+                ("readiness_all") => new("fleet", "ivory", S(v), v > 0 ? 1 : -1, "readiness of every fleet of the Reach", "every fleet's readiness"),
+                ("regard_region") => new("honor", "ivory", S(v), v > 0 ? 1 : -1, "what the other heads there think of the issuer", "regard there"),
+                ("regard_bench") => new("honor", "ivory", S(v), v > 0 ? 1 : -1, "what the bench thinks of its leader", "the bench's regard"),
+                ("find_breakers") => new("spyglass", "ivory", v + "%", 0, "of those who break an Act are found", "breakers found"),
+                ("find_skimmer") => new("spyglass", "ivory", "whoever skims is found", 1, "whoever has kept money back is found"),
+                ("siege_years") => new("fortress", "ivory", S(v), v > 0 ? 1 : -1, "years that a siege must last", "siege", v == 1 ? " year" : " years"),
+                ("bench_follow") => new("vote", "ivory", S(v), v > 0 ? 1 : -1, "how far members follow the leader", "following"),
+                ("senate_weight") => new("vote", "ivory", S(v), v > 0 ? 1 : -1, "votes in the Senate", "votes"),
+                ("informers_reach") => new("cowled", "ivory", S(v), v > 0 ? 1 : -1, "how sure the informers are", "informers"),
+                ("informers_cost" or "envoy_cost" or "counsel_cost") => new("credits", "brass", "−" + Money.Show(v), -1, "credits a year", "credits", yr),
+                ("envoy_gain") => new("dove", "ivory", S(v), v > 0 ? 1 : -1, "what an envoy's visit wins", "envoy"),
+                ("counsel_edge") => new("scales", "ivory", S(v), v > 0 ? 1 : -1, "the advocate's pleading", "in court"),
+                (EdictSystem.ConvoySafety) => new("spaceship", "ivory", "−" + v + "%", 1, "of the danger to every convoy", "convoys lost"),
+                ("fleet_upkeep_pct") => new("fleet", "ivory", S(v) + "%", v < 0 ? 1 : -1, "on what fleets cost", "fleet upkeep"),
                 ("motion_cost") => new("public-speaker", "ivory", S(v), 0, "influence to move a motion", "motion cost"),
                 _ => new("scroll-quill", "ivory", S(v), 0, k.Replace('_', ' '), k.Replace('_', ' '))
             };
@@ -196,6 +235,7 @@
         if (no.StartsWith("you have ") && no.Contains("is the most one person may have")) return "You have the most in force";
         if (no.StartsWith("only ")) return Cap(no.Replace(" may issue it", ""));
         if (no.StartsWith("the house holds no world")) return "No world for it to fall on";
+        if (no.StartsWith("it asks for ")) return "Asks for " + no[12..];
         if (no.StartsWith("nothing is short")) return "Nothing is short";
         if (no.StartsWith("needs ")) { int k = no.IndexOf(", and ", StringComparison.Ordinal); if (k < 0) k = no.IndexOf(" and ", StringComparison.Ordinal); return Cap(k > 0 ? no[..k] : no); }
         return Cap(no);

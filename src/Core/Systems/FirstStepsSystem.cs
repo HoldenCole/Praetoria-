@@ -55,7 +55,7 @@ public static class FirstStepsSystem
         BuyGoodCommand or BuySharesCommand or BuyBondCommand or BuyVentureCommand or OfferForVentureCommand => Buy,
         FoundBusinessCommand or ExpandBusinessCommand => Venture,
         BuildCommand or BuildWorkCommand or BuildInProvinceCommand or UpgradeBuildingCommand or InvestInfrastructureCommand or ImproveProvinceCommand => Build,
-        EnactLawCommand or SetLocalLawCommand or IssueEdictCommand or SetTaxPolicyCommand => Law,
+        EnactLawCommand or SetLocalLawCommand or IssueEdictCommand or SetTaxPolicyCommand or AnswerDefianceCommand => Law,
         _ => null
     };
 

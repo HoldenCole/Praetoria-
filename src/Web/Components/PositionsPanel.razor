@@ -1,0 +1,56 @@
+@using Praetoria.Core.Data
+@using Praetoria.Core.Presentation
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The Laws window's Positions tab (docs/LAW_AND_OFFICE.md): every position that makes law or decrees anything, a level at a time from the
+   house to the head of the state. One row each: its glyph, its name, who has it, what else falls to it, and the names of the laws it sets
+   and the decrees it may issue, each with its own words in a tooltip. The ones the player has are lit and lead to where they are used. *@
+@{
+    var w = G.World!; var c = G.Content!; var cards = Positions.Of(w, c); int mine = cards.Count(x => x.Mine);
+}
+<div class="lw-positions" data-positions>
+    <p class="ui-lede lw-lede">@LawsScreen.Bold($"{cards.Count} positions make law in the Reach, and {mine} of them are yours or your house's. Rest on a law or a decree to read it.")</p>
+    @foreach (var level in Positions.Levels.Where(l => cards.Any(x => x.Def.Level == l)))
+    {
+        var here = cards.Where(x => x.Def.Level == level).ToList();
+        <Section Title="@level" Count="@($"{here.Count(x => x.Mine)} of {here.Count}")">
+            @foreach (var x in here)
+            {
+                var card = x; string scope = x.Def.Scope;
+                <div class="lp-row @(x.Mine ? "mine" : "")" data-position="@x.Def.Id">
+                    <span class="lw-ic" title="@x.Def.How"><Icon Name="@x.Def.Icon" Tone="@(x.Mine ? "brass" : "ivory")" Size="22" /></span>
+                    <div class="lp-body">
+                        <div class="lp-hd"><b>@x.Def.Name</b><span class="lp-who">@x.Who</span></div>
+                        <div class="lp-does">@(LawsScreen.Cap(x.Def.Does) + ".")@if (!x.Mine) { <span class="lp-how">@x.Def.How</span> }</div>
+                        @if (x.Laws.Count > 0)
+                        {
+                            <div class="lp-list"><i>Sets</i>@foreach (var l in x.Laws) { <span class="lp-it" title="@LawTip(l)">@l.Name</span> }</div>
+                        }
+                        @if (x.Decrees.Count > 0)
+                        {
+                            <div class="lp-list"><i>Decrees</i>@foreach (var d in x.Decrees) { <span class="lp-it" title="@DecreeTip(d)">@d.Name</span> }</div>
+                        }
+                    </div>
+                    @if (x.Mine)
+                    {
+                        <div class="lp-go">
+                            @if (x.Laws.Count > 0) { <button class="ui-link" data-position-laws="@x.Def.Id" @onclick="() => OnLaws.InvokeAsync(scope)">Laws<Icon Name="chev" Size="11" Class="flat" /></button> }
+                            @if (x.Decrees.Count > 0) { <button class="ui-link" data-position-decrees="@x.Def.Id" @onclick="() => OnDecrees.InvokeAsync()">Decrees<Icon Name="chev" Size="11" Class="flat" /></button> }
+                        </div>
+                    }
+                </div>
+            }
+        </Section>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback<string> OnLaws { get; set; }
+    [Parameter] public EventCallback OnDecrees { get; set; }
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+    private static string LawTip(LawDef l) => $"[{LawsScreen.LawIcon(l.Id, l.Category)}] {l.Name}\n{LawsScreen.Prose(l.Description)}\n{string.Join("\n", l.Options.Select(o => "* " + o.Name))}";
+    private string DecreeTip(EdictDef d) => $"[scroll-quill] {d.Name}\n{d.Description}\n{LawsScreen.Prose(EdictSystem.Does(d, G.Content!.Policies, null))}\nModelled on {d.Model}";
+}

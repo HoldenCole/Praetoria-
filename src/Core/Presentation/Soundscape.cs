@@ -74,7 +74,7 @@ public static class Soundscape
     public static string? ForAct(ICommand command) => command switch
     {
         DeclareWarCommand => Horn,
-        ProposeMotionCommand or EnactLawCommand or IssueEdictCommand or WithdrawEdictCommand or SetLocalLawCommand or VetoCommand => Seal,
+        ProposeMotionCommand or EnactLawCommand or IssueEdictCommand or WithdrawEdictCommand or SetLocalLawCommand or VetoCommand or AnswerDefianceCommand or BreakActCommand => Seal,
         SueForPeaceCommand or OfferTermsCommand => Seal,
         _ => null,
     };

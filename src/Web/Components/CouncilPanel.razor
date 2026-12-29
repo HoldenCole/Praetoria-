@@ -65,6 +65,7 @@
                     @if (holder.Flags.Contains(HouseholdSystem.SkimmingChar)) { <WarnStrip Icon="coins-pile" Lead="Skimming." Bad="true">The accounts under @Pronoun.Him(holder) do not add up.</WarnStrip> }
                 }
                 @if (holder != null && postLaws.TryGetValue(role, out var pl)) { var inForce = PolicySystem.Option(w, c.Policies, house.Id, pl.Id); <p class="hs-note" data-post-law="@pl.Id" title="@pl.Description">Its law: <b>@pl.Name</b>, @(inForce?.Name ?? "unset"). It is set in the Laws window.</p> }
+                @if (holder != null && c.Edicts.Defs.Where(x => x.Issuer == "post:" + role).ToList() is { Count: > 0 } mayDo) { <p class="hs-note" data-post-decrees="@role">You may decree: <b>@string.Join(", ", mayDo.Select(x => EdictSystem.Lower(x.Name)))</b>. From Laws, Edicts.</p> }
                 @if (holder != null && d != null)
                 {
                     <div class="hs-line">

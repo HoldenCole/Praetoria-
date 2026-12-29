@@ -868,7 +868,7 @@ public sealed partial class NpcAi
         var cat = Policies; if (cat == null || cat.IsEmpty) return; var world = ctx.World;
         uint hash = 2166136261; foreach (var ch in house.Id + ":law:" + world.Turn) hash = (hash ^ ch) * 16777619;
         if (hash % 8 != 0) return;
-        bool Try(string law, string option) => cat.Law(law)?.Option(option) != null && PolicySystem.OptionId(world, cat, house.Id, law) != option && executor.TryExecute(new EnactLawCommand(steward.Id, law, option, cat), ctx);
+        bool Try(string law, string option) => cat.Law(law)?.Option(option) is { } o && LawLife.Weigh(world, cat, house.Id, cat.Law(law)!, o, PolicySystem.Option(world, cat, house.Id, law)) is not { Defied: true } && PolicySystem.OptionId(world, cat, house.Id, law) != option && executor.TryExecute(new EnactLawCommand(steward.Id, law, option, cat), ctx);
         // 1. a hostile estate: relax the law of ours it hates most (house and world laws only — the cheap ones)
         foreach (var e in cat.Estates.Where(e => PolicySystem.Approval(world, house.Id, e.Id) <= PolicySystem.Hostile).OrderBy(e => PolicySystem.Approval(world, house.Id, e.Id)))
         {
@@ -897,6 +897,13 @@ public sealed partial class NpcAi
         if (lawless == null && PolicySystem.OptionId(world, cat, house.Id, "march_law") == "martial_law" && PolicySystem.RegionsDominated(world, house.Id).All(r => RegionSystem.StateOf(world, r).Lawlessness < 30) && Try("march_law", "patrols")) return;
         if (PolicySystem.HoldsScope(world, house.Id, "chair") && house.Treasury.Credits < 40 && Try("reach_tolls", "heavy")) return;
         if (PolicySystem.HoldsScope(world, house.Id, "office:admiral") && atWar && Try("fleet_doctrine", "aggressive")) return;
+        if (atWar && Try("drill", "hard")) return;
+        if (!atWar && Try("drill", "customary")) return;
+        if (world.HoldingsOf(house.Id).Any(h => h.IsPlanet && h.Unrest >= 35) && (Try("petitions", "all_heard") || house.Treasury.Credits > 80 && Try("granaries", "kept_full"))) return;
+        if (atWar && world.HoldingsOf(house.Id).Count(h => h.IsPlanet) <= 2 && Try("militia", "armed")) return;   // a small house at war arms its own people
+        if (house.Treasury.Credits > 200 && Try("schooling", "house_school")) return;
+        if (LawLife.DefiedLaws(world, cat, house.Id).Count > 0 && Try("authority", "strong_hand")) return;   // a head who has been defied wants a firmer hand
+        if (PolicySystem.HoldsScope(world, house.Id, "office:admiral") && !atWar && world.Galaxy is { } g && g.ReachRegions.Any(r => RegionSystem.StateOf(world, r.Id).Lawlessness >= 50) && Try("convoys", "escorted")) return;
         // 4. nothing presses: the house brings one of its own laws to what its bench stands for (docs/LAWS_REVIEW.md: over two games of
         //    thirty years fifty-eight houses changed a law eighteen times, because a house only ever legislated when something was wrong).
         //    Not where the change would turn one of its own estates against it, and not a law the whole Reach holds in common.

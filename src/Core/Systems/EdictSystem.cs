@@ -260,7 +260,7 @@ public static partial class EdictSystem
         if (d.Group.Length > 0 && w.Edicts.FirstOrDefault(e => e.Group == d.Group && e.Domain == domain) is { } rival) return $"{Lower(rival.Name)} stands until year {rival.Until}, and the two cannot be in force together";
         int held = w.Edicts.Count(e => e.IssuerId == actor.Id && e.Issuer == d.Issuer), most = MostFor(w, actor, d.Issuer); if (d.Years > 0 && held >= most) return $"you have {Counted.Of(held, "edict")} in force from this position, and {most} is the most one person may have";
         int again = w.Counter(AgainKey(domain, d.Id)); if (again > w.Turn) return $"{Lower(d.Name)} was proclaimed lately: it may be again in year {again}";
-        if (Asks(w, content, actor, d, targetId).FirstOrDefault(x => !x.met) is { what: not null } unmet) return $"it asks {unmet.what}";
+        if (Asks(w, content, actor, d, targetId).FirstOrDefault(x => !x.met) is { what: not null } unmet) return $"it asks for {unmet.what}";
         if (d.Target == "house")
         {
             var t = w.House(targetId); if (t == null || World.Outsider(targetId) || !w.OfTheReach(targetId)) return "name a house of the Reach";

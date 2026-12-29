@@ -18,6 +18,8 @@
     var dom = PolicySystem.RegionsDominated(w, house.Id).Select(r => w.Galaxy?.Regions.FirstOrDefault(x => x.Id == r)?.Name ?? r).ToList(); if (dom.Count > 0) positions.Add(("flying-flag", "Dominant in " + string.Join(", ", dom)));
     if (PolicySystem.HoldsScope(w, house.Id, "chair")) positions.Add(("office-chair", "The chair")); if (PolicySystem.HoldsScope(w, house.Id, "emperor")) positions.Add(("throne-king", "The throne")); if (PolicySystem.HoldsScope(w, house.Id, "bench")) positions.Add(("columns", "Leader of a bench"));
     foreach (var o in OfficeSystem.HeldBy(w, house.Id)) positions.Add(("podium", c.Offices.Def(o.OfficeId)?.Name ?? o.OfficeId));
+    var cat = c.Policies; int grip = LawLife.GripOf(w, cat, house.Id), byWord = PolicySystem.Modifier(w, cat, house.Id, LawLife.Grip); var defied = LawLife.DefiedLaws(w, cat, house.Id);
+    string gripTip = $"[throne-king] Your grip, {grip}\nHow firmly the laws of your house, your worlds and your regions are kept. An estate that hates one of them by more than this will not keep it.\n* {LawLife.BaseGrip}, as any house\n* {Signed(house.Legitimacy / LawLife.PerLegitimacy)}, from {house.Legitimacy} legitimacy{(byWord != 0 ? $"\n* {Signed(byWord)}, from the law on the head's word" : "")}";
     int offCustom = w.Laws.TryGetValue(house.Id, out var set) ? set.Count(kv => c.Policies.Law(kv.Key) is { } ld && ld.DefaultOption.Id != kv.Value) : 0;
 
     // The picture (docs/DASHBOARDS.md): which estates are with the house and which against, where the laws are taking them, and what can be changed.
@@ -29,7 +31,7 @@
     var petitioning = est.FirstOrDefault(e => e.Petition != null);
     int pool = ch?.InfluencePool ?? 0, changeable = ch?.Changeable ?? 0, settled = held.Count(l => l.CooldownLeft > 0);
     int byAct = ch?.Reach?.Count(r => r.Act) ?? 0, reachLaws = ch?.Reach?.Count ?? 0, carried = ch?.Reach?.Count(r => r.SetBy.StartsWith("by an Act")) ?? 0;
-    int edictsHere = w.Edicts.Count(e => EdictSystem.Touches(e, house.Id));
+    int edictsHere = w.Edicts.Count(e => EdictSystem.Touches(w, e, house.Id));
     string story;
     if (ch == null) story = "No laws in this age.";
     else if (hostile.Count > 0) { var h0 = hostile[0]; story = $"{h0.Name} are hostile to the house ({Signed(h0.Approval)}){(hostile.Count > 1 ? $", and {hostile.Count - 1} more with them" : "")}. It costs you {h0.Effects}.{WouldWarm(h0)}"; }
@@ -61,6 +63,7 @@
         new("yours", "Your laws", "scales", held.Count.ToString(), Tip: "The laws in your gift, what lies beyond it, and the law of single worlds"),
         // the badge counts the tab's list, as "Your laws" does: the laws of the Reach, the header's "Reach laws" and the section's count (the QA review: "The Reach 4" counted the Acts carried, which nothing on the page said)
         new("reach", "The Reach", "columns", reachLaws > 0 ? reachLaws.ToString() : "", Hidden: ch?.Reach is not { Count: > 0 }, Tip: "The law of the Reach: who set each law, and where it stands"),
+        new("positions", "Positions", "podium", Tip: "Every position that makes law, from the head of a house to the throne: who has it, how it is come by, what it sets and what it may decree"),
         new("edicts", "Edicts", "scroll-quill", edictsHere > 0 ? edictsHere.ToString() : "", Tip: "Edicts: decrees in force that touch your house, and what you may decree")
     };
 }
@@ -131,22 +134,25 @@
         <p class="ui-lede lw-lede">@Bold($"You may set {held.Count} {(held.Count == 1 ? "law" : "laws")} by your positions, {offCustom} of them off the custom{(settled > 0 ? $" and {settled} settled" : "")}. With {pool} influence to spend you can change {(changeable == held.Count && held.Count > 1 ? "every one of them" : changeable == held.Count && held.Count == 1 ? "it" : changeable.ToString())} this year.")</p>
         <Section Title="In your gift" Count="@held.Count.ToString()" Info="@($"What your positions let you set. Changing a law costs influence and settles it for some years. Each plate is one option: the lit one is in force, the others show what moving to them costs. The two marks are the estate that would warm to it most (a green rim, a wedge up) and the one that would cool most (a red rim, a wedge down), two wedges for 15 or more; the plate's tooltip has every figure.")"
                  IsEmpty="@(held.Count == 0)" EmptyLine="No law is in your gift: your house holds no position that sets one." EmptyIcon="scales">
-            <Right><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence: it grows each year, to a cap, and every change of law spends it"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> influence to spend</span></Right>
+            <Right><span class="lw-pool" data-grip="@grip" title="@gripTip"><Icon Name="throne-king" Tone="ivory" Size="16" /><b>@grip</b> grip</span><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence: it grows each year, to a cap, and every change of law spends it"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> influence to spend</span></Right>
             <ChildContent>
                 @foreach (var l in held.OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal))
                 {
                     var law = l; var def = c.Policies.Law(l.Id); bool custom = def != null && l.Options.First(o => o.InForce).Id != def.DefaultOption.Id;
                     string nameTip = $"[{LawIcon(l.Id, l.Category)}] {l.Name}\n{Prose(l.Description)}\nSet by {l.ScopeName}, and settled for {Counted.Years(def?.Cooldown ?? 6)} once changed" + (l.CooldownLeft > 0 ? $"\nSettled for {Counted.MoreYears(l.CooldownLeft)}: it cannot be changed until then" : "");
-                    <div class="lw-row @(custom ? "custom" : "") @(l.CooldownLeft > 0 ? "settled" : "")" data-law="@l.Id">
+                    bool undone = LawLife.Defied(w, house.Id, l.Id), old = custom && def != null && LawLife.CanBeDefied(def) && LawLife.Settled(w, house.Id, l.Id);
+                    <div class="lw-row @(custom ? "custom" : "") @(l.CooldownLeft > 0 ? "settled" : "") @(undone ? "defied" : "")" data-law="@l.Id">
                         <span class="lw-ic" title="@l.Category"><Icon Name="@LawIcon(l.Id, l.Category)" Tone="brass" Size="22" /></span>
                         <div class="lw-hd">
                             <b class="lw-nm" data-law-open="@l.Id" title="@nameTip">@l.Name</b><span class="lw-sub" title="@nameTip">@Over(l.Scope)</span>
-                            @if (custom) { <span class="lw-st cust" title="An option other than the custom is in force">off the custom</span> }
+                            @if (undone) { <span class="lw-st defy" title="@DefiedTip(law)"><Icon Name="threat" Tone="ember" Size="14" />@($"defied by {Plain(cat.Estate(LawLife.DefiedBy(w, cat, house.Id, l.Id) ?? "")?.Name ?? "an estate")}")</span> }
+                            else if (old) { <span class="lw-st cust" title="@($"Kept for {Counted.Years(LawLife.YearsKept(w, house.Id, l.Id))}: it is the custom of your worlds now. Whoever minds it minds it half as much, and it costs one more influence to change.")">long kept</span> }
+                            else if (custom) { <span class="lw-st cust" title="An option other than the custom is in force">off the custom</span> }
                         </div>
                         <div class="lw-lad" role="radiogroup" aria-label="@l.Name" style="--n:@Math.Max(3, l.Options.Count)">
                             @for (int i = 0; i < l.Options.Count; i++)
                             {
-                                var opt = l.Options[i]; bool locked = opt.Refusal != null && !opt.InForce; string tip = PlateTip(law, opt, def);
+                                var opt = l.Options[i]; bool locked = opt.Refusal != null && !opt.InForce; string tip = PlateTip(law, opt, def); bool refused = !opt.InForce && Forecast(law, opt) is { Defied: true };
                                 if (i > 0) { <i class="lw-step" aria-hidden="true"></i> }
                                 @* a disabled button takes no pointer, so its cell carries the same tooltip: why you may not choose it *@
                                 <span class="lw-cell @(opt.InForce ? "on" : "")" title="@tip">
@@ -154,6 +160,7 @@
                                         disabled="@locked" title="@tip" @onclick="() => AskLaw(law, opt)">
                                     @if (opt.InForce) { <i class="lw-stud" aria-hidden="true"></i> }
                                     <span class="lw-pn">@PlateName(opt.Name)</span>
+                                    @if (refused) { <span class="lw-wont" data-would-defy="@opt.Id"><Icon Name="threat" Tone="ember" Size="14" /></span> }
                                     @MarksOf(opt.Opinions.Select(x => (x.Estate, x.Opinion)))
                                     @if (opt.InForce)
                                     {
@@ -166,6 +173,17 @@
                                 </span>
                             }
                         </div>
+                        @if (undone)
+                        {
+                            <div class="lw-answers" data-defied="@l.Id">
+                                <span class="lw-ansq">How will you answer it?</span>
+                                @foreach (var how in LawLife.Answers)
+                                {
+                                    var h = how; string? no = LawLife.AnswerRefusal(w, cat, house.Id, law.Id, h);
+                                    <span class="lw-tipwrap" title="@AnswerTip(law, h, no)"><button class="ui-btn sm @(no != null ? "off" : "")" data-answer="@h" disabled="@(no != null)" title="@AnswerTip(law, h, no)" @onclick="() => AskAnswer(law, h)"><Icon Name="@(h == LawLife.Force ? "crossed-sabres" : h == LawLife.Bargain ? "shaking-hands" : "anticlockwise-rotation")" Tone="ivory" Size="15" />@AnswerName(law, h)</button></span>
+                                }
+                            </div>
+                        }
                     </div>
                 }
                 @if (ofPositions > 0)
@@ -236,6 +254,11 @@
                         @* a law your position sets is changed under Your laws: said, and one click away (the persona round, the political player: the Standing
                            Orders "shown as yours, as Speaker", and "I found no way to set them") *@
                         @if (r.Mine && held.Any(h => h.Id == r.Id)) { var rid = r.Id; <button class="ui-link lw-go" data-law-go="@rid" title="@($"Your position sets {r.Name}: change it under Your laws, for influence")" @onclick="() => GoSet(rid)">Change it<Icon Name="chev" Size="11" Class="flat" /></button> }
+                        @if (r.Act && !custom && ch.Bound && cat.Law(r.Id) is { } act && LawLife.CanBeBroken(act))
+                        {
+                            bool breaks = LawLife.Breaks(w, house.Id, r.Id); string? no = LawLife.BreakRefusal(w, cat, house.Id, r.Id); string btip = BreakTip(act, breaks, no);
+                            <button class="ui-link lw-go @(breaks ? "breaking" : "")" data-act-break="@r.Id" disabled="@(no != null)" title="@btip" @onclick="() => AskBreak(act, breaks)">@(breaks ? "Your house breaks it. Keep it again" : no != null ? "Watched" : "Break it quietly")</button>
+                        }
                     </div>
                 }
                 </div>
@@ -243,6 +266,7 @@
             </ChildContent>
         </Section>
     }
+    else if (_tab == "positions") { <PositionsPanel OnLaws="GoLaws" OnDecrees="@(() => Pick("edicts"))" /> }
     else if (_tab == "edicts") { <EdictsPanel /> }
     </div>
 </div>
@@ -259,12 +283,50 @@
         _reveal = null;
         try { await JS.InvokeVoidAsync("praetoriaShell.reveal", $"[data-law=\"{r}\"]"); } catch { }
     }
+    private void GoLaws(string scope)
+    {
+        if (scope == "senate" || !PolicySystem.HoldsScope(G.World!, G.World!.Protagonist!.HouseId, scope) && G.Content!.Policies.Laws.Any(l => l.Scope == scope && l.Reach)) { _tab = "reach"; return; }
+        _tab = "yours"; _reveal = G.Content!.Policies.Laws.FirstOrDefault(l => l.Scope == scope)?.Id;
+    }
+    /// <summary>Would an estate defy an option, and by how much (LawLife): known before the law is made.</summary>
+    private LawLife.Weighed? Forecast(LawCard l, LawOptionCard o)
+    {
+        var w = G.World!; var cat = G.Content!.Policies; string house = w.Protagonist!.HouseId; if (!l.Held || cat.Law(l.Id) is not { } def || def.Option(o.Id) is not { } opt) return null;
+        return LawLife.Weigh(w, cat, house, def, opt, PolicySystem.Option(w, cat, house, l.Id));
+    }
+    private string ForecastSay(LawLife.Weighed x)
+    {
+        string who = G.Content!.Policies.Estate(x.Estate)?.Name ?? x.Estate, sum = string.Join(", ", x.Why.Select(y => $"{Signed(y.by)} for {y.what}"));
+        return x.Defied ? $"{who} would not keep it: they stand {x.Against} against it ({sum}), and your grip is {x.Grip}." : $"It would be kept: {Plain(who)} stand {x.Against} against it ({sum}), and your grip is {x.Grip}.";
+    }
+    private string DefiedTip(LawCard l)
+    {
+        var w = G.World!; var cat = G.Content!.Policies; string house = w.Protagonist!.HouseId; var def = cat.Law(l.Id)!; var x = LawLife.Weigh(w, cat, house, def, PolicySystem.Option(w, cat, house, l.Id)!);
+        return $"[threat] {l.Name}, defied\nIt is on the books, and nobody keeps it: it does nothing, and every world of yours grows a little less quiet each year. Defied for {Counted.Years(Math.Max(1, LawLife.DefiedYears(w, house, l.Id)))}." + (x != null ? $"\n{cat.Estate(x.Estate)?.Name} stand {x.Against} against it, and your grip is {x.Grip}. When your grip is the stronger, they give way." : "");
+    }
+    private string AnswerName(LawCard l, string how)
+    {
+        var w = G.World!; var cat = G.Content!.Policies; string house = w.Protagonist!.HouseId;
+        return how == LawLife.Force ? $"Force it, {LawLife.ForceManpower(w, house)} manpower" : how == LawLife.Bargain ? $"Bargain, {Money.Credits(LawLife.BargainCredits(w, cat, house, cat.Law(l.Id)!))}" : "Strike the law";
+    }
+    private static string AnswerSays(string how) => how == LawLife.Force ? $"Men in the squares until it is kept. Every world of yours gains {LawLife.ForceUnrest} unrest, and the estate thinks {Signed(LawLife.ForceSway)} of the house. It will not be defied again for {Counted.Years(LawLife.ForcedFor)}."
+        : how == LawLife.Bargain ? $"The house sits down with them and pays for their peace. The law is kept, the estate thinks {Signed(LawLife.BargainSway)} of the house, and it will not be defied again for {Counted.Years(LawLife.ForcedFor)}."
+        : $"The law goes back to the custom. The estate thinks {Signed(LawLife.StrikeSway)} of the house, and it costs {LawLife.StrikeLegitimacy} legitimacy to have been seen to give way.";
+    private string AnswerTip(LawCard l, string how, string? no) => $"{AnswerName(l, how)}\n{AnswerSays(how)}" + (no != null ? $"\nYou cannot do it now. {Say(no)}." : "");
+    private void AskAnswer(LawCard l, string how) => G.AskDo(AnswerName(l, how) + "?", l.Name + ". " + AnswerSays(how), how == LawLife.Force ? "Force it" : how == LawLife.Bargain ? "Strike the bargain" : "Strike the law", new AnswerDefianceCommand(G.World!.ProtagonistId, l.Id, how, G.Content!.Policies));
+    private string BreakSays(LawDef act) { var w = G.World!; string house = w.Protagonist!.HouseId; return $"While your house breaks it, {act.Breaking}. The chance of being found is {LawLife.ChanceFound(w, house)} in the hundred each year: a fine of {Money.Credits(LawLife.FineOf(w, house))}, {LawLife.FoundLegitimacy} legitimacy lost, and {Counted.Years(LawLife.BarredFor)} of being watched."; }
+    private string BreakTip(LawDef act, bool breaks, string? no) => no != null ? Say(no) + "." : (breaks ? $"[cowled] Your house breaks {Counted.Lower(act.Name)}\n" : $"[cowled] Break it quietly\n") + BreakSays(act);
+    private void AskBreak(LawDef act, bool breaks)
+    {
+        var cmd = new BreakActCommand(G.World!.ProtagonistId, act.Id, !breaks, G.Content!.Policies);
+        if (breaks) G.AskDo("Keep the Act again?", $"Your house goes back to keeping {Counted.Lower(act.Name)}, as if it always had.", "Keep it", cmd); else G.AskDo("Break the Act quietly?", BreakSays(act), "Break it", cmd);
+    }
     private void AskLaw(LawCard l, LawOptionCard o)
     {
         if (o.InForce || o.Refusal != null) return;
         int years = G.Content!.Policies.Law(l.Id)?.Cooldown ?? 6;
         string estates = o.Opinions.Count == 0 ? "" : " The estates: " + string.Join(", ", o.Opinions.Select(x => x.Name.Replace("The ", "") + " " + Signed(x.Opinion))) + ".";
-        G.AskDo("Enact \"" + o.Name + "\"?", l.Name + ": " + o.Effects + "." + estates + " It costs " + l.Cost + " influence. Once enacted it cannot be changed again for " + years + " years.", "Enact it · " + l.Cost + " influence", new EnactLawCommand(G.World!.ProtagonistId, l.Id, o.Id, G.Content.Policies));
+        G.AskDo("Enact \"" + o.Name + "\"?", l.Name + ": " + o.Effects + "." + estates + " It costs " + l.Cost + " influence. Once enacted it cannot be changed again for " + years + " years." + (Forecast(l, o) is { } x ? " " + ForecastSay(x) : ""), "Enact it · " + l.Cost + " influence", new EnactLawCommand(G.World!.ProtagonistId, l.Id, o.Id, G.Content.Policies));
     }
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "window:tab", or "window:tab:person"
     [Parameter] public string Tab { get; set; } = "";
@@ -273,7 +335,7 @@
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) OpenOn(Tab); } }
     private void OpenOn(string tab)
     {
-        if (tab is "estates" or "reach" or "yours" or "edicts") _tab = tab;
+        if (tab is "estates" or "reach" or "yours" or "edicts" or "positions") _tab = tab;
         else if (G.World?.Edicts.Any(e => e.Id == tab) == true) _tab = "edicts";   // a notice about an edict opens on the edicts
     }
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
@@ -287,7 +349,7 @@
         {
             var l = ch.Laws.FirstOrDefault(x => x.Id == def.Id); if (l == null || !l.Held) continue;
             var cur = l.Options.FirstOrDefault(o => o.InForce); if (cur == null) continue;
-            int now = Op(cur, e.Id);
+            int now = LawLife.Opinion(G.World!, G.World!.Protagonist!.HouseId, def, def.Option(cur.Id), e.Id);
             foreach (var o in l.Options) { int gain = Op(o, e.Id) - now; if (gain > bestGain) { bestGain = gain; best = (l, o, gain); } }
         }
         return best;
@@ -310,7 +372,8 @@
         string state = o.InForce ? "key: In force now"
             : o.Refusal != null ? $"You cannot choose it now. {Say(o.Refusal)}."
             : $"key: Click to enact it for {l.Cost} influence; you are asked first. It is then settled for {Counted.Years(def?.Cooldown ?? 6)}";
-        return $"{head}{custom}\n{FxSay(o.Effects)}\n{OpinionLines(o)}{state}";
+        string weighed = !o.InForce && Forecast(l, o) is { } x ? ForecastSay(x) + "\n" : "";
+        return $"{head}{custom}\n{FxSay(o.Effects)}\n{OpinionLines(o)}{weighed}{state}";
     }
     /// <summary>What each estate thinks of an option, as effect lines for the tooltip ("[icon] The Commons = +15").</summary>
     public static string OpinionLines(LawOptionCard o) => o.Opinions.Count == 0 ? "No estate minds it.\n" : string.Concat(o.Opinions.Select(x => $"[{EstateIcon(x.Estate)}] {x.Name} = {Signed(x.Opinion)}\n"));
@@ -389,13 +452,13 @@
         // the laws of the house, its worlds and its regions
         "tithe" => "receive-money", "levies" => "manpower", "court_etiquette" => "castle", "household_guard" => "checked-shield", "tariffs" => "trade",
         "labour" => "factory", "justice" => "scales", "franchise" => "vote", "march_law" => "fortress", "settlement" => "frontier_colony",
-        "bench_platform" => "flying-flag", "household_wages" => "family-house", "informers" => "cowled", "embassy" => "dove", "counsel" => "scroll-quill",
+        "bench_platform" => "flying-flag", "authority" => "legitimacy", "schooling" => "brain", "militia" => "fortress", "bench_discipline" => "public-speaker", "granaries" => "agri_world", "drill" => "crossed-sabres", "petitions" => "wax-seal", "household_wages" => "family-house", "informers" => "cowled", "embassy" => "dove", "counsel" => "scroll-quill",
         // the law of the Reach: the chair, the offices, the throne and the Senate's Acts
         "reach_tolls" => "customs_post", "letters_of_marque" => "frigate", "fleet_doctrine" => "target-arrows", "exchange_rates" => "abacus",
         "standing_orders" => "open-book", "imperial_edict" => "throne-king", "common_law" => "scales", "trade_charter" => "trade_hub", "arms_market" => "cannon",
         "exchange_levy" => "trade", "levy_of_the_reach" => "rally-the-troops", "usury" => "money-stack", "canvassing" => "podium-winner", "forestalling" => "cargo-crate",
         "hired_companies" => "cruiser", "corn_law" => "agri_world", "land_law" => "frontier_colony", "law_of_service" => "eagle-emblem", "navigation_act" => "ship",
-        "law_of_years" => "sundial", "citizenship" => "wax-seal",
+        "law_of_years" => "sundial", "convoys" => "spaceship", "citizenship" => "wax-seal",
         _ => GroupIcon(category)
     };
     /// <summary>An option's name on its plate, which holds one line: a word or two, the full name heading the plate's tooltip. "Customary"
@@ -417,6 +480,8 @@
             "The great estates confirmed" => "Estates kept", "Land for settlers and veterans" => "Settlers' land", "Free dealing between houses" => "Free dealing",
             "A levy on private sales" => "Sales levy", "The staple" => "The staple", "The years relaxed" => "Relaxed", "The years enforced" => "Enforced",
             "Citizens of the old worlds only" => "Old worlds", "Citizenship for the whole Reach" => "Whole Reach",
+            "A council of the kin" => "Kin council", "A strong hand" => "Strong hand", "One word, and no other" => "Sole word", "A school on every world" => "House school", "Arms handed in" => "Disarmed", "A rifle over every door" => "Armed",
+            "Every vote free" => "Free votes", "A three-line whip" => "Whipped", "Every ship for itself" => "Unescorted", "Escorts for hire to all" => "Escorts", "Kept full to the hatch" => "Kept full", "In writing only" => "In writing", "Everyone heard" => "All heard",
             // local law
             "The dues remitted" => "Remitted", "A surcharge laid on" => "Surcharge", "A garrison quartered" => "Garrison", "Governed from the seat" => "From the seat",
             "No grants of land" => "No grants", "No levy of labour" => "No levy", "A levy for public works" => "Public works", "A corn dole and games" => "Dole and games",
