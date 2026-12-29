@@ -9,6 +9,7 @@ public static class Counted
     public static string Figure(long n) => n < 0 ? "−" + (-n) : n.ToString();
     /// <summary>A change with its sign, the true minus below nought: "+5", "−5", "0" (docs/PERSONA_PLAYTEST.md, round 1, A-02: a hyphen stood
     /// for the minus in about forty lines).</summary>
+    public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     public static string Signed(long n) => n > 0 ? "+" + n : Figure(n);
     /// <summary>A name lowered for the middle of a sentence: "The Citizenship of the Reach" reads "the citizenship of the Reach",
     /// "Citizenship for the whole Reach" reads "citizenship for the whole Reach". The setting's proper nouns keep their capital.</summary>

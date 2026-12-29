@@ -62,6 +62,7 @@ public sealed partial class SenateSystem
     {
         var h = w.House(houseId); if (h == null || World.Outsider(houseId)) return 0;
         if (!PolitySystem.InReach(w, houseId)) return 0;   // a house that has left the Reach has left its Senate (docs/BREAKAWAY.md)
+        if (BandSystem.Out(w, houseId)) return 0;   // it walked out with others over an Act, and its seats are empty (docs/STIRRINGS.md)
         int weight = h.SphereInfluence.GetValueOrDefault("senate") + _titles.RankOf(h.Title);
         var head = Economy.HeadOf(w, h); if (head is { CareerTrack: "law" } && head.CareerRank >= ProposerLawRank) weight += 1;
         weight += OfficeSystem.HeldBy(w, houseId).Sum(o => _offices.Def(o.OfficeId)?.Weight ?? 0);   // the Speaker's gavel
@@ -341,6 +342,7 @@ public sealed partial class SenateSystem
         int chair = LadderSystem.ChairSide(w, this, m); Add(LadderSystem.ChairLeanOf(w, m, houseId, chair), m.Chair != 0 ? "the chair's word" : $"the chair will speak {(chair > 0 ? "for" : "against")} it at the count"); Add(WealthSystem.StrikesAt(m, houseId, def) ? 0 : WealthSystem.FavourLean(w, houseId, m.ProposerHouseId), "it owes " + pn + " a favour"); Add(FeudSystem.Lean(w, houseId, m.ProposerHouseId), "there is blood between it and " + pn);
         Add(SchemeSystem.ExposedLean(w, houseId, m.ProposerHouseId), pn + "'s agents were exposed in the Senate");   // a scheme named before the chamber (E-04)
         Add(houseId != m.ProposerHouseId ? EmergencySystem.HolderLean(w, m.ProposerHouseId) : 0, pn + " holds emergency powers");
+        Add(BandSystem.LeanOn(w, m, houseId), "it signed for the Act with other houses");   // docs/STIRRINGS.md
         Add(Coalition.Lean(w, def, m, houseId), Coalition.Why);   // the coalition against a leading house votes as one (docs/ALIVE_PLAN.md, item 2)
         // sway (docs/REPUBLIC.md stage 3): a house leans with whoever it depends on — its patron, its creditor, the house whose fuel
         // its fleets burn — for what that house wants, and against what is aimed at it

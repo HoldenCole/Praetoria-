@@ -655,3 +655,11 @@ public sealed class HoldingCondition : ICondition
     }
 }
 
+
+/// <summary>Whether something may be done about one of the things that stir of themselves (docs/STIRRINGS.md), and can be paid for. JSON: { "type": "deed", "of": "murmur", "act": "buy" }.</summary>
+public sealed class DeedCondition : ICondition
+{
+    public string Of { get; } public string Act { get; }
+    public DeedCondition(string of, string act) { Of = of; Act = act; if (!Systems.Deeds.Known(of, act)) throw new System.IO.InvalidDataException($"deed: no such act as {of}/{act}"); }
+    public bool Evaluate(EvalContext ctx) => Systems.Deeds.Refusal(ctx.World, Of, Act) == null;
+}

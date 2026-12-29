@@ -63,6 +63,8 @@ public static class EffectParser
             case "road":
                 return new RoadEffect(Systems.RoadSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("road: no such act as " + S(el, "act")), I(el, "n", 1), ConditionParser.OptStr(el, "what", ""), ConditionParser.OptStr(el, "role", ""));
             case "law": return new LawEffect(Systems.LawLife.Answers.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("law: no such answer as " + S(el, "act")));   // the answer to a law defied (docs/LAW_AND_OFFICE.md)
+            case "deed":
+                return new DeedEffect(S(el, "of"), S(el, "act"));   // something done about one of the things that stir of themselves (docs/STIRRINGS.md)
             case "rush":
                 return new RushEffect(Systems.RushSystem.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("rush: no such act as " + S(el, "act")), I(el, "n", 0));
             case "unlit":

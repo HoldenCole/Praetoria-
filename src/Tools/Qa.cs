@@ -456,6 +456,8 @@ internal static class Qa
             var acts = content.Policies.Laws.Where(LawLife.CanBeBroken).ToList(); if (acts.Count > 0) { var act = acts[decisions.NextInt(0, acts.Count)]; cands.Add(new BreakActCommand(p.Id, act.Id, !LawLife.Breaks(w, p.HouseId, act.Id), content.Policies)); }
             if (mine.Count > 0) cands.Add(new WithdrawEdictCommand(p.Id, mine[decisions.NextInt(0, mine.Count)].Id));
         }
+        foreach (var (of, acts) in Deeds.Every) foreach (var act in acts) if (decisions.NextInt(0, 4) == 0)   // what stirs of itself (docs/STIRRINGS.md)
+            cands.Add(new DeedCommand(p.Id, of, act, of == Deeds.Town && w.Towns.Count > 0 && !act.StartsWith("league_") ? w.Towns[decisions.NextInt(0, w.Towns.Count)].Id : act == "beside" ? members.Count > 0 ? members[decisions.NextInt(0, members.Count)] : p.Id : ""));
         if (w.InAcademy)   // the Academy's own business; the bus refuses the rest, which the soak still offers to prove it
         {
             foreach (var s in content.Academy.Subjects) cands.Add(new ChooseStudyCommand(p.Id, s.Id, content.Academy));

@@ -1,0 +1,473 @@
+{
+  "texts": [
+    {
+      "id": "the_admirals_trunk",
+      "title": "The Admiral's Trunk",
+      "body": "It takes four of your people to get the trunk up the steps, and then it turns out to be full of boots. {guest.name} commanded a third of the Reach's ships once, and retired to a garden, and could not stand it. “It was so quiet that I began to hear the slugs,” {guest.he} says. {guest.He} would like to stay the year, if there is a bed. Your steward asks what sort of bed. The old officer looks past the great stairs, at the window over the gate, where somebody is shouting at a cart. “Anywhere I can hear people being late,” {guest.he} says.",
+      "choices": {
+        "great_chamber": "Open the great chamber, silver and all, for an admiral.",
+        "over_the_library": "Give {guest.him} the room over the library, where no one shouts.",
+        "by_the_yard": "Put {guest.him} over the gate, where the carts come in.",
+        "not_here": "Say that the house is full, and recommend another garden."
+      }
+    },
+    {
+      "id": "what_the_boots_were_for",
+      "title": "What the Boots Were For",
+      "body": "On the last morning there is a line of boots along the quay, one pair to a captain. {guest.name} is walking down it with a stick. “These were worn on the bridge of a ship that came home,” {guest.he} tells the youngest of them. “Every pair. I will not say whose. Put them on, and do not disgrace them.” All year {guest.he} has been down there before breakfast, asking people what they would do if the lights went out. Now they do it without being asked. {guest.first} turns round and sees you. “I seem to have run out of boots,” {guest.he} says.",
+      "choices": {
+        "ask_to_stay": "Ask {guest.him} to stay, and never mind the slugs.",
+        "a_purse": "Fill a purse, and send {guest.him} on with an escort.",
+        "take_it": "Let {guest.him} finish the line, and see the captains salute."
+      }
+    },
+    {
+      "id": "the_judge_without_a_bench",
+      "title": "The Judge Without a Bench",
+      "body": "{guest.name} has come on foot from the landing field, in the rain, carrying nine books and no coat. {guest.He} sat for twenty years as a judge. Then {guest.he} found against a consul's brother, and the next week some letters turned up in {guest.his} desk that {guest.he} had never seen before. “They were very good letters,” {guest.he} says, dripping on your floor. “I should have been proud to write them.” {guest.He} asks for one year, to put {guest.his} papers in order. {guest.He} looks at the great hall and drops {guest.his} voice, as people do who are used to being overheard.",
+      "choices": {
+        "great_chamber": "Give {guest.him} the great chamber, and let the consul hear of it.",
+        "over_the_library": "Take {guest.him} up to the room over the library, and shut the door.",
+        "by_the_yard": "Clear the room by the yard, and send for a dry coat.",
+        "not_here": "Say you are sorry, and that consuls have long memories."
+      }
+    },
+    {
+      "id": "the_ninth_book",
+      "title": "The Ninth Book",
+      "body": "Eight of the books were law. The ninth has been blank all year, and now it is full. {guest.name} puts it on your table and turns it to face you. It is every ruling made in the lower courts for thirty years that was bought, and what it cost. “I am not going to publish it,” {guest.he} says. “I am going to write to eleven magistrates and tell them that I finished it in your house, and that I was comfortable here.” {guest.He} squares the book against the edge of the table. “They are not bad people. They will be so relieved.”",
+      "choices": {
+        "ask_to_stay": "Ask {guest.him} to stay on, and keep the book here too.",
+        "a_purse": "Send {guest.him} on with a purse, and a coat this time.",
+        "take_it": "Thank {guest.him}, and let the eleven letters go out."
+      }
+    },
+    {
+      "id": "a_cousin_with_debts",
+      "title": "A Cousin With Debts",
+      "body": "There is a person asleep on the bench in your front hall, under a very good cloak, with one shoe off. The porter says that it is your cousin. {guest.name} wakes up, sees you, and smiles as if this were {guest.his} hall and you had come to stay in it. “I have had some trouble about a horse,” {guest.he} says. It comes out, by degrees, that there were eleven horses, and a theatre. The people who are owed for them are at the gate, and are being quite patient. “I only want a year. Somewhere cheerful. I go to pieces in a small room.”",
+      "choices": {
+        "great_chamber": "Give {guest.him} the great chamber, and be cheerful about it.",
+        "over_the_library": "Try {guest.him} in the library room, with the door shut.",
+        "by_the_yard": "Let {guest.him} have the room by the yard, and see if it helps.",
+        "not_here": "Find the other shoe, and show {guest.him} the gate."
+      }
+    },
+    {
+      "id": "the_twelfth_horse",
+      "title": "The Twelfth Horse",
+      "body": "The creditors have been coming to dinner since the spring. Nobody can say when it started. This morning they and {guest.name} are all in the hall with their hats on, and they have bought a horse together. “It was the only way to settle it,” your cousin says. “I owed them each a leg.” {guest.He} has been good company for a year, and the house has laughed more than it is used to. {guest.He} feels in the lining of the good cloak and brings out a paper folded very small. “I was keeping this from them. I should like to have kept it for you.”",
+      "choices": {
+        "ask_to_stay": "Tell {guest.him} that the hall will be too quiet now, and to stay.",
+        "a_purse": "Put a purse in the cloak, and say it is for the horse.",
+        "take_it": "Unfold the paper, and see what a cousin keeps back."
+      }
+    },
+    {
+      "id": "the_voice_on_the_stairs",
+      "title": "The Voice on the Stairs",
+      "body": "People have stopped work all the way down the hill, because {guest.name} is walking up it. You have heard that voice, as everybody has, out of a set in some kitchen. It is odd to hear it asking your porter about the drains. “I was told never to sing again for a year,” {guest.he} says, “so I thought that I had better do it where nobody will ask me to.” Behind {guest.him} on the stairs eleven people are pretending to dust. {guest.He} turns round and bows to them, and one drops a tray. “Do you have many parties?” {guest.he} asks you, rather hopefully.",
+      "choices": {
+        "great_chamber": "Open the great chamber, and hang a lamp in every window.",
+        "over_the_library": "Offer the room over the library, where nobody will ask for a song.",
+        "by_the_yard": "Offer the room by the yard, and warn the grooms about it.",
+        "not_here": "Say that a house like yours could never keep it quiet."
+      }
+    },
+    {
+      "id": "the_song_about_the_house",
+      "title": "The Song About the House",
+      "body": "It is only a little tune. {guest.name} was humming it on the stairs in the autumn, and by the winter the kitchen had it. Tonight the year is up, and {guest.he} stands by the fire with one hand on the back of a chair and sings it through, with words. There are some people in it you know. There is a porter who worries about the drains. In the last verse there is a light left on in a window for somebody who is late, and after it nobody in your hall says anything for some time. “It wants a title,” {guest.he} says. “I had thought of using your name.”",
+      "choices": {
+        "ask_to_stay": "Ask {guest.him} to stay, song or no song, for good.",
+        "a_purse": "Send {guest.him} on with a purse, and a promise to be late.",
+        "take_it": "Say yes, and hear it in every harbour by the summer."
+      }
+    },
+    {
+      "id": "the_maker_of_charts",
+      "title": "The Maker of Charts",
+      "body": "The chart will not lie flat. {guest.name} holds one corner of it with {guest.his} elbow and another with a cup, and a third with your hand, which {guest.he} has borrowed without asking. “That is wrong,” {guest.he} says happily, pointing. “And that. I drew that one. I was twenty-six, and I was cold.” {guest.He} is past seventy, and has been further out than any living person who came back. {guest.He} wants a year, a lamp and a long table, to put right what {guest.he} got wrong before {guest.he} dies. Under the cup, in the empty half of the sheet, there is a small star with no name to it.",
+      "choices": {
+        "great_chamber": "Put {guest.him} in the great chamber, among the silver.",
+        "over_the_library": "Carry the charts up to the library, and find a longer table.",
+        "by_the_yard": "Clear out the room by the yard, and send up a lamp.",
+        "not_here": "Hand back the corner, and wish {guest.him} good light."
+      }
+    },
+    {
+      "id": "the_corrected_sheet",
+      "title": "The Corrected Sheet",
+      "body": "It lies flat now. {guest.name} has spent a year on it, and worn out two lamps and the patience of everybody who wanted the table. There are a dozen stars in the empty country where last spring there was only paper, and lanes between them drawn in a line as thin as a hair. “I heard them from a pilot in a harbour, and she had them from another, and they are both dead,” {guest.he} says. “I checked it six ways. It is right.” {guest.He} puts the cap back on the pen. Your steward sees it first. The star with no name has one, and it is your house's.",
+      "choices": {
+        "ask_to_stay": "Say that there is a great deal of paper left, and to stay.",
+        "a_purse": "Pay {guest.him} what a chart like that is worth, and more.",
+        "take_it": "Take the sheet to the fleet, and have it copied tonight."
+      }
+    },
+    {
+      "id": "the_bank_that_was_not_there",
+      "title": "The Bank That Was Not There",
+      "body": "“It was there on the Tuesday,” says {guest.name}. {guest.He} is sitting very straight on a hard chair, having refused a soft one. {guest.He} founded a bank with one room and a borrowed table, and ran it for thirty years, and in the spring {guest.his} partners took it to pieces round {guest.him} between one meeting and the next. {guest.He} has one bag. {guest.He} would like a bed until the lawyers have finished, and has already worked out what {guest.he} will cost you in candles. “Not the big room,” {guest.he} says, before anybody has offered it. “I should lie awake and count the ceiling.”",
+      "choices": {
+        "great_chamber": "Insist upon the great chamber: a guest is a guest.",
+        "over_the_library": "Offer the library room, and hope nobody counts the books.",
+        "by_the_yard": "Give {guest.him} the plain room by the yard, and one candle.",
+        "not_here": "Say you are sorry, and that lawyers are never finished."
+      }
+    },
+    {
+      "id": "one_partner_was_careless",
+      "title": "One Partner Was Careless",
+      "body": "{guest.name} is sitting on the same hard chair. In front of {guest.him} there are three piles of paper, squared off as if with a ruler. “They were very clever,” {guest.he} says, “but one of them was careless. There was a debt that they forgot they had bought. I have been buying it back from them for a year, a little at a time, with what I saved on your candles.” {guest.He} turns the last sheet round so that you can read the sum at the foot of it. Your steward reads it too, and sits down. “I should not like to be under an obligation,” {guest.he} says.",
+      "choices": {
+        "ask_to_stay": "Offer {guest.him} the hard chair for as long as {guest.he} likes.",
+        "a_purse": "Give {guest.him} a purse, and beg {guest.him} to buy a cushion.",
+        "take_it": "Take the debt, and send somebody large to collect it."
+      }
+    },
+    {
+      "id": "the_surgeons_hands",
+      "title": "The Surgeon's Hands",
+      "body": "{guest.name} keeps both hands in {guest.his} pockets until you notice, and then takes them out and lays them on the table for you to look at. They shake. They have shaken since the spring, when {guest.he} worked for three days in the belly of a burning ship and saved forty people, and lost the forty-first. “It stops when I sleep,” {guest.he} says. “But I do not sleep.” The fleet has given {guest.him} a year. {guest.He} does not want nursing. {guest.He} asks for a room where nobody will drop anything. Down in your yard, as {guest.he} says it, somebody drops a pail.",
+      "choices": {
+        "great_chamber": "Give {guest.him} the great chamber, and hush the whole stair.",
+        "over_the_library": "Give {guest.him} the room over the library, and carpet the stairs.",
+        "by_the_yard": "Give {guest.him} the room by the yard: company might be the cure.",
+        "not_here": "Say it kindly, but say that this is a noisy house."
+      }
+    },
+    {
+      "id": "they_have_stopped",
+      "title": "They Have Stopped",
+      "body": "You find {guest.name} at the kitchen table, threading a needle. {guest.He} does it, pulls the thread out, and does it again. {guest.He} has been at it for an hour, the cook says, and has not missed once. “I am going back on the morning ship,” {guest.he} says, not looking up. “I wanted to be sure.” All year {guest.he} has been listening to people's chests at dinner without seeming to, and there is a list beside the thread with every name in the family on it and a line written against each. Against one of them there are nine lines. “I should like a month with that one first,” {guest.he} says.",
+      "choices": {
+        "ask_to_stay": "Ask if a surgeon might not live here, and thread needles.",
+        "a_purse": "Fill a purse for {guest.him}, and see {guest.him} down to the ship.",
+        "take_it": "Give {guest.him} the month, and everything on the list."
+      }
+    },
+    {
+      "id": "the_duel_master",
+      "title": "The Duel Master",
+      "body": "The first thing that {guest.name} does in your house is to move a chair. It was a yard from the door, and now it is two. “Better,” {guest.he} says, and sits down in it. {guest.He} taught the blade for thirty years to people whose names you know, until one of them was too quick for {guest.him} and took an eye. “I was so proud,” {guest.he} says. “I could have kissed the child.” {guest.He} would like to stop somewhere for a year and not teach anybody. The good eye goes round your hall as {guest.he} says it: the stairs, the gallery, the grooms going by with rakes, holding them all wrong.",
+      "choices": {
+        "great_chamber": "Give {guest.him} the great chamber, with its two doors.",
+        "over_the_library": "Give {guest.him} the room over the library, well out of the way.",
+        "by_the_yard": "Give {guest.him} the room by the yard, in sight of the rakes.",
+        "not_here": "Say no, and mean the chair as well."
+      }
+    },
+    {
+      "id": "the_grooms_and_the_rakes",
+      "title": "The Grooms and the Rakes",
+      "body": "It began with the grooms. {guest.name} could not look at them carrying rakes any longer, and went down one morning to show them how. Then it was the porter. Today the whole yard goes through the forms at sunrise, forty people in a line with whatever they had in their hands, and nobody drops anything. {guest.He} has you at the end of the line, where the stones are worst. “Again,” {guest.he} says. You have been saying for a year that you had no time for it. “You were always going to be good,” {guest.he} says. “You only needed somebody to be rude to you.”",
+      "choices": {
+        "ask_to_stay": "Tell {guest.him} the yard would fall over without {guest.him}, and to stay.",
+        "a_purse": "Hand {guest.him} a purse, hilt first, and see {guest.him} smile.",
+        "take_it": "Do it again, and every morning after {guest.he} has gone."
+      }
+    },
+    {
+      "id": "the_bed_was_very_good",
+      "title": "The Bed Was Very Good",
+      "body": "{guest.name} says all the right things on the steps. The bed was very good. The dinners were very good. {guest.He} will always remember the view. {guest.He} is {guest.himself} with your porter, and asks about the porter's knees, and then turns round to you and is polite again. There was a year in which to do something about that, and somehow it was always going to be next week. The carriage is waiting. {guest.first} looks back once at the house, at the window of the {fact:guest_room|room upstairs}, like somebody checking that they have left nothing behind. “You have all been so busy,” {guest.he} says.",
+      "choices": {
+        "a_purse": "Go down the steps after {guest.him} with a purse.",
+        "wave": "Wave from the steps until the carriage has turned the corner."
+      }
+    },
+    {
+      "id": "gone_before_breakfast",
+      "title": "Gone Before Breakfast",
+      "body": "The bed has been made, by somebody who does not make beds. There is a note on the pillow, thanking the maid by name. {guest.name} is already in the yard with {guest.his} bag, in the cold, waiting for a cart that is not due until nine. “I would rather wait here,” {guest.he} says when you come out. A year is a long time to sleep badly and sit beside the wrong person. {guest.He} does not raise {guest.his} voice. “I dine with a good many people,” {guest.he} says. “They always ask me where I have been.” Behind you, in the kitchen, somebody has started to cry.",
+      "choices": {
+        "say_it": "Say that it was badly done, and that you know it.",
+        "let_the_cart_come": "Stand there with {guest.him} until the cart comes."
+      }
+    },
+    {
+      "id": "where_did_you_get_that",
+      "title": "Where Did You Get That",
+      "body": "You did it again at dinner, and this time the whole table saw it. There was a small silence, and then somebody laughed. “That is {friend.name},” your steward says. “That is {friend.first} exactly.” It is true. When it was that you began to {fact:habit_shows|do as they do}, you could not say. You have sat across from {friend.him} for so long that you must have picked it up like a tune. {friend.first} has gone rather pink. The others are looking from one of you to the other, delighted, as if they had found the two halves of a plate. It would take some trouble to stop.",
+      "choices": {
+        "keep_it": "Go on as you are: there are worse people to be like.",
+        "shake_it": "Watch for it, and stop, and be yourself again."
+      }
+    },
+    {
+      "id": "the_same_way_of_standing",
+      "title": "The Same Way of Standing",
+      "body": "It is the tailor who says it, with a mouth full of pins. “I had to look twice,” the tailor says. “From behind I took you for {friend.name}.” You look in the long glass. You are standing the way {friend.he} stands. And lately, now that you come to think of it, you have begun to {fact:habit_shows|do as they do}, which you never used to. It has come off on you, a little a year, like dye. The tailor takes out the last of the pins and steps back, with {friend.first}'s old measurements still open on the table. “I could cut it to that,” the tailor says.",
+      "choices": {
+        "cut_it_so": "Let the coat be cut so, and keep the habit with it.",
+        "stand_up": "Stand the way you used to stand, and be measured again."
+      }
+    },
+    {
+      "id": "one_sheet_of_paper",
+      "title": "One Sheet of Paper",
+      "body": "It is a single sheet, and it has been folded and unfolded so often that it is coming apart at the creases. {leader.name} lays it in front of you and keeps a hand flat on it. At the top is what they want: {fact:band_act|the Act}. Under it are the names of {fact:band_houses|other houses}, each in its own ink, and then a space. “{fact:band_chair|The chair} has until the year's end to answer us,” {leader.he} says. “One house asking is a nuisance. This many is a bench.” The space has been ruled off neatly in pencil, just wide enough for the name of your house, and the pen is already wet.",
+      "choices": {
+        "sign_it": "Sign your name in the space, under all the others.",
+        "name_a_price": "Say what a name like yours usually costs, and wait.",
+        "put_the_cap_on": "Put the cap back on the pen, and hand it to {leader.him}."
+      }
+    },
+    {
+      "id": "they_have_signed_together",
+      "title": "They Have Signed Together",
+      "body": "They come in together, which they have never done, and stand in a row in front of your desk like people waiting to be photographed. {leader.name} does the talking. {leader.He} puts down one sheet of paper, and it has {fact:band_count|several} houses' names on it, {fact:band_houses|and more behind them}. They want {fact:band_act|the Act}. They want it before the year is out, and if they do not have it they will get up from their seats, and that is {fact:band_seats|a good part of the chamber}. “We are not threatening you,” {leader.he} says. Somebody at the end of the row coughs. “Well,” says {leader.first}. “We have practised standing up.”",
+      "choices": {
+        "to_the_vote": "Take the sheet, and let it go to the vote.",
+        "one_each": "See each of them alone, and pay each one to forget it.",
+        "buy_one": "Find the one who coughed, and buy that name off it.",
+        "let_them_stand": "Tell them the door is where it was when they came in."
+      }
+    },
+    {
+      "id": "the_empty_benches",
+      "title": "The Empty Benches",
+      "body": "Somebody has dusted them. There are {fact:band_seats|a great many seats} in the middle of the chamber with nobody in them, and every speaker this morning has ended up talking to the gap. {leader.name} led them out over {fact:band_act|the Act}, and they have taken a house across the square, and meet there, and are said to have better biscuits. “It cannot go on,” says the clerk of the Senate, who has gone on through a good deal. “We count the votes and it looks like a dinner that people have heard bad things about.” On the front bench, {leader.first} has left {leader.his} gloves.",
+      "choices": {
+        "cross_the_square": "Cross the square, take {leader.him} the gloves, and ask them back.",
+        "buy_one_back": "Call on the least comfortable of them, with a purse.",
+        "leave_the_gloves": "Leave the gloves where they are, and go on with the business."
+      }
+    },
+    {
+      "id": "a_name_in_the_wineshop",
+      "title": "A Name in the Wineshop",
+      "body": "Your steward has been drinking in the wrong places, on your orders, and has come home with a headache and a name. The name is {name.name}. It is what people say now, just after they have looked over their shoulders. It is said that {fact:murmur_why|they were owed better}. It is said that somebody ought to do something. “Nobody says what,” your steward says. “They stop there and look into the cup.” {name.first} has said nothing at all. {name.He} dines, {name.he} drills, {name.he} answers letters on the day they come. But three different people paid for {name.his} supper last week, and {name.he} had not asked them to.",
+      "choices": {
+        "pay_what_is_owed": "Find out what {name.first} was owed, and pay it.",
+        "tell_the_chair": "Take the name to {fact:murmur_chair|the chair}, by the side door.",
+        "say_it_too": "Pay for {name.his} supper yourself, and be seen to.",
+        "listen": "Send your steward back, with money, to go on listening."
+      }
+    },
+    {
+      "id": "a_name_said_quietly",
+      "title": "A Name Said Quietly",
+      "body": "It stops when you come into a room. You noticed it first at the theatre, and this morning on the stairs of your own house. Your steward has found out what it is that stops. It is a name: {name.name}. People say that {fact:murmur_why|they were owed better}, and that you are the reason for it. “It is only grumbling,” your steward says. “There is always grumbling. But it used to be about all sorts of things.” {name.first} bowed to you last night across the whole width of a room, exactly as low as {name.he} should have. Everybody else was looking at you, to see how you would take it.",
+      "choices": {
+        "pay_what_is_owed": "Pay {name.him} what {name.he} was owed, and say you are late.",
+        "raise_them_up": "Raise {name.him} up where everybody can see it was you.",
+        "bow_back": "Bow back, a little lower than you need, and say nothing."
+      }
+    },
+    {
+      "id": "the_letters",
+      "title": "The Letters",
+      "body": "The courier did not know that there were two letters in the bag. One was for your steward. The other is in {name.name}'s own hand, and your steward has got it open with steam and a butter knife. It is quite short. It says that {fact:murmur_why|they were owed better}. It says that {name.he} means to have {fact:murmur_wants|what is due}, and asks, very civilly, who can be counted on. The people it has been sent to are listed at the foot. There is a small tick already beside {fact:murmur_friends|nobody}. The wax is still soft enough to be pressed down again. “It is not a crime to write a letter,” your steward says, looking at the clock.",
+      "choices": {
+        "talk_one_round": "Go and dine with one of the ticks before the next post.",
+        "show_the_chair": "Copy it out, seal it, and take the copy to {fact:murmur_chair|the chair}.",
+        "send_money": "Seal it again, and send {name.first} what would settle it.",
+        "add_a_tick": "Add your own name at the foot, and a tick.",
+        "press_the_wax": "Press the wax down, and let the letter go on its way."
+      }
+    },
+    {
+      "id": "letters_you_were_not_sent",
+      "title": "Letters You Were Not Sent",
+      "body": "There are eleven letters on your desk and not one was written to you. They are all in the same hand. “{name.first} writes a very clear letter,” says the officer who has brought them. {name.name} wants {fact:murmur_wants|what is due}, because {fact:murmur_why|they were owed better}, and would like to know who can be counted on. Your people have put the answers in a separate pile. {fact:murmur_friends|Nobody yet} said yes. The rest said nothing at all, and did not mention it to you either, and the officer has made a list of those too. “This is the last week in which it is only paper,” the officer says.",
+      "choices": {
+        "send_the_guard": "Send the guard for {name.him} tonight, before the letters are missed.",
+        "raise_them_up": "Answer it with an honour, in public, and see {name.him} blink.",
+        "talk_one_round": "Send for one of those who said yes, and be frank.",
+        "send_money": "Send {name.him} the money, with no letter at all.",
+        "only_paper": "Put the letters back in the bag: it is only paper."
+      }
+    },
+    {
+      "id": "the_oath_on_the_flag",
+      "title": "The Oath",
+      "body": "A captain of {name.name}'s has come to you in the night, still in a dress coat, and cannot sit still. After dinner they stood in a ring with their hands on one flag, and swore. “It was not to the Reach,” the captain says. “It was to {name.him}. By name.” That is {fact:murmur_strength|a great many hulls}, and {fact:murmur_friends|perhaps nobody} behind them. {name.He} wants {fact:murmur_wants|what is due}, and nobody in that room thinks now that {name.he} will ask for it again. The captain holds out the hand, palm up. “What do I do with it?”",
+      "choices": {
+        "talk_one_round": "Ride tonight to the likeliest of {name.his} friends, and talk.",
+        "tell_the_chair": "Take the captain with you to {fact:murmur_chair|the chair}, now.",
+        "help_the_guard": "Lend {fact:murmur_chair|the chair} your guard, to take {name.him} at breakfast.",
+        "swear_it": "Put on a dress coat, go back with the captain, and swear.",
+        "send_home": "Send the captain home to bed, and count your own ships."
+      }
+    },
+    {
+      "id": "the_ring_of_hands",
+      "title": "The Ring of Hands",
+      "body": "They left the flag on the table. Your officer has brought it to you, and it is an ordinary ship's flag, with thumbprints all round the edge, in wine. Every captain who follows {name.name} had a hand on it last night. They swore to {name.him}, and not to the Reach, and not to you. {fact:murmur_strength|It is a great many hulls.} {fact:murmur_friends|Some others} sent somebody to stand in the ring for them. “{name.first} asked that nobody should be hurt who was only doing their work,” the officer says. “I think {name.he} meant me.” The next thing that comes will not be a letter.",
+      "choices": {
+        "send_the_guard": "Send everybody you have for {name.him}, before it is light.",
+        "offer_it_all": "Go to {name.him} yourself, with the honour in your hand.",
+        "talk_one_round": "Wake the weakest of {name.his} friends, and talk until dawn.",
+        "send_money": "Send a very large sum, and hope it is only about money.",
+        "wait_for_it": "Fold the flag, call in the fleets, and wait for it."
+      }
+    },
+    {
+      "id": "the_ordinary_seats",
+      "title": "The Ordinary Seats",
+      "body": "{name.name} is in the ordinary seats, between a grain merchant and somebody's aunt, eating nuts out of a paper. A year ago the whole theatre would have turned to look. Tonight one or two do, and then the curtain goes up. It has all gone out like a lamp. The letters have stopped, and people have begun to be vague about which dinners they were at. Between the acts {name.he} comes along the row to where you are, and holds out the paper. “I have been very foolish, or very sensible,” {name.he} says. “I cannot decide which. I gather that I have you to thank for it.” The nuts are quite good.",
+      "choices": {
+        "take_one": "Take a nut, move your coat, and give {name.him} the seat.",
+        "which": "“Sensible,” you say, and look at the stage again."
+      }
+    },
+    {
+      "id": "one_name_on_the_paper",
+      "title": "One Name on the Paper",
+      "body": "“They were given a purse, a chart and a piece of paper,” says the harbourmaster, who has come a long way to tell you so, “and there was one name on the paper.” It was yours. {fact:hunter_employer|Somebody} is paying. The captain is {captain.name}, of the {fact:hunter_ship|ship}, and you will know {captain.him} when you see {captain.him}: {fact:hunter_look|nobody forgets the face}. It is known in every harbour that this is the captain who {fact:hunter_record|was never caught}. {captain.He} paid for {captain.his} berth and asked, quite pleasantly, when your convoys generally sail. The harbourmaster turns a cap round and round by the brim. “I said that I did not know,” the harbourmaster says. “{captain.He} thanked me, and said that {captain.he} did.”",
+      "choices": {
+        "write_to_them": "Write to {fact:hunter_employer|the one who pays}, plainly, and ask for it to stop.",
+        "pay_double": "Find out what {captain.first} was paid, and send twice that.",
+        "guard_them": "Put a guard on every convoy, and sail without lights.",
+        "wait_and_see": "Thank the harbourmaster, and wait to see how good {captain.he} is."
+      }
+    },
+    {
+      "id": "the_captains_regards",
+      "title": "The Captain's Regards",
+      "body": "The crews are all alive. They were put into their boats with water, a compass and a hot meal, and sent home to you with a note. “With the compliments of the {fact:hunter_ship|ship},” it says. {captain.name} was waiting at {fact:hunter_world|the crossing}, behind the moon, with the engines cold, and it took eleven minutes. {captain.He} has now had {fact:hunter_took|a good deal} of yours. Your convoy master stood close enough to see {captain.him}: {fact:hunter_look|a face to remember}. “{captain.He} asked after your health,” the convoy master says, and looks unhappy. “{captain.He} said to tell you it is nothing personal. {captain.He} said it is only that somebody is paying for it to be personal.”",
+      "choices": {
+        "call_them_out": "Send word that you will come aboard, alone, with a blade.",
+        "set_a_trap": "Send out one slow, fat ship, with a fleet behind it.",
+        "pay_to_stop": "Send {captain.him} money to be somewhere else for a while.",
+        "guard_them": "Put four escorts on every convoy after this one.",
+        "let_it_go": "Feed the crews, and let it go this time."
+      }
+    },
+    {
+      "id": "at_your_mercy",
+      "title": "At Your Mercy",
+      "body": "{captain.name} is sitting on an upturned pail in your yard with one sleeve cut off and a bandage where it was. The surgeon says that there will be {fact:hunter_scar|a mark}. The crew of the {fact:hunter_ship|ship} are along the wall, and none of them has run, though the gate is open. For a year this has been a name on a note. “Well, that was nicely done,” {captain.he} says. {captain.He} does not ask you for anything. {captain.He} looks at the open gate, and at the crew, and then back at you, and moves {captain.his} feet so that you can come nearer. “I expect you have been thinking what to say.”",
+      "choices": {
+        "let_them_go": "“Mind the step on your way out,” you say, and walk in.",
+        "offer_a_place": "Ask what {captain.he} was paid, and offer {captain.him} steady work.",
+        "into_court": "Ask {captain.him} to say in a court who sent {captain.him}.",
+        "against_the_wall": "Have {captain.him} taken down to the quay, and shot."
+      }
+    },
+    {
+      "id": "hung_up_on_the_hook",
+      "title": "The Hook by the Door",
+      "body": "There is a coat on the hook by your front door that belongs to nobody in the house. {captain.name} is standing under it, with {fact:hunter_scar|a mark you remember}, and the porter is holding a very large candlestick. “No, no, keep hold of it,” {captain.he} says to the porter. “I should have knocked.” You had {captain.him} once, and let {captain.him} walk out of your gate. {captain.He} has been offered the same work again, with your name on the same sort of paper, and {captain.he} has brought the paper with {captain.him} and lays it on the hall table. “I found that I did not like the wages,” {captain.he} says.",
+      "choices": {
+        "leave_the_coat": "Leave the coat where it is, and ask {captain.him} in to supper.",
+        "one_glass": "Pour one glass, hear what {captain.he} knows, and say goodnight."
+      }
+    },
+    {
+      "id": "they_have_built_a_clock",
+      "title": "They Have Built a Clock",
+      "body": "Three people have come to see you from a place that was not there {fact:town_years|a few} years ago. They have scrubbed their hands. The place is called {fact:town_name|the town}, out at {fact:town_near|the edge of things}, where nobody's law runs. It started with a stove and a few dozen people who lived by {fact:town_trade|whatever they could find}. There are {fact:town_people|hundreds} now, and they have built a hall. “And a clock,” says the youngest. “It does not go yet.” They do not want to be anybody's. They would like flour, and somebody to buy what they have to sell. They have brought you a present, wrapped in a clean shirt. It is one of the hands of the clock.",
+      "choices": {
+        "open_trade": "Send a ship with flour, and take what they have to sell.",
+        "send_people": "Send them tools, a pump, and anybody here who will go.",
+        "send_ships": "Thank them, and send ships after them to see what they have.",
+        "wish_them_well": "Give them dinner, and the hand back, and wish them well."
+      }
+    },
+    {
+      "id": "nobodys_town",
+      "title": "Nobody's Town",
+      "body": "The letter has been signed by everybody. There are {fact:town_people|thousands} of them now, and the signatures go on over the back and down the margins, and some are only a thumb. {fact:town_name|The town} declares that it is free. At {fact:town_near|a star nobody claims}, it was built by the people who live in it out of {fact:town_trade|what they found}, and it belongs to no house, no senate and no throne. They have sent the same letter to everybody. “They will have had to borrow the stamps,” your steward says. Near the bottom, by a small thumb, someone has written: “Please write back. We have never had a letter.”",
+      "choices": {
+        "write_back": "Write back, as you would to a neighbour, and offer trade.",
+        "offer_a_hand": "Write that free towns need a friend, and name your terms.",
+        "ask_them_in": "Go there yourself, and ask them if they would come in.",
+        "send_ships": "Send ships, while there is nobody who would mind.",
+        "leave_it": "Put the letter away, and mean to answer it."
+      }
+    },
+    {
+      "id": "what_shall_we_call_them",
+      "title": "What Shall We Call Them",
+      "body": "It is a map of the empty half of the sky, drawn by hand, and it is not empty. {fact:town_names|The free towns} have made a league. They have sent one person to speak for all of them, who will not sit down in case it is the wrong chair. “We are the {fact:town_league|league},” the envoy says. “We would like to know what we are.” The senators in the room begin to explain. They are squatters; they are citizens; they are a base for pirates; they are a market. The envoy listens to all of it, turning from one to the next. Then the envoy turns to you.",
+      "choices": {
+        "citizens": "“You are citizens,” you say, and send for the clerk.",
+        "clients": "“You are under my protection,” you say, and name the terms.",
+        "neighbours": "“You are our neighbours,” you say, and pull out a chair.",
+        "a_danger": "Say nothing, and send for the captains when the envoy has gone.",
+        "not_mine_to_say": "Say that it is a matter for whoever leads the Reach."
+      }
+    },
+    {
+      "id": "the_pen_goes_round",
+      "title": "The Pen Goes Round",
+      "body": "Supper is over, and nobody has gone home. {leader.name} waits until the plates have been taken, and then unrolls a sheet of paper down the middle of your table and puts a salt cellar on each end. It asks for {fact:band_act|the Act}. {fact:band_houses|Other houses} have signed already. You can see where one of them blotted it. “We might each have asked for it, and each been told how interesting that was,” {leader.he} says. “So we are asking {fact:band_chair|the chair} together, and we want our answer before the year turns.” The pen has come round the table from hand to hand while {leader.he} was talking. Now it has got as far as you, and stopped.",
+      "choices": {
+        "sign_it": "Sign it, and pass the pen on as if it were the salt.",
+        "name_a_price": "Turn the pen over, and ask what it is worth to them.",
+        "pass_it_on": "Pass the pen on to the next person without writing."
+      }
+    },
+    {
+      "id": "a_vote_with_an_echo",
+      "title": "A Vote With an Echo",
+      "body": "The clerk calls the names in order, as the clerk always has. When the clerk comes to one of the houses that are gone, there is a pause of the proper length, and then an echo. {leader.name} took them out over {fact:band_act|the Act}: {fact:band_seats|a great many seats}, all in a block. The Senate goes on. It passed a bill about drains this morning. But the galleries have started to fill with people who have only come to look at the gap, and one of them has brought a child. “Where are they?” the child asks, in a voice that carries. {leader.first} can be seen from the high window, across the square, having lunch.",
+      "choices": {
+        "cross_the_square": "Go across the square, sit down at {leader.his} table, and ask.",
+        "buy_one_back": "Send a purse to whichever of them looks coldest.",
+        "answer_the_child": "Tell the child that they will be back when they are hungry."
+      }
+    },
+    {
+      "id": "the_toast_nobody_gave",
+      "title": "The Toast Nobody Gave",
+      "body": "It was a wedding, and nothing to do with anything. The old uncle had finished. The glasses were up. And in the little silence before everyone drank, somebody at the far end said “{name.name}”, not loudly, and about forty people drank to that instead. Then they all began to talk at once. Your steward was near enough to see who had gone red. It is felt that {fact:murmur_why|they were owed better}. It has been felt for some time, it seems, and now it has been drunk to. {name.first} was not even there. {name.He} had sent a very suitable present. “What frightens me,” your steward says, “is that nobody had arranged it.”",
+      "choices": {
+        "pay_what_is_owed": "Send {name.first} what is owed, with a slice of the cake.",
+        "tell_the_chair": "Tell {fact:murmur_chair|the chair} who was at the far end, and who drank.",
+        "lift_a_glass": "Say the name yourself at the next dinner, and louder.",
+        "let_it_pass": "Call it a wedding, and send the couple a clock."
+      }
+    },
+    {
+      "id": "a_reply_by_mistake",
+      "title": "A Reply by Mistake",
+      "body": "It is a reply to a letter that was never sent to you. The paper is good, the hand is a secretary's, and the secretary has put it into the wrong cover. “To {name.name},” it begins. “You may count on us.” It is one of a good many, by the sound of it: {name.he} has been asking who will stand with {name.him}, because {fact:murmur_why|they were owed better}, and says plainly that it is about {fact:murmur_wants|what is due}. The answer that ought to have come to you is presumably on {name.first}'s table at this moment. It was about the hire of two barges. Your steward holds the thing by one corner. “We could send it on,” your steward says. “With a covering note. I cannot think what one would put.”",
+      "choices": {
+        "talk_one_round": "Return it by hand to the one who wrote it, and talk.",
+        "show_the_chair": "Take it to {fact:murmur_chair|the chair}, cover and all.",
+        "send_money": "Send it on, and put what {name.he} is owed in with it.",
+        "count_on_us": "Send it on, and write under it: “And on us.”",
+        "about_the_barges": "Send it on with a note about the two barges."
+      }
+    },
+    {
+      "id": "eleven_empty_crates",
+      "title": "Eleven Empty Crates",
+      "body": "The crates have come in on time, all of them, with the seals whole. There is nothing in them. In the last there is a chair, and on the chair a receipt, made out to you in full and signed {captain.name}, of the {fact:hunter_ship|ship}. It was done at {fact:hunter_world|the crossing}, between one watch and the next, while the crew ate their dinner on the other side of a door. That makes {fact:hunter_took|a good deal} so far. “{captain.He} came through here a week ago,” the dock officer says. “{fact:hunter_look|Nobody could forget that face}. {captain.He} held the gate for me.” Your steward turns the receipt over. On the back it says: “The chair is yours. I thought that you might want to sit down.”",
+      "choices": {
+        "return_the_chair": "Take {captain.him} back the chair yourself, and a blade with it.",
+        "fill_the_crates": "Fill eleven crates with marines, and send them the same way.",
+        "pay_to_stop": "Send {captain.him} a sum to go and be clever elsewhere.",
+        "lock_the_door": "Put guards on both sides of every door on every ship.",
+        "sit_down": "Sit down on the chair, and think about it for a year."
+      }
+    },
+    {
+      "id": "a_seat_on_the_ore_ship",
+      "title": "A Seat on the Ore Ship",
+      "body": "The mate of an ore ship has brought you a list. It was given to the mate at {fact:town_near|the edge of the charts}, in {fact:town_name|a place} that was a camp the last time the ship called and is a town now, with {fact:town_people|thousands} in it and a street with a name. They live by {fact:town_trade|what they can find}. The list is of what they need. It says lamp glass, needles, a doctor, seed, and a bell. “They took a vote on it,” the mate says. “It was going to be a longer bell, but then they could not have had the needles.” They have sent no money. They have sent the mate's fare back, though, in case anybody would like to come and look. It is one seat, one way.",
+      "choices": {
+        "fill_the_list": "Fill the list, bell and all, and open trade with them.",
+        "send_people": "Send a doctor, and anybody else who will take a seat.",
+        "send_ships": "Send ships instead, and see what a town like that has.",
+        "keep_the_list": "Thank the mate, and put the list in a drawer."
+      }
+    },
+    {
+      "id": "the_flag_they_burned",
+      "title": "The Flag They Burned",
+      "body": "It had been a cold month, and there was one flag in the place, and they burned it. That is how {fact:town_name|the town} came to be free, says the trader who is telling you about it, who was there and got warm. In the morning they noticed. There are {fact:town_people|thousands} of them out at {fact:town_near|the far stars}, living by {fact:town_trade|what they can get}, and nobody could think whose flag to ask for next. So they wrote down that they were nobody's, and sent a copy to every house that had ever been rude to them. “You are quite high on the list,” the trader says, and gives you yours. The paper is singed along one edge. It smells very slightly of smoke.",
+      "choices": {
+        "write_back": "Write back that you are sorry, and would like to trade.",
+        "send_a_flag": "Send them one of your flags, and say what comes with it.",
+        "ask_them_in": "Go and stand by their stove, and ask them to come in.",
+        "send_ships": "Be rude to them again, this time with ships.",
+        "keep_the_paper": "Keep the paper: it is a good story, and leave it there."
+      }
+    }
+  ]
+}

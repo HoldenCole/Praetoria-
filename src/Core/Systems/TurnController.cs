@@ -225,6 +225,7 @@ public sealed class TurnController
         _houseTrade = new HouseTradeSystem(content.Trade, _economy, _fleets); _npcAi.HouseTrade = _houseTrade; _npcAi.Staff = _fleets;   // the staff's odds before a fleet sails on an enemy (round 2, G-02)
         _greatCrisis = new GreatCrisisSystem(content.GreatCrisis, _fleets); _greatCrisis.Polities = _polities;
         _briefingBudget = briefingBudget;
+        Deeds.Use(world, new Deeds.Engines(content, _senate, _caesar, _polities, _fleets));   // and the things that stir of themselves (docs/STIRRINGS.md)
         Executor.Executed += (command, _) => AfterAct(command);
     }
 
@@ -245,6 +246,12 @@ public sealed class TurnController
         foreach (var f in World.WorldFlags) if (!_drawnOn.Contains(f) && World.WorldCounters.TryGetValue("mark:" + f, out int at) && at == World.Turn) fresh.Add(f);
         if (fresh.Count == 0) return;
         _drawnOn.UnionWith(fresh);
+        // what stirs of itself, moved on by the head's own act (a captain beaten, a sheet signed), is told in its own year and not again in the next (docs/STIRRINGS.md)
+        foreach (var f in fresh.Where(f => f.StartsWith(Deeds.MomentPrefix, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal).ToList())
+        {
+            fresh.Remove(f); if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { f }, _briefing.Select(b => b.Fired.Def.Id)) is { } stirs) { _briefing.Add(new BriefingItem(stirs)); Deeds.Told(World, f); }
+        }
+        if (fresh.Count == 0) { SyncRng(); return; }
         if (Engine.DrawMoment(World, fresh, _briefing.Select(b => b.Fired.Def.Id)) is { } fired) { _briefing.Add(new BriefingItem(fired)); TutorialSystem.Drew(World, _content.Tutorial, fired.Def.Id); }
         SyncRng();
     }
@@ -301,6 +308,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
         using (Perf.Time("begin:unlit")) { UnlitSystem.Tick(World); }   // what the house's ships saw of the empty country, and what saw them (docs/UNLIT.md) — RNG-free
         using (Perf.Time("begin:narrows")) { NarrowsSystem.Tick(World); }   // who holds the Narrows and keeps their lamps (docs/NARROWS.md) — RNG-free
+        using (Perf.Time("begin:stirrings")) { Deeds.Begin(World); }   // guests, captains hired, the towns of the far country (docs/STIRRINGS.md) — RNG-free
         using (Perf.Time("begin:road")) { RoadSystem.Tick(World); }   // the Great Road: who keeps it, what the gates take, what the player is told of it (docs/GREAT_ROAD.md) — RNG-free
         _fleets.StandDownLandings(World);
         if (World.Joined.Count > 0) _fleets.MusterAll(World);   // a battle joined as the year turned is drawn as the year's turn left it: a war that ended stands it down, a company that left is out of its line (the playtest of 2026-12, B7)
@@ -401,6 +409,10 @@ public sealed class TurnController
             if (!EventEngine.BurialWaiting(World))
                 foreach (var flag in MarketMoments.Where(World.HasFlag))
                     if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } trade) { _briefing.Add(new BriefingItem(trade)); told++; World.WorldCounters[Director.LullCounter] = 0; break; }
+            // what stirs of itself: one report of it a year, the most pressing, and the rest keep till the next (docs/STIRRINGS.md)
+            if (!EventEngine.BurialWaiting(World))
+                foreach (var flag in Deeds.Due(World))
+                    if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } stirs) { _briefing.Add(new BriefingItem(stirs)); told++; Deeds.Told(World, flag); World.WorldCounters[Director.LullCounter] = 0; break; }
             // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
             if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }
@@ -572,6 +584,7 @@ public sealed class TurnController
             _crises.Recover(World);       // and with no crisis active, the realm's wounds close (data rules)
         }
 
+        using (Perf.Time("end:stirrings")) { Deeds.End(World); }   // houses banded for an Act, trouble round one name, who is rubbing off on whom (docs/STIRRINGS.md) — RNG-free
         using (Perf.Time("end:service")) { ServiceSystem.Tick(World, _content.Offices); }   // commands by service: what has lapsed ends, and other houses name legates, borrow officers and seek commands (docs/MILITARY.md) — RNG-free
         using (Perf.Time("end:caesar")) { _caesar.Tick(World); TriumphSystem.Tick(World, _senate, _caesar); }   // and the triumph at the gate, and leave to stand in absence (docs/CAESAR.md) — RNG-free
         using (Perf.Time("end:charges")) { _charges.Tick(World); }   // the accused answer, after the generals and before the courts sit (docs/LADDER.md, "A charge against the powerful") — RNG-free

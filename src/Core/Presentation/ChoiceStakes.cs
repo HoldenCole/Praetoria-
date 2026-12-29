@@ -203,6 +203,9 @@ public static class ChoiceStakes
                 case UnlitEffect dark when dark.Says(ctx) is { words.Length: > 0 } us: parts.Add(us.words); break;
                 case LawEffect law when law.Says(ctx) is { words.Length: > 0 } kept: parts.Add(kept.words); break;
                 case RushEffect rush when rush.Says(ctx) is { words.Length: > 0 } rus: parts.Add(rus.words); break;
+                case DeedEffect de when de.Of(ctx) is { } deed:
+                    if (deed.Credits != 0) sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) - deed.Credits; if (deed.Manpower != 0) sums[Resource.Manpower] = sums.GetValueOrDefault(Resource.Manpower) - deed.Manpower;
+                    if (deed.Influence > 0) parts.Add($"{deed.Influence} influence spent"); if (deed.Words.Length > 0) parts.Add(deed.Words); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when kill.By != "age" && ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
@@ -330,6 +333,10 @@ public static class ChoiceStakes
                 case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: other.Add(new StakeItem("ruse", "cowled", re.Drop ? -1 : re.Works - re.Traced, re.Drop ? "Given up" : re.Works != 0 ? Signed(re.Works) : Signed(re.Traced), Cap(re.Drop ? "the ruse is given up" : RuseSays(re)), !re.Drop && re.Works - re.Traced > 0)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
                 case LawEffect law when law.Says(ctx) is { words.Length: > 0 } kept: other.Add(new StakeItem("law_" + law.Act, kept.icon, kept.good ? 1 : -1, kept.chip, Cap(kept.words), kept.good)); break;
+                case DeedEffect de when de.Of(ctx) is { } deed:
+                    if (deed.Credits != 0) sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) - deed.Credits; if (deed.Manpower != 0) sums[Resource.Manpower] = sums.GetValueOrDefault(Resource.Manpower) - deed.Manpower;
+                    if (deed.Influence > 0) other.Add(new StakeItem("deed_influence", "public-speaker", -deed.Influence, "−" + deed.Influence, $"{deed.Influence} influence spent", false));
+                    if (deed.Words.Length > 0) other.Add(new StakeItem("deed_" + de.Name, deed.Icon, deed.Good ? 1 : -1, deed.Chip, Cap(deed.Words), deed.Good)); break;
                 case RushEffect rush when rush.Says(ctx) is { words.Length: > 0 } rus: other.Add(new StakeItem("rush_" + rush.Act, rus.icon, rus.good ? 1 : -1, rus.chip, Cap(rus.words), rus.good)); break;
                 case UnlitEffect dark when dark.Says(ctx) is { words.Length: > 0 } us: other.Add(new StakeItem("unlit_" + dark.Act, us.icon, us.good ? 1 : -1, us.chip, Cap(us.words), us.good)); break;
                 case RoadEffect road when road.Says(ctx) is { words.Length: > 0 } rs: other.Add(new StakeItem("road_" + road.Act, rs.icon, rs.good ? 1 : -1, rs.chip, Cap(rs.words), rs.good)); break;
@@ -483,6 +490,7 @@ public static class ChoiceStakes
             case AnyCondition any: return want ? "one of: " + string.Join(", or ", any.Of.Select(x => Say(x, ctx, true)).Where(x => x.Length > 0)) : string.Join("; ", any.Of.Where(x => x.Evaluate(ctx)).Select(x => Say(x, ctx, false)).Where(x => x.Length > 0));
             case NotCondition not: return Say(not.Of, ctx, !want, met);
             case SkillCondition s: { var a = ctx.Actor(s.Role); return want ? $"needs {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value} ({Who(ctx, s.Role)} {(a == null ? "have none" : "have " + a.Skill(s.Skill))})" : $"not for one with {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value}"; }
+            case DeedCondition dc: return want ? Systems.Deeds.Refusal(ctx.World, dc.Of, dc.Act) ?? "" : "";
             case ResourceCondition r: { var a = ctx.Actor(r.Role); var h = a != null ? ctx.World.House(a.HouseId) : null; return want ? $"needs {Op(r.Op)} {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)} in {(h == null || h.Id == ctx.World.Protagonist?.HouseId ? "the" : Counted.Whose(h.Name))} treasury (it holds {(r.ResourceKey == Resource.Credits ? Money.Held(h?.Treasury ?? new Resources()) : Money.Of(r.ResourceKey, h?.Treasury.Get(r.ResourceKey) ?? 0))})" : $"only with fewer than {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)}"; }
             case TraitCondition t:
             {

@@ -70,6 +70,8 @@ public static class Said
           HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, RoadCut, RoadKey, RoadWorld, RoadEnd, RoadBarrer, RoadKeeper, Narrows, NarrowsKeeper, UnlitFleet, UnlitCaptain, UnlitStar, UnlitHulls, UnlitYears, UnlitShip, UnlitLost, UnlitBack, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved,
           RushPlace, RushMine, RushWorth, BrokeName, BrokeFrom, BrokeTo, GlutGood, FuelPlace, HomeRegion, HomeWhy, GapGood, GapRegion, GapHere, GapThere,
           LawDefied, LawSays, LawBy, LawGaveWay, LawSettled, ActBroken };
+    // what stirs of itself (docs/STIRRINGS.md): each system says its own
+    static Said() { foreach (var k in Systems.Deeds.Facts) { Keys.Add(k); Live[k] = (x, _) => Systems.Deeds.Fact(x.World, k); } }
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>

@@ -759,7 +759,7 @@ public sealed class CaesarSystem
         // a general with a grievance and the fleet for it may not wait to be recalled
         if (!w.IsImperium && w.CivilWar == null)
             foreach (var h in w.Houses.Values.Where(h => Real(h) && h.Id != mine).OrderBy(h => h.Id, StringComparer.Ordinal))
-                if (Grievance(w, h) != null && WouldCross(w, h) && CrossRefusal(w, h) == null) { Cross(w, h); break; }
+                if (Grievance(w, h) != null && WouldCross(w, h) && CrossRefusal(w, h) == null) { if (!MurmurSystem.Gathers(w, h, "sword")) Cross(w, h); break; }   // in a game being played it gathers first, where it can be seen (docs/STIRRINGS.md)
 
         // a throne taken some other way, or the great war breaking out, ends a march without a victor
         if (w.CivilWar is { } stale && (w.IsImperium || GreatWar(w))) { Peace(w, stale); w.CivilWar = null; w.Char(stale.GeneralId)?.Flags.Remove(CaesarChar); w.Log("The march on the capital was swallowed by a larger war."); }

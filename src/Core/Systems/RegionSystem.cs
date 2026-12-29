@@ -110,7 +110,7 @@ public sealed class RegionSystem
             if (dominant != null && capital != null && dominant.Id != capital.Id && region.Ring != Ring.Core && state.Allegiance < FreeMarchAllegiance && dominant.Bloc.Length == 0 && dominant.Title != "emperor" && (dominant.Id != w.Protagonist?.HouseId || w.HasFlag("declare_free_march")))
             {
                 if (Polities == null) DeclareFreeMarch(w, dominant, region, capital);
-                else if (Polities.FreeMarchRefusal(w, dominant, region.Id) == null) Polities.FreeMarch(w, dominant, region.Id);
+                else if (Polities.FreeMarchRefusal(w, dominant, region.Id) == null && !MurmurSystem.Gathers(w, dominant, "land", region.Id)) Polities.FreeMarch(w, dominant, region.Id);
             }
         }
         w.WorldFlags.Remove("declare_free_march");

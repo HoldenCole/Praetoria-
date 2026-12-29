@@ -15,8 +15,8 @@ engine's loader accepts. Exit code 0 = clean, 1 = errors. Run after every batch.
 """
 import json, re, sys, glob, os
 
-COND={"sameHouse","office","ventures","topRank","origin","warLead","holding","rankYears","peaceTerm","price","academy","cohort","all","any","not","const","worldFlag","charFlag","relationship","bond","skill","trait","rank","turn","counter","resource","sphere","title","claim","age","track","era","fleetStrength","atWar","bloc","sex","eventFired","wealth","deposit","inLine","buried","outlived","parents"}
-EFF={"law","rush","unlit","road","upheaval","ruse","readiness","hullComesOver","capitalTerms","siegeClock","takeAim","sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","caught","leaveHouse","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","loadTorpedoes","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","adjustNation","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log","note"}
+COND={"deed","sameHouse","office","ventures","topRank","origin","warLead","holding","rankYears","peaceTerm","price","academy","cohort","all","any","not","const","worldFlag","charFlag","relationship","bond","skill","trait","rank","turn","counter","resource","sphere","title","claim","age","track","era","fleetStrength","atWar","bloc","sex","eventFired","wealth","deposit","inLine","buried","outlived","parents"}
+EFF={"deed","law","rush","unlit","road","upheaval","ruse","readiness","hullComesOver","capitalTerms","siegeClock","takeAim","sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","caught","leaveHouse","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","loadTorpedoes","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","adjustNation","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log","note"}
 TIERS={"ambient","situation","setpiece"}; POOLS={"influence","treasury","agents"}
 RES={"credits","materials","manpower","influence","exotics","helium3","rare_earths","isotopes"}; BONDS={"none","blood","sworn","marriage"}; ERAS={"fractured_stars","imperium"}
 SPHERES={"navy","treasury","senate"}; TITLES={"landless","knight","baron","count","duke","archduke","emperor"}
@@ -90,6 +90,7 @@ def load_corpus():
 
 def walk(conds,ctx,roles):
     for c in conds:
+        if c.get("type")=="deed": continue
         if c.get("type") not in COND: errors.append(f"[{ctx}] bad condition '{c.get('type')}'")
         if c.get("type")=="trait":
             tr=c.get("trait"); kind=c.get("kind","any")

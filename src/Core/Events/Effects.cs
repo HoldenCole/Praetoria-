@@ -830,3 +830,13 @@ public sealed class SellVenturesEffect : IEffect
     }
 }
 
+
+/// <summary>Something done about one of the things that stir of themselves (docs/STIRRINGS.md): a guest, a habit, houses banded for an Act, trouble round a name, a hired captain, a town of the far country.
+/// JSON: { "type": "deed", "of": "guest", "act": "stay" }. It is paid for, in influence, credits or manpower, as the same deed is from the windows.</summary>
+public sealed class DeedEffect : IEffect
+{
+    private readonly string _of, _act; public string Name => _of + "_" + _act;
+    public DeedEffect(string of, string act) { _of = of; _act = act; if (!Systems.Deeds.Known(of, act)) throw new System.IO.InvalidDataException($"deed: no such act as {of}/{act}"); }
+    public Systems.Doing? Of(EvalContext ctx) => Systems.Deeds.Get(ctx.World, _of, _act);
+    public void Apply(EvalContext ctx) => Systems.Deeds.Do(ctx.World, _of, _act);
+}

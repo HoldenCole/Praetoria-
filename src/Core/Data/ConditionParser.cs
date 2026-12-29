@@ -87,6 +87,8 @@ public static class ConditionParser
                 return new AgeCondition(OptStr(el, "role", "self"), Op(el), Int(el, "value", 0));
             case "counter":
                 return new CounterCondition(Str(el, "key"), Op(el), Int(el, "value", 0));
+            case "deed":
+                return new DeedCondition(Str(el, "of"), Str(el, "act"));
             case "resource":
                 return new ResourceCondition(
                     OptStr(el, "role", "self"), Str(el, "resource"), Op(el), Int(el, "value", 0));

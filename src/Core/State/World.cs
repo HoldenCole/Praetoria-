@@ -135,6 +135,17 @@ public sealed class World
     public Narrows? Narrows { get; set; }
     /// <summary>The empty country and what is in it (Systems.UnlitSystem, docs/UNLIT.md); null on a map with none.</summary>
     public Unlit? Unlit { get; set; }
+
+    // ---- what stirs of itself (docs/STIRRINGS.md): a guest, whose habits are rubbing off on whom, houses banded for an Act, trouble round one name, a captain hired, the towns of the far country
+    public Guest? Guest { get; set; }
+    /// <summary>How far a habit of those near them has come on in the head and the children of the house: person → trait → points.</summary>
+    public Dictionary<string, Dictionary<string, int>> RubbingOff { get; set; } = new();
+    public HabitCaught? Habit { get; set; }
+    public Banding? Banding { get; set; }
+    public Murmur? Murmur { get; set; }
+    public Hunter? Hunter { get; set; }
+    public List<Town> Towns { get; set; } = new();
+    public TownLeague? League { get; set; }
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();
