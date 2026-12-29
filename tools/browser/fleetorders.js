@@ -26,7 +26,8 @@ require('fs').mkdirSync(shots, { recursive: true });
   await closeAll();
   // the hint before a fleet is picked, on the map's legend
   const hint = await text('[data-send-hint]'); check(hint.some(h => /right-click a world to send it there/i.test(h)), 'the map says how to send a fleet before one is picked: ' + (hint[0] || 'nothing'));
-  for (let y = 0; y < years; y++) { await page.evaluate(() => { const b = document.querySelector('button.endturn'); if (b && !b.disabled) b.click(); }); await page.waitForTimeout(4000); await closeAll(); }
+  for (let y = 0; y < years; y++) { await page.evaluate(() => { const b = document.querySelector('button.endturn'); if (b && !b.disabled) b.click(); }); await page.waitForTimeout(800); await page.evaluate(() => document.querySelector('[data-confirm="yes"]')?.click());   // the year asks before it ends with letters unanswered
+    await page.waitForTimeout(4000); await closeAll(); }
   await military();
   // readiness and its causes on each card, the fuel planner and the free companies
   for (const r of await text('[data-readiness-why]')) console.log('· ' + r);
