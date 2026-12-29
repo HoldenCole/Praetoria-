@@ -361,7 +361,7 @@ on the same game, suggested in this order. The engine was built with slots for t
 *Houses of Legend* (named great houses with their own mechanics and legacies) was the reserve. It fits best as part
 of the look and feel pass and the custom character: a line of history for every house, and a house you design.
 
-**Newer ideas.** Not ordered and not promised. They came out of the work so far and suit the Roman model.
+**Newer ideas.** Not ordered and not promised. A list sparked by other games' mods is in `IDEAS_FROM_OTHER_GAMES.md`. They came out of the work so far and suit the Roman model.
 
 1. *The Provinces*: governing a subdued nation. Extortion, tribute, and being prosecuted for it when you come home.
 2. *The Courts*: trials as play. Prosecution as a political weapon, advocates who make a name, exile as a verdict.
