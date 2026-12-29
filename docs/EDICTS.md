@@ -232,8 +232,7 @@ over.
   chair's laws now follow the same rule, on the owner's word (docs/BREAKAWAY.md, "A house that has broken away is bound only
   by its own laws").
 - **Credit drying up.** Under a moratorium the banks and the counting-houses still lend; only what falls due waits.
-- **Edicts that name a region or a world.** Every edict falls on all of the house's worlds or all of the Reach.
-- **The magistrates of the ladder below the praetor and aedile** (the quaestors) have no edicts.
+- **Edicts that name a world.** (Decrees for a region, the quaestors, the posts and the other jobs are built: docs/LAW_AND_OFFICE.md.)
 - **A record of edicts past.** The chronicle has every one; the screen shows only those in force.
 - **Events.** There are no reports written for edicts; the news and the chronicle carry them.
 

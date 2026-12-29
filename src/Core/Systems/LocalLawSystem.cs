@@ -122,7 +122,7 @@ public static class LocalLawSystem
         var option = law.Option(optionId); if (option == null) return "no such option";
         string now = OptionId(cat, h, lawId);
         if (now == optionId) return $"already the law on {h.Name}";
-        if (CooldownLeft(w, h, lawId) is > 0 and var left) return $"decreed too lately on {h.Name}: settled for {Counted.MoreYears(left)}";
+        if (CooldownLeft(w, h, lawId) is > 0 and var left) return $"decreed too lately on {h.Name}: it cannot be moved for {Counted.MoreYears(left)}";
         if (!option.Default && law.Option(now)!.Default && Count(cat, h) is var n && n >= Limit(w, h))
             return $"{h.Name} can carry {Counted.Of(Limit(w, h), "local", "law")} off the custom and has {n}: lift one first";
         return null;

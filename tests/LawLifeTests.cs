@@ -76,15 +76,24 @@ public class LawLifeTests
     {
         var (tc, w, me, mine) = Start(0); foreach (var h in w.HoldingsOf(mine.Id)) h.Unrest = 10; Assert.True(Do(w, new EnactLawCommand(me.Id, "tithe", "harsh", Cat)));
         var def = tc.Engine.DrawMoment(w, new HashSet<string> { LawLife.DefiedFlag }, Array.Empty<string>()); Assert.NotNull(def); Assert.Equal("the_notice_with_no_reader", def!.Def.Id);
-        var ctx = new EvalContext(w, def.Binding); Assert.Equal("the law on the dues", Said.Of(Said.LawDefied, ctx)); Assert.Equal("the commons", Said.Of(Said.LawBy, ctx).ToLowerInvariant());
+        var ctx = new EvalContext(w, def.Binding, TestContent.Rng(), Content); Assert.Equal("the law on the dues", Said.Of(ctx, Said.LawDefied)); Assert.Equal("the commons", Said.Of(ctx, Said.LawBy).ToLowerInvariant());
         int men = mine.Treasury.Manpower; new LawEffect(LawLife.Force).Apply(ctx); Assert.False(LawLife.Defied(w, mine.Id, "tithe")); Assert.Equal(men - LawLife.ForceManpower(w, mine.Id), mine.Treasury.Manpower); Assert.False(w.HasFlag(LawLife.DefiedFlag));
+    }
+
+    [Fact]
+    public void A_law_does_not_hold_itself_up_and_what_is_forecast_is_what_comes()
+    {
+        var (_, w, me, mine) = Start(65); w.WorldCounters[PolicySystem.ApprovalKey(w, mine.Id, "old_blood")] = -20; int grip = LawLife.GripOf(w, Cat, mine.Id);
+        var said = Weigh(w, mine, "authority", "sole_word")!; Assert.True(said.Defied); Assert.Equal(grip, said.Grip); Assert.True(Do(w, new EnactLawCommand(me.Id, "authority", "sole_word", Cat)));
+        Assert.True(LawLife.Defied(w, mine.Id, "authority")); LawLife.Answer(w, Cat, mine.Id, "authority", LawLife.Force);   // kept by force, it holds up the other laws, and not itself
+        Assert.Equal(grip + 16, LawLife.GripOf(w, Cat, mine.Id)); Assert.Equal(grip, Weigh(w, mine, "authority", "sole_word")!.Grip); Assert.Equal(grip + 16, Weigh(w, mine, "tithe", "harsh")!.Grip);
     }
 
     [Fact]
     public void A_house_that_grows_stronger_is_obeyed_and_one_that_grows_weaker_may_not_be()
     {
         var (_, w, _, mine) = Start(0); PolicySystem.Enact(w, Cat, mine.Id, "tithe", "harsh"); Tick(w); Assert.True(LawLife.Defied(w, mine.Id, "tithe"));
-        mine.Legitimacy = 60; Tick(w); Assert.False(LawLife.Defied(w, mine.Id, "tithe")); Assert.True(w.HasFlag(LawLife.GaveWayFlag));
+        mine.Legitimacy = 60; Tick(w); Assert.True(LawLife.Defied(w, mine.Id, "tithe")); w.Turn += LawLife.HoldsOut; Tick(w); Assert.False(LawLife.Defied(w, mine.Id, "tithe")); Assert.True(w.HasFlag(LawLife.GaveWayFlag));
         mine.Legitimacy = 0; Tick(w); Assert.False(LawLife.Defied(w, mine.Id, "tithe"));   // not at once: there is slack
         w.WorldCounters[PolicySystem.ApprovalKey(w, mine.Id, "commons")] = -30; Tick(w); Assert.True(LawLife.Defied(w, mine.Id, "tithe"));
         // a house begun with its people's own laws is not defied for them

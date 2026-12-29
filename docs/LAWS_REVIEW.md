@@ -1,5 +1,7 @@
 # The laws, reviewed
 
+*Since then: eight more laws, decrees for every job, and laws that can be defied. See docs/LAW_AND_OFFICE.md.*
+
 **The owner asked (2026-11-24):** "Then take a look at laws that are currently in the game and if they do anything and then
 more laws that can be done. Executive edits, laws to vote on, local laws, etc"
 

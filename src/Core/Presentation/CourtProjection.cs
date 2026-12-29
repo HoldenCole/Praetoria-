@@ -1215,7 +1215,9 @@ public static class CourtProjection
         "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a year",
         "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a year",
         "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth year", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
-        "court_wage" => "credits on each wage of the court", "court_loyalty" => "the court's loyalty a year", _ => key.Replace('_', ' ')
+        "court_wage" => "credits on each wage of the court", "court_loyalty" => "the court's loyalty a year",
+        "law_grip" => "to your grip on the laws", "edict_limit" => "decree in force at once", "siege_years" => "year to a siege of your worlds", "schooling" => "a year to what the young of the house learn", "bench_follow" => "to how far members follow you against their lean",
+        "convoy_safety" => "% safety of convoys", "informers_reach" => "to how sure the informers are", "envoy_gain" => "to what each call of the envoy wins", "counsel_edge" => "to every suit the advocate pleads", _ => key.Replace('_', ' ')
     };
     /// <summary>What a motion does if it carries: first what the Senate's vote does (the consul recalled, the office given, the law set),
     /// as SenateSystem.Apply does it, then the figures from its own numbers; so that a form says more than its name (docs/PLAYTHROUGH.md,

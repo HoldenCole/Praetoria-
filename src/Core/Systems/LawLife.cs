@@ -20,6 +20,8 @@ public static class LawLife
     public const int Minds = 10, TwoSteps = 10;
     /// <summary>A law in force that was kept is defied only when the estate is this much stronger than the grip: a house does not swing in and out of it.</summary>
     public const int Slack = 6;
+    /// <summary>The fewest years an estate holds out, whatever the house's grip has become: waiting is never quicker than answering.</summary>
+    public const int HoldsOut = 3;
     public const int SettledAfter = 10, ForcedFor = 6, UnrestEach = 1;
     public const int ForceInfluence = 1, ForceUnrest = 6, ForceSway = -8, BargainSway = 6, StrikeSway = 4, StrikeLegitimacy = 2;
     /// <summary>Breaking an Act: the chance a year of being found, in the hundred; the legitimacy it costs; the years before it may be broken again.</summary>
@@ -59,7 +61,8 @@ public static class LawLife
     public sealed record Weighed(string Estate, int Against, int Grip, IReadOnlyList<(string what, int by)> Why) { public bool Defied => Against > Grip; }
     public static Weighed? Weigh(World w, PolicyCatalog cat, string houseId, LawDef law, LawOptionDef option, LawOptionDef? from = null)
     {
-        if (!CanBeDefied(law) || option.Id == law.DefaultOption.Id || Worlds(w, houseId) == 0) return null; Weighed? worst = null; int grip = GripOf(w, cat, houseId);
+        if (!CanBeDefied(law) || option.Id == law.DefaultOption.Id || Worlds(w, houseId) == 0) return null; Weighed? worst = null;
+        int grip = GripOf(w, cat, houseId) - (Defied(w, houseId, law.Id) ? 0 : PolicySystem.Option(w, cat, houseId, law.Id)?.Effects.GetValueOrDefault(Grip) ?? 0);   // a law does not hold itself up: the head's word is not kept by the head's word
         bool leap = from != null && Math.Abs(Place(law, option) - Place(law, from)) >= 2;
         foreach (var e in cat.Estates)
         {
@@ -227,7 +230,7 @@ public static class LawLife
                 var x = Weigh(w, cat, h.Id, law, o);
                 if (defied)
                 {
-                    if (x == null || !x.Defied)
+                    if ((x == null || !x.Defied) && DefiedYears(w, h.Id, law.Id) >= HoldsOut)
                     {
                         Clear(w, cat, h.Id, law); w.Log($"{h.Name} waited, and {Named(law)} came to be kept on its worlds after all.");
                         if (h.Id == mine) { Mark(w, cat, GaveWayFlag, law); w.Tell("good", $"{EstateName(cat, x?.Estate ?? "commons")} keep {Named(law)} now: your house's grip is the stronger", "laws:yours", law.Id); }

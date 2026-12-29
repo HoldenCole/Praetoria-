@@ -145,10 +145,10 @@ public class LocalLawTests
         Assert.Empty(w.Holding("outer")!.LocalLaws); Assert.Equal(1, w.Counter(LocalLawSystem.SetCounter));
         Assert.Contains(w.History, e => e.Text.Contains("House Vega decreed for Barony: a corn dole."));
         // settled on that world for the law's years, and only on that world
-        Assert.Equal($"decreed too lately on Barony: settled for {dole.Cooldown} more years", new SetLocalLawCommand("self", "barony", "dole", "dole_and_games", Cat).Refusal(Ctx(w)));
+        Assert.Equal($"decreed too lately on Barony: it cannot be moved for {dole.Cooldown} more years", new SetLocalLawCommand("self", "barony", "dole", "dole_and_games", Cat).Refusal(Ctx(w)));
         Assert.Null(new SetLocalLawCommand("self", "outer", "dole", "corn_dole", Cat).Refusal(Ctx(w)));
         Assert.Null(new SetLocalLawCommand("self", "barony", "garrison", "quartered", Cat).Refusal(Ctx(w)));
-        w.Turn += dole.Cooldown - 1; Assert.StartsWith("decreed too lately on Barony: settled for 1 more year", new SetLocalLawCommand("self", "barony", "dole", "none", Cat).Refusal(Ctx(w)));
+        w.Turn += dole.Cooldown - 1; Assert.StartsWith("decreed too lately on Barony: it cannot be moved for 1 more year", new SetLocalLawCommand("self", "barony", "dole", "none", Cat).Refusal(Ctx(w)));
         w.Turn++;
         // lifting it puts the world back as it was: the default is not kept
         Assert.True(ex.TryExecute(new SetLocalLawCommand("self", "barony", "dole", "none", Cat), Ctx(w)));
