@@ -1495,7 +1495,7 @@
       },
       {
        "type": "log",
-       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} sent for {first.name}."
+       "text": "A second secret came home to {self.name} in a box of fruit, and {self.he} sent for {first.name}."
       }
      ]
     },
@@ -1520,7 +1520,7 @@
       },
       {
        "type": "log",
-       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} sent for {second.name}."
+       "text": "A second secret came home to {self.name} in a box of fruit, and {self.he} sent for {second.name}."
       }
      ]
     },
@@ -1551,7 +1551,7 @@
       },
       {
        "type": "log",
-       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} would not believe it of either of the two who knew."
+       "text": "A second secret came home to {self.name} in a box of fruit, and {self.he} would not believe it of either of the two who knew."
       }
      ]
     }
