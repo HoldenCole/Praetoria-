@@ -1,0 +1,47 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* A place aboard somebody else's ship (docs/RANKS.md), first on the You window's Life tab: the three rungs, how far the next one is, the captain and the crew, this year's order and the three ways of
+   answering it, the hours off watch, and what has been written down so far. *@
+@{ var w = G.World!; var b = w.Berth; var cap = BerthSystem.Captain(w); }
+@if (b != null && cap != null && BerthSystem.Serving(w))
+{
+    var o = BerthSystem.Now(w); int next = BerthSystem.Next(b); int regard = w.GetRelationship(cap.Id, w.ProtagonistId)?.Disposition ?? 0;
+    <Section Title="@($"Aboard {b.Ship}")" Info="@($"You are an officer of somebody else's ship. The captain gives you an order each year; what you do with it is noticed by those who hand out ships. At {BerthSystem.ToWatch} you are given a watch of your own, at {BerthSystem.ToFirst} you are made first officer, and at {BerthSystem.ToShip} you are offered a ship. Each takes two years at the least.")">
+        <Right><span>@BerthSystem.RungNames[b.Rung] since year @Math.Max(1, b.RungSince)</span></Right>
+        <ChildContent>
+        <div class="st-card" data-berth="@b.State">
+            <Portrait Id="@cap.Id" Name="@cap.Name" Sex="@cap.Sex" Age="@cap.Age" Accent="@(w.House(cap.HouseId)?.AccentColor ?? "#5a6a72")" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@cap.Name</b>, captain</p>
+                <ol class="st-steps st-up">@for (int i = 1; i <= 3; i++) { <li class="@(i < b.Rung ? "past" : i == b.Rung ? "now" : "")">@BerthSystem.RungNames[i]</li> }</ol>
+                <Meter Label="Noticed" Value="@b.Noticed" Max="100" Target="@next" Text="@b.Noticed.ToString()" Color="#6cae99" Tip="@($"At {next} you are {(b.Rung == 1 ? "given a watch of your own" : b.Rung == 2 ? "made first officer" : "offered a ship")}")" />
+                <Meter Label="The crew" Value="@b.Crew" Max="100" Text="@b.Crew.ToString()" Color="#c9a24a" Tip="@($"They {BerthSystem.Fact(w, "berth_crew")}. At 60 a thing is easier to do better than you were told; at 70 it gets about, and you are noticed 3 more a year")" />
+                <Meter Label="The captain" Kind="diverging" Value="@regard" Text="@Counted.Signed(regard)" Tip="What your captain thinks of you. At +30 you are noticed 2 more a year, and at −30 2 less" />
+                @if (b.State == "offered")
+                {
+                    <p class="st-ask">There is a ship with nobody to command it, and your name is on the paper.</p>
+                    <div class="st-acts">@foreach (var a in new[] { "accept", "wait" }) { <DeedPlate @key="a" Of="berth" Act="@a" /> }</div>
+                }
+                else
+                {
+                    @if (b.Order == "chair" && b.Did.Length == 0) { <p class="st-ask">Your captain is hit, and the chair is empty.</p> <div class="st-acts">@foreach (var a in new[] { "take_chair", "send_below" }) { <DeedPlate @key="a" Of="berth" Act="@a" /> }</div> }
+                    else if (o != null)
+                    {
+                        <p class="st-ask">@($"This year you are to {o.Says}.")</p>
+                        @if (b.Did.Length == 0) { <div class="st-acts">@foreach (var a in new[] { "obey", "better", "refuse" }) { <DeedPlate @key="a" Of="berth" Act="@a" /> }</div> }
+                        else { <p class="st-sub">@(b.Record.LastOrDefault())</p> }
+                    }
+                    <div class="st-line"><span class="st-k">Off watch</span><div class="st-acts st-flat">@foreach (var a in new[] { "crew", "captain", "study", "transfer" }) { <DeedPlate @key="a" Of="berth" Act="@a" /> }</div></div>
+                }
+                @if (b.Record.Count > 0) { <div class="st-line"><span class="st-k">So far</span><ul class="st-rec">@foreach (var r in b.Record.AsEnumerable().Reverse().Skip(b.Did.Length > 0 && o != null ? 1 : 0).Take(4)) { <li>@r</li> }</ul></div> }
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

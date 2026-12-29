@@ -29,6 +29,9 @@ OFFICES={"sovereign","head","consul","magistrate","office","commander","admiral"
 READONLY_COUNTERS={"title_rank","house_legitimacy","title_instability"}
 
 # === §8 LOCKED CONTROLLED VOCABULARIES (the canonical lists — see docs/PRAETORIA_VOCAB.md) ===
+# the houses every start is laid over (content/galaxy/the_reach_houses.json): a start's own people may be sworn to one of them
+import re as _re
+BASELINE_HOUSES={h["id"] for h in json.loads(_re.sub(r"(?m)^\s*//.*$","",open("content/galaxy/the_reach_houses.json",encoding="utf-8").read()))["houses"]}
 NATURE={"Ambitious","Arrogant","Cruel","Honorable","Just","Loyal","Proud","Ruthless","Vengeful"}
 APTITUDE={"Administrator","Brilliant","Diplomat","Duelist","Greedy","Orator","Paranoid","Quartermaster","Schemer","Strategist","Tactician"}
 SKILLS={"administration","charisma","diplomacy","discipline","economics","engineering","gunnery","intrigue","law","leadership","logistics","oratory","tactics"}
@@ -403,7 +406,7 @@ def validate_scenarios(sc,allspecs):
             for k in h.get("treasury",{}):
                 if k not in RES: errors.append(f"[{sid}] house {h['id']} bad treasury key '{k}'")
         for c in d.get("characters",[]):
-            if c["house"] not in houses: errors.append(f"[{sid}] char {c['id']} unknown house")
+            if c["house"] not in houses and c["house"] not in BASELINE_HOUSES: errors.append(f"[{sid}] char {c['id']} unknown house")
             if c.get("careerTrack") not in TRACKS: errors.append(f"[{sid}] char {c['id']} unlocked track '{c.get('careerTrack')}'")
             amb=c.get("ambition")
             if (amb or c.get("age",18)>=16) and amb not in AMBITIONS and not (c["id"]==d.get("protagonist") and amb in LATER_AMBITIONS): errors.append(f"[{sid}] char {c['id']} unlocked ambition '{amb}'")   # children choose at sixteen

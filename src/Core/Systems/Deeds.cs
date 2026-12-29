@@ -32,11 +32,12 @@ public static class Deeds
     public static void Use(World w, Engines e) => ByWorld.AddOrUpdate(w, e);
     public static Engines? Of(World w) => ByWorld.TryGetValue(w, out var e) ? e : null;
 
-    public const string Guest = "guest", Company = "company", Band = "band", Murmur = "murmur", Hunter = "hunter", Town = "town";
+    public const string Guest = "guest", Company = "company", Band = "band", Murmur = "murmur", Hunter = "hunter", Town = "town", Council = "council", Estate = "estate", Picket = "picket", Berth = "berth";
     private static readonly Dictionary<string, (string[] Acts, Func<World, string, string, Doing?> Get)> All = new(StringComparer.Ordinal)
     {
         [Guest] = (GuestSystem.Acts, GuestSystem.Deed), [Company] = (CompanyHabits.Acts, CompanyHabits.Deed), [Band] = (BandSystem.Acts, BandSystem.Deed),
         [Murmur] = (MurmurSystem.Acts, MurmurSystem.Deed), [Hunter] = (HunterSystem.Acts, HunterSystem.Deed), [Town] = (TownSystem.Acts, TownSystem.Deed),
+        [Council] = (CabinetSystem.Acts, CabinetSystem.Deed), [Estate] = (EstatePurses.Acts, EstatePurses.Deed), [Picket] = (PicketSystem.Acts, PicketSystem.Deed), [Berth] = (BerthSystem.Acts, BerthSystem.Deed),
     };
     public static IEnumerable<(string Of, string[] Acts)> Every => All.Select(x => (x.Key, x.Value.Acts));
     public static bool Known(string of, string act) => All.TryGetValue(of, out var x) && x.Acts.Contains(act);
@@ -63,19 +64,19 @@ public static class Deeds
     {
         if (w.InAcademy || w.Protagonist is not { Alive: true }) return;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith(MomentPrefix, StringComparison.Ordinal)).ToList()) if (w.Counter(ToldKey + f) > 0 || w.Turn - w.Counter("mark:" + f) >= Keeps) Lower(w, f);
-        GuestSystem.Tick(w); HunterSystem.Tick(w); TownSystem.Tick(w);
+        GuestSystem.Tick(w); HunterSystem.Tick(w); TownSystem.Tick(w); PicketSystem.Tick(w); BerthSystem.BeginYear(w);
     }
     public static void End(World w)
     {
         if (w.InAcademy || w.Protagonist is not { Alive: true }) return;
-        CompanyHabits.Tick(w); BandSystem.Tick(w); MurmurSystem.Tick(w);
+        CompanyHabits.Tick(w); BandSystem.Tick(w); MurmurSystem.Tick(w); CabinetSystem.Tick(w); EstatePurses.Tick(w); BerthSystem.EndYear(w);
     }
 
     // ---- the reports it brings ----
     /// <summary>The flags a report of it is drawn on all begin so; one is kept until it is told, or for <see cref="Keeps"/> years.</summary>
     public const string MomentPrefix = "stirs_"; private const string ToldKey = "told:"; public const int Keeps = 2;
     /// <summary>In the order they press: what may end in a war first, then what waits on an answer this year, then the rest.</summary>
-    private static readonly string[] Order = { "stirs_murmur", "stirs_band", "stirs_hunter", "stirs_town", "stirs_guest", "stirs_habit" };
+    private static readonly string[] Order = { "stirs_berth", "stirs_murmur", "stirs_picket_warns", "stirs_band", "stirs_estate_against", "stirs_hunter", "stirs_picket", "stirs_council", "stirs_town", "stirs_estate", "stirs_guest", "stirs_habit" };
     public static IEnumerable<string> Due(World w) => w.WorldFlags.Where(f => f.StartsWith(MomentPrefix, StringComparison.Ordinal) && w.Counter(ToldKey + f) == 0)
         .OrderBy(f => { int i = Array.FindIndex(Order, o => f.StartsWith(o, StringComparison.Ordinal)); return i < 0 ? 99 : i; }).ThenBy(f => w.Counter("mark:" + f)).ThenBy(f => f, StringComparer.Ordinal).ToList();
     public static void Told(World w, string flag) => w.WorldCounters[ToldKey + flag] = w.Turn;
@@ -115,6 +116,6 @@ public static class Deeds
     public static bool InTheChair(World w) => Mine(w) is { } m && Chair(w)?.Id == m.Id;
     public static string List(IEnumerable<string> names) { var l = names.ToList(); return l.Count == 0 ? "nobody" : l.Count == 1 ? l[0] : string.Join(", ", l.Take(l.Count - 1)) + " and " + l[^1]; }
     /// <summary>A fact of a report's, by its key (<see cref="Said"/>).</summary>
-    public static readonly string[] Facts = GuestSystem.Facts.Concat(CompanyHabits.Facts).Concat(BandSystem.Facts).Concat(MurmurSystem.Facts).Concat(HunterSystem.Facts).Concat(TownSystem.Facts).ToArray();
-    public static string Fact(World w, string key) => (key.Split('_')[0] switch { Guest => GuestSystem.Fact(w, key), "habit" => CompanyHabits.Fact(w, key), Band => BandSystem.Fact(w, key), Murmur => MurmurSystem.Fact(w, key), Hunter => HunterSystem.Fact(w, key), Town => TownSystem.Fact(w, key), _ => "" }) ?? "";
+    public static readonly string[] Facts = GuestSystem.Facts.Concat(CompanyHabits.Facts).Concat(BandSystem.Facts).Concat(MurmurSystem.Facts).Concat(HunterSystem.Facts).Concat(TownSystem.Facts).Concat(CabinetSystem.Facts).Concat(EstatePurses.Facts).Concat(PicketSystem.Facts).Concat(BerthSystem.Facts).ToArray();
+    public static string Fact(World w, string key) => (key.Split('_')[0] switch { Guest => GuestSystem.Fact(w, key), "habit" => CompanyHabits.Fact(w, key), Band => BandSystem.Fact(w, key), Murmur => MurmurSystem.Fact(w, key), Hunter => HunterSystem.Fact(w, key), Town => TownSystem.Fact(w, key), Council => CabinetSystem.Fact(w, key), Estate => EstatePurses.Fact(w, key), Picket => PicketSystem.Fact(w, key), Berth => BerthSystem.Fact(w, key), _ => "" }) ?? "";
 }

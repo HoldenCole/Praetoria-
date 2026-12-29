@@ -1,0 +1,39 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* How the council gets on (docs/CABINET.md), on the House window's Council tab: every two of it who help or hinder each other, why, what it does to their skill, and what the head may say about it. Two who
+   leave each other alone are not listed. *@
+@{
+    var w = G.World!; var house = w.House(w.Protagonist!.HouseId)!; var all = CabinetSystem.Pairs(w, house); var said = w.CouncilWords.Where(x => x.Until > w.Turn).ToList();
+    var show = all.Where(p => p.Good || p.Bad || said.Any(x => x.Key == p.Key)).OrderBy(p => p.Key == w.CouncilQuarrel ? 0 : p.Bad ? 1 : p.Good ? 2 : 3).ThenBy(p => p.Score).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
+    int help = all.Count(p => p.Good), hinder = all.Count(p => p.Bad);
+}
+@if (all.Count > 0)
+{
+    <Section Title="Who works with whom" Info="@($"Two people who suit each other each do their post one step better, and two who do not, one step worse, up to {CabinetSystem.Most} steps either way. Friendship, temper and the work itself decide it. Two who quarrel come to like each other less every year.")">
+        <Right><span><b class="ui-up">@help</b> help, <b class="ui-down">@hinder</b> hinder</span></Right>
+        <ChildContent>
+        @if (show.Count == 0) { <p class="st-habit">They leave each other alone, and the work gets done.</p> }
+        @foreach (var p in show)
+        {
+            var word = said.FirstOrDefault(x => x.Key == p.Key);
+            <div class="st-pair @(p.Good ? "good" : p.Bad ? "bad" : "")" data-pair="@p.Key" @key="p.Key">
+                <div class="st-two">
+                    @foreach (var (c, role) in new[] { (p.A, p.RoleA), (p.B, p.RoleB) }) { <span title="@($"{c.Name}, {HouseholdSystem.RoleName(role)}: {HouseholdSystem.Fit(c, role)} by their own skill, {CabinetSystem.Craft(w, c, role)} with this council")"><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="38" Height="46" /></span> }
+                </div>
+                <div class="st-body">
+                    <p class="st-hd"><b>@Deeds.First(p.A) and @Deeds.First(p.B)</b> <span>@($"{Counted.Lower(HouseholdSystem.RoleName(p.RoleA))} and {Counted.Lower(HouseholdSystem.RoleName(p.RoleB))}")</span></p>
+                    <div class="st-why">@foreach (var (why, n) in p.Why.Where(x => x.By != 0)) { <span><b class="@(n < 0 ? "ui-down" : "ui-up")">@Counted.Signed(n)</b> @why</span> }
+                        @if (word != null) { <span class="ui-mute">@(word.Kind == "apart" ? $"You keep them apart until year {word.Until}." : $"You sat them down together. It holds until year {word.Until}.")</span> }</div>
+                    @if (p.Bad && word == null) { <div class="st-acts">@foreach (var a in CabinetSystem.Acts) { <DeedPlate @key="a" Of="council" Act="@a" Target="@p.Key" /> }</div> }
+                </div>
+            </div>
+        }
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

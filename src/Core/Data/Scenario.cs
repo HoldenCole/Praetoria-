@@ -39,6 +39,8 @@ public sealed class Scenario
     /// <summary>How the protagonist came to where the start finds them, in a paragraph spoken to the player: "How you came here" on
     /// the You window (the persona playtest, B-17). "" for a start that writes none.</summary>
     public string Came { get; init; } = "";
+    /// <summary>A start aboard somebody else's ship (docs/RANKS.md): the ship, and whose it is.</summary>
+    public string BerthShip { get; init; } = ""; public string BerthCaptain { get; init; } = "";
 
     /// <summary>Why each opening regard stands where it does, keyed by <see cref="WhyKey"/>: the opening note's words in place of "where
     /// things stood when your story began" (B-17).</summary>

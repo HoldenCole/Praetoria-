@@ -1,0 +1,43 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The posting nobody wants (docs/PICKET.md): in the panel of its system on the map, and in Military's Service tab (Card). Who keeps the lamp and what they are there for, the crew and the stores, what
+   it would hold with and what it needs, and what may be done about it. *@
+@{ var w = G.World!; var p = w.Picket; var k = PicketSystem.Keeper(w); }
+@if (p != null && (Card || p.SystemId == SystemId))
+{
+    if (Card)
+    {
+        <Section Title="@p.Name" Info="A station at the edge of the charts, with the dark on the other side of it. The disgraced are sent there, and the ambitious stay away. Most years nothing happens. One year something comes in from the dark, and then it matters who is there and what they were sent.">
+            <Right><button class="ui-link" @onclick="@(() => OnGo.InvokeAsync("galaxy:" + p.SystemId))">@PicketSystem.At(w)</button></Right>
+            <ChildContent>
+            <div class="st-card st-picket" data-picket="@p.State">
+                @if (k != null && p.State == "standing") { <Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Accent="@(w.House(k.HouseId)?.AccentColor ?? "#4a5a72")" Size="84" Height="104" /> } else { <Portrait Size="84" Height="104" EmptyGlyph="candle-light" Name="Nobody" /> }
+                <div class="st-body">@Inside</div>
+            </div>
+            </ChildContent>
+        </Section>
+    }
+    else { <div class="mw-nar st-town st-picket" data-picket="@p.State"><h4>@p.Name</h4><div class="st-body">@Inside</div></div> }
+}
+@code {
+    [Parameter] public string SystemId { get; set; } = "";
+    [Parameter] public bool Card { get; set; }
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private RenderFragment Inside => @<text>
+        @{ var w = G.World!; var p = w.Picket!; var k = PicketSystem.Keeper(w); int has = PicketSystem.Strength(w), need = PicketSystem.Need(p); }
+        @if (p.State != "standing" || k == null) { <p class="st-sub">The lamp is out, and nobody is left to light it. The pilots of the nearest worlds will not go up.</p> }
+        else
+        {
+            <p class="st-sub"><b>@k.Name</b>@($" keeps the lamp{(PicketSystem.Ours(w) ? ", and is one of yours" : $", having {p.For}")}. {(p.Warned ? "The hull has begun to sing. It comes this year." : p.Held > 0 ? $"It has held {Counted.Often(p.Held)}." : "Nothing has come in from the dark yet.")}")</p>
+            <Meter Label="Crew" Value="@p.Crew" Max="100" Text="@p.Crew.ToString()" Color="#8fa3b8" Tip="The crew falls by a little every year. Half of it counts on the night" />
+            <Meter Label="Stores" Value="@p.Stores" Max="100" Text="@p.Stores.ToString()" Color="#c9a24a" Tip="The stores run down every year. Half of them count on the night" />
+            <Meter Label="It could hold" Value="@has" Max="100" Target="@need" Text="@has.ToString()" Small="@($"of {need}")" Color="@(has >= need ? "#6cae99" : "#c4472f")" Tip="@($"Half the crew, half the stores and {PicketSystem.Skill(k)} for the keeper. It needs {need} on the night that something comes")" />
+        }
+        <div class="st-acts">@foreach (var a in PicketSystem.Acts.Where(a => a != "leave")) { <DeedPlate @key="a" Of="picket" Act="@a" /> }</div>
+        @if (Card && p.Log.Count > 0) { <div class="st-line"><span class="st-k">The log</span><ul class="st-rec">@foreach (var r in p.Log.AsEnumerable().Reverse().Take(5)) { <li>@r</li> }</ul></div> }
+    </text>;
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

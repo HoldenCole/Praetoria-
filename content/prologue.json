@@ -343,6 +343,82 @@
       ]
     },
     {
+      "start": "the_middle_watch",
+      "scenes": [
+        {
+          "title": "The Man Who Brought Them In",
+          "scene": "dock-office",
+          "who": "dessa_corrow",
+          "age": 36,
+          "text": "You are nine, and you are not supposed to be up here. Your father has his hand flat on somebody else's wheel, and a ship the size of a town is coming in under it as softly as a cat. There is a captain standing behind him with a great deal of braid. The captain is sweating. Your father is humming.\nAfterwards the captain is given a dinner, and your father is given his fare home. “Did they say thank you?” asks your aunt Dessa, putting a plate in front of him. He thinks about it. “They did not hit anything,” he says. “It comes to the same.”"
+        },
+        {
+          "title": "By Letter",
+          "scene": "rain-window",
+          "who": "perrin_corrow",
+          "text": "The letter has been to two other ships before this one. It is in {who.first}'s good handwriting, so you know what it is before you have opened it. “It was in the shop,” he writes. “He was up the ladder, and he came down it, and he sat in the door. He said that he could see a ship.”\nThe second page is about the law. There are three of you now, and somebody has to be the head of the house, and it seems that it is you. You read it under the lamp in the passage, because in the bunks they are asleep. Then a bell goes, and it is midnight, and you have the watch."
+        },
+        {
+          "title": "The Forty-First",
+          "scene": "bridge",
+          "who": "anselm_rook",
+          "text": "There is a crack in the glass over the forward board, and somebody has mended it with a stamp. The Slow Harvest is older than you are. She creaks, and she smells of soup, and four hundred people live in her who all know where to stand.\nCaptain Rook has not looked up from the chart. “I have had forty juniors,” the captain says. “Some of them have ships now. One of them is in prison. I can never tell which it will be, so I have stopped trying.” There is a pause. The captain does look up. “You are the pilot's daughter. He brought me in once, in a fog. Have you anything to say to me?”",
+          "choices": [
+            {
+              "id": "he_hummed",
+              "label": "“He said that you did not hit anything.”",
+              "mood": "warm",
+              "says": "There is a noise from the wheel, where the helmsman has had to turn away. Captain Rook goes on looking at you for what seems to be a very long time. “No,” the captain says at last. “I did not.” And then, to the chart: “He hummed.”",
+              "came": "The first thing you said to your captain was what your father had said about the captain's steering.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                }
+              ]
+            },
+            {
+              "id": "when_do_i_start",
+              "label": "“No, Captain. Where do I stand?”",
+              "mood": "proud",
+              "says": "“There,” says Captain Rook, and points, and it is the draughtiest place on the bridge. You stand in it. In a week you know every light on that side of the ship. In a month they have stopped telling you where things are.",
+              "came": "The first thing you asked your captain was where to stand.",
+              "effects": [
+                {
+                  "type": "adjustSkill",
+                  "role": "self",
+                  "skill": "discipline",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "the_one_in_prison",
+              "label": "“Which was the one who went to prison?”",
+              "mood": "calm",
+              "says": "Nobody on the bridge breathes. “The best of them,” says Captain Rook, after a while. It is all over the lower deck by supper that the new junior asked. The cook gives you an egg.",
+              "came": "The first thing you asked your captain was which of the juniors had gone to prison.",
+              "effects": [
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                },
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "start": "the_risen_officer",
       "scenes": [
         {

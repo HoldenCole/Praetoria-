@@ -146,6 +146,15 @@ public sealed class World
     public Hunter? Hunter { get; set; }
     public List<Town> Towns { get; set; } = new();
     public TownLeague? League { get; set; }
+    /// <summary>The house's council, two by two: what the head has said about a pair, and the pair that has quarrelled (docs/CABINET.md).</summary>
+    public List<CouncilWord> CouncilWords { get; set; } = new();
+    public string? CouncilQuarrel { get; set; }
+    /// <summary>What each of the estates has put by, and what one of them means to do with it (docs/ESTATES.md).</summary>
+    public Dictionary<string, EstatePurse> EstatePurses { get; set; } = new();
+    public EstateIntent? EstateMeans { get; set; }
+    /// <summary>The station at the edge of the dark (docs/PICKET.md), and the head's place aboard somebody else's ship (docs/RANKS.md).</summary>
+    public Picket? Picket { get; set; }
+    public Berth? Berth { get; set; }
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();

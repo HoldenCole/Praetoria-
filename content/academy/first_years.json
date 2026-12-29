@@ -59,6 +59,16 @@
       { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. Left alone, your house is counted as it leans; a vote you declare yourself shows the chamber who heads House Serval now.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
+    "the_middle_watch": [
+      { "id": "report", "title": "Answer the captain's order", "text": "Each year your captain gives you an order, and it waits with the other reports in your Office. Do as you are told, do it better, or refuse: each is noticed, and the button says how.",
+        "done": "report", "show": "office", "ring": ["report", "rail:office"] },
+      { "id": "you", "title": "Open the You window", "text": "Your life aboard is here: the ship, the captain, what the crew thinks of you, and how far you are from a watch of your own. There is a little time off watch each year, to spend on one of them.",
+        "done": "seen:character", "show": "character:life", "ring": ["rail:character"] },
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger. The shop earns a little and so do you. It is all the house has, until you have a ship.",
+        "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
+      { "id": "military", "title": "Open Military", "text": "The fleets of the Reach, and who commands them. None of them is yours. A ship of your own is offered when you have been first officer, and noticed enough.",
+        "done": "seen:military", "show": "", "ring": ["rail:military"] }
+    ],
     "the_risen_officer": [
       { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. The house is new and carries your name: every answer it gives is yours.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },

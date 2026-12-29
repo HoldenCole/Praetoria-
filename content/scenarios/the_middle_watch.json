@@ -1,0 +1,184 @@
+{
+  "//": "THE MIDDLE WATCH (docs/RANKS.md): the start in which the head of the house is a junior officer aboard somebody else's ship. The berth block names the ship and the captain; src/Core/Systems/BerthSystem.cs does the rest. Linnet is nobody's hidden heir: her father was a harbour pilot, and the house is a name over a chandler's shop.",
+  "id": "the_middle_watch",
+  "protagonist": "linnet_corrow",
+  "came": "The ship is called the Slow Harvest, and nothing in it is yours but a bag, a bunk and the hours from midnight until four. Your father was a harbour pilot. He brought other people's ships in for thirty years, and bought a chandler's shop with what he had saved, and died in the doorway of it in the spring. That made you head of the house, at nineteen, by letter. Your aunt Dessa keeps the shop, and your brother Perrin keeps the books, and you send home what you can. “You will obey,” said Captain Rook, on the first morning. “You will be noticed, or you will not. After that we shall see.” You have been aboard for six weeks. So far you have been noticed by the cook.",
+  "era": "fractured_stars",
+  "galaxy": "the_reach",
+  "berth": {
+    "ship": "the Slow Harvest",
+    "captain": "anselm_rook"
+  },
+  "houses": [
+    {
+      "id": "corrow",
+      "name": "House Corrow",
+      "accent": "#3E5C6B",
+      "treasury": {
+        "credits": 5,
+        "materials": 1,
+        "manpower": 1,
+        "influence": 1,
+        "exotics": 0
+      },
+      "title": "landless",
+      "legitimacy": 6
+    }
+  ],
+  "characters": [
+    {
+      "id": "linnet_corrow",
+      "name": "Linnet Corrow",
+      "house": "corrow",
+      "parentage": "a harbour pilot's daughter",
+      "age": 19,
+      "careerTrack": "military",
+      "careerRank": 1,
+      "nature": [
+        "Ambitious",
+        "Honorable"
+      ],
+      "aptitude": [
+        "Tactician"
+      ],
+      "skills": {
+        "tactics": 2,
+        "discipline": 2,
+        "leadership": 1,
+        "gunnery": 1,
+        "logistics": 1,
+        "charisma": 2
+      },
+      "ambition": "earn_a_command",
+      "sex": "female"
+    },
+    {
+      "id": "dessa_corrow",
+      "name": "Dessa Corrow",
+      "house": "corrow",
+      "age": 46,
+      "careerTrack": "stewardship",
+      "careerRank": 1,
+      "nature": [
+        "Loyal",
+        "Just"
+      ],
+      "aptitude": [
+        "Quartermaster"
+      ],
+      "skills": {
+        "economics": 3,
+        "administration": 2,
+        "charisma": 2
+      },
+      "ambition": "amass_a_fortune",
+      "sex": "female",
+      "parentage": "the pilot's sister, who keeps the shop"
+    },
+    {
+      "id": "perrin_corrow",
+      "name": "Perrin Corrow",
+      "house": "corrow",
+      "age": 17,
+      "careerTrack": "law",
+      "careerRank": 0,
+      "nature": [
+        "Just"
+      ],
+      "aptitude": [
+        "Brilliant"
+      ],
+      "skills": {
+        "law": 2,
+        "economics": 1,
+        "oratory": 1
+      },
+      "ambition": "master_the_senate",
+      "sex": "male",
+      "parentage": "your brother, who does the books"
+    },
+    {
+      "id": "anselm_rook",
+      "name": "Anselm Rook",
+      "house": "severin",
+      "age": 52,
+      "careerTrack": "military",
+      "careerRank": 4,
+      "nature": [
+        "Proud",
+        "Honorable"
+      ],
+      "aptitude": [
+        "Strategist"
+      ],
+      "skills": {
+        "tactics": 4,
+        "discipline": 5,
+        "leadership": 3,
+        "gunnery": 2
+      },
+      "ambition": "command_a_fleet",
+      "sex": "male",
+      "parentage": "sworn to House Severin, whose ship it is"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "anselm_rook",
+      "to": "linnet_corrow",
+      "why": "Has seen forty juniors come aboard, and expects nothing of the forty-first.",
+      "disposition": 0,
+      "bond": "none",
+      "strength": 0
+    },
+    {
+      "from": "linnet_corrow",
+      "to": "anselm_rook",
+      "disposition": 5,
+      "bond": "none",
+      "strength": 0
+    },
+    {
+      "from": "linnet_corrow",
+      "to": "dessa_corrow",
+      "disposition": 55,
+      "bond": "blood",
+      "strength": 70
+    },
+    {
+      "from": "dessa_corrow",
+      "to": "linnet_corrow",
+      "why": "Brought you up over the shop, and packed the bag.",
+      "disposition": 70,
+      "bond": "blood",
+      "strength": 80
+    },
+    {
+      "from": "linnet_corrow",
+      "to": "perrin_corrow",
+      "disposition": 60,
+      "bond": "blood",
+      "strength": 70
+    },
+    {
+      "from": "perrin_corrow",
+      "to": "linnet_corrow",
+      "why": "Your brother, who writes every week and expects an answer.",
+      "disposition": 65,
+      "bond": "blood",
+      "strength": 75
+    }
+  ],
+  "holdings": [],
+  "businesses": [
+    {
+      "id": "biz_corrow_chandlers",
+      "owner": "corrow",
+      "kind": "trading_company",
+      "system": "aurelia_prime",
+      "level": 1,
+      "name": "Corrow's, Ship Chandlers"
+    }
+  ],
+  "fleets": []
+}

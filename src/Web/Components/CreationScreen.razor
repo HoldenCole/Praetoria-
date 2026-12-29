@@ -275,6 +275,7 @@
         "the_loving_cup" => ("moderate", "", "One farming world, four hulls, and a marriage to somebody who came to it armed."),
         "nine_days_at_the_gallows" => ("hard", "warn", "One fortress, four hulls and an army outside. The fortress cannot be taken while the story is told; everything else can be lost."),
         "the_long_command" => ("moderate", "", "Nine hulls and a war on the first day, against a commander who taught you."),
+        "the_middle_watch" => ("moderate", "", "You begin as the junior officer of somebody else's ship. You obey, you are noticed, and only later do you command."),
         "the_risen_officer" => ("hard", "warn", "No name and no land, and hardly a coin behind you. You were good at it, and they had to promote somebody."),
         _ => null
     };
@@ -282,7 +283,7 @@
     private static string SceneOf(string id) => id switch
     {
         "the_academy" => "audience", "the_institute" => "senate", "the_old_lion" => "world", "the_circling_heir" => "feast",
-        "the_imperial_court" => "triumph", "the_fallen_house" => "dispatch", "the_new_man" => "market", "the_risen_officer" => "bridge",
+        "the_imperial_court" => "triumph", "the_fallen_house" => "dispatch", "the_new_man" => "market", "the_risen_officer" => "bridge", "the_middle_watch" => "dock-office",
         _ => "title"
     };
     [Parameter] public bool HasAutosave { get; set; }

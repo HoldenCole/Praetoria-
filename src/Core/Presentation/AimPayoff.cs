@@ -84,7 +84,7 @@ public static class AimPayoff
             HouseAims.Mend or HouseAims.Grow or "the_fallen_house" => new[] { Fortune, Realm, Blood, Law, Feared },
             HouseAims.Land => new[] { Realm, Feared, Fortune, Blood, Law },
             HouseAims.Seat or HouseAims.Rise or "the_new_man" or "the_imperial_court" => new[] { Law, Fortune, Realm, Blood, Feared },
-            HouseAims.Arms or "the_risen_officer" or "the_academy" or "the_institute" => new[] { Feared, Realm, Law, Blood, Fortune },
+            HouseAims.Arms or "the_risen_officer" or "the_middle_watch" or "the_academy" or "the_institute" => new[] { Feared, Realm, Law, Blood, Fortune },
             HouseAims.Line or "the_old_lion" or "the_circling_heir" => new[] { Blood, Law, Realm, Feared, Fortune },
             _ => new[] { Realm, Fortune, Law, Blood, Feared }
         };

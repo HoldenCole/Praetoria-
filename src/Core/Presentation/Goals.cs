@@ -215,6 +215,16 @@ public static class Goals
                 steps.Add(new GoalStep("Hold a second world", worlds >= want, $"The house holds {Counted.Worlds(worlds)}.", "galaxy"));
                 break;
             }
+            case "the_middle_watch":
+            {
+                title = "Come up from the middle watch";
+                why = "You are the junior officer of somebody else's ship. A watch, then the first officer's chair, then a ship: each is given to those who are noticed.";
+                int rung = w.WorldFlags.Contains("berth_done") ? 4 : w.Berth is { } berth && berth.PersonId == p.Id ? berth.Rung : 0;
+                steps.Add(new GoalStep("Be given a watch of your own", rung >= 2, rung >= 2 ? "You have stood a watch in your own name." : w.Berth is { State: "serving" } b1 ? $"You are noticed {b1.Noticed}, and it takes {Systems.BerthSystem.ToWatch}." : "You are not aboard anybody's ship.", "character:life"));
+                steps.Add(new GoalStep("Be made first officer", rung >= 3, rung >= 3 ? "You have been first officer." : $"It takes {Systems.BerthSystem.ToFirst}.", "character:life"));
+                steps.Add(new GoalStep("Have a ship of your own", w.WorldFlags.Contains("berth_done") || w.Fleets.Values.Any(f => f.OwnerId == p.HouseId), $"It takes {Systems.BerthSystem.ToShip}, as first officer.", "character:life"));
+                break;
+            }
             case "the_risen_officer":
             {
                 title = "Earn a command and a name";

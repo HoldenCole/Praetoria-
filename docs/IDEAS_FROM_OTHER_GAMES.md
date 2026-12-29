@@ -17,7 +17,7 @@ link says where the thought came from, not that the mod does exactly this.
 
 **Built, all six, 2026-12-29:** see `STIRRINGS.md`.
 
-**Picked by the owner, 2026-12-29.** Next: 7 (the estates), 8 (the cabinet), 12 (from the ranks), 16 (a posting nobody wants).
+**Picked by the owner, 2026-12-29.** Built the same day: 7 (`ESTATES.md`), 8 (`CABINET.md`), 12 (`RANKS.md`), 16 (`PICKET.md`).
 After those: 11 (member worlds), 13 (companies of honour), 14 (the right to pass: "not the norm", and it "can be normalized at a
 higher level", so a rare private bargain first and a law or treaty that makes it ordinary), 17 (worlds of more kinds), 18 (a great
 work that divides people).

@@ -95,6 +95,7 @@ public static class WorldBuilder
         // what the start began with, for the goal under the top bar (docs/GOALS.md): its id, and the rank and worlds of the player's house
         world.Start = scenario.Id;
         // and how its protagonist came there, whose child its people are, and why its first regards stand where they do (B-17)
+        if (scenario.BerthShip.Length > 0) Systems.BerthSystem.Begin(world, scenario.BerthShip, scenario.BerthCaptain);
         world.Came = scenario.Came; world.CameOf = scenario.Came.Length > 0 ? scenario.ProtagonistId : "";
         foreach (var kv in scenario.Parentage) if (world.Characters.ContainsKey(kv.Key)) world.Parentage[kv.Key] = kv.Value;
         foreach (var kv in scenario.HeadSince)   // the seat taken before the story, written into the life as any succession is

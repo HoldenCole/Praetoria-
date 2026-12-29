@@ -412,7 +412,7 @@ public sealed partial class HouseholdSystem
         _ => $"Buildings that yield {(f == Resource.Helium3 ? "helium-3" : f)} are begun before any other, on whichever world can take one; then the rest as they judge.",
     };
     /// <summary>How many things the steward does this year: two with a skill of three, one below it, and with no skill at all nothing one year in two.</summary>
-    public static int StewardActsThisYear(World w, Character holder) { int skill = Fit(holder, Steward); return skill >= 3 ? 2 : skill == 0 && Hash(holder.Id + ":idle:" + w.Turn) % 2 == 0 ? 0 : 1; }
+    public static int StewardActsThisYear(World w, Character holder) { int skill = CabinetSystem.Craft(w, holder, Steward); return skill >= 3 ? 2 : skill == 0 && Hash(holder.Id + ":idle:" + w.Turn) % 2 == 0 ? 0 : 1; }
 
     /// <summary>What of the head's own purse the steward may draw on (docs/QOL_PLAYTEST.md 18; docs/MONEY.md, "The steward and your
     /// purse"): all of it while the head who holds it has given leave, nothing otherwise. The purse is the head's own and no creditor of the
@@ -726,7 +726,7 @@ public sealed partial class HouseholdSystem
             if (house.Treasury.Helium3 < need)
             {
                 // a skilled marshal buys two years' worth; when the reserve stops that, the year's own is still bought
-                var buys = new[] { need - house.Treasury.Helium3 + (Fit(holder, Marshal) >= 3 ? need : 0), need - house.Treasury.Helium3 }.Distinct()
+                var buys = new[] { need - house.Treasury.Helium3 + (CabinetSystem.Craft(w, holder, Marshal) >= 3 ? need : 0), need - house.Treasury.Helium3 }.Distinct()
                     .Select(n => new BuyGoodCommand(holder.Id, Resource.Helium3, n, _trade)).ToList();
                 var buy = buys.FirstOrDefault(b => b.Refusal(ctx) == null && house.Treasury.Credits - b.Cost(w) >= d.Reserve);
                 if (buy != null && executor.TryExecute(buy, ctx)) done.Add("bought fuel for the year");

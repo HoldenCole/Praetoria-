@@ -540,6 +540,7 @@
             : anyDanger ? $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}, the nearest foe of {Counted.Fleets(near.Count)} within three jumps. You have {ours}."
             : $"{Counted.Fleets(near.Count)} within three jumps of your worlds, and none of them a foe: no raider, and no house at war with yours. Yours is the {Ordinal(navyRank)} navy of {navies}.";
         @Lede("near", nearStory, anyDanger && danger.j.d <= 1 ? "bad" : anyDanger ? "warn" : "")
+        @if (w.Picket is { Warned: true }) { <PicketPanel Card="true" OnGo="OnGo" /> }
         <Section Title="The plot" Info="Where yours are, and what is near them: every system within three jumps of your worlds, its lanes and who holds it, your supply, your fleets with their hulls, and every other fleet as your captains report it. A front is a lane between your world and an enemy's.">
             <Right><span>@(focus.Count) systems</span></Right>
             <ChildContent>
@@ -637,6 +638,7 @@
                 @foreach (var h in battles.Take(5)) { <div class="mil-line"><span class="yr">Year @h.Turn</span><span>@h.Text</span></div> }
             </Section>
         }
+        @if (w.Picket is { Warned: false }) { <PicketPanel Card="true" OnGo="OnGo" /> }
     }
     else
     {

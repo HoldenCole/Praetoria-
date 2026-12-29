@@ -16,7 +16,7 @@ public class PrologueTests
     [Fact]
     public void EveryOpenStart_HasItsScenes()
     {
-        Assert.Equal(new[] { "the_academy", "the_circling_heir", "the_fallen_house", "the_imperial_court", "the_institute", "the_new_man", "the_old_lion", "the_risen_officer" },
+        Assert.Equal(new[] { "the_academy", "the_circling_heir", "the_fallen_house", "the_imperial_court", "the_institute", "the_middle_watch", "the_new_man", "the_old_lion", "the_risen_officer" },
             Content.Prologue.All.Keys.OrderBy(k => k, StringComparer.Ordinal));
         Assert.Empty(Content.Campaigns.All.Where(c => Content.Prologue.Of(c.Start).Count > 0));
     }

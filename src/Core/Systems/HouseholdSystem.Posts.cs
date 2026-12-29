@@ -165,7 +165,7 @@ public sealed partial class HouseholdSystem
     /// <summary>The spymaster: the Reach at large, one house closely, or the house's own books.</summary>
     private void SpymasterActs(World w, House house, Character head, Character holder, Duty d)
     {
-        int skill = Fit(holder, Spymaster); int cost = Math.Max(0, LawOf(w, house, "informers_cost")); bool paid = cost == 0 || house.Treasury.Credits - cost >= d.Reserve;
+        int skill = CabinetSystem.Craft(w, holder, Spymaster); int cost = Math.Max(0, LawOf(w, house, "informers_cost")); bool paid = cost == 0 || house.Treasury.Credits - cost >= d.Reserve;
         if (paid) house.Treasury.Credits -= cost; int informers = paid ? LawOf(w, house, "informers_reach") : 0;
         foreach (var c in w.Characters.Values) c.Flags.Remove(SpyTargetChar);
         void Fresh(Fleet f, int confidence) => w.Intel[f.Id] = new FleetIntel { FleetId = f.Id, SystemId = f.SystemId, Strength = f.Strength, Confidence = Math.Max(confidence, w.Intel.TryGetValue(f.Id, out var old) ? old.Confidence : 0), TurnObserved = w.Turn };
@@ -213,7 +213,7 @@ public sealed partial class HouseholdSystem
     /// <summary>The envoy: a house's head, or a nation's court, thinks better of the head for the call. Gifts come out of the treasury.</summary>
     private void EnvoyActs(World w, House house, Character head, Character holder, Duty d)
     {
-        int skill = Fit(holder, Envoy); int cost = EnvoyGifts + Math.Max(0, LawOf(w, house, "envoy_cost")); int gain = EnvoyBase + skill + LawOf(w, house, "envoy_gain");
+        int skill = CabinetSystem.Craft(w, holder, Envoy); int cost = EnvoyGifts + Math.Max(0, LawOf(w, house, "envoy_cost")); int gain = EnvoyBase + skill + LawOf(w, house, "envoy_gain");
         foreach (var c in w.Characters.Values) c.Flags.Remove(EnvoyTargetChar);
         if (house.Treasury.Credits - cost < d.Reserve) { d.LastReport = "Stayed at home: the treasury is at its reserve, and an envoy does not call empty-handed."; return; }
         if (d.Favour.StartsWith(NationPrefix, StringComparison.Ordinal) && w.Nations.FirstOrDefault(n => n.Id == d.Favour[NationPrefix.Length..]) is { } nation)

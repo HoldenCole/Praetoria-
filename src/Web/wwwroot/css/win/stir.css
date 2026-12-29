@@ -34,3 +34,13 @@
 .st-card .ui-val small, .st-rub .ui-val small { margin-left: .5rem; }
 .st-body .ui-meter, .st-rub .ui-meter, .st-town .ui-meter { grid-template-columns: 5.6rem minmax(4rem, 1fr) auto; }
 .st-on { display: inline-flex; align-items: center; gap: .4rem; padding: 0 .8rem; min-height: 1.8667rem; border: 1px solid #6cae99; background: rgba(108, 174, 153, .18); color: var(--ink); font: 600 .9333rem/1 var(--f-ui); }
+.st-steps.st-up li.past { border-bottom-color: #4d7d6d; } .st-steps.st-up li.now { background: rgba(108, 174, 153, .18); border-bottom-color: #6cae99; }
+.st-flat { padding-top: 0; }
+.st-pair { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 1.2rem; padding: .6rem 1.3333rem .7rem 2rem; border-bottom: 1px solid rgba(255, 255, 255, .05); align-items: start; }
+.st-two { display: flex; gap: 6px; position: relative; } .st-two::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; background: rgba(255, 255, 255, .12); }
+.st-pair.good .st-two::after { background: #6cae99; } .st-pair.bad .st-two::after { background: linear-gradient(90deg, #c4472f 0 44%, transparent 44% 56%, #c4472f 56%); }
+.st-pair .st-hd b { font-size: 1.0667rem; } .st-pair .st-hd span { font-size: .9333rem; }
+.st-picket .st-body { gap: .4rem; }
+.es2-l3 { grid-column: 2 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: .4rem; align-items: baseline; padding: .35rem 0 .3rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.es2-l3 .st-acts { grid-column: 1 / -1; } .es2-purse .ico, .es2-purse svg { align-self: center; } .es2-purse { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; } .es2-purse b { color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .es2-l3 { grid-template-columns: 1fr; row-gap: .3rem; } .st-pair { grid-template-columns: 1fr; row-gap: .6rem; } }

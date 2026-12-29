@@ -96,6 +96,10 @@
           "body": "The lamps over the gate are lit. Oil costs what it costs, and for years the house did without. {kin.name} lit them, both, and stood in the road to look. The debts are paid. There is a second world on the books, and a treasury that rings when it is knocked. {foe.name} drove past at dusk and had the car stop. {foe.He} did not get out. {foe.He} sat and looked at two lamps for as long as it takes to remember who used to live here, and what became of them, and who was glad. “I waved,” says {kin.first}. Then, after a while: “We have it back. All of it. What do we do with a house that is not falling?”"
         },
         {
+          "if": "aim_met:the_middle_watch",
+          "body": "The bag is on the bed. It is the same one, with your father's initials on it, and {kin.name} has been trying to persuade you to have a better. It has been from the Slow Harvest to here. You have a ship of your own, and people aboard who have stopped telling you where things are. {foe.name} was asked about you at a dinner, and had to be told who you were, and then had to be told again. “The pilot's child,” somebody said. {kin.first} puts the bag up on the shelf, where you can reach it. “You could stop, you know,” {kin.he} says. “Nobody would mind. What is it that you want now?”"
+        },
+        {
           "if": "aim_met:the_risen_officer",
           "body": "The box for your epaulettes was made for smaller ones. {kin.name} has been trying to close it. Somewhere below, the crews are drinking to a battle that already has a name, and it is your name. {foe.name} told the Admiralty once that small houses make very good lieutenants. It is in the minutes. Somebody has sent you the page, unsigned, and by the paper it came from {foe.his} own office. A command, a victory, a world with your flag on it. {kin.first} gives up on the box and leaves it open. “They cannot say you were lucky. Not any more. What will you make them say?”"
         },

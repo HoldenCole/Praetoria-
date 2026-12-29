@@ -1,0 +1,362 @@
+{
+  "texts": [
+    {
+      "id": "one_lamp_two_people",
+      "title": "One Lamp, Two People",
+      "body": "There is one good lamp in the council room, and for a month it has been moving. In the morning it is at {first.name}'s end of the table. By noon it is in front of {second.name}. Nobody has been seen to carry it. “It is not about the lamp,” says the clerk who sits between them, and who has started bringing a candle. It is about this: {fact:council_why|they do not get on}. They have not spoken since the thaw, except through the clerk, and two letters that wanted both their names have gone out with neither.",
+      "choices": {
+        "one_job": "Lock them both in with one lamp and one job.",
+        "the_first": "Give {first.first} the lamp, and say why in front of everyone.",
+        "the_second": "Give {second.first} the lamp, and say why in front of everyone.",
+        "two_rooms": "Buy a second lamp, and put it at the far end of the house."
+      }
+    },
+    {
+      "id": "the_minutes_of_the_meeting",
+      "title": "The Minutes of the Meeting",
+      "body": "Your clerk has brought you the minutes, and has underlined some of them. “At the third hour {first.name} said that {second.name} could not count. At the fourth hour {second.first} counted, aloud, to a hundred.” There are six pages like it. The trouble between them is plain enough: {fact:council_why|they do not get on}. “I have been asked by each of them to leave out what the other one said,” says the clerk. “If I did, there would only be the date.” Between them they are {fact:council_posts|two of your council}, and nothing that needs both of them has been done since the spring.",
+      "choices": {
+        "a_long_dinner": "Have them both to a long dinner, with nobody else.",
+        "the_first": "Strike out what {second.first} said, and let it be seen.",
+        "the_second": "Strike out what {first.first} said, and let it be seen.",
+        "two_days": "Hold the meeting on two days, one for each of them."
+      }
+    },
+    {
+      "id": "nobody_asked_the_clerk",
+      "title": "Nobody Asked the Clerk",
+      "body": "The clerk has come to ask if there is something else that he could be doing. For years he carried notes from one end of the council table to the other. Nobody has given him one since the winter. {first.name} begins a sentence now and {second.name} finishes it, and then they both write something down. Yesterday the whole of the year's business was done before the soup. “They laughed,” the clerk says. “At a table of figures. I did not know where to look.” You go to the door and listen. It is true. It is the best council this house has had in your time, and it costs you nothing.",
+      "choices": {
+        "send_up_wine": "Send up the good wine, and do not go in.",
+        "sit_in": "Take the empty chair, and learn how they do it."
+      }
+    },
+    {
+      "id": "a_jar_on_every_counter",
+      "title": "A Jar on Every Counter",
+      "body": "There is a jar on the counter of every shop on your richest world, with a slot cut in the lid. Nobody has put a label on it. Your steward bought a loaf and asked what it was for, and the whole shop became interested in the bread. “It is for the strike,” a child said at last. There is {fact:estate_purse|a good deal} in the jars by now, a coin at a time. When the year ends the commons mean to {fact:estate_means|spend it against you}, and to go on paying every one of the strikers until the jars are empty. “We can wait,” says the baker, quite kindly. “We are used to it.”",
+      "choices": {
+        "give": "Put something in the jar yourself, and ask what they want.",
+        "lean": "Send the collector round for the jars.",
+        "let_them": "Pay for the loaf, and let them strike."
+      }
+    },
+    {
+      "id": "the_price_of_rivets",
+      "title": "The Price of Rivets",
+      "body": "It is rivets this month. Last month it was glass. Your yard master has a list of what cannot be had, and it is the same as the list of what the yard needs. “Somebody is buying it an hour before me,” the yard master says. “Every time. They do not even want it. There is a shed in the harbour with four thousand hinges in it.” The shed belongs to the merchants, who have {fact:estate_purse|a great deal} put by and have lately stopped taking off their hats to you. By the end of the year they mean to {fact:estate_means|spend it against you}, and they have hardly begun.",
+      "choices": {
+        "give": "Go down to the shed, and ask them what would open it.",
+        "lean": "Have the harbour dues on that shed looked into, closely.",
+        "let_them": "Learn to build ships without rivets for a while."
+      }
+    },
+    {
+      "id": "the_slowest_ship_in_the_fleet",
+      "title": "The Slowest Ship in the Fleet",
+      "body": "It took nine hours to raise the anchor. You watched it from the quay. Everybody was busy. Everybody was saluting. A boy polished one bolt from breakfast until the light went, and he did it by the book, and there is nothing in the book about when to stop. “They are being paid for it,” says your admiral, not quite looking at you. “Not by us, I mean.” The officers have {fact:estate_purse|money} put by, and it seems that they mean to {fact:estate_means|spend it against you}. “I could shout,” the admiral says. “They would salute, and then they would write it down.”",
+      "choices": {
+        "give": "Go aboard, eat what they eat, and ask what is owed.",
+        "lean": "Send for the mess accounts, and keep them a while.",
+        "let_them": "Let the boy polish his bolt, and look at the sea."
+      }
+    },
+    {
+      "id": "dinner_for_forty",
+      "title": "Dinner for Forty",
+      "body": "You were not asked. It would be hard to have missed that, since forty carriages went past your gate. It was the third such dinner this month. Everybody at it had a grandfather, and the talk was of one thing. “They do you, after the fish,” says a cousin who was there and is ashamed of it. “Your walk. The way that you hold a cup.” The Old Blood have {fact:estate_purse|money}, for once, and mean to {fact:estate_means|spend it against you}. It does not sound like much. But people who have laughed at someone over the fish find it hard to vote with them after breakfast.",
+      "choices": {
+        "give": "Ask all forty of them to your own table, and serve the fish.",
+        "lean": "Call in what the forty of them owe on their houses.",
+        "let_them": "Practise the walk, and let them have their dinners."
+      }
+    },
+    {
+      "id": "eleven_small_suits",
+      "title": "Eleven Small Suits",
+      "body": "They are very small. One is about a drain. One says that a lamp of yours shines into a bedroom. There are eleven, all drawn up in the same neat hand, and your advocate has them in a row and is looking at them like a man who has found ants. “Each of these is nothing,” the advocate says. “Together they are my whole year.” The magistrates have {fact:estate_purse|money} put by and nobody to spend it on but you, and that is how they mean to do it: {fact:estate_means|all at once, and by the book}. They will be laid on the last day of the year, when the clerks are fresh.",
+      "choices": {
+        "give": "Ask the magistrates in, and give way about the drain.",
+        "lean": "Have somebody read the court's own accounts, slowly.",
+        "let_them": "Put a shade on the lamp, and hire more clerks."
+      }
+    },
+    {
+      "id": "the_crates_marked_tools",
+      "title": "The Crates Marked Tools",
+      "body": "The crate broke when it was dropped, or nobody would have known. It was marked TOOLS. What came out of it was forty rifles, oiled, each in its own sock. The porter who dropped it has been sitting on it ever since so that nobody else should see. “There were twelve crates,” the porter says. “This is the slow one.” The people of the frontier have {fact:estate_purse|money} put by. They do not care for your patrols, nor for being asked for their papers, and by the end of the year they mean to {fact:estate_means|spend it against you}. Someone has knitted those socks specially.",
+      "choices": {
+        "give": "Send word out there that the patrols can go home.",
+        "lean": "Send somebody after the other eleven, and the purse behind them.",
+        "let_them": "Give the porter a chair, and wait to see who comes."
+      }
+    },
+    {
+      "id": "three_hundred_on_the_quay",
+      "title": "Three Hundred on the Quay",
+      "body": "They have been there since before it was light. There are about three hundred of them, with their boots tied round their necks, and somebody has brought an accordion. Nobody sent for them. “It was talked over,” says a woman with a list. “We had a bit put by. It was going to be a clock.” Instead the commons have paid three hundred people's rents for a year, so that they can come and crew your ships if you will have them. They would come at the year's end, when the harvest is in. {fact:estate_purse|Money like that} does not come twice. The accordion has got to the part that everybody knows.",
+      "choices": {
+        "ask_now": "Say yes on the spot, and find them all breakfast.",
+        "thank_them": "Pay for the clock yourself, and shake every hand.",
+        "wait_for_it": "Say that you will see them after the harvest."
+      }
+    },
+    {
+      "id": "a_loan_they_have_forgotten",
+      "title": "A Loan They Have Forgotten",
+      "body": "“It has slipped our minds,” says the head of the merchants' table, looking at the ceiling. There are five of them in your study, with their hats on their knees. They have had a very good year, a good deal of it by you. There is {fact:estate_purse|a sum} that they do not know what to do with. It seems to them that they might have borrowed some of it from you once. It seems to them that they had better give it back. “There is no paper,” another says. “We looked everywhere that we were sure it was not.” It will be in your treasury by the year's end, unless you want to argue.",
+      "choices": {
+        "ask_now": "Remember the loan perfectly, and hold out a hand.",
+        "thank_them": "Tell them to keep it, and lower the wharf dues too.",
+        "wait_for_it": "Look at the ceiling as well, and say nothing."
+      }
+    },
+    {
+      "id": "the_paint_was_a_present",
+      "title": "The Paint Was a Present",
+      "body": "Your ships are the wrong colour. They were grey, and now they are nearly black, and as smooth as a plate. The yard master swears that no order was given. “It was the officers,” the yard master says. “They have been coming in on their own time. They brought their own brushes.” There is {fact:estate_purse|a fund}, it turns out, that began as a fund for funerals, and nobody has been dying. They would like to {fact:estate_means|spend it on your ships} by the end of the year. All that they ask is that you do not thank them in public, because it would be embarrassing.",
+      "choices": {
+        "ask_now": "Turn the ships over to them today, brushes and all.",
+        "thank_them": "Double what is in the funeral fund, and hope.",
+        "wait_for_it": "Say nothing in public, and be seen to look twice."
+      }
+    },
+    {
+      "id": "a_place_beside_the_portraits",
+      "title": "A Place Beside the Portraits",
+      "body": "It is the longest gallery in the Reach, and there is a gap in it. Between a man with a hawk and a woman with no smile somebody has put up an empty frame. “It is only a frame,” says the old man who has walked you down to it on his two sticks. “We like to have one ready.” The Old Blood have never cared for you, and lately they have caught themselves doing it. They have {fact:estate_purse|a little money} for the first time in years, and mean to {fact:estate_means|spend it in your honour}. “You will be bored to tears,” he says. “That is how one knows that it is sincere.”",
+      "choices": {
+        "ask_now": "Say that you are free tonight, and every night this month.",
+        "thank_them": "Have the gallery's roof mended before anything is hung in it.",
+        "wait_for_it": "Give the old man an arm back along the gallery."
+      }
+    },
+    {
+      "id": "the_lower_archive",
+      "title": "The Lower Archive",
+      "body": "The magistrate has dust up to both elbows, and seems happier than you have ever seen a magistrate. “People promise things,” the magistrate says, “and then they put the promise in a box.” There are eleven miles of boxes under the courts. The magistrates have {fact:estate_purse|money} put by, and have spent some of it on lamps, and sent the clerks down to look for your name. It is on a surprising number of papers. By the year's end they mean to {fact:estate_means|find who is obliged to you}. “This one is from an admiral,” the magistrate says, “who owes your grandmother a horse.”",
+      "choices": {
+        "ask_now": "Send for the admiral's paper now, and the rest after it.",
+        "thank_them": "Give them a dry room for the boxes, and more lamps.",
+        "wait_for_it": "Go home, and see whether anyone sends a horse."
+      }
+    },
+    {
+      "id": "something_in_a_feed_sack",
+      "title": "Something in a Feed Sack",
+      "body": "The two of them have come a very long way in one coat. They put the feed sack on your table, and one holds the neck of it shut. “Our people had a talk,” that one says. “You keep your patrols at home. You let a person alone.” The other nods at the sack. “We have {fact:estate_purse|a bit put by}, out there. We were going to buy something. Then we thought that we might go and get something instead.” There is a glow coming through the weave, not strong, the colour of a plum. It is only to show you the sort of thing. By the year's end they mean to {fact:estate_means|bring you more}.",
+      "choices": {
+        "ask_now": "Clear the table, and ask how soon they can go back.",
+        "thank_them": "Give them a coat each, and whatever else they need.",
+        "wait_for_it": "Tie the sack up again, and say that you can wait."
+      }
+    },
+    {
+      "id": "the_letter_from_the_edge",
+      "title": "The Letter from the Edge",
+      "body": "It has taken nineteen weeks to come, and it has been opened by four different offices, each of which has stamped it and sent it on. You are the fifth. It is from {fact:picket_name|a station} at {fact:picket_near|the edge of the dark}, which you had thought was a joke that sailors told. {keeper.name} keeps the lamp there, having {fact:picket_for|been sent there}. “We are in good heart,” {keeper.he} writes. Then there is a list. There is {fact:picket_state|very little of anything}. At the bottom, in a different ink, as if it had been put in on another day: “I do not know what we are for. But the last keeper was sure of it, and so was the one before.”",
+      "choices": {
+        "a_full_ship": "Send a full ship, and a sixth stamp.",
+        "a_crew": "Ask for volunteers, and send whoever comes.",
+        "one_of_yours": "Send one of your own, who has done nothing wrong.",
+        "stamp_it": "Stamp it, and send it on to a sixth office."
+      }
+    },
+    {
+      "id": "singing_in_the_hull",
+      "title": "Singing in the Hull",
+      "body": "This one has come in eleven days. No office has stamped it. The ship that brought it did not stop to unload. “It has begun,” {keeper.name} writes from {fact:picket_name|the station}. “You put your hand on the wall, and it is singing. The old hands have taken down their pictures and wrapped them up. There is a page in the first keeper's log that nobody could ever make out, and now I can. It says: burn everything, and keep it lit.” There is {fact:picket_state|not enough}, {keeper.he} says, and it would be as well if it came before the end of the year. {keeper.He} has signed it, and then has written {keeper.his} mother's address.",
+      "choices": {
+        "a_full_ship": "Fill the fastest ship you have with anything that burns.",
+        "a_crew": "Put a crew aboard, and tell them exactly where they are going.",
+        "one_of_yours": "Send one of your own, who will not leave the lamp.",
+        "the_address": "Put the address somewhere safe, and send nothing."
+      }
+    },
+    {
+      "id": "nine_nights",
+      "title": "Nine Nights",
+      "body": "They burned the bunks on the fourth night. On the sixth it was the doors. “I should like to apologise for the piano,” says {keeper.name}. {keeper.He} is standing in your hall in somebody else's boots, and is thinner than you would have thought possible. It lasted for nine nights. It was larger than the station, and {keeper.he} does not think that it ever knew they were there. It only saw a light, and did not like it, and at last it turned round. “One does not feel brave,” {keeper.he} says. “One feels like the person who has to stay up.” {keeper.He} has brought you the log. The first page that anyone can remember being readable has your name on it.",
+      "choices": {
+        "a_new_piano": "Send them a piano, and a great deal of firewood.",
+        "hang_the_log": "Hang the log in the hall, where people will ask."
+      }
+    },
+    {
+      "id": "the_lamp_is_out",
+      "title": "The Lamp Is Out",
+      "body": "No letter has come, and it is the not coming that the harbour masters have written to you about. The ship that took out the tea found {fact:picket_name|the station} standing where it always did, with its doors open. The lamp was cold. The beds were made. On the wall by the lamp somebody had kept a count in chalk, up to seven. “We did not stay,” the mate says. “We could feel it in the deck. It has gone by them, and it is on our side now.” On the nearest worlds the pilots will not go up. Nobody in the capital can say whose business it was to send the stores. It turns out that there was a form.",
+      "choices": {
+        "light_it": "Go out and light it again, whatever it costs.",
+        "write_the_names": "Have the names cut in stone, and send nobody else."
+      }
+    },
+    {
+      "id": "the_one_who_came_back",
+      "title": "The One Who Came Back",
+      "body": "{keeper.name} has been home for a week, and has not yet sat with {keeper.his} back to a window. Five years at {fact:picket_name|the edge of the dark} do not show, at first. {keeper.He} is civil, and thin, and up before anybody. Then the cook drops a pan, and {keeper.he} has a hand flat on the wall, feeling for something, before it has stopped ringing. “It is a good wall,” {keeper.he} tells you, a little embarrassed. “It is very quiet.” The servants have begun to go to {keeper.him} when something needs to be decided. {keeper.He} does not raise {keeper.his} voice. People say that it is like being spoken to by the bottom of a well.",
+      "choices": {
+        "a_quiet_room": "Give {keeper.him} the quietest room, and all the time {keeper.he} wants.",
+        "work_to_do": "Give {keeper.him} work at once: it is what {keeper.he} knows."
+      }
+    },
+    {
+      "id": "four_in_the_morning",
+      "title": "Four in the Morning",
+      "body": "“You will keep the middle watch,” says {captain.name}, “and you will wake nobody.” So for a year you have had {fact:berth_ship|the ship} to yourself from midnight until four. You know which stair creaks. You know that the helmsman hums. Tonight there is a needle on the far board that has moved by the width of a hair, and has moved back, and has done it again. It is probably nothing. It is always nothing. {captain.first} is a bad sleeper, and has told the last three juniors what {captain.he} thought of being woken for a needle. You have until the end of the watch to have seen it or not.",
+      "choices": {
+        "better": "Trace the needle yourself, on hands and knees, before four.",
+        "refuse": "Wake {captain.him}, needle or no needle.",
+        "obey": "Write it in the log, and let {captain.him} sleep."
+      }
+    },
+    {
+      "id": "forty_boxes_that_are_not_there",
+      "title": "Forty Boxes That Are Not There",
+      "body": "The form says that there are a hundred and sixty boxes in the after hold. You have counted twice, and once more by hand with a lamp. There are a hundred and twenty. “It wants a signature,” says {captain.name}, and gives you {captain.his} own pen. “It has wanted one since before you came aboard. Everybody has signed it.” It is true. There are eleven names above the line, and you know some of them: they command ships now. In the galley of {fact:berth_ship|the ship} they have been on half biscuit since the last port, and the cook has stopped making jokes about it.",
+      "choices": {
+        "better": "Find out where the forty boxes went, before you sign.",
+        "refuse": "Give {captain.him} back the pen, and the form with it.",
+        "obey": "Sign beneath the other eleven, and return the pen."
+      }
+    },
+    {
+      "id": "it_was_the_helmsman",
+      "title": "It Was the Helmsman",
+      "body": "The dent is as long as a cart. The quay looks worse. There were four people on the bridge when {fact:berth_ship|the ship} came in too fast. One of them was {captain.name}, who had been told so, twice, by the helmsman. “It will be simplest,” {captain.he} says, “if it was the helmsman.” The log is open in front of you and it is your week to write it up. The helmsman is twenty and sends money home, and is standing outside the door, having been told to wait there. You can see the toes of two very clean boots under it.",
+      "choices": {
+        "better": "Write it so that the quay was at fault, and make it stand.",
+        "refuse": "Write down what you saw, and blot it.",
+        "obey": "Write that it was the helmsman, and do not look at the door."
+      }
+    },
+    {
+      "id": "the_second_boat",
+      "title": "The Second Boat",
+      "body": "There are two boats going across. The first will be shot at. “You are in the second,” says {captain.name}, “and you will stay behind the sergeant, and touch nothing.” The ship over there has struck its colours, and then has fired again, which is either a mistake or it is not. In the boat bay of {fact:berth_ship|the ship} everybody is checking a strap that they have checked already. Nobody will meet your eye. The sergeant looks you up and down, and moves a buckle on your shoulder a finger's width, as one might for a child going to school. “There,” the sergeant says. “Now you are only the second worst dressed.”",
+      "choices": {
+        "better": "Take the second boat round to the hatch that nobody is watching.",
+        "refuse": "Say that the thing is a trap, and that no one should go.",
+        "obey": "Get in behind the sergeant, and touch nothing."
+      }
+    },
+    {
+      "id": "ten_days_on_bread",
+      "title": "Ten Days on Bread",
+      "body": "The stoker does not deny it. A pump had to be shut down, the order was to leave it, and the stoker shut it down. “If I had not, we would be having this talk in the water,” the stoker says. “There is no water,” says {captain.name}. “It is space. Ten days on bread, and {self.first} will see to it.” Everyone on the lower deck of {fact:berth_ship|the ship} has found some work to do within hearing. The stoker has hands like shovels and is looking at you with interest. You have the key to the lock-up. It is a very small key, for the size of the door.",
+      "choices": {
+        "better": "Turn the key, and make the ten days worth something to everybody.",
+        "refuse": "Give {captain.him} back the key, in front of the lower deck.",
+        "obey": "Turn the key, and bring the bread yourself."
+      }
+    },
+    {
+      "id": "behind_the_third_chair",
+      "title": "Behind the Third Chair",
+      "body": "“You will stand behind the third chair,” {captain.name} says, “and fill the glasses, and you will not have an opinion.” There are nine at the table, and the one at the head of it is the admiral. They are moving forks about. The forks are ships. It takes you until the pudding to see it: they have put the whole of the left wing where there is a reef, because the salt cellar is standing on the place where the chart says so. {captain.first} has seen you see it. {captain.He} shakes {captain.his} head, a very little. The admiral holds out an empty glass, without turning round, and it is on the side by the salt.",
+      "choices": {
+        "better": "Fill the glass, and move the salt as you do it.",
+        "refuse": "Say it aloud: there is a reef under the salt.",
+        "obey": "Fill the glass, and have no opinion."
+      }
+    },
+    {
+      "id": "the_pump_room",
+      "title": "The Pump Room",
+      "body": "The third pump goes at noon and the fourth an hour after. “Eleven hours to the yard,” says {captain.name}'s voice in the pipe. “Keep them going until then, {self.first}. I do not mind how.” It is as hot as an oven down here. There are six of you, and a manual that was written for another kind of pump. The coolant is over the plates and has started to smell of pears, which the oldest hand on {fact:berth_ship|the ship} says is the smell that one gets first. Nobody has asked what one gets second. Somebody has written the hours up on the wall in grease, and has crossed off one.",
+      "choices": {
+        "better": "Strip two pumps to make one good one, and hurry.",
+        "refuse": "Get everyone out, and shut the door on it.",
+        "obey": "Keep them going by hand, all eleven hours."
+      }
+    },
+    {
+      "id": "the_short_way",
+      "title": "The Short Way",
+      "body": "There is a long way round the wrecks, and it takes nine days. There is a gap through them that takes two. {captain.name} has laid {captain.his} finger on it. “I went through there as a lieutenant,” {captain.he} says. “It is wider than it looks.” You have the watch, so it will be your hand that takes {fact:berth_ship|the ship} in. You have also read the chart, which {captain.he} has not, and there is a note on it from the spring: two more ships have gone in there since anybody measured. The note does not say anything about their having come out. {captain.first} is expected at {captain.his} daughter's wedding in a week.",
+      "choices": {
+        "better": "Take the ship in behind a boat, sounding every yard.",
+        "refuse": "Put the wheel over for the long way, and say so.",
+        "obey": "Take the ship in where the finger was."
+      }
+    },
+    {
+      "id": "what_they_say_below",
+      "title": "What They Say Below",
+      "body": "Somebody has chalked a gallows on the captain's door, quite small, with a neat little hat beside it. “I want the names of whoever is talking,” says {captain.name}. “You eat with them. You must hear things.” You do hear things. They have not been paid since the summer. Two of them have children sick at home, and there was a letter about it that nobody answered. And there are five, no more than five, in the paint locker of {fact:berth_ship|the ship} after the second bell, who have stopped complaining and begun to make lists. You have been careful not to know who the five are. It has taken some doing.",
+      "choices": {
+        "better": "Go down to the paint locker yourself, alone, and sit down.",
+        "refuse": "Tell {captain.him} that you eat with them, and hear nothing.",
+        "obey": "Bring up five names, on a folded paper."
+      }
+    },
+    {
+      "id": "a_light_to_starboard",
+      "title": "A Light to Starboard",
+      "body": "It is very faint, and it is asking for help in the old code, which hardly anybody sends now. Three short, three long, and a gap where the hand gets tired. “We are nine hours late,” says {captain.name}. “Somebody else will have seen it.” {captain.He} goes below. There is nobody else. You have looked. The whole bridge of {fact:berth_ship|the ship} is very quiet and is looking at its own instruments. The one at the signals has written the message down each time that it came, in a column, and there are eleven of them, and the gaps are getting longer. The wheel is under your hand, and it is a light ship to turn.",
+      "choices": {
+        "better": "Send the fast boat after it, and never slow the ship.",
+        "refuse": "Put the wheel over, and explain to {captain.him} afterwards.",
+        "obey": "Hold the course, and write the time in the log."
+      }
+    },
+    {
+      "id": "hold_the_line",
+      "title": "Hold the Line",
+      "body": "The orders are to hold the line. {captain.name} has said it once, and {captain.he} is not a person who says things twice. The next ship along is on fire from the bridge to the boats. There are three hundred people in it. If {fact:berth_ship|the ship} drops back by a length, you could get your lines across to them, and there would be a hole in the line as wide as a city, with the whole of the enemy looking at it. You are the first officer. It is your business to give the captain's orders to the ship, in your own voice, as if they were your own. The hands are all looking round at you, and waiting to hear it.",
+      "choices": {
+        "better": "Turn the ship on its heel, and shield them without leaving the line.",
+        "refuse": "Give the order to drop back, in your own voice.",
+        "obey": "Hold the line, and say it so that they all hear."
+      }
+    },
+    {
+      "id": "the_captains_door",
+      "title": "The Captain's Door",
+      "body": "It has been shut for four days. “The captain has a cold,” you are to say, and it is {captain.name} who has told you to say it, through the door, in a voice that has been drinking since the last port. There was a letter at that port. You did not see what was in it, but you saw {captain.him} read it, standing up, and then fold it very small. The crew of {fact:berth_ship|the ship} are not fools. They have begun to walk quietly past, as one does past a sickroom. There is a signal in from the squadron that wants an answer in the captain's own words by tonight. From behind the door comes the sound of a glass being set down with care.",
+      "choices": {
+        "better": "Go in without knocking, and sit with {captain.him} until it is over.",
+        "refuse": "Say that you will not lie for {captain.him}, and slide the signal under.",
+        "obey": "Tell them that it is a cold, and answer the signal yourself."
+      }
+    },
+    {
+      "id": "a_watch_of_your_own",
+      "title": "A Watch of Your Own",
+      "body": "Somebody has hung a cup on the ninth hook. There are nine hooks on the bridge of {fact:berth_ship|the ship}, for the nine who stand a watch in their own name, and for as long as you have been aboard the ninth has been empty. The cup is chipped. It has your name on it, in white paint, spelled wrong. “They spelled mine wrong too,” says {captain.name}, who is pretending to read a chart. “One does not have it corrected. It means that they did it themselves.” Then {captain.he} goes below, for the first time since you came aboard, without telling you what not to touch.",
+      "choices": {
+        "drink_from_it": "Drink from it, and take the first round down to the crew.",
+        "the_chart": "Follow {captain.him} down, and ask about the chart.",
+        "sit_down": "Sit down in the chair, and listen to the ship."
+      }
+    },
+    {
+      "id": "second_only_to_one",
+      "title": "Second Only to One",
+      "body": "The cabin has a door that shuts. After all this time it is hard to know what to do with it. The last first officer of {fact:berth_ship|the ship} has left you a chair, a very good lamp and a note. “{captain.first} will never ask you for anything,” the note says. “That is how you will know. When it goes quiet, go up.” There are four hundred people aboard, and from today every one of them who wants the captain must come to you first. There is already a queue. The one at the front has a complaint about soup, and the one behind has a hand wrapped in a towel, and has told nobody why.",
+      "choices": {
+        "the_towel": "See the one with the towel first, and shut the door.",
+        "go_up": "Go up, because it has gone quiet.",
+        "the_soup": "Begin at the front, with the soup, and work back."
+      }
+    },
+    {
+      "id": "the_chair_is_empty",
+      "title": "The Chair Is Empty",
+      "body": "There is a noise like a door, and then there is a hole in the bridge where the clock was. {captain.name} is on the deck with one arm under {captain.him}. “I am perfectly all right,” {captain.he} says, and shuts {captain.his} eyes. The first officer is not anywhere. The chair in the middle of the bridge of {fact:berth_ship|the ship} is empty, and it is turning a little, from the blast, as if someone had just got up. There are two ships out there, and one of them is coming round for you. There are older people than you below, if they could be found. Twelve faces have turned from the hole to you.",
+      "choices": {
+        "take_it": "Stop the chair turning, and sit down in it.",
+        "send_below": "Send below for somebody who has done this before."
+      }
+    },
+    {
+      "id": "a_ship_with_nobody_in_it",
+      "title": "A Ship With Nobody in It",
+      "body": "It is not new. It has a patch on its side the shape of a boot, and there is a second one just like it lying astern, and neither of them has a captain. “I was asked for a name,” says {captain.name}. “I gave them one. I gave it last year too, and was told that you were too young, and I said so was I.” {captain.He} is looking at the patch, and not at you. Behind you, {fact:berth_ship|the ship} that you know every stair of is taking on water for the next voyage. The crew {fact:berth_crew|are along the rail}. There is one more thing to be signed. Nobody is standing over you. It is odd how long it has been since that was so.",
+      "choices": {
+        "sign": "Sign for the pair of them, and go and find your bag.",
+        "not_yet": "Say that you have a little more to learn first."
+      }
+    }
+  ]
+}

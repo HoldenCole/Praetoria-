@@ -24,6 +24,7 @@
             <Action><Plate Label="Fill the empty posts" Small="true" Icon="round-table" Tip="@("[round-table] Fill the empty posts\nOne box: the best of the house proposed for each post, any of them changed, all named at once")" OnClick="() => OnGo.InvokeAsync(EmptyPosts.All)" data-fill-open-go="1" /></Action>
         </WarnStrip>
     }
+    <CabinetPanel />
     <Section Title="The council" Count="@($"{house.Duties.Count} of {HouseholdSystem.Roles.Length}")" Info="@($"Nothing has to be given away: an empty post is work you do yourself, or work nobody does. Whoever holds one does it once a year by their own skill, spends only what is above the reserve, and can be anyone grown of the house, born to it or taken in. Each says what it sees. A post is paid {Money.Credits(HouseholdSystem.PostPay(house))} a year from the treasury; unpaid for {HouseholdSystem.LeavesAfter} years, its holder gives it up.")">
         <Right><span>Paid <b>@Money.Show(HouseholdSystem.PostPay(house))</b> a post a year</span></Right>
         <ChildContent>
@@ -46,7 +47,7 @@
                     @if (holder != null) { <Portrait Id="@holder.Id" Name="@holder.Name" Sex="@holder.Sex" Age="@holder.Age" Accent="@house.AccentColor" Size="46" Height="56" /> }
                     else { <Portrait Size="46" Height="56" EmptyGlyph="@Glyph(role)" Name="@($"{HouseholdSystem.RoleName(role)}: empty")" /> }
                 </Picture>
-                <Sub>@if (holder != null && d != null) { <span><b>@holder.Name</b> · skill @HouseholdSystem.Fit(holder, role) · @Years(w.Turn - d.Since) in the post</span> } else if (seat != null) { <span class="hs-state @(seat.Warning ? "warn" : "")" title="@seat.Line">@if (seat.Warning) { <Icon Name="threat" Tone="ember" Size="14" /> }@seat.Line</span> } else { <span class="hs-state">Empty</span> }</Sub>
+                <Sub>@if (holder != null && d != null) { <span><b>@holder.Name</b> · skill @CabinetSystem.Craft(w, holder, role)@(CabinetSystem.Craft(w, holder, role) is var worked && worked != HouseholdSystem.Fit(holder, role) ? $" ({HouseholdSystem.Fit(holder, role)} alone)" : "") · @Years(w.Turn - d.Since) in the post</span> } else if (seat != null) { <span class="hs-state @(seat.Warning ? "warn" : "")" title="@seat.Line">@if (seat.Warning) { <Icon Name="threat" Tone="ember" Size="14" /> }@seat.Line</span> } else { <span class="hs-state">Empty</span> }</Sub>
                 <Action>
                     @if (cands.Count > 0 || holder != null)
                     {

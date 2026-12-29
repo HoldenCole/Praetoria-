@@ -111,3 +111,58 @@ public sealed class TownLeague
     public string Settled { get; set; } = "";
     public int SettledIn { get; set; }
 }
+
+/// <summary>What the head has said about two of the council (docs/CABINET.md): "together" or "apart", and the year it stops holding.</summary>
+public sealed class CouncilWord { public string Key { get; set; } = ""; public string Kind { get; set; } = ""; public int Until { get; set; } }
+
+/// <summary>What one of the estates has put by, in hundreds of credits (docs/ESTATES.md), how it moved last year, and what it last did with it.</summary>
+public sealed class EstatePurse { public int Money { get; set; } public int Last { get; set; } public int Spent { get; set; } public int Acted { get; set; } public string Did { get; set; } = ""; }
+
+/// <summary>What an estate means to do with its money as this year ends: "for" the house or "against" it.</summary>
+public sealed class EstateIntent { public string Estate { get; set; } = ""; public string Way { get; set; } = ""; public int Since { get; set; } }
+
+/// <summary>The posting nobody wants (docs/PICKET.md): a station at the edge of the dark, who keeps it, and how it is found when the year comes.</summary>
+public sealed class Picket
+{
+    public string SystemId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string KeeperId { get; set; } = "";
+    public int KeeperSince { get; set; }
+    /// <summary>What the keeper is there for, in words: "said the wrong thing to a consul".</summary>
+    public string For { get; set; } = "";
+    /// <summary>0 to 100 each: the crew, and what is in the stores.</summary>
+    public int Crew { get; set; }
+    public int Stores { get; set; }
+    /// <summary>The year it matters, and whether the keeper has written to say that it is coming.</summary>
+    public int Due { get; set; }
+    public bool Warned { get; set; }
+    /// <summary>"standing" or "dark".</summary>
+    public string State { get; set; } = "standing";
+    public int Held { get; set; }
+    /// <summary>The year the head last did something about it.</summary>
+    public int Acted { get; set; }
+    public List<string> Log { get; set; } = new();
+}
+
+/// <summary>A place aboard somebody else's ship (docs/RANKS.md): the head of the house serves in it, and does not command it.</summary>
+public sealed class Berth
+{
+    public string Ship { get; set; } = "";
+    public string CaptainId { get; set; } = "";
+    /// <summary>Whose place it is: it ends with them.</summary>
+    public string PersonId { get; set; } = "";
+    /// <summary>1 the junior officer, 2 a watch of their own, 3 the first officer.</summary>
+    public int Rung { get; set; } = 1;
+    public int Since { get; set; }
+    public int RungSince { get; set; }
+    /// <summary>How far they have been noticed, 0 to 100, by those who hand out ships; and what the crew makes of them, 0 to 100.</summary>
+    public int Noticed { get; set; }
+    public int Crew { get; set; } = 40;
+    /// <summary>This year's order, by its name, and what was done about it: "" until it is answered.</summary>
+    public string Order { get; set; } = "";
+    public string Did { get; set; } = "";
+    public List<string> Had { get; set; } = new();
+    public List<string> Record { get; set; } = new();
+    /// <summary>"serving", "offered" (a ship of their own is on the table) or "ashore".</summary>
+    public string State { get; set; } = "serving";
+}

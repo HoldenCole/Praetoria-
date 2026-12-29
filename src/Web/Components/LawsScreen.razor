@@ -123,6 +123,15 @@
                         }
                         else { <span class="es2-step es2-none ui-mute" title="No option of a law in your gift would raise their regard over what is in force">no law of yours moves them</span> }
                     </div>
+                    @if (EstatePurses.Of(G.World!, e.Id) is { } purse)
+                    {
+                        var year = EstatePurses.Year(G.World!, G.World!.House(G.World.Protagonist!.HouseId)!, e.Id); var means = G.World.EstateMeans is { } em && em.Estate == e.Id ? em : null;
+                        <div class="es2-l3" data-estate-purse="@e.Id">
+                            <span class="es2-purse" title="@("What they have put by, and what a year does to it.\n" + string.Join("\n", year.Select(y => $"{Counted.Signed(y.By * 100)} {y.Why}")))"><Icon Name="coins-pile" Tone="ivory" Size="16" /><b>@Money.Show(purse.Money)</b><small class="@(year.Sum(y => y.By) >= 0 ? "ui-up" : "ui-down")">@Counted.Signed(year.Sum(y => y.By) * 100)</small></span>
+                            <span class="es2-did @(means?.Way == "against" ? "ui-down" : means != null ? "ui-up" : "")">@(means != null ? $"They mean to {EstatePurses.Buys(e.Id, means.Way)}, as the year ends" : purse.Did.Length > 0 ? purse.Did : "They have not spent it on anything yet")</span>
+                            <span class="st-acts st-flat">@foreach (var act in new[] { "ease", "squeeze", "ask" }) { <DeedPlate @key="act" Of="estate" Act="@act" Target="@e.Id" /> }</span>
+                        </div>
+                    }
                 </div>
             }
             </div>

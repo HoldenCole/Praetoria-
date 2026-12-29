@@ -33,7 +33,8 @@ public static class ScenarioLoader
                 Holdings = ParseHoldings(root), Businesses = ParseBusinesses(root),
                 Fleets = ParseFleets(root),
                 Galaxy = galaxy,
-                Came = ConditionParser.OptStr(root, "came", ""), OpeningWhy = ParseWhy(root), Parentage = ParseParentage(root), HeadSince = ParseHeadSince(root)
+                Came = ConditionParser.OptStr(root, "came", ""),
+                BerthShip = root.TryGetProperty("berth", out var berth) ? ConditionParser.Str(berth, "ship") : "", BerthCaptain = root.TryGetProperty("berth", out var aboard) ? ConditionParser.Str(aboard, "captain") : "", OpeningWhy = ParseWhy(root), Parentage = ParseParentage(root), HeadSince = ParseHeadSince(root)
             };
             // The galaxy's minor houses (GDD §19 "smaller houses that control smaller things, or nothing"): merged in unless
             // the scenario names its own baseline, or "" to play on an empty map.
@@ -100,7 +101,7 @@ public static class ScenarioLoader
         {
             Id = sc.Id, ProtagonistId = sc.ProtagonistId, Era = sc.Era, Galaxy = sc.Galaxy, Academy = sc.Academy, Hidden = sc.Hidden, Campaign = sc.Campaign, Wars = sc.Wars,
             Houses = houses, Characters = chars, Relationships = rels, Holdings = holdings, Fleets = fleets, Businesses = businesses,
-            Came = sc.Came, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage, HeadSince = sc.HeadSince
+            Came = sc.Came, BerthShip = sc.BerthShip, BerthCaptain = sc.BerthCaptain, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage, HeadSince = sc.HeadSince
         };
     }
 

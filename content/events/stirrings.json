@@ -424,7 +424,7 @@
     },
     {
       "id": "the_twelfth_horse",
-      "scene": "folding-chairs",
+      "scene": "garden-fountain",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -663,7 +663,7 @@
     },
     {
       "id": "the_maker_of_charts",
-      "scene": "light-asks",
+      "scene": "ambition",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -754,7 +754,7 @@
     },
     {
       "id": "the_corrected_sheet",
-      "scene": "light-across",
+      "scene": "two-chairs",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -993,7 +993,7 @@
     },
     {
       "id": "the_surgeons_hands",
-      "scene": "white-noon",
+      "scene": "bed-row",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -1084,7 +1084,7 @@
     },
     {
       "id": "they_have_stopped",
-      "scene": "apple-tree",
+      "scene": "two-chairs",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -2556,7 +2556,7 @@
     },
     {
       "id": "the_captains_regards",
-      "scene": "crate-ship",
+      "scene": "battle-3",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,
@@ -2891,7 +2891,7 @@
     },
     {
       "id": "nobodys_town",
-      "scene": "folding-chairs",
+      "scene": "steppe",
       "tier": "situation",
       "weight": 2800,
       "repeatable": false,
@@ -3427,7 +3427,7 @@
     },
     {
       "id": "eleven_empty_crates",
-      "scene": "crate-ship",
+      "scene": "dock-office",
       "tier": "situation",
       "weight": 2800,
       "repeatable": true,

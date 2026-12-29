@@ -27,6 +27,7 @@ public static class CompanyHabits
     public static IEnumerable<string> Opposites(string trait) => Against.Where(p => p.Contains(trait)).Select(p => p[0] == trait ? p[1] : p[0]);
     public static string Word(World w, string trait) => Habits.FirstOrDefault(h => h.Trait == trait).Word ?? Counted.Lower(trait);
     public static string Shows(string trait) => Habits.FirstOrDefault(h => h.Trait == trait).Shows ?? "";
+    public static bool Known(string t) => Is(t);
     private static bool Is(string t) => Habits.Any(h => h.Trait == t);
 
     /// <summary>Those whose habits are being told on: the head, and the children of the house from the schoolroom until they are thirty.</summary>

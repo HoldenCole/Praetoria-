@@ -40,7 +40,7 @@ const GLOBE = { forge: ['#ffd8a8', '#d86a33', '#8a2f1c', '#3d140d', 'rgba(255,12
   ocean: ['#d6ecff', '#4f8fd6', '#1d4f8f', '#0b2346', 'rgba(120,180,255,.45)'], frozen: ['#ffffff', '#cfe3f2', '#7fa2c0', '#2a3d52', 'rgba(200,230,255,.4)'], gas: ['#fff0cf', '#e2b87a', '#a0703a', '#3d2a14', 'rgba(255,220,160,.35)'],
   belt: ['#e6e0d4', '#a89f90', '#6a6256', '#26231f', 'rgba(220,210,190,.25)'], terran: ['#d6efcf', '#6aa36a', '#2f6b56', '#1d4a7a', 'rgba(110,190,255,.45)'] };
 const globe = (cls, px) => { const g = GLOBE[cls] || GLOBE.terran; return `<span class="ui-globe sm" style="width:${px / 15}rem;height:${px / 15}rem;--g0:${g[0]};--g1:${g[1]};--g2:${g[2]};--g3:${g[3]};--atm:${g[4]}"></span>`; };
-const SIGN = { seat: 'throne', fortress: 'castle', yard: 'ship', market: 'trade', study: 'spyglass', town: 'population', freetown: 'flying-flag' };
+const SIGN = { seat: 'throne', fortress: 'castle', yard: 'ship', market: 'trade', study: 'spyglass', town: 'population', freetown: 'flying-flag', picket: 'candle-light', picketdark: 'candle-light' };
 const sentence = s => { s = String(s || ''); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
 
 // ---- textures drawn once (the close map of a system uses them) ----
@@ -756,7 +756,7 @@ export class Galaxy {
     for (const s of model.systems) {
       const list = (s.marks || []).slice(); if (seats[s.id]) list.push({ kind: 'seat', name: 'Seat of ' + seats[s.id].replace(/^The /, 'the ') }); if (!list.length && !s.gate && !s.place) continue;
       const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')], line = s.isPlayer ? '#e9b949' : hc && hc.kind ? css(hc.line) : '#a9b6d0';
-      const pics = list.filter(m => m.pic), town = list.find(m => m.kind === 'town' || m.kind === 'freetown'), signs = list.filter(m => !m.pic && m !== town);
+      const pics = list.filter(m => m.pic), town = list.find(m => m.kind === 'town' || m.kind === 'freetown' || m.kind.startsWith('picket')), signs = list.filter(m => !m.pic && m !== town);
       const pin = document.createElement('div'); pin.className = 'lm-pin'; const lab = new CSS2DObject(pin); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
       const add = (html, cls, big) => { const el = document.createElement('div'); el.className = 'lm ' + cls; el.style.setProperty('--hc', line); el.innerHTML = html; el.style.visibility = 'hidden'; pin.appendChild(el); this.lms.push({ s, el, big, cap: el.querySelector('.lm-n') }); };
       if (pics.length) { const m = pics[0], more = pics.length - 1; add(`<span class="lm-p"><img src="img/works/${esc(m.pic)}.webp" alt="" loading="lazy" decoding="async">${more ? `<b>+${more}</b>` : ''}</span><span class="lm-n">${esc(m.name)}</span>`, m.kind + (m.rising ? ' rising' : ''), true); }
