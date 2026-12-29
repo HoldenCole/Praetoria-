@@ -1,0 +1,36 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* Trouble gathering round one name (docs/STIRRINGS.md), first on the Senate's Orders: the grumbling, the letters, the oath, as three steps; how hot it is and why; who has written back; and what may be
+   done about it. *@
+@{ var w = G.World!; var m = w.Murmur; var who = MurmurSystem.Who(w); var h = m == null ? null : w.House(m.HouseId); }
+@if (m != null && who != null && h != null)
+{
+    var causes = MurmurSystem.Causes(w, m); int by = causes.Sum(c => c.By); int next = m.Stage == 1 ? MurmurSystem.ToLetters : m.Stage == 2 ? MurmurSystem.ToOath : MurmurSystem.Breaks; bool with = m.Friends.Contains(w.Protagonist!.HouseId);
+    <Section Title="Trouble gathering" Info="@($"A civil war begins round one person. First people grumble, then letters go out, then there is an oath. It moves on as it grows hotter: at {MurmurSystem.ToLetters}, at {MurmurSystem.ToOath}, and at {MurmurSystem.Breaks} it breaks, and they take the ships and worlds that follow them. At nought it is forgotten.")">
+        <Right><span>since year @m.Since</span></Right>
+        <ChildContent>
+        <div class="st-card" data-murmur="@m.Stage">
+            <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@h.AccentColor" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@who.Name</b>@($" of {h.Name}")</p>
+                <ol class="st-steps">@for (int i = 1; i <= 3; i++) { <li class="@(i < m.Stage ? "past" : i == m.Stage ? "now" : "")">@MurmurSystem.StageNames[i]</li> }</ol>
+                <p class="st-sub">@($"It is said that {MurmurSystem.Fact(w, "murmur_why")}. {(m.Kind == "land" ? $"They would take {MurmurSystem.Named(w, m)} out of the Reach." : "They would march on the capital.")}")</p>
+                <Meter Label="Heat" Value="@m.Heat" Max="100" Target="@next" Text="@m.Heat.ToString()" Small="@($"{Counted.Signed(by)} a year")" Color="@(m.Heat >= MurmurSystem.ToOath ? "#c4472f" : m.Heat >= MurmurSystem.ToLetters ? "#d08a3a" : "#c9a24a")" Tip="@($"At {next} {(m.Stage == 3 ? "it breaks" : "it goes a step further")}")" />
+                <div class="st-line"><span class="st-k">Why</span><div class="st-why">@foreach (var (why, n) in causes) { <span><b class="@(n > 0 ? "ui-down" : "ui-up")">@Counted.Signed(n)</b> @why</span> }</div></div>
+                <div class="st-line"><span class="st-k">Behind @Pronoun.Him(who)</span><div class="st-names">
+                    @if (m.Friends.Count == 0) { <span class="ui-mute">Nobody has written back yet</span> }
+                    @foreach (var id in m.Friends) { var f = w.House(id); if (f == null) continue; <span><Sigil HouseId="@f.Id" Accent="@f.AccentColor" Size="20" />@(with && f.Id == w.Protagonist.HouseId ? "Your house" : f.Name)</span> }
+                    <span class="st-hulls"><Icon Name="fleet" Tone="ivory" Size="16" />@Counted.Hulls(MurmurSystem.Hulls(w, m))</span>
+                </div></div>
+                <div class="st-acts">@foreach (var a in MurmurSystem.Acts) { <DeedPlate @key="a" Of="murmur" Act="@a" /> }</div>
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

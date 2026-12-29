@@ -105,7 +105,7 @@ public static class MurmurSystem
         w.Tell("bad", $"What gathered round {c.Name} has broken: {(m.Kind == "sword" ? "the fleets are on the move" : Named(w, m) + " is going its own way")}", "senate:orders", c.Id);
         foreach (var x in friends) if (Economy.HeadOf(w, x) is { } a && Economy.HeadOf(w, h) is { } b) RegardBook.Move(w, a.Id, b.Id, 10, RegardBook.War, "Swore the same oath");
         if (m.Kind == "sword" && Caesar(w) is { } caesar && CaesarSystem.GeneralOf(w, h) != null) { caesar.Cross(w, h); foreach (var x in friends) if (w.CivilWar != null && caesar.JoinRefusal(w, x, CaesarSystem.General) == null) caesar.Join(w, x, CaesarSystem.General); }
-        else if (Polities(w) is { } p) { foreach (var x in friends) w.WorldCounters[PolitySystem.PledgeKey(x.Id, h.Id)] = w.Turn; p.Declare(w, h, m.RegionId, PolitySystem.FormOf(w, h)); if (mine != null && friends.Any(x => x.Id == mine) && Economy.HeadOf(w, h) is { } lead) RegardBook.Move(w, lead.Id, w.ProtagonistId, 10, RegardBook.War, "Kept the oath"); }
+        else if (Polities(w) is { } p) { foreach (var x in friends) w.WorldCounters[PolitySystem.PledgeKey(x.Id, h.Id)] = w.Turn; if (p.FreeMarchRefusal(w, h, m.RegionId) == null) p.FreeMarch(w, h, m.RegionId); else p.Declare(w, h, m.RegionId, PolitySystem.FormOf(w, h)); if (mine != null && friends.Any(x => x.Id == mine) && Economy.HeadOf(w, h) is { } lead) RegardBook.Move(w, lead.Id, w.ProtagonistId, 10, RegardBook.War, "Kept the oath"); }
     }
     private static void Cooled(World w, Murmur m)
     {

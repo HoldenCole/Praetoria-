@@ -998,7 +998,7 @@
     else if (_view == "duties") { <DutiesPanel /> }
     else if (_view == "consul") { <ConsulPanel OnGo="OnGo" /> }
     else if (_view == "ladder") { @foreach (var watch in ElectionWatches.Of(w, c.Offices).Where(x => x.Kind == "ladder")) { @WatchStrip(watch) } <LadderPanel /><CourtsPanel /> }
-    else if (_view == "orders") { <OrdersPanel /><BreakawayPanel /> }
+    else if (_view == "orders") { <MurmurPanel /><OrdersPanel /><BreakawayPanel /> }
     </div>
 </div>
 

@@ -214,6 +214,7 @@
     else if (_tab == "reach" && ch.Reach is { Count: > 0 } reach)
     {
         <p class="ui-lede lw-lede">@Bold(ch.Bound ? $"{reach.Count} laws bind every house of the Reach, {byAct} of them changed only by an Act. At its custom a law changes no yield and no cost: what it moves is how the estates think of you." : $"{reach.Count} laws bind the houses of the Reach, and not yours: your house has broken away, and is bound only by its own laws. At its custom a law changes no yield and no cost: what it moves is how the estates think of you.")</p>
+        <BandPanel />
         @* the two laws older than any Act, fixed: no motion moves them (the persona playtest, B-16; docs/LORE.md) *@
         <Section Title="The standing laws" Count="@Lore.Standing.Length.ToString()" Class="lw-standing-sec" Info="The Signed Hand and the Clause of the Answer stand in the Senate's charter, older than its courts. No motion of the Senate can change them.">
             @foreach (var s in Lore.Standing)

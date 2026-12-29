@@ -1,0 +1,44 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* Houses banded together for an Act (docs/STIRRINGS.md), over the law of the Reach in the Laws window: who leads them, what they ask and of whom, the names on the sheet, how much of the Senate they are, and
+   what may be done; and, where no sheet is going round, the Acts the head could gather names for. *@
+@{
+    var w = G.World!; var b = w.Banding; var me = w.Protagonist!; var mine = w.House(me.HouseId)!; var lead = b == null ? null : w.House(b.LeaderId); var head = lead == null ? null : Economy.HeadOf(w, lead);
+}
+@if (b != null && lead != null && head != null)
+{
+    int seats = BandSystem.Seats(w, b), share = BandSystem.Share(w, b); var asked = BandSystem.Asked(w); bool ours = asked?.Id == mine.Id;
+    <Section Title="@(b.Stage == "out" ? "Walked out of the Senate" : b.Stage == "voting" ? "Their Act is before the Senate" : "Houses banded for an Act")" Info="@($"Houses that want the same Act sign one sheet and give whoever leads the Reach until the year's end. Refused, they leave their seats for {Counted.Word(BandSystem.OutYears)} years, and the one who refused loses {BandSystem.OutLegitimacy} legitimacy a year while they are gone.")">
+        <Right><span>@(b.Stage == "asking" ? $"answer due by year {b.Due}" : b.Stage == "out" ? $"back in year {b.Due}" : "")</span></Right>
+        <ChildContent>
+        <div class="st-card" data-band="@b.Stage">
+            <Portrait Id="@head.Id" Name="@head.Name" Sex="@head.Sex" Age="@head.Age" Accent="@lead.AccentColor" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@(head.Id == me.Id ? "You lead them" : head.Name + " leads them")</b></p>
+                <p class="st-ask">@Counted.Cap(BandSystem.ActOf(w, b))</p>
+                <p class="st-sub">@($"Asked of {(ours ? "you, who lead the Reach" : asked?.Name ?? "nobody")}")</p>
+                <div class="st-line"><span class="st-k">Signed</span><div class="st-names">
+                    @foreach (var id in b.Members) { var h = w.House(id); if (h == null) continue; <span><Sigil HouseId="@h.Id" Accent="@h.AccentColor" Size="20" />@(h.Id == mine.Id ? "Your house" : h.Name)</span> }
+                </div></div>
+                <Meter Label="Of the Senate" Value="@share" Max="100" Target="50" Text="@($"{share}%")" Small="@Counted.Of(seats, "seat")" Tip="Their share of the votes. The tick is half of the Senate." />
+                <div class="st-acts">@foreach (var a in BandSystem.Acts.Where(x => x != "found")) { <DeedPlate @key="a" Of="band" Act="@a" /> }</div>
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+else if (!Deeds.InTheChair(w) && BandSystem.Open(w, mine).Where(o => o.Signers.Count >= 2).Take(4).ToList() is { Count: > 0 } open)
+{
+    <Section Title="Gather names for an Act" Count="@open.Count.ToString()" Info="Take a sheet of paper round the houses that want what you want. With two or more signatures besides your own, whoever leads the Reach must answer you by the year's end, or you all walk out.">
+        @foreach (var (law, option, signers) in open)
+        {
+            <Row @key="@(law.Id + option.Id)" Name="@Counted.Cap(BandSystem.ActOf(w, law.Id, option.Id))" SubText="@($"{Deeds.List(signers.Select(h => h.Name))} would sign")" Wrap="true"><Action><DeedPlate Of="band" Act="found" Target="@($"{law.Id}:{option.Id}")" /></Action></Row>
+        }
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

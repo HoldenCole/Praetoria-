@@ -9,6 +9,8 @@ Narrows are built (docs/GREAT_ROAD.md, docs/NARROWS.md), and so are the first fo
 now nobody's and dark until a ship goes there, with places to find, animals that come to heat, and voyages told by letter. The fifth step, in which they come inward, is shelved until the owner asks for it.
 The political and economic landscape has been looked at, and a plan in five steps drawn up (docs/LANDSCAPE.md). Built: booms, breaks
 and wars for fuel (docs/BOOMS.md), prices by region and convoys (docs/REGIONS_TRADE.md), the parties and trade on the map, and the State of the Reach.
+**Six things that stir of themselves** (docs/STIRRINGS.md) are built: guests, habits that rub off, houses banded for an Act, a civil war
+in three stages, captains sent after you by name, and towns in the far country. The owner picks the next from docs/IDEAS_FROM_OTHER_GAMES.md.
 Waiting for the owner's word: parties that rise and fall, and where money meets power.
 Sections 4 to 6 are a store of ideas, not a plan being worked through.
 

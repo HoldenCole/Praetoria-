@@ -1,0 +1,64 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The guest under the roof and what is rubbing off on whom (docs/STIRRINGS.md), first on the House window's Household tab: the guest with a room, a seat at the table and an evening to be made of it, how
+   the year is going for them cause by cause; then the head and the young of the house, each with the habits coming on them as meters. *@
+@{
+    var w = G.World!; var me = w.Protagonist!; var g = w.Guest; var who = GuestSystem.Of(w); var kind = GuestSystem.KindOf(w);
+    var coming = CompanyHabits.Pupils(w).Where(c => CompanyHabits.Caught(w, c) < CompanyHabits.Most).Select(c => (c, list: CompanyHabits.Coming(w, c).Where(x => x.ByYear > 0 || CompanyHabits.Points(w, c, x.Trait) > 0).Take(3).ToList())).Where(x => x.list.Count > 0).ToList();
+}
+@if (g != null && who != null && kind != null)
+{
+    var causes = GuestSystem.Causes(w); int score = causes.Sum(c => c.By); bool leaving = g.Leaves.Length > 0;
+    <Section Title="A guest at the house" Info="Now and then somebody asks for a year under your roof. Choose their room, who sits beside them at table, and whether to make an evening of it. How the year went decides what they say of you, and whether they leave anything behind. Whoever sat beside them may learn something.">
+        <Right><span>@(leaving ? "the year is up" : $"here until year {g.Since + 1}")</span></Right>
+        <ChildContent>
+        <div class="st-card" data-guest="@kind.Id">
+            <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@who.Name</b>@($", {kind.Title}, {who.Age}")</p>
+                <p class="st-sub">@($"Can teach {kind.Skill}, and is {CompanyHabits.Word(w, kind.Habit)}")</p>
+                @if (!leaving)
+                {
+                    <div class="st-line"><span class="st-k">Room</span><div class="st-picks">
+                        @foreach (var r in GuestSystem.Rooms) { <DeedPlate @key="r.Id" Of="guest" Act="@r.Id" /> }
+                    </div></div>
+                    <div class="st-line"><span class="st-k">Beside @Pronoun.Him(who)</span><div class="st-faces">
+                        @foreach (var t in GuestSystem.Table(w).Take(8))
+                        {
+                            string tid = t.Id; bool on = g.BesideId == tid; var d = Deeds.Get(w, "guest", "beside", tid);
+                            <button class="st-face @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" title="@($"{(t.Id == me.Id ? "You" : t.Name)}, {t.Age}\n{(on ? "Sits beside " : "Put beside ") + Pronoun.Him(who)}. {kind.Skill} {t.Skill(kind.Skill)}.")" @onclick="@(() => { if (!on) G.Execute(new Praetoria.Core.Commands.DeedCommand(me.Id, "guest", "beside", tid)); })">
+                                <Portrait Id="@t.Id" Name="@t.Name" Sex="@t.Sex" Age="@t.Age" Size="40" Height="50" Opens="false" Titled="false" /><span>@(t.Id == me.Id ? "You" : t.Name.Split(' ')[0])</span>
+                            </button>
+                        }
+                    </div></div>
+                    <div class="st-line"><span class="st-k">The year</span><div class="st-why">
+                        @if (causes.Count == 0) { <span class="ui-mute">Nothing has been done for @Pronoun.Him(who) yet.</span> }
+                        @foreach (var (why, by) in causes) { <span><b class="@(by > 0 ? "ui-up" : "ui-down")">@Counted.Signed(by)</b> @Counted.Cap(why)</span> }
+                        <span class="st-sum">@(score >= 3 ? "It is going very well." : score >= 1 ? "It is going well enough." : score == 0 ? "It could go either way." : "It is going badly.")</span>
+                    </div></div>
+                }
+                else { <p class="you-note st-note">@(g.Leaves == "warm" ? $"It was a good year, and {Pronoun.He(who)} {Pronoun.Verb(who, "are", "is")} sorry to go. Left behind: {kind.Gift}." : g.Leaves == "cold" ? $"It was not a good year, and {Pronoun.He(who)} will say so at other tables." : "It was a year like any other.")</p> }
+                <div class="st-acts">@foreach (var a in new[] { "dine", "gift", "stay", "purse", "part", "away" }) { <DeedPlate @key="a" Of="guest" Act="@a" /> }</div>
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+@if (coming.Count > 0)
+{
+    <Section Title="Rubbing off" Info="@($"The habits of those kept near come off a little every year: on you at {CompanyHabits.HeadNeeds}, on the young of the house at {CompanyHabits.ChildNeeds}. A teacher, a spouse, a mentor, a friend and a guest all count. You are asked before you keep one; the young are not.")">
+        @foreach (var (c, list) in coming)
+        {
+            int need = CompanyHabits.Needs(w, c);
+            <div class="st-rub" data-rub="@c.Id"><span class="st-rub-who"><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Size="38" Height="46" /><b>@(c.Id == me.Id ? "You" : c.Name.Split(' ')[0])</b></span>
+                <div>@foreach (var (trait, by, from) in list) { <Meter Label="@Counted.Cap(CompanyHabits.Word(w, trait))" Value="@Math.Min(need, CompanyHabits.Points(w, c, trait))" Max="@need" Text="@($"{CompanyHabits.Points(w, c, trait)} / {need}")" Small="@($"+{by} a year, from {(from.Id == me.Id ? "you" : from.Name.Split(' ')[0])}")" Tip="@($"{Counted.Cap(CompanyHabits.Word(w, trait))}{CompanyHabits.ModsSay(w, trait)}: beginning to {CompanyHabits.Shows(trait)}")" /> }</div></div>
+        }
+    </Section>
+}
+@if (w.Habit != null) { <div class="st-acts st-habit"><span>You have begun to @CompanyHabits.Shows(w.Habit.Trait).</span><DeedPlate Of="company" Act="keep" /><DeedPlate Of="company" Act="shake" /></div> }
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

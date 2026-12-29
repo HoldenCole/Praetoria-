@@ -52,7 +52,7 @@
         @foreach (var f in found)
         {
             string fid = f.Id; int regard = Opinion.Of(w, f.Id, pid); var born = w.House(f.BornHouseId);
-            string bornSays = born == null ? $"the house of {Pronoun.His(f)} birth is gone" : HouseholdSystem.HomeOf(w, f) == null ? "cast out of " + born.Name : "born to " + born.Name;
+            string bornSays = f.BornHouseId == HouseholdSystem.NoHouse ? "born to no house" : born == null ? $"the house of {Pronoun.His(f)} birth is gone" : HouseholdSystem.HomeOf(w, f) == null ? "cast out of " + born.Name : "born to " + born.Name;
             var adopt = new HouseholdCommand(pid, HouseholdCommand.Adopt, fid).Refusal(G.Ctx); var release = new HouseholdCommand(pid, HouseholdCommand.Release, fid).Refusal(G.Ctx);
             <Row Name="@f.Name" SubText="@($"{f.Age}, {Rank(f)} · {Best(f)} · {bornSays} · {Years(w.Turn - f.JoinedTurn)} with you{(f.MentorId == pid ? $" · you are bringing {Pronoun.Him(f)} on" : "")}")" data-found-person="@f.Id">
                 <Picture><Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Accent="@(born?.AccentColor ?? house.AccentColor)" Size="46" Height="56" /></Picture>

@@ -28,10 +28,11 @@
 <div class="sysp @(Infrastructure ? "infra" : "")" data-system="@sys.Id">
     @if (sys.Description.Length > 0 && !Infrastructure) { <p class="sysp-lede">@sys.Description</p> }
     @if (!Infrastructure && UnlitSystem.PlaceAt(w, sys.Id) is { } found) { <div class="mw-nar" data-wild-place="@found.Id"><h4>@found.Name</h4><p>@found.Says</p><p class="kp">Found by a ship of yours in year @found.Found.</p></div> }
+    @if (!Infrastructure) { <TownBlock SystemId="@sys.Id" /> }
     @if (planet == null)
     {
         var fc = new FoundColonyCommand(me.Id, sys.Id, cat); string? why = fc.Refusal(ctx);
-        <div class="sysp-settle">
+        <div class="sysp-settle" style="@(TownSystem.At(w, sys.Id) is { } town && TownSystem.Known(w, town) ? "display:none" : null)">
             @if (colony != null) { <div class="empty-line">@(w.House(colony.OwnerId)?.Name ?? "A house") has a colony on its way here: @Counted.Years(colony.TurnsLeft) more.</div> }
             else
             {

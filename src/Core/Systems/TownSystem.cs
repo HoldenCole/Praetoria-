@@ -29,7 +29,7 @@ public static class TownSystem
     public static Town? Asked(World w) => w.Towns.FirstOrDefault(t => t.Id == "town_" + w.Counter("town_asked")) ;
     public static bool Known(World w, Town t) => !UnlitSystem.IsDark(w, t.SystemId);
     /// <summary>In words, for the map and its panel: "a free town of 4,200, of the Lantern League".</summary>
-    public static string Says(World w, Town t) => $"{StageNames[t.Stage].ToLowerInvariant()} of {Counted.Figure(People(t))}{(t.League && w.League is { } l ? $", of the {l.Name}" : "")}{(t.PatronId.Length > 0 && w.House(t.PatronId) is { } p ? $", under the hand of {(p.Id == w.Protagonist?.HouseId ? "your house" : p.Name)}" : "")}";
+    public static string Says(World w, Town t) => $"{StageNames[t.Stage].ToLowerInvariant()} of {People(t).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}{(t.League && w.League is { } l ? $", of the {l.Name}" : "")}{(t.PatronId.Length > 0 && w.House(t.PatronId) is { } p ? $", under the hand of {(p.Id == w.Protagonist?.HouseId ? "your house" : p.Name)}" : "")}";
     /// <summary>What it pays the house whose client it is, a year.</summary>
     public static int Tribute(Town t) => t.PatronId.Length == 0 ? 0 : t.Stage;
     public static int Profit(Town t) => t.Trades ? t.Stage : 0;
@@ -39,7 +39,7 @@ public static class TownSystem
         if (w.Galaxy is not { } g || w.Unlit == null) return; var mine = Deeds.Mine(w); if (mine == null) return;
         w.Towns.RemoveAll(t => g.System(t.SystemId) == null || w.PlanetOf(t.SystemId) != null || !NationSystem.Wild(w, t.SystemId));
         if (w.Counter("town_first") == 0) { w.WorldCounters["town_first"] = w.Turn; for (int i = 0; i < Seeds; i++) if (Found(w) is { } s) { s.Since = s.StageSince = w.Turn - 2 * i - 1; s.People += 2 * i; } }
-        else if (w.Towns.Count < Most && w.Turn - w.Counter("town_last") >= NewEvery && Found(w) is { } n && Known(w, n)) w.Log($"Somebody had lit a stove at {g.System(n.SystemId)!.Name}. It was a camp of {Counted.Figure(People(n))}, it lived by {n.Trade}, and it called itself {n.Name}.");
+        else if (w.Towns.Count < Most && w.Turn - w.Counter("town_last") >= NewEvery && Found(w) is { } n && Known(w, n)) w.Log($"Somebody had lit a stove at {g.System(n.SystemId)!.Name}. It was a camp of {People(n).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}, it lived by {n.Trade}, and it called itself {n.Name}.");
         foreach (var t in w.Towns)
         {
             int age = w.Turn - t.StageSince; t.People += Math.Max(1, t.People / (t.Trades || t.Helped > 0 && w.Turn - t.Helped < 5 ? 8 : 12)); if (t.Raided > 0 && w.Turn - t.Raided < 3) t.People = Math.Max(3, t.People - t.People / 6);
@@ -66,7 +66,7 @@ public static class TownSystem
     {
         t.Stage = stage; t.StageSince = w.Turn; t.People += t.People / 2 + 4; if (!Known(w, t)) return; string at = w.Galaxy!.System(t.SystemId)!.Name;
         w.Log(stage == 2 ? $"{t.Name}, at {at}, put up a hall, a clock and a gallows, in that order, and was a town." : $"{t.Name} took down the only flag it had, burned it for warmth, and declared that it was nobody's.");
-        w.Tell("info", stage == 2 ? $"The camp at {at} has become a town, {t.Name}, of {Counted.Figure(People(t))}" : $"{t.Name}, in the far country, has declared itself a free town", "galaxy:" + t.SystemId); MapMarks.Add(w, MapMarks.Colony, t.SystemId, MapMarks.Sometime(w, t.SystemId), "", "", stage == 2 ? $"{t.Name} becomes a town" : $"{t.Name} declares itself free");
+        w.Tell("info", stage == 2 ? $"The camp at {at} has become a town, {t.Name}, of {People(t).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}" : $"{t.Name}, in the far country, has declared itself a free town", "galaxy:" + t.SystemId); MapMarks.Add(w, MapMarks.Colony, t.SystemId, MapMarks.Sometime(w, t.SystemId), "", "", stage == 2 ? $"{t.Name} becomes a town" : $"{t.Name} declares itself free");
     }
     private static void Ask(World w, Town t, string flag) { if (!Known(w, t) || w.Turn < 4 || w.WorldFlags.Any(f => f.StartsWith("stirs_town", StringComparison.Ordinal))) return; w.WorldCounters["town_asked"] = int.Parse(t.Id[5..]); Deeds.Mark(w, flag); }
 
@@ -144,5 +144,5 @@ public static class TownSystem
         }
         return null;
     }
-    public static string? Fact(World w, string key) { var t = Asked(w); return key switch { "town_name" => t?.Name, "town_trade" => t?.Trade, "town_people" => t == null ? null : Counted.Figure(People(t)), "town_near" => t == null ? null : w.Galaxy?.System(t.SystemId)?.Name, "town_league" => w.League?.Name, "town_names" => w.League == null ? null : Deeds.List(In(w).Select(x => x.Name)), "town_years" => t == null ? null : Counted.Word(Math.Max(2, w.Turn - t.Since)), _ => null }; }
+    public static string? Fact(World w, string key) { var t = Asked(w); return key switch { "town_name" => t?.Name, "town_trade" => t?.Trade, "town_people" => t == null ? null : People(t).ToString("N0", System.Globalization.CultureInfo.InvariantCulture), "town_near" => t == null ? null : w.Galaxy?.System(t.SystemId)?.Name, "town_league" => w.League?.Name, "town_names" => w.League == null ? null : Deeds.List(In(w).Select(x => x.Name)), "town_years" => t == null ? null : Counted.Word(Math.Max(2, w.Turn - t.Since)), _ => null }; }
 }

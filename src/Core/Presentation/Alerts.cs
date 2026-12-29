@@ -137,6 +137,11 @@ public static class Alerts
         foreach (var laid in w.Sieges.Values.Where(s => s.BesiegerId == house.Id).OrderBy(s => s.HoldingId, StringComparer.Ordinal))
             if (w.Holding(laid.HoldingId) is { } lh) Add(War, Info, $"Your siege of {Places.Holding(w, lh)}: {FleetSystem.ClockShort(w, laid)}", "galaxy:" + lh.SystemId);
         foreach (var h in m.Household.Where(h => h.Actions.Any(a => a.Id == "defiant"))) Add(Household, Danger, $"{h.Name} is defiant", "house:household");
+        // what stirs of itself and waits on the head (docs/STIRRINGS.md)
+        if (w.Banding is { Stage: "asking" } sheet && BandSystem.Asked(w)?.Id == house.Id) Add(Vote, Decision, $"{Counted.Cap(Counted.Word(sheet.Members.Count))} houses want an answer by the year's end: {BandSystem.ActOf(w, sheet)}", "laws:reach");
+        if (w.Murmur is { } mur && MurmurSystem.Who(w) is { } gathers) Add(Houses, mur.Stage >= 3 ? Danger : Info, $"{MurmurSystem.StageNames[mur.Stage]}: trouble gathers round {gathers.Name}", "senate:orders");
+        if (HunterSystem.Who(w) is { } hunts && w.Hunter!.State is "hunting" or "beaten") Add(Fleet, w.Hunter.State == "beaten" ? Decision : Danger, w.Hunter.State == "beaten" ? $"{hunts.Name} is at your mercy" : $"{hunts.Name} of the {HunterSystem.Bare(w.Hunter.Ship)} is hunting your convoys", "character:life");
+        if (w.Guest is { } stays && GuestSystem.Of(w) is { } roomless && (stays.Room.Length == 0 || stays.Leaves.Length > 0)) Add(Household, stays.Leaves.Length > 0 ? Decision : Info, stays.Leaves.Length > 0 ? $"{roomless.Name} is leaving today" : $"{roomless.Name} has no room yet", "house:household");
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (OwnAim.Choosing(w)) Add(Family, Decision, "Choose what you want next: your ambition is won", "you:life");   // no pop-up; the You window offers three (round 2, B-21)
         if (w.HasFlag("pirates_near")) Add(Fleet, Danger, "Raiders within a lane of your worlds", "military:near");

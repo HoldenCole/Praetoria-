@@ -12,7 +12,7 @@ public sealed record Landmark(string Kind, string Name, string Picture, bool Ris
 /// certain worlds, fleets, great works, and important locations are"). Read from the world as it stands; nothing is stored.</summary>
 public static class MapLandmarks
 {
-    public const string Work = "work", City = "city", Fortress = "fortress", Yard = "yard", Market = "market", Study = "study";
+    public const string Work = "work", City = "city", Fortress = "fortress", Yard = "yard", Market = "market", Study = "study", Town = "town", FreeTown = "freetown";
 
     private static readonly Dictionary<string, string> Trades = new(StringComparer.Ordinal)
     { ["fortress"] = Fortress, ["orbital_yard"] = Yard, ["trade_hub"] = Market, ["research_station"] = Study };
@@ -31,6 +31,7 @@ public static class MapLandmarks
             Add(world.SystemId, new Landmark(City, world.Provinces[index].City + ", " + kind.Name, kind.Building ?? "", false));
         foreach (var h in w.Holdings.Values.OrderBy(h => h.Id, StringComparer.Ordinal))
             if (Trades.TryGetValue(h.Specialization, out var kind)) Add(h.SystemId, new Landmark(kind, cat.Spec(h.Specialization)?.Name ?? h.Name, "", false));
+        foreach (var t in w.Towns.Where(t => t.Stage >= 2 && TownSystem.Known(w, t)).OrderBy(t => t.Id, StringComparer.Ordinal)) Add(t.SystemId, new Landmark(t.Stage == 3 ? FreeTown : Town, t.Name, "", false));   // the far country (docs/STIRRINGS.md)
         return all;
     }
 }

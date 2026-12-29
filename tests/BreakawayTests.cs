@@ -644,6 +644,9 @@ public class BreakawayTests
         Assert.Null(tc.Polities.FreeMarchRefusal(w, house, regionId));
         RegionSystem.StateOf(w, regionId).Allegiance = 5;
         tc.Regions.Tick(w);
+        // first the trouble gathers round the head of the house (docs/STIRRINGS.md), and only when it breaks does the region go
+        Assert.Null(PolitySystem.OfRegion(w, regionId)); Assert.Equal(house.Id, w.Murmur!.HouseId); Assert.Equal("land", w.Murmur.Kind);
+        for (int i = 0; i < 12 && w.Murmur is { } gathering; i++) { gathering.Heat = Math.Max(gathering.Heat, 95); w.Turn++; MurmurSystem.Tick(w); }
         var p = PolitySystem.OfRegion(w, regionId);
         Assert.NotNull(p); Assert.Equal(PolitySystem.FreeMarchOrigin, p!.Origin); Assert.Equal(house.Id, p.HeadHouseId); Assert.Contains(p.Form, PolitySystem.Forms);
         Assert.False(PolitySystem.InReach(w, house.Id)); Assert.Equal("", house.Bloc); Assert.Equal(1, w.Counter("free_marches")); Assert.True(w.HasFlag("free_march:" + regionId));

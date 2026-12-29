@@ -1,0 +1,26 @@
+@using Praetoria.Core.Systems
+@using Praetoria.Core.Commands
+@inject GameClient G
+@* One thing that may be done about something that has stirred of itself (docs/STIRRINGS.md), as an action plate: its cost inside, what it does and why it cannot be done in the tooltip. Nothing is drawn
+   where there is nothing for it to be done about. *@
+@{ var w = G.World!; var d = Deeds.Get(w, Of, Act, Target); }
+@if (d != null && !(HideShut && Deeds.Refusal(w, Of, Act, Target) != null))
+{
+    string? no = Deeds.Refusal(w, Of, Act, Target);
+    <span data-deed="@($"{Of}:{Act}")"><Plate Label="@(Label.Length > 0 ? Label : d.Label)" Icon="@d.Icon" Small="true" CostIcon="@(d.Credits > 0 ? "credits" : d.Influence > 0 ? "public-speaker" : "")"
+           CostText="@(d.Credits > 0 ? Money.Show(d.Credits) : d.Influence > 0 ? d.Influence.ToString() : "")" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@LifePanel.Say(no)" Tip="@Tip(d)"
+           OnClick="() => G.Execute(new DeedCommand(w.ProtagonistId, Of, Act, Target))" /></span>
+}
+@code {
+    [Parameter] public string Of { get; set; } = "";
+    [Parameter] public string Act { get; set; } = "";
+    [Parameter] public string Target { get; set; } = "";
+    [Parameter] public string Label { get; set; } = "";
+    /// <summary>Leave the plate out while it cannot be done, where a refusal would say nothing the panel does not.</summary>
+    [Parameter] public bool HideShut { get; set; }
+    private static string Tip(Doing d)
+    {
+        var cost = new List<string>(); if (d.Credits > 0) cost.Add(Money.Credits(d.Credits)); if (d.Influence > 0) cost.Add(d.Influence + " influence"); if (d.Manpower > 0) cost.Add(d.Manpower + " manpower");
+        return $"[{d.Icon}] {d.Label}" + (d.Words.Length > 0 ? "\n" + Counted.Cap(d.Words) + "." : "") + (cost.Count > 0 ? "\nCosts " + string.Join(", ", cost) + "." : "");
+    }
+}

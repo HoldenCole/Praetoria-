@@ -15,6 +15,8 @@ link says where the thought came from, not that the mod does exactly this.
 
 ## The six I would build first
 
+**Built, all six, 2026-12-29:** see `STIRRINGS.md`.
+
 ### 1. A civil war you can see coming, in three stages (medium)
 Discontent gathers round one named person: a governor, an admiral, a passed-over consul. First the grumbling, then the
 letters, then the oath. At each stage you can buy them, promote them, split their friends, arrest them, or join them.

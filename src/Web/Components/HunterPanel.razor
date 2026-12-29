@@ -1,0 +1,28 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* A captain hired against the house by name (docs/STIRRINGS.md), over the feuds on the You window: the face, the ship, who pays, the tally between you year by year, and what may be done. *@
+@{ var w = G.World!; var h = w.Hunter; var who = HunterSystem.Who(w); var by = HunterSystem.Employer(w); }
+@if (h != null && who != null)
+{
+    <Section Title="Sent after you" Info="A house that hates you may hire a captain with your name on the paper. They raid your convoys until they are paid, caught or fought. Beaten, they are yours to judge; let go, they come back some day, on one side or the other.">
+        <Right><span>@HunterSystem.StateSays(w, h)</span></Right>
+        <ChildContent>
+        <div class="st-card" data-hunter="@h.State">
+            <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@(by?.AccentColor ?? "#888888")" Size="84" Height="104" />
+            <div class="st-body">
+                <p class="st-hd"><b>@who.Name</b>, of the @HunterSystem.Bare(h.Ship)</p>
+                <p class="st-sub">@Counted.Cap(h.Look + (h.Scar.Length > 0 ? ", and now " + h.Scar : "")).@(by != null ? $" Paid by {by.Name}." : "")</p>
+                <div class="st-tally"><span title="Raids they have brought off"><b>@h.Won</b> to @Pronoun.Him(who)</span><span title="Times you have beaten them"><b>@h.Lost</b> to you</span><span title="What they have taken from you in all"><b>@Money.Show(h.Took)</b> taken</span></div>
+                @if (h.Record.Count > 0) { <ul class="st-rec">@foreach (var r in h.Record.TakeLast(4)) { <li>@r</li> }</ul> }
+                <div class="st-acts">@foreach (var a in HunterSystem.Acts.Where(x => x != "nothing")) { <DeedPlate @key="a" Of="hunter" Act="@a" /> }</div>
+            </div>
+        </div>
+        </ChildContent>
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

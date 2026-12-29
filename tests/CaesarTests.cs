@@ -194,7 +194,10 @@ public class CaesarTests
         w.WorldCounters[CaesarSystem.TriumphKey(g.Id)] = 0; Assert.False(tc.Caesar.WouldCross(w, rival)); w.WorldCounters[CaesarSystem.TriumphKey(g.Id)] = 1;   // never honoured
         g.Ambition = "amass_a_fortune"; g.NatureTraits.Clear(); g.NatureTraits.Add("Loyal"); Assert.False(tc.Caesar.WouldCross(w, rival));   // does not want it
         // with every gate passed he crosses in the year; one gate short, he comes home when recalled
-        g.Ambition = "seize_the_throne"; w.Turn += 1; tc.Caesar.Tick(w); Assert.NotNull(w.CivilWar); Assert.Equal(rival.Id, w.CivilWar!.HouseId);
+        g.Ambition = "seize_the_throne"; w.Turn += 1; tc.Caesar.Tick(w); Assert.Null(w.CivilWar);
+        // it does not break in a night: it gathers round him first (docs/STIRRINGS.md), and breaks when nobody has cooled it
+        Assert.Equal(g.Id, w.Murmur!.PersonId); var seen = new HashSet<int>(); for (int i = 0; i < 12 && w.Murmur is { } gathering; i++) { seen.Add(gathering.Stage); gathering.Heat = Math.Max(gathering.Heat, 95); w.Turn += 1; MurmurSystem.Tick(w); }
+        Assert.Equal(new[] { 1, 2, 3 }, seen.OrderBy(x => x)); Assert.NotNull(w.CivilWar); Assert.Equal(rival.Id, w.CivilWar!.HouseId);
 
         var (tc2, w2, _, mine2, _) = Start(); var rival2 = Rival(w2, mine2); var g2 = Economy.HeadOf(w2, rival2)!; Legion(w2, rival2, g2, hulls: 14); Great(w2, rival2, g2); Trouble(w2);
         g2.Skills["charisma"] = 1; g2.Flags.Remove(FleetSystem.AchillesFlag);

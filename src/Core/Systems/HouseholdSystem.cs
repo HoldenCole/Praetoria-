@@ -90,6 +90,8 @@ public sealed partial class HouseholdSystem
 
     // ---------------- found family ----------------
 
+    /// <summary>The house of birth of one taken in who came of none: without it they would pass for blood of the house, and stand in its line.</summary>
+    public const string NoHouse = "none";
     /// <summary>Of the house, and not born to it or adopted into it.</summary>
     public static bool IsFound(Character c) => c.BornHouseId.Length > 0 && c.AdoptedById.Length == 0;
     public static string KindOf(Character c) => c.Flags.Contains(Ward) ? Ward : c.Flags.Contains(Protege) ? Protege : c.Flags.Contains(Companion) ? Companion : "";
@@ -212,7 +214,7 @@ public sealed partial class HouseholdSystem
         var ours = w.House(head.HouseId)!; var theirs = w.House(person.HouseId); var theirHead = theirs != null ? Economy.HeadOf(w, theirs) : null;
         if (theirHead != null && theirHead.Id != person.Id) Regard(w, theirHead, head, kind == Ward ? 10 : theirs!.PatronId == ours.Id ? 5 : -5);
         if (theirs != null) DisownSystem.LayDown(w, theirs, person);   // what they held of their own house stays there: no council seat of yours while commanding its fleet (dynast W22)
-        person.BornHouseId = person.HouseId; theirs?.Members.Remove(person.Id);
+        person.BornHouseId = person.HouseId.Length > 0 ? person.HouseId : NoHouse; theirs?.Members.Remove(person.Id);
         person.HouseId = ours.Id; if (!ours.Members.Contains(person.Id)) ours.Members.Add(person.Id);
         person.Flags.Remove(Ward); person.Flags.Remove(Protege); person.Flags.Remove(Companion); person.Flags.Add(kind); person.Flags.Add(FoundChar);
         person.JoinedTurn = w.Turn; if (kind != Companion) person.MentorId = head.Id;

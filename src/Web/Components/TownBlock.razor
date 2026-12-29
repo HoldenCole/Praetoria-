@@ -1,0 +1,18 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@* A town of the far country in the system's panel on the map (docs/STIRRINGS.md): what it is, how it thinks of the house, what may be done; and, where it is of a league, the question of what the league is. *@
+@{ var w = G.World!; var t = TownSystem.At(w, SystemId); }
+@if (t != null && TownSystem.Known(w, t))
+{
+    <div class="mw-nar st-town" data-town="@t.Id"><h4>@t.Name</h4><p>@($"{Counted.Cap(TownSystem.Says(w, t))}. It lives by {t.Trade}, and {(t.Since <= 0 ? "was there before your first year" : $"was begun in year {t.Since}")}.")</p>
+        <Meter Label="Of your house" Kind="diverging" Value="@t.Regard" Text="@Counted.Signed(t.Regard)" Tip="What the town thinks of your house" />
+        <div class="st-acts">@foreach (var a in new[] { "trade", "help", "client", "citizens", "raid" }) { <DeedPlate @key="a" Of="town" Act="@a" Target="@t.Id" /> }</div>
+        @if (t.League && w.League is { } l)
+        {
+            <h4 class="st-lg">@l.Name</h4>
+            <p>@($"{Deeds.List(w.Towns.Where(x => x.League).Select(x => x.Name))} have been a league since year {l.Since}. ")@(l.Settled switch { "citizens" => "They are citizens of the Reach.", "clients" => "They are clients.", "free" => "They are free, and treated so.", "foes" => "They are held to be a danger, and behave like one.", _ => "Nobody has told them yet what they are." })</p>
+            @if (l.Settled.Length == 0) { <div class="st-acts">@foreach (var a in new[] { "league_citizens", "league_clients", "league_free", "league_foes" }) { <DeedPlate @key="a" Of="town" Act="@a" /> }</div> }
+        }
+    </div>
+}
+@code { [Parameter] public string SystemId { get; set; } = ""; }
