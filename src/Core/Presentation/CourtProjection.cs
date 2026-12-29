@@ -509,8 +509,9 @@ public static class CourtProjection
             if (w.Galaxy != null)
             {
                 var own = w.HoldingsOf(house.Id).Select(h => h.SystemId).ToHashSet();
+                var wilds = NationSystem.Wilds(w); var places = w.Galaxy.Systems.Values.Where(s => !wilds.Contains(s.Id) || own.Contains(s.Id)).OrderBy(s => s.Id, StringComparer.Ordinal).ToList();
                 foreach (var def in bc.Defs)
-                    foreach (var sys in w.Galaxy.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal))
+                    foreach (var sys in places)
                     {
                         var refusal = new FoundBusinessCommand(p.Id, def.Id, sys.Id, bc, content.Holdings, content.Titles).Refusal(ctx);
                         if (refusal != null && !own.Contains(sys.Id)) continue;

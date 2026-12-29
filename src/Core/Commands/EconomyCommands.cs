@@ -122,6 +122,7 @@ public sealed class FoundBusinessCommand : ICommand
         if (w.Businesses.ContainsKey(IdFor(house.Id, _defId, _systemId))) return "you already have one here";
         if (ProjectSystem.Underway(w, house.Id, Project.Venture, _defId, _systemId)) return "already being founded here";
         var planet = w.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == _systemId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (planet == null && NationSystem.Wild(w, _systemId)) return "it lies in the wilds, where nobody lives to work it";   // the empty country stays empty (docs/UNLIT.md)
         if (def.RequiresBelt && sys.Belt <= 0) return "needs a belt";
         if (def.RequiresDeposit != null && sys.Deposit(def.RequiresDeposit) == 0) return $"needs {Resource.A(def.RequiresDeposit)} deposit";
         if (def.RequiresPopulated && (planet == null || planet.Population <= 0)) return "needs a peopled world";

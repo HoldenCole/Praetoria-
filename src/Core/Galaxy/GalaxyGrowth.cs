@@ -38,12 +38,14 @@ public static class GalaxyGrowth
         foreach (var s in written) { s.X = Math.Round(cx + (s.X - cx) * f, 1); s.Y = Math.Round(cy + (s.Y - cy) * f, 1); }
 
         var names = new Namer(cat, g, rng); var all = new List<StarSystem>(written); var hungOff = new Dictionary<string, string>(); var made = new List<StarSystem>();
-        foreach (var region in g.Regions)
+        var open = shape == GalaxyLayout.Written ? new HashSet<string>() : OpenCountry.Regions(g, content); if (content.Growth.OpenShare <= 0) open.Clear(); Dictionary<string, int>? wanted = null;
+        foreach (var region in g.Regions.OrderBy(r => open.Contains(r.Id)))   // the realms first, then as much of the wilds as leaves half the map nobody's (docs/UNLIT.md)
         {
             var mine = all.Where(s => s.RegionId == region.Id).ToList(); if (mine.Count == 0) continue;
             int more = region.Ring == Ring.Beyond ? (pct - 100) / 3 : pct - 100;   // the lands beyond are wide as written: a larger map is mostly a larger Reach
             int add = (mine.Count * more + 50) / 100;
-            var kinds = mine.Select(s => s.PlanetClass).ToList();
+            if (open.Contains(region.Id)) add = Math.Max(0, (wanted ??= OpenCountry.Wanted(g, content)).GetValueOrDefault(region.Id) - mine.Count);
+            var kinds = open.Contains(region.Id) ? OpenCountry.Kinds(g, region.Id) : mine.Select(s => s.PlanetClass).ToList();
             for (int i = 0; i < add; i++)
             {
                 var spot = Spot(g, all, mine, region.Id, spacing, rng); if (spot == null) break;
@@ -117,7 +119,7 @@ public static class GalaxyGrowth
     private static readonly (string kind, int weight)[] Kinds = { ("terran", 3), ("ocean", 3), ("arid", 3), ("forge", 2), ("frozen", 2), ("barren", 3), ("gas", 2), ("belt", 1) };
 
     /// <summary>A new system: a world of a kind its region leans to, a belt for some, a deposit where its kind has one, and a body or two beside the world.</summary>
-    private static StarSystem Furnish((string id, string name) named, double x, double y, Region region, List<string> regionKinds, GrowthCatalog cat, IRng rng)
+    internal static StarSystem Furnish((string id, string name) named, double x, double y, Region region, List<string> regionKinds, GrowthCatalog cat, IRng rng)
     {
         var weights = Kinds.Select(k => (k.kind, weight: k.weight + 3 * regionKinds.Count(r => r == k.kind))).ToList();
         int roll = rng.NextInt(0, weights.Sum(k => k.weight)); string kind = weights[^1].kind;
@@ -140,7 +142,7 @@ public static class GalaxyGrowth
 
     /// <summary>Names for what the growth makes: systems from the lists, in an order the seed sets, never one already on the map; and
     /// surnames for the houses raised, never one a house already bears.</summary>
-    private sealed class Namer
+    internal sealed class Namer
     {
         private readonly Galaxy _g; private readonly Dictionary<string, Queue<string>> _region = new(); private readonly Queue<string> _reach; private readonly Queue<string> _surnames;
         private readonly Dictionary<string, int> _count = new();

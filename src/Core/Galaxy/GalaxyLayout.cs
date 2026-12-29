@@ -37,30 +37,36 @@ public static class GalaxyLayout
         ulong h = 14695981039346656037UL; foreach (char c in "layout") { h ^= c; h *= 1099511628211UL; }
         var rng = new SplitMix64Rng(w.RngState ^ h);
         if (!Shapes.Contains(shape)) shape = Shapes[rng.NextInt(0, Shapes.Length)];
+        var more = OpenCountry.Begin(g, content);   // the empty country is laid with the rest, so it has land of its own (docs/UNLIT.md)
         Plan? best = null;
-        for (int t = 0; t < Tries && (best == null || t < 8 || best.Score > 0); t++) { var p = Draft(g, content, shape, rng); if (p != null && (best == null || p.Score < best.Score)) best = p; }
-        if (best == null) return;   // never seen; the written chart stands
+        for (int t = 0; (t < Tries || (best == null && t < Tries * 5)) && (best == null || t < 8 || best.Score > (t - 8) * 0.35); t++) { if (t == Tries * 4 && best == null) shape = Spiral; var p = Draft(g, content, shape, rng, more); if (p != null && (best == null || p.Score < best.Score)) best = p; }
+        if (best == null) { OpenCountry.Remove(g); return; }   // never seen; the written chart stands
+        OpenCountry.Settle(g, content, best.Open, best.At, best.Lanes, rng);   // each new star of the wilds gets its name by the land it fell in
         foreach (var (id, i) in best.At) { var s = g.Systems[id]; s.X = Math.Round(best.X[i], 1); s.Y = Math.Round(best.Y[i], 1); }
         g.Lanes = best.Lanes; g.Shape = shape; g.Redrawn();
         foreach (var d in content.Nations.Defs) if (Marches(g, d) is { Count: > 0 } m) g.Marches[d.Id] = m;
         var problems = g.Problems().ToList(); if (problems.Count > 0) throw new ContentException($"The laid-out galaxy is broken: {string.Join("; ", problems)}");
     }
 
-    private sealed class Plan { public double[] X = Array.Empty<double>(), Y = Array.Empty<double>(); public Dictionary<string, int> At = new(); public List<Hyperlane> Lanes = new(); public double Score; }
+    private sealed class Plan { public double[] X = Array.Empty<double>(), Y = Array.Empty<double>(); public Dictionary<string, int> At = new(); public List<Hyperlane> Lanes = new(); public double Score; public List<(int i, string region)> Open = new(); }
 
-    private static Plan? Draft(Galaxy g, ContentDatabase content, string shape, IRng rng)
+    private static Plan? Draft(Galaxy g, ContentDatabase content, string shape, IRng rng, Dictionary<string, int> more)
     {
-        int n = g.Systems.Count; var (x, y, inside) = Scatter(shape, n, rng);
+        int n = g.Systems.Count + more.Values.Sum(); var (x, y, inside) = Scatter(shape, n, rng);
         var web = Web(x, y, inside); var near = new List<int>[n]; for (int i = 0; i < n; i++) near[i] = new List<int>(); foreach (var (a, b, _) in web) { near[a].Add(b); near[b].Add(a); }
         double cx = x.Average(), cy = y.Average(), size = Enumerable.Range(0, n).Max(i => Dist(x[i], y[i], cx, cy));
 
         // ---- the realms: the Reach, and every region beyond it
         var reach = g.ReachRegions.Select(r => r.Id).OrderBy(r => r, StringComparer.Ordinal).ToList(); var beyond = g.Regions.Where(r => r.Ring == Ring.Beyond).Select(r => r.Id).OrderBy(r => r, StringComparer.Ordinal).ToList();
         var ids = g.Regions.ToDictionary(r => r.Id, r => g.SystemsIn(r.Id).Select(s => s.Id).ToList());
-        Shuffle(beyond, rng); var caps = new List<int> { reach.Sum(r => ids[r].Count) }; caps.AddRange(beyond.Select(b => ids[b].Count));
+        Shuffle(beyond, rng); if (beyond.Remove(OpenCountry.Unlit)) beyond.Insert(0, OpenCountry.Unlit);   // the Unlit takes its place first, as far from the Reach as there is
+        var caps = new List<int> { reach.Sum(r => ids[r].Count) }; caps.AddRange(beyond.Select(b => ids[b].Count + more.GetValueOrDefault(b))); var loose = new List<bool> { false }; loose.AddRange(beyond.Select(more.ContainsKey));
         // the Reach's place is drawn first: anywhere, but seldom the middle
         int first = rng.NextInt(0, n); for (int k = 0; k < 8 && Dist(x[first], y[first], cx, cy) < size * 0.42; k++) first = rng.NextInt(0, n);
-        var realm = Part(x, y, near, Enumerable.Range(0, n).ToList(), caps, first, rng); if (realm == null) return null;
+        // the nations lie close about the Reach, the warlike closest, and the empty country beyond and between them, the Unlit furthest of all (docs/UNLIT.md)
+        var warlike = content.Nations.Defs.Where(d => d.Temper == "aggressive").SelectMany(d => d.Worlds).Select(z => g.System(z.System)?.RegionId ?? "").ToHashSet(); var open = OpenCountry.Regions(g, content);
+        List<int>? out_ = null; if (open.Contains(OpenCountry.Unlit)) { var far = Steps(near, first, Enumerable.Range(0, n).ToHashSet()).Values.OrderBy(v => v).ToList(); int edge = far[Math.Min(far.Count - 1, caps[0])], end = far[^1]; out_ = new List<int> { 0 }; out_.AddRange(beyond.Select(b => b == OpenCountry.Unlit ? end : open.Contains(b) ? Math.Min(end, edge + 9) : warlike.Contains(b) ? edge + 2 : edge + 3)); }
+        var realm = Part(x, y, near, Enumerable.Range(0, n).ToList(), caps, first, rng, null, out_, loose); if (realm == null) return null;
 
         // ---- the Reach's own regions, the court in the midst of them
         var mine = Enumerable.Range(0, n).Where(i => realm[i] == 0).ToList(); var inReach = mine.ToHashSet(); var hop = new Dictionary<int, Dictionary<int, int>>(); foreach (var i in mine) hop[i] = Steps(near, i, inReach);
@@ -84,8 +90,11 @@ public static class GalaxyLayout
             var spots = Enumerable.Range(0, n).Where(i => region[i] == r.Id).ToList(); var names = ids[r.Id].ToList(); Shuffle(names, rng);
             if (names.FirstOrDefault(capitals.Contains) is { } seat) { int at = seat == g.Capital ? court : spots.OrderByDescending(i => near[i].Count(j => region[j] == r.Id) - 3 * near[i].Count(j => region[j] != r.Id)).ThenBy(i => Dist(x[i], y[i], spots.Average(k => x[k]), spots.Average(k => y[k]))).First(); if (!spots.Contains(at)) at = spots[0]; plan.At[seat] = at; spots.Remove(at); names.Remove(seat); }
             if (r.Ring == Ring.Beyond && names.FirstOrDefault(Gates.Contains) is { } gate) { int at = spots.OrderBy(i => toReach[i]).ThenByDescending(i => near[i].Count(j => region[j] != r.Id)).ThenBy(i => i).First(); plan.At[gate] = at; spots.Remove(at); names.Remove(gate); }
-            for (int k = 0; k < names.Count; k++) plan.At[names[k]] = spots[k];
+            for (int k = 0; k < Math.Min(names.Count, spots.Count); k++) plan.At[names[k]] = spots[k];
+            if (names.Count > spots.Count) return null;   // a wild land smaller than what is written of it
+            if (more.ContainsKey(r.Id)) foreach (int i in spots.Skip(names.Count)) plan.Open.Add((i, r.Id));   // what is over is new country, and is named when the plan is chosen
         }
+        foreach (var (i, r) in plan.Open) plan.At[OpenCountry.Blank(i)] = i;
         var name = new string[n]; foreach (var (id, i) in plan.At) name[i] = id;
 
         // ---- the lanes: every region hangs together, then the Reach, then the whole; and past that, few
@@ -103,11 +112,12 @@ public static class GalaxyLayout
         var on = new List<int>[n]; for (int i = 0; i < n; i++) on[i] = new List<int>(); foreach (var (a, b) in kept) { on[a].Add(b); on[b].Add(a); }
 
         // ---- the Great Road: through the court, from one end of the galaxy to the other
+        var unlit = Enumerable.Range(0, n).Where(i => region[i] == OpenCountry.Unlit).ToHashSet();   // it has no lamps: the Road stops short of it
         int heart = plan.At[g.Capital]; (List<int> line, int inside) Lay(int by)   // by: the lane it leaves the court by, or -1 for the one to the furthest star
         {
-            var fromCourt = Way(on, x, y, heart, null); var ends = Enumerable.Range(0, n).Where(i => i != heart && !double.IsInfinity(fromCourt.cost[i]) && Trail(fromCourt.prev, i) is var trail && (by < 0 || trail[1] == by) && (on[heart].Count < 2 || on[heart].Any(q => !trail.Contains(q)))).OrderByDescending(i => fromCourt.cost[i]).ThenBy(i => i).ToList();
+            var fromCourt = Way(on, x, y, heart, unlit); var ends = Enumerable.Range(0, n).Where(i => i != heart && !double.IsInfinity(fromCourt.cost[i]) && Trail(fromCourt.prev, i) is var trail && (by < 0 || trail[1] == by) && (on[heart].Count < 2 || on[heart].Any(q => !trail.Contains(q)))).OrderByDescending(i => fromCourt.cost[i]).ThenBy(i => i).ToList();
             if (ends.Count == 0) return (new List<int>(), 0); int one = ends[0]; var line = Trail(fromCourt.prev, one); line.Reverse();
-            var rest = Way(on, x, y, heart, line.Take(line.Count - 1).ToHashSet()); var far = Enumerable.Range(0, n).Where(i => !double.IsInfinity(rest.cost[i]) && i != heart).OrderByDescending(i => rest.cost[i] + 0.35 * Dist(x[i], y[i], x[one], y[one])).ThenBy(i => i).ToList();
+            var rest = Way(on, x, y, heart, line.Take(line.Count - 1).Concat(unlit).ToHashSet()); var far = Enumerable.Range(0, n).Where(i => !double.IsInfinity(rest.cost[i]) && i != heart).OrderByDescending(i => rest.cost[i] + 0.35 * Dist(x[i], y[i], x[one], y[one])).ThenBy(i => i).ToList();
             if (far.Count > 0) line.AddRange(Trail(rest.prev, far[0]).Skip(1)); return (line, line[^1] == heart ? 0 : line.Count(i => realm[i] == 0));
         }
         var way = Lay(-1);
@@ -135,6 +145,7 @@ public static class GalaxyLayout
         foreach (var d in content.Nations.Defs.Where(d => d.Worlds.Count > 0)) { int door = Enumerable.Range(0, n).Where(i => d.Worlds.Any(z => z.System == name[i])).Select(i => steps[i]).DefaultIfEmpty(9).Min(); score += Math.Max(0, door - (d.Temper == "aggressive" ? 3 : 9)) * (d.Temper == "aggressive" ? 4 : 1); }
         int doors = kept.Count(k => (realm[k.Item1] == 0) != (realm[k.Item2] == 0)); score += Math.Max(0, 3 - doors) * 5 + Math.Max(0, doors - 7) * 2;
         for (int k = 0; k < caps.Count; k++) { var pts = Enumerable.Range(0, n).Where(i => realm[i] == k).ToList(); double mx = pts.Average(i => x[i]), my = pts.Average(i => y[i]), r = Math.Sqrt(pts.Average(i => Math.Pow(Dist(x[i], y[i], mx, my), 2))), fair = Spacing * 0.42 * Math.Sqrt(pts.Count); score += Math.Max(0, r / fair - 1.5) * 3; }
+        if (open.Contains(OpenCountry.Unlit)) { int u = beyond.IndexOf(OpenCountry.Unlit) + 1, has = realm.Count(r => r == u); score += Math.Max(0, caps[u] * 3 / 4 - has) + Math.Max(0, 5 - Enumerable.Range(0, n).Where(i => realm[i] == u).Min(i => steps[i])) * 2; }   // and an Unlit worth the name, not at the Reach's door
         plan.Score = score < 1.5 ? 0 : score; return plan;
     }
 
@@ -247,14 +258,15 @@ public static class GalaxyLayout
     // ---- the lands ----
 
     /// <summary>Divide some stars into lands of given sizes, each in one piece on the web: every land grows from a seed toward its size, and what is
+    /// (<paramref name="steps0"/>: how many lanes from the first each land's seed would best lie.)
     /// over in one is then handed along from neighbour to neighbour to where it is wanting. The first land begins at a given star.</summary>
-    private static int[]? Part(double[] x, double[] y, List<int>[] near, List<int> stars, List<int> caps, int first, IRng rng, List<int>? rank = null)
+    private static int[]? Part(double[] x, double[] y, List<int>[] near, List<int> stars, List<int> caps, int first, IRng rng, List<int>? rank = null, List<int>? steps0 = null, List<bool>? loose = null)
     {
-        int k = caps.Count; var of = Enumerable.Repeat(-1, x.Length).ToArray(); var set = stars.ToHashSet(); var seeds = new List<int> { first }; var steps = rank == null ? null : Steps(near, first, set); int span = steps?.Values.Max() ?? 0;
+        int k = caps.Count; var of = Enumerable.Repeat(-1, x.Length).ToArray(); var set = stars.ToHashSet(); var seeds = new List<int> { first }; var steps = rank == null && steps0 == null ? null : Steps(near, first, set); int span = steps?.Values.Max() ?? 0;
         for (int i = 1; i < k; i++)
         {   // each next seed: the furthest from those there are, among a few drawn; a land of a given ring at about that ring's distance out
             int pick = -1; double top = double.MinValue;
-            for (int t = 0; t < 14; t++) { int s = stars[rng.NextInt(0, stars.Count)]; if (seeds.Contains(s)) continue; double gap = seeds.Select((q, j) => Dist(x[s], y[s], x[q], y[q]) / (Math.Sqrt(caps[j]) + Math.Sqrt(caps[i]))).Min(); if (rank != null) gap = Math.Min(gap, 80) - Math.Abs(steps![s] - span * (rank[i] switch { 0 => 0.2, 1 => 0.45, _ => 0.85 })) * 40; if (gap > top) { top = gap; pick = s; } }
+            for (int t = 0; t < (steps0 != null ? 40 : 14); t++) { int s = stars[rng.NextInt(0, stars.Count)]; if (seeds.Contains(s)) continue; double gap = seeds.Select((q, j) => Dist(x[s], y[s], x[q], y[q]) / (Math.Sqrt(caps[j]) + Math.Sqrt(caps[i]))).Min(); if (rank != null) gap = Math.Min(gap, 80) - Math.Abs(steps![s] - span * (rank[i] switch { 0 => 0.2, 1 => 0.45, _ => 0.85 })) * 40; else if (steps0 != null) gap = Math.Min(gap, 125) - Math.Abs(steps![s] - steps0[i]) * 10; if (gap > top) { top = gap; pick = s; } }
             if (pick < 0) return null; seeds.Add(pick);
         }
         var held = new List<int>[k]; for (int i = 0; i < k; i++) { held[i] = new List<int> { seeds[i] }; of[seeds[i]] = i; }
@@ -262,7 +274,7 @@ public static class GalaxyLayout
         while (left > 0)
         {
             bool moved = false;
-            foreach (int i in Enumerable.Range(0, k).OrderBy(i => held[i].Count / (double)caps[i]).ThenBy(i => i))
+            foreach (int i in Enumerable.Range(0, k).OrderBy(i => held[i].Count / (double)caps[i] + (loose == null ? 0 : loose[i] ? 1 : held[i].Count >= caps[i] ? 1000 : 0)).ThenBy(i => i))   // the realms to their size first, then the empty country takes the rest
             {
                 double mx = held[i].Average(s => x[s]), my = held[i].Average(s => y[s]); int take = -1; double least = double.MaxValue;
                 foreach (var s in held[i]) foreach (var t in near[s]) if (set.Contains(t) && of[t] < 0) { double d = Dist(x[t], y[t], mx, my) - 45 * near[t].Count(u => of[u] == i); if (d < least) { least = d; take = t; } }
@@ -271,10 +283,10 @@ public static class GalaxyLayout
             if (!moved) return null;
         }
         bool Whole(int land, int without) { var keep = held[land].Where(s => s != without).ToHashSet(); return keep.Count > 0 && Steps(near, keep.First(), keep).Count == keep.Count; }
-        for (int guard = 0; guard < 260; guard++)
+        bool Free(int i) => loose != null && loose[i];   // the empty country takes what is over and gives what is wanting: only the realms are of a set size
+        // the shortest chain of neighbours from a land with a star to give to one that takes it; each hands one star on, the last first. False when there is none, or a land would fall in two by it
+        bool Hand(int over, Func<int, bool> takes)
         {
-            int over = Enumerable.Range(0, k).Where(i => held[i].Count > caps[i]).DefaultIfEmpty(-1).First(); if (over < 0) return of;
-            // the shortest chain of neighbours from the land with too much to one with too little; each hands one star on, the last first
             var from = new Dictionary<int, (int land, int star)> { [over] = (-1, -1) }; var queue = new Queue<int>(); queue.Enqueue(over); int want = -1;
             while (queue.Count > 0 && want < 0)
             {
@@ -283,12 +295,21 @@ public static class GalaxyLayout
                 {
                     if (from.ContainsKey(b)) continue; double bx = held[b].Average(s => x[s]), by = held[b].Average(s => y[s]);
                     int star = held[a].Where(s => near[s].Any(t => set.Contains(t) && of[t] == b)).OrderBy(s => Dist(x[s], y[s], bx, by) - Dist(x[s], y[s], ax, ay)).ThenBy(s => s).Cast<int?>().FirstOrDefault(s => Whole(a, s!.Value)) ?? -1;
-                    if (star < 0) continue; from[b] = (a, star); if (held[b].Count < caps[b]) { want = b; break; } queue.Enqueue(b);
+                    if (star < 0) continue; from[b] = (a, star); if (takes(b)) { want = b; break; } queue.Enqueue(b);
                 }
             }
-            if (want < 0) return null;
-            for (int b = want; from[b].land >= 0; b = from[b].land) { var (a, star) = from[b]; if (!held[a].Contains(star) || !Whole(a, star)) return null; held[a].Remove(star); held[b].Add(star); of[star] = b; }
-            for (int i = 0; i < k; i++) if (held[i].Count == 0 || Steps(near, held[i][0], held[i].ToHashSet()).Count != held[i].Count) return null;
+            if (want < 0) return false; var was = held.Select(h => h.ToList()).ToArray(); bool good = true;
+            for (int b = want; good && from[b].land >= 0; b = from[b].land) { var (a, star) = from[b]; if (!held[a].Contains(star) || !Whole(a, star)) { good = false; break; } held[a].Remove(star); held[b].Add(star); of[star] = b; }
+            for (int i = 0; good && i < k; i++) if (held[i].Count == 0 || Steps(near, held[i][0], held[i].ToHashSet()).Count != held[i].Count) good = false;
+            if (!good) for (int i = 0; i < k; i++) { held[i] = was[i]; foreach (int s in was[i]) of[s] = i; }
+            return good;
+        }
+        for (int guard = 0; guard < 260; guard++)
+        {
+            int over = Enumerable.Range(0, k).Where(i => !Free(i) && held[i].Count > caps[i]).DefaultIfEmpty(-1).First();
+            if (over >= 0) { if (!Hand(over, b => Free(b) || held[b].Count < caps[b]) && !Enumerable.Range(0, k).Any(to => to != over && (Free(to) || held[to].Count < caps[to]) && Hand(over, b => b == to))) return null; continue; }
+            int under = Enumerable.Range(0, k).Where(i => !Free(i) && held[i].Count < caps[i]).DefaultIfEmpty(-1).First(); if (under < 0) return of;
+            var way = Steps(near, held[under][0], set); if (!Enumerable.Range(0, k).Where(Free).OrderBy(i => held[i].Min(s => way[s])).ThenBy(i => i).Any(i => Hand(i, b => b == under))) return null;
         }
         return null;
     }

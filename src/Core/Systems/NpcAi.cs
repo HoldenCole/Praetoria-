@@ -1169,11 +1169,11 @@ public sealed partial class NpcAi
         {
             // every kind in every system it can afford, ranked by what it would clear in credits a turn; nothing that would lose coin
             var own = world.HoldingsOf(house.Id).Select(h => h.SystemId).Where(s => s.Length > 0).Distinct().ToHashSet();
-            (string def, string sys, int pay)? best = null;
+            (string def, string sys, int pay)? best = null; var wilds = NationSystem.Wilds(world); var places = galaxy.Systems.Values.Where(s => !wilds.Contains(s.Id)).OrderBy(s => s.Id, StringComparer.Ordinal).ToList();   // nobody founds in the empty country
             foreach (var def in _ventures.Defs)
             {
                 if (!Resource.All.All(r => (r == Resource.Credits ? Paper(house) : house.Treasury.Get(r)) >= def.Cost.Get(r) + (r == Resource.Credits ? cushion : 0))) continue;
-                foreach (var sys in galaxy.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal))
+                foreach (var sys in places)
                 {
                     if (def.Upkeep.Manpower > 0 && mpNet - def.Upkeep.Manpower < 1) continue;   // no men to spare: the yards come first
                     int pay = ProjectedNet(world, house, def, sys.Id) + (own.Contains(sys.Id) ? 1 : 0);

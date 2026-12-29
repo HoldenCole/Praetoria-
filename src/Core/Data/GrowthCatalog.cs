@@ -17,6 +17,11 @@ public sealed class GrowthCatalog
     public Dictionary<string, int> Unheld { get; init; } = new() { ["core"] = 0, ["middle"] = 12, ["rim"] = 30 };
     /// <summary>For each doubling of the map, the share of its own worlds a house gains again, in hundredths.</summary>
     public int Kept { get; init; } = 55;
+    /// <summary>The systems of the empty country, in hundredths of all the realms' together, and the Unlit's part of them (docs/UNLIT.md).</summary>
+    public int OpenShare { get; init; }
+    public int UnlitShare { get; init; } = 27;
+    /// <summary>The Unlit as a region, or null when there is none.</summary>
+    public Galaxy.Region? Unlit { get; init; }
     public IReadOnlyList<string> Names { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, IReadOnlyList<string>> RegionNames { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
     public IReadOnlyList<string> Surnames { get; init; } = Array.Empty<string>();
@@ -38,9 +43,12 @@ public sealed class GrowthCatalog
                 ? o.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Number).ToDictionary(p => p.Name, p => p.Value.GetInt32()) : fallback;
             IReadOnlyDictionary<string, IReadOnlyList<string>> Lists(string key) => root.TryGetProperty(key, out var o) && o.ValueKind == JsonValueKind.Object
                 ? o.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Array).ToDictionary(p => p.Name, p => (IReadOnlyList<string>)Strings(p.Value)) : new Dictionary<string, IReadOnlyList<string>>();
+            static string Text(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
             return new GrowthCatalog
             {
                 Percent = Ints("sizes", Default.Percent), Unheld = Ints("unheld", Default.Unheld), Kept = ConditionParser.Int(root, "kept", Default.Kept),
+                OpenShare = root.TryGetProperty("open", out var op) ? ConditionParser.Int(op, "share", 0) : 0, UnlitShare = root.TryGetProperty("open", out var os) ? ConditionParser.Int(os, "unlitShare", 27) : 27,
+                Unlit = root.TryGetProperty("unlit", out var ul) && ul.ValueKind == JsonValueKind.Object ? new Galaxy.Region { Id = Text(ul, "id"), Name = Text(ul, "name"), Description = Text(ul, "description") } : null,
                 Names = root.TryGetProperty("names", out var n) ? Strings(n) : new List<string>(), RegionNames = Lists("regionNames"),
                 Surnames = root.TryGetProperty("surnames", out var sn) ? Strings(sn) : new List<string>(), Descriptions = Lists("descriptions"), WorldNames = Lists("worldNames")
             };

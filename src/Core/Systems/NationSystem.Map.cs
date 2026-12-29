@@ -117,8 +117,14 @@ public sealed partial class NationSystem
     private static string? Seat(NationDef d) => (d.Worlds.FirstOrDefault(x => x.Capital) ?? d.Worlds.FirstOrDefault())?.System;
 
     /// <summary>A system past the rim in a region where no nation holds a world: the wilds between the nations (docs/GALAXY.md, "The whole map").</summary>
-    public static bool Wild(World w, string systemId) => w.Galaxy is { } g && g.RingOf(systemId) == Praetoria.Core.Galaxy.Ring.Beyond && g.System(systemId) is { } s
-        && !g.SystemsIn(s.RegionId).Any(x => w.PlanetHolder(x.Id) is { } h && w.NationOfHouse(h) != null);
+    public static bool Wild(World w, string systemId) => w.Galaxy is { } g && g.RingOf(systemId) == Praetoria.Core.Galaxy.Ring.Beyond && g.System(systemId) is { } s && WildRegion(w, s.RegionId);
+    private static bool WildRegion(World w, string regionId) => regionId == Praetoria.Core.Galaxy.OpenCountry.Unlit || !w.Galaxy!.Systems.Values.Any(x => x.RegionId == regionId && w.PlanetHolder(x.Id) is { } h && w.NationOfHouse(h) != null);
+    /// <summary>Every system of the wilds, asked once for a whole map of them (docs/UNLIT.md).</summary>
+    public static HashSet<string> Wilds(World w)
+    {
+        if (w.Galaxy is not { } g) return new(); var wild = g.Regions.Where(r => r.Ring == Praetoria.Core.Galaxy.Ring.Beyond && WildRegion(w, r.Id)).Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        return g.Systems.Values.Where(s => wild.Contains(s.RegionId)).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+    }
 
     public static bool OnMap(World w, string nationId) => w.Nation(nationId)?.OnMap == true;
     private static string GuardId(Nation n) => n.HouseId + "_guard";
